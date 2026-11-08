@@ -233,7 +233,46 @@ Spot checks:
   copied into the scratch copy, as steering (`runs/pool-2-resume.prompt.md`): the change cannot alter what Orient
   wrote, since only the collect row and those after it search.
 
-- `E22` — the user's; open.
+- `E22` — the user's; open. Partly explained on 2026-11-08: the user's own `PreToolUse` hook, `rtk hook claude` (a
+  token-saving tool the user runs everywhere, not this project's), rewrites some commands, such as `cat x` into
+  `rtk read x`, and this repo's `.claude/settings.local.json` allows `Bash(rtk read *)`. A rewritten `cat` would then
+  run without a prompt; whether the scratch copy carried that local setting is `UNVERIFIED`. It passes `sed -i` through
+  unchanged, so the `sed -i` that ran without a denial is still unexplained.
+- `Deterministic enforcement` — decided by the user, 2026-11-08: where code can check a rule, a hook or a script
+  enforces it, rather than a brief asking for it. The brief still states the rule, so that an agent knows it before it
+  tries; the hook makes breaking it fail, and its refusal names the command to use instead. The mechanisms, from Claude
+  Code's docs (`https://code.claude.com/docs/en/hooks`, `.../sub-agents`), read by a research agent on 2026-11-08 and
+  not yet tested in this repo:
+  - an agent definition's `tools:` list, which takes a tool away outright;
+  - hooks in an agent definition's frontmatter, active only while that agent runs; a `Stop` hook there runs as
+    `SubagentStop`;
+  - hooks in `.claude/settings.json`, whose input names the calling agent in `agent_type`, so one script can apply
+    different rules to the main session and to each agent;
+  - a `PreToolUse` hook refuses a call with a reason the agent reads; a `SubagentStop` hook with `decision: block` sends
+    the agent back to work with a reason. Both run in a headless `claude -p` session, which the runner is.
+
+  Applied to this segment's findings:
+  - `E16`, `E17`, `E19`, `E31`, which are about form, not judgement: a `PreToolUse` guard for the runner and its
+    agents. No writes outside the repository; no inline interpreter (`python -c`, `awk`, `sed -i`) on the pipeline's
+    files; `rejected.md`, the screening sheets and `expand.json` change only through their scripts.
+  - `E26`'s "no lookups": screening runs as an agent type of its own, whose `tools:` list has no Asta, WebSearch or
+    WebFetch. `agent_type` names the definition, not the role a brief gives it, and `survey-pass` serves Orient,
+    Expand, Screening and Verify. Split it only where the tools must differ; screening is the first such case.
+  - `E23`, and a range left half-judged: a `SubagentStop` check that keeps a screening agent working while a row in its
+    range is unjudged, with the test `G1` already applies to the whole sheet.
+  - Not enforceable this way: `E15` and `E25`, which are judgements; a hook can check that a verdict exists, not that
+    it is right. They stay with the reconcile row (`E25`, above) and the judgement audits (`docs/roadmap.md`).
+
+  Rules for the guards themselves:
+  - `Measured, not hidden.` A guard that silently forces compliance would hide the spec failures this audit exists to
+    find. Every refusal is appended to a log that `runner.sh collect` gathers, and the auditor records each as the
+    finding it prevented. A guard that fires often marks a brief to fix.
+  - `Tested with RTK active.` The user's `rtk` hook also runs on every `Bash` call. Hooks for one event run in parallel,
+    so a guard most likely sees the command as the agent wrote it, before RTK's rewrite (`UNVERIFIED`); the guards'
+    tests settle it.
+  - `Code fixes' rules apply`: the guards live in `deeper_research/`, with tests, and get an independent review before
+    they are committed. They enter the spec (`docs/dispatch.md`, `docs/tooling.md`) with iteration 3's other fixes, and
+    stay only if the iteration shows they help.
 - `E25` — decided by the user, 2026-10-13: reconcile after screening, rather than voting. Voting averages out an
   agent's misreading, but these splits come from a boundary the input leaves open, which three voters split as well, at
   three times the cost. Proposed: a row after the screening, one agent that reads only the verdicts and reasons, groups

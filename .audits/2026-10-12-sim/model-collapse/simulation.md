@@ -53,6 +53,10 @@ All by the user, 2026-10-12.
   workspace in `~/.claude.json` (backup `~/.claude.json.bak-2026-10-12`), so that the project's settings and hooks
   apply.
 
+- `Deterministic enforcement`, 2026-11-08 — where code can check a rule, a hook or a script enforces it, rather than an
+  instruction the runner or an agent may not follow. Briefs still state the rule. First applied to `pool` iteration 3:
+  `segments/pool.md`, iteration 2, "Fixes".
+
 ## How the runner is launched
 
 As `docs/audits.md`, "Roles", now specifies: `.audits/runner.sh` (`build`, `run`, `collect`) and the prompt template
