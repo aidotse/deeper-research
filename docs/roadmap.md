@@ -34,6 +34,11 @@ what does not. It runs as a simulation audit (`docs/audits.md`): a narrow topic 
 "Phase 5: handed to a simulation audit". The legacy survey is now `reasoning-legacy`, and `inputs/reasoning.md` is the
 input for the rerun.
 
+- `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
+    its `simulation.md` first. `plan` has converged; `pool` is next, at iteration 3, whose fixes await the user's
+    decisions (`segments/pool.md`, iteration 2, "Fixes"). Work on it happens on the branch
+    `audit/model-collapse-pool-3`.
+
 - `Measure` — pool size against coreset size, per cluster and in total; tokens per dispatch against the estimates in the
     order of operations (`docs/process.md`); every gate failure and halt, and what resolved it; every place the main
     session or an agent improvised, each a spec bug; and the judgement-audit agreement rates, where built.

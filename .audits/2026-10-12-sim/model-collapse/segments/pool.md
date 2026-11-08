@@ -294,6 +294,26 @@ Spot checks:
   - `E23`, `E31` — no spec change: `E23` did not recur, and the runner reported `E31` itself. `E32` — no change; a
     resume prompt that restates the state is enough.
 
+- `State on 2026-11-08`, where the next session picks up. The proposals above are still awaiting the user, now with the
+  auditor's recommendations, revised for deterministic enforcement:
+  - `E24` — adopt. Half-built: the paused session's code is in (`5240550`: `check.same_title`, threshold 0.93,
+    calibrated on this run's candidates; `screen.Papers`; `collect` uses both), but has no tests and no docs, and
+    `collect` checks `rejected.md` by ID only, not by title.
+  - `E26` — adopt, with "no lookups" enforced: screening becomes an agent type of its own, without Asta, WebSearch or
+    WebFetch in its `tools:`. Half-built: the sheets already show the whole abstract (`expand.py`, `fringe.py`), but
+    `docs/tooling.md` still says "up to 700 characters" and `screen.ABSTRACT_CHARS` is left over.
+  - `E27` — adopt, enforced: `assign.py reject` refuses a second record of a pool paper too, by `E24`'s test, and says
+    to merge it under `Corrections`.
+  - `E28`, `E29`, `E30`, `E33` — adopt as proposed above.
+  - `E23`, `E31` — now covered by the guards under "Deterministic enforcement", rather than no change.
+  - `E25` — decided; the reconcile row is still to build.
+
+  The order of work, by the step 2 audit's principles (`.audits/2026-10-12-spec/remediation-plan.md`, "Principles"):
+  the user's decisions; then code and tests (`E24`'s tests, `E27`'s refusal, the guards and the screening agent type,
+  what the reconcile row needs); an independent review of the code by a separate agent; the docs; then iteration 3
+  from the checkpoint `sim-checkpoint-model-collapse-plan`. The scripts now send the user's Semantic Scholar key
+  (`v0.2.0`), so `E21`'s comparison of relevance and bulk search can be folded into iteration 3.
+
 ### Result
 
 Not converged: `E24` is `silent` and `E25`–`E30`, `E33` are `guess`. Confirmed fixed from iteration 1: `E16`–`E18`

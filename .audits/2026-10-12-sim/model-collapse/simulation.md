@@ -20,6 +20,9 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
+Next, as of 2026-11-08: `pool` iteration 3. Its fixes await the user's decisions, listed with recommendations in
+`segments/pool.md`, iteration 2, "Fixes", under "State on 2026-11-08".
+
 Open risk: none yet on the launch itself (see below). Blindness to the real repo, which sits on the same disk, holds by
 instruction only, as `docs/audits.md` expects. `.audits/runner.sh collect` lists every file a runner wrote outside its
 topic.
