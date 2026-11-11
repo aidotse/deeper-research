@@ -10,9 +10,11 @@ It writes to the survey only the new survey's empty sections, the empty coreset 
 work items its rows in the order of operations list, and the lines parallel agents return. Retrieval results stay in the
 subagents' contexts and never enter the main session.
 
-- `survey-pass` runs on a capable model and does work whose mistakes leave no trace: orientation, screening for scope,
-    naming the computed clusters, selecting roles, dissent searches, verification, the coverage-test judgements, and
-    probes.
+- `survey-pass` runs on a capable model and does work whose mistakes leave no trace: orientation, naming the computed
+    clusters, selecting roles, dissent searches, verification, the coverage-test judgements, and probes.
+- `survey-screen` runs on the same model and does the screening sheets' judgements for scope. It is `survey-pass`
+    without the outside services: no Asta, WebSearch or WebFetch, so that it judges each row from the sheet alone, and
+    every agent in parallel ranges from the same evidence.
 - `survey-edit` runs on a cheaper model and does mechanical work that `deeper_research/check.py` can catch:
     restructuring tables, moving rows between blocks to match the computed cluster assignment, regenerating the bib.
     Pool metadata is filled by `deeper_research/pool.py`, not by an agent.
@@ -70,7 +72,8 @@ dispatched as an incremental pass (`docs/process.md`, "Changing the clusters aft
 
 ## Briefs
 
-A brief is what you hand a `survey-pass` agent for one job, and what it hands back. Each dispatch prompt gives:
+A brief is what you hand a `survey-pass` agent, or for "Screening" a `survey-screen` agent, for one job, and what it
+hands back. Each dispatch prompt gives:
 
 ```text
 Topic: <topic>. Job: <brief name> (docs/dispatch.md, "Briefs"), step <n> of the pass of YYYY-MM-DD.
@@ -79,9 +82,9 @@ Handed over: <the printouts listed below, verbatim>.
 ```
 
 A brief does not restate the method. Hand over printouts and file paths, never the contents of a file in
-`graphs/<topic>/` (`docs/formats.md`, its last section). Every report follows `.claude/agents/survey-pass.md`: what was
-done, what was added or changed, the judgement calls, and `STOP: <id> — <the reason>` as its first line if the job
-halted.
+`graphs/<topic>/` (`docs/formats.md`, its last section). Every report follows the agent's own definition in
+`.claude/agents/`: what was done, what was added or changed, the judgement calls, and `STOP: <id> — <the reason>` as its
+first line if the job halted.
 
 ### What each agent reads
 
@@ -110,15 +113,17 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     - Read: `docs/process.md`, "Step 1: orient" and "Screening for scope"; `docs/external_services.md`, "WebSearch and
         WebFetch", "Tools, and when to use each" and "Rate limits and errors"; `docs/formats.md`, "Paper IDs", "1.
         Retrieval log" and "5. Open work"; `docs/tooling.md`, "Pool table".
-- **Screening** (step 2, and every targeted expansion). One agent per block of at most 100 rows, run in parallel. Hand
-    over: the sheet's path, `graphs/<topic>/expand-screen.md` or `graphs/<topic>/fringe-screen.md`, and the range of row
-    numbers (`#`) this agent owns. The agent reads the input's `Topic` and `Clustering` sections, which it screens
-    against, then judges each row in its range in or out of scope from its title and abstract, and records the verdicts
-    with the sheet's own `judge`, `deeper_research/expand.py judge` or `deeper_research/fringe.py judge`, in batches as
-    it goes. It resolves every `maybe` before it finishes, and touches no row outside its range. On the fringe sheet it
-    screens blind: it does not look up a paper's route, year or citations, which would unblind it. Writes: the
-    `in scope` and `reason` cells of its rows. Returns: the rows it was unsure about, and that every row in its range is
-    judged, which it confirms by reading them again: `judge`'s count of unjudged rows covers the whole sheet.
+- **Screening** (step 2, and every targeted expansion), by `survey-screen`. One agent per block of at most 100 rows, run
+    in parallel; the blocks partition the rows to screen, so that no row has two owners. Hand over: the sheet's path,
+    `graphs/<topic>/expand-screen.md` or `graphs/<topic>/fringe-screen.md`, and the range of row numbers (`#`) this
+    agent owns. The agent reads the input's `Topic` and `Clustering` sections, which it screens against, then judges
+    each row in its range in or out of scope from its title and abstract on the sheet, and nothing else: its tools allow
+    no lookup. It records the verdicts with the sheet's own `judge`, `deeper_research/expand.py judge` or
+    `deeper_research/fringe.py judge`, in batches as it goes. It resolves every `maybe` before it finishes, and touches
+    no row outside its range. On the fringe sheet it screens blind: it does not look up a paper's route, year or
+    citations, which would unblind it. Writes: the `in scope` and `reason` cells of its rows. Returns: the rows it was
+    unsure about, and that every row in its range is judged, which it confirms by reading them again: `judge`'s count of
+    unjudged rows covers the whole sheet.
     - Read: `docs/process.md`, "Screening for scope"; `docs/tooling.md`, "Screening sheets".
 - **Naming** (step 3). Hand over: the printout of `deeper_research/cluster.py`, which has the diagnostics, the notes and
     the `Clustering` line; the regions a targeted expansion covered, by paper ID or theme, and whether each is still

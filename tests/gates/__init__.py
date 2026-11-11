@@ -228,7 +228,7 @@ def build() -> Built:  # noqa: C901
                 "region": None,
                 "why": None,
                 "sources": xsrc,
-                "left out": {k: [] for k in expand.LEFT_OUT},
+                "not on the sheet": {k: [] for k in expand.NOT_ON_SHEET},
             }
         ],
         "candidates": cands,
@@ -260,7 +260,7 @@ def build() -> Built:  # noqa: C901
 - **Errored queries:** none
 - **Recency window:** 2026-04-09 to {DATE}, applied to the recency queries only
 - **Fringe:** collected {DATE}: hidden 60, new 60 candidates ({unique} unique); in scope 3; added to the pool 3, of
-  which 0 without an arXiv ID; left out 0
+  which 0 without an arXiv ID; no ID, not added 0
 - **Pool:** {len(a)} papers in scope; metadata fetched {when}
 - **Clustering:** measure {measure}; level {len(rep["clusters"])} clusters by rule tau, stability 0.79; next finer
   level 8 clusters at 0.67; diagnostics: thin cluster: six -> expanded; manual overrides: none

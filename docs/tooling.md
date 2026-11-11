@@ -159,16 +159,19 @@ on the bulk search endpoint: the theme as an exact phrase in a paper's title or 
 collapse" also matches "modeling collapse", keeping the 50 most-cited matches, and recording how many papers matched in
 all. Last, it fetches the title, abstract and IDs of every candidate left, in batches.
 
-It leaves out a candidate already in the pool, by ID or by title; one in `rejected.md`, by ID or by title; one already
-on the sheet, by ID or by title; a second record of another new candidate, by ID or by title, keeping the one with an
-arXiv ID; and one Semantic Scholar does not know. Titles match when they name one paper by `check.same_title`: the same
-once spaces are dropped, or, at four words or more, the same first word and a character-level similarity of at least
-0.93, which allows a venue version's changed word. A version renamed by more than that is not caught. It records every
-source's full result, and what it left out and why, in `graphs/<topic>/expand.json`, one round per collection. It
-appends the rest to the screening sheet `graphs/<topic>/expand-screen.md`, one numbered row each (see "Screening
-sheets"). The sheet only grows: a row keeps its number and its verdict. A row from an earlier pass is left as it is:
-`collect` does not offer it again, and this pass's `add-expand` does not act on it. Whether a paper has the SPECTER2
-embedding clustering needs is checked later, by `add-expand`, for the `yes` rows only.
+It does not put on the sheet a candidate already in the pool, by ID or by title; one in `rejected.md`, by ID or by
+title; one already on the sheet, by ID or by title; a second record of another new candidate, by ID or by title, keeping
+the one with an arXiv ID, which takes the other's abstract if it has none; one Semantic Scholar does not know; and one
+with no abstract on any record. These are collection outcomes, not judgements: `already in the pool` means the pool
+holds the paper, not that it was dropped (`docs/formats.md`, "1. Retrieval log", `Expansion`). Titles match when they
+name one paper by `check.same_title`: the same once spaces are dropped, or, at four words or more, the same first word
+and a character-level similarity of at least 0.93, which allows a venue version's changed word. A version renamed by
+more than that is not caught. It records every source's full result, and what it did not put on the sheet and why, in
+`graphs/<topic>/expand.json`, one round per collection. It appends the rest to the screening sheet
+`graphs/<topic>/expand-screen.md`, one numbered row each (see "Screening sheets"). The sheet only grows: a row keeps its
+number and its verdict. A row from an earlier pass is left as it is: `collect` does not offer it again, and this pass's
+`add-expand` does not act on it. Whether a paper has the SPECTER2 embedding clustering needs is checked later, by
+`add-expand`, for the `yes` rows only.
 
 It saves its progress in `expand.json` after every batch and every search. If the Graph API stays busy past
 `deeper_research/net.py`'s retries, it stops and says so, and the same command run again resumes where it stopped; a
@@ -190,9 +193,10 @@ sheets"). Then `uv run python -m deeper_research.assign add-expand <topic>` acts
 
 Two sheets hold candidates for agents to screen for scope: `expand-screen.md`, written by
 `deeper_research/expand.py collect`, and `fringe-screen.md`, written by `deeper_research/fringe.py collect`. Each is a
-table, one row per candidate: its row number `#`, its Semantic Scholar ID `s2`, its title, up to 700 characters of its
-abstract, or `(no abstract)`, and the two columns the agent fills, `in scope` and `reason`. The fringe sheet is blind:
-shuffled, with the route and the year hidden.
+table, one row per candidate: its row number `#`, its Semantic Scholar ID `s2`, its title, its whole abstract, and the
+two columns the agent fills, `in scope` and `reason`. A candidate with no abstract on any of its records is never put on
+a sheet (`docs/process.md`, "Screening for scope"). The fringe sheet is blind: shuffled, with the route and the year
+hidden. The agents that screen them are `survey-screen` agents, whose tools allow no lookup.
 
 `uv run python -m deeper_research.expand judge <topic>` and `uv run python -m deeper_research.fringe judge <topic>`
 write verdicts into their sheet, from stdin: one `<s2><TAB>yes|no|maybe<TAB><reason>` per line, where `<s2>` is the
@@ -240,8 +244,8 @@ A frontier candidate not in the pool is skipped with a warning. It fetches the c
 shuffled, with the route and the year hidden (see "Screening sheets"). A rerun rewrites and renumbers the whole sheet,
 so hand its rows out in ranges only after the last `collect`. A paper already in `rejected.md` is not collected, nor a
 second record of a pool paper, and two records of one paper are one candidate, the one with an arXiv ID kept. All three
-match by ID or by title, as `expand.py collect` matches them. It prints how many it left out for each. A rerun keeps the
-judgements already on the sheet.
+match by ID or by title, as `expand.py collect` matches them. It prints how many it did not collect, and why. A rerun
+keeps the judgements already on the sheet.
 
 `uv run python -m deeper_research.fringe judge <topic>` writes the agents' verdicts into the sheet (see "Screening
 sheets"). Then `deeper_research/assign.py add-fringe` adds the in-scope ones to the pool. `fringe.json` records each

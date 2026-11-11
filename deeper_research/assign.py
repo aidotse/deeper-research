@@ -404,7 +404,7 @@ def add_fringe(topic: str) -> int:  # noqa: C901
     print(
         f"- **Fringe:** collected {data['collected']}: hidden {routes['hidden']}, new {routes['new']} candidates "
         f"({len(cands)} unique); in scope {len(yes)}; added to the pool {len(added)}, of which "
-        f"{sum(1 for a in added if a.startswith('CorpusId:'))} without an arXiv ID; left out {len(no_id)}"
+        f"{sum(1 for a in added if a.startswith('CorpusId:'))} without an arXiv ID; no ID, not added {len(no_id)}"
     )
     warn_rejected(topic, added)
     if added:

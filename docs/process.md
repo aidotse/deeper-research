@@ -62,11 +62,11 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 0 | Gate `G0` | main: `uv run python -m deeper_research.check <topic> --gate G0` | — | `Gates` | passes (`docs/gates.md`) |
 | 1 | Orient | `survey-pass` "Orient" | WebSearch results for the input's topic, context and questions, with and without the recency window | Pool rows, by `deeper_research/assign.py add`; rejections, by `deeper_research/assign.py reject`; `Orientation`, with the themes (among them every other name the input gives the topic), the input's seeds and the frontier candidates; `Recency window`; `Errored queries`; Open work: papers that could not enter the pool | every frontier candidate listed is in the pool, every seed the input names is in the pool or in Open work, every errored query was retried once (`H2` if it still fails), and orientation stopped by its rule ("Screening for scope") |
 | 2 | Collect expansion candidates | main: `uv run python -m deeper_research.expand collect <topic>` | the `Orientation` line | `expand.json`; the screening sheet `expand-screen.md`, its new rows appended; Open work: `Papers that could not enter the pool`, for a seed or frontier candidate it warns Semantic Scholar does not know | exit 0. If the Graph API stays busy past the script's retries, run the same command once more: it resumes where it stopped. A second failure halts the pass (`H3`). `STOP: H14` halts it too. A refusal for a line with no themes sends the pass back to Orient, re-dispatched to complete its line |
-| 2 | Screen expansion candidates | `survey-pass` "Screening", one per block of at most 100 unjudged rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/expand.py judge` | every row of this pass `yes` or `no`, with a reason; no `maybe` left |
+| 2 | Screen expansion candidates | `survey-screen` "Screening", one per block of at most 100 unjudged rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/expand.py judge` | every row of this pass `yes` or `no`, with a reason; no `maybe` left |
 | 2 | Add expansion candidates | main: `uv run python -m deeper_research.assign add-expand <topic>` | — | Pool rows, for the `yes` rows; rejections, in `rejected.md`, for the `no` rows; `Expansion`, as it prints it; Open work: `Papers that could not enter the pool`, for the in-scope candidates it lists without an ID or an embedding | exit 0; it refuses while any row of this pass is unjudged. A `no` it reports for a pool paper is re-judged on the sheet, or halts the pass (`H12`) |
 | 2 | Fetch pool data | main: `uv run python -m deeper_research.pool <topic>` | — | `pool.json`; the Pool's `year`, `citations` and `cites`; `Pool` | exit 0, and `deeper_research/check.py` notes no unfetched paper |
 | 2 | Collect fringe candidates | main: `uv run python -m deeper_research.fringe collect <topic>` | — | `fringe.json`; the blind screening sheet `fringe-screen.md` | exit 0 |
-| 2 | Screen fringe candidates | `survey-pass` "Screening", blind, one per block of at most 100 rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/fringe.py judge` | every row `yes` or `no`, with a reason; no `maybe` left |
+| 2 | Screen fringe candidates | `survey-screen` "Screening", blind, one per block of at most 100 rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/fringe.py judge` | every row `yes` or `no`, with a reason; no `maybe` left |
 | 2 | Add fringe candidates | main: `uv run python -m deeper_research.assign add-fringe <topic>` | — | Pool rows; `Fringe`; Open work: `Papers that could not enter the pool`, for the in-scope candidates it lists without an ID | exit 0; it refuses while any row is unjudged |
 | 2 | Fetch again | main: `uv run python -m deeper_research.pool <topic>` | — | as above; `Pool`, replacing the earlier one | as above |
 | 2 | Gate `G1` | main: `uv run python -m deeper_research.check <topic> --gate G1` | — | `Gates` | passes |
@@ -256,14 +256,14 @@ Traversal goes one step: the references of a seed or frontier candidate, not the
 does no work beyond this. The gaps it leaves are what the targeted expansions of step 3 and the coverage test of step 7
 exist to find.
 
-The script leaves out a candidate already in the pool, already rejected, already on the sheet, a second record of a
-paper it keeps, or one Semantic Scholar does not know. It records every result, and what it left out and why, in
-`graphs/<topic>/expand.json`, and appends the rest to the screening sheet `graphs/<topic>/expand-screen.md`, one
-numbered row each, with title and abstract. The main session hands the sheet's rows, in blocks of at most 100, to
-`survey-pass` "Screening" agents, which run in parallel. Each screens its rows for scope ("Screening for scope" below)
-and records each verdict with `deeper_research/expand.py judge`: `yes` or `no`, with a reason. A `maybe` parks a row to
-come back to; it counts as unjudged until it is resolved. Until the next step runs, a verdict can be replaced by judging
-the row again.
+The script does not put on the sheet a candidate already in the pool, already rejected, already on the sheet, a second
+record of a paper it keeps, one Semantic Scholar does not know, or one with no abstract. It records every result, and
+what it did not put on the sheet and why, in `graphs/<topic>/expand.json`, and appends the rest to the screening sheet
+`graphs/<topic>/expand-screen.md`, one numbered row each, with title and abstract. The main session hands the sheet's
+rows, in blocks of at most 100, to `survey-screen` "Screening" agents, which run in parallel. Each screens its rows for
+scope ("Screening for scope" below) and records each verdict with `deeper_research/expand.py judge`: `yes` or `no`, with
+a reason. A `maybe` parks a row to come back to; it counts as unjudged until it is resolved. Until the next step runs, a
+verdict can be replaced by judging the row again.
 
 Then `deeper_research/assign.py add-expand` acts on the sheet. Each `yes` enters the Pool table through
 `deeper_research/assign.py add`, and each `no` enters `rejected.md` with its reason: a rejection is a judgement too, and
@@ -279,12 +279,12 @@ recorded with `uv run python -m deeper_research.assign reject <topic> <paper-id>
 
 Traversal from the frontier cannot reach papers the field has overlooked, so expansion ends with two fringe routes, run
 by `deeper_research/fringe.py collect` (see "Fringe routes" below). The script writes the candidates to a blind
-screening sheet, `graphs/<topic>/fringe-screen.md`, one row per candidate. `survey-pass` "Screening" agents screen them
-for scope as they would any other candidate, and record each verdict with `deeper_research/fringe.py judge`, by the same
-rules as expansion's sheet. Then `deeper_research/assign.py add-fringe` adds the in-scope ones to the pool, refusing
-while any row is unjudged, and `deeper_research/pool.py` runs again. This happens before clustering, because adding them
-changes the clusters. Both sheets stay in `graphs/<topic>/` as the record of the screening (`docs/formats.md`,
-"`graphs/<topic>/`").
+screening sheet, `graphs/<topic>/fringe-screen.md`, one row per candidate. `survey-screen` "Screening" agents screen
+them for scope as they would any other candidate, and record each verdict with `deeper_research/fringe.py judge`, by the
+same rules as expansion's sheet. Then `deeper_research/assign.py add-fringe` adds the in-scope ones to the pool,
+refusing while any row is unjudged, and `deeper_research/pool.py` runs again. This happens before clustering, because
+adding them changes the clusters. Both sheets stay in `graphs/<topic>/` as the record of the screening
+(`docs/formats.md`, "`graphs/<topic>/`").
 
 #### Screening for scope
 
@@ -299,9 +299,12 @@ Every candidate, from orientation, expansion, the fringe routes or a coverage te
 - `Borderline is in` — when the abstract leaves it unclear, the paper is in. A wrong inclusion is visible and cheap: it
     sits in the pool, and the clustering places it at an edge. A wrong rejection leaves no trace in the pool at all.
 
-A candidate with no abstract in Semantic Scholar shows `(no abstract)` on a screening sheet. About one in ten traversal
-candidates has none. Judge it from its title, and the rule "borderline is in" applies: a title that leaves the paper's
-subject unclear is in.
+A candidate with no abstract is not screened at all, neither in nor out: a title alone too often misleads about where a
+paper goes (the user's decision, 2026-11-10). Often such a record is a thin second record of a paper whose other record
+has one, and the collectors then take the abstract from it. One with no abstract on any record is not put on a screening
+sheet: the `Expansion` line counts it under `no abstract`, and `fringe.json` lists it. In orientation, record such a
+candidate in Open work's `Papers that could not enter the pool`, with `no abstract` as the reason, rather than judging
+it. It is not a rejection, so it never goes to `rejected.md`.
 
 The reason, for a rejection or for any verdict on a screening sheet, is one line of at least two words that ties the
 verdict to the `Topic`, such as "about image classification; the topic is language-model reasoning". Never "not

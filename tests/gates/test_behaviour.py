@@ -429,14 +429,23 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     (G / "expand.json").write_text(json.dumps(ex_data))
     pool_s2 = json.loads((G / "pool.json").read_text())["papers"][sorted(f["a"])[0]]["s2"]
     pool_title = cast("re.Match[str]", re.search(r"^\| \[([^\]]+)\]", S.read_text().split("## Pool")[1], re.M)).group(1)
-    A, C, D, E, G1, H, J = (f"{k:040x}".replace("0", "a", 1) for k in range(1, 8))
-    # A rejection named by its title: a second record of that paper, a word apart, is left out as rejected too.
+    A, C, D, E, G1, H, J, K, L, M = (f"{k:040x}".replace("0", "a", 1) for k in range(1, 11))
+    # A rejection named by its title: a second record of that paper, a word apart, is not put on the sheet either.
     with (G / "rejected.md").open("a") as fh:
         fh.write(
             "| [Scaling laws for synthetic data in recursive training](https://arxiv.org/abs/2403.33333) | "
             "2026-10-09 | about capability gains, not degradation |\n"
         )
     recs = {
+        # no abstract on any record: not screened
+        K: {"title": "An unrelated topic with no abstract", "abstract": "", "externalIds": {"CorpusId": 8}},
+        # two records of one paper: the arXiv one is kept, and takes the other's abstract
+        L: {
+            "title": "Collapse in recursive training",
+            "abstract": "",
+            "externalIds": {"ArXiv": "2404.44444", "CorpusId": 9},
+        },
+        M: {"title": "Collapse in Recursive Training.", "abstract": "Borrowed.", "externalIds": {"CorpusId": 10}},
         J: {
             "title": "Scaling laws of synthetic data in recursive training",
             "abstract": "",
@@ -462,7 +471,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                 chk.s2_ref(f["fr1"]): {
                     "referenceCount": 5,
                     "citationCount": 1,
-                    "references": [{"paperId": x} for x in (A, pool_s2, C, D, J)] + [{"paperId": None}],
+                    "references": [{"paperId": x} for x in (A, pool_s2, C, D, J, K, L, M)] + [{"paperId": None}],
                     "citations": [{"paperId": E}],
                 },
                 chk.s2_ref(f["fr2"]): {"referenceCount": 0, "citationCount": 3, "references": [], "citations": []},
@@ -510,22 +519,35 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         str(calls),
     )
     d2 = json.loads((G / "expand.json").read_text())
-    left = {k: len(v) for k, v in d2["rounds"][1]["left out"].items()}
+    off = {k: len(v) for k, v in d2["rounds"][1]["not on the sheet"].items()}
     check(
         "collect leaves out pool papers (by s2 and title), rejected (by ID and title), on-sheet, second records and "
         "unknown papers",
-        left
-        == {"in the pool": 2, "rejected earlier": 2, "on the sheet already": 1, "another record": 1, "not found": 1}
-        and J in d2["rounds"][1]["left out"]["rejected earlier"]
+        off
+        == {
+            "already in the pool": 2,
+            "rejected earlier": 2,
+            "already on the sheet": 1,
+            "another record": 2,
+            "not found": 1,
+            "no abstract": 1,
+        }
+        and J in d2["rounds"][1]["not on the sheet"]["rejected earlier"]
+        and d2["rounds"][1]["not on the sheet"]["no abstract"] == [K]
         and "partial" not in d2,
-        str(left),
+        str(off),
     )
     fwd = next(x for x in d2["rounds"][1]["sources"] if x["kind"] == "forward" and x["from"] == f["fr2"])
     check("a citer list shorter than its count is paged to the end", fwd["ids"] == [G1, H], str(fwd))
     rows = {c[1]: c for h, c, _, _ in chk.table_rows((G / "expand-screen.md").read_text()) if h and "s2" in h}
     check(
-        "collect appends the new candidates as rows 4 and 5, with their abstracts",
-        rows.get(A, [""])[0] == "4" and rows.get(G1, [""])[0] == "5" and rows[A][3] == "We study it.",
+        "collect appends the new candidates as rows 4 to 6, with their abstracts, one borrowed from another record",
+        rows.get(A, [""])[0] == "4"
+        and rows.get(L, [""])[0] == "5"
+        and rows.get(G1, [""])[0] == "6"
+        and rows[A][3] == "We study it."
+        and rows[L][3] == "Borrowed."
+        and M not in rows,
         buf.getvalue()[-600:],
     )
     with contextlib.redirect_stdout(io.StringIO()):
@@ -544,7 +566,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     line = ex.expansion_line(d3, screen.verdicts((G / "expand-screen.md").read_text()), "2026-10-09")
     check(
         "the line counts the new round",
-        "1 without a paper ID" in line and "screened 2: in scope 0, rejected 0" in line,
+        "1 without a paper ID" in line and "screened 3: in scope 0, rejected 0" in line,
         line,
     )
     check(
@@ -565,7 +587,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                         "collected": "2026-10-09",
                         "kind": "first",
                         "sources": [{"kind": "search", "query": "q", "ids": ["x"], "returned": 1, "unresolved": 0}],
-                        "left out": {k: [] for k in ex.LEFT_OUT},
+                        "not on the sheet": {k: [] for k in ex.NOT_ON_SHEET},
                     }
                 ],
                 "candidates": {},
@@ -635,11 +657,12 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     multi = [x for x, n in counts.items() if n >= 2 and x not in {r["s2"] for r in pool.values()}][:2]
     # From the `new` route: two records of one paper, the second with an arXiv ID, and a record of a rejected paper,
     # under another title a word apart.
-    N1, N2, N3 = (f"{k:040x}".replace("0", "b", 1) for k in range(1, 4))
+    N1, N2, N3, N4 = (f"{k:040x}".replace("0", "b", 1) for k in range(1, 5))
     newer = {
-        N1: ("Recursive training on generated data: a study", None),
-        N2: ("Recursive Training on Generated Data: A Study.", "2409.00002"),
-        N3: ("Scaling laws of synthetic data in recursive training", None),
+        N1: ("Recursive training on generated data: a study", None, "New."),
+        N2: ("Recursive Training on Generated Data: A Study.", "2409.00002", ""),
+        N3: ("Scaling laws of synthetic data in recursive training", None, "New."),
+        N4: ("A paper with no abstract anywhere", None, ""),
     }
     with (G / "rejected.md").open("a") as fh:
         fh.write(
@@ -654,7 +677,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                 out[x] = {
                     "s2": x,
                     "title": newer[x][0],
-                    "abstract": "New.",
+                    "abstract": newer[x][2],
                     "arxiv": newer[x][1],
                     "corpus": f"CorpusId:{800 + k}",
                     "date": "2026-10-01",
@@ -697,7 +720,15 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         and N1 not in got
         and N3 not in got
         and got[N2]["routes"] == ["new"]
+        and got[N2]["abstract"] == "New."
         and "another record of a candidate, by ID or title: 1" in buf.getvalue(),
+        buf.getvalue()[-600:],
+    )
+    check(
+        "fringe collect does not collect a paper with no abstract, and lists it in fringe.json",
+        N4 not in got
+        and json.loads((G / "fringe.json").read_text())["no abstract"] == [N4]
+        and "no abstract on any record, so not screened: 1" in buf.getvalue(),
         buf.getvalue()[-600:],
     )
     # The sheet numbers its rows, for handing them over as ranges, and the shared parser still finds them.

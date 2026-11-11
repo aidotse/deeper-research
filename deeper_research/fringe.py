@@ -10,7 +10,8 @@ Usage:
 no model cost. It needs the pool sidecar (deeper_research/pool.py) and the survey's retrieval log, not a clustering. A
 paper already recorded as out of scope in graphs/<topic>/rejected.md is not collected again, nor a second record of a
 pool paper, and two records of one paper count as one candidate, the one with an arXiv ID kept. All three match by ID
-or by title (check.same_title, through screen.Papers).
+or by title (check.same_title, through screen.Papers). A candidate with no abstract on any of its records is not
+collected either, since a title alone misleads too often; fringe.json lists it under `no abstract`.
 
   hidden     cited by at least two pool papers, at least a year old, and the least cited overall for its age
   new        Semantic Scholar recommendations (POST /recommendations/v1/papers, positivePaperIds) from one seed set;
@@ -261,9 +262,23 @@ def collect(topic: str, per_route: int) -> None:  # noqa: C901
         if route == "hidden":
             m["pool_citers"] = max(m.get("pool_citers", 0), counts.get(x, 0))
     other_records = sorted(x for x, p in paper.items() if p != x)
+    for x in other_records:  # a kept record without an abstract takes one from another record of its paper
+        if not cands[paper[x]]["abstract"] and meta[x]["abstract"]:
+            cands[paper[x]]["abstract"] = meta[x]["abstract"]
+    # Not screened from its title alone, which too often misleads (the user's decision, 2026-11-10); kept in
+    # fringe.json, so that the loss is on record.
+    no_abstract = sorted(x for x, m in cands.items() if not m["abstract"])
+    for x in no_abstract:
+        del cands[x]
     (d / "fringe.json").write_text(
         json.dumps(
-            {"collected": time.strftime("%Y-%m-%d"), "routes": routes, "new_seeds": seeds, "candidates": cands},
+            {
+                "collected": time.strftime("%Y-%m-%d"),
+                "routes": routes,
+                "new_seeds": seeds,
+                "candidates": cands,
+                "no abstract": no_abstract,
+            },
             separators=(",", ":"),
         )
     )
@@ -283,7 +298,7 @@ def collect(topic: str, per_route: int) -> None:  # noqa: C901
     random.Random(0).shuffle(order)  # noqa: S311
     # Numbered, so that the main session can hand the rows to screening agents as ranges.
     rows = [
-        f"| {n} | {x} | {clean(cands[x]['title'])} | {clean(cands[x]['abstract']) or '(no abstract)'} | "
+        f"| {n} | {x} | {clean(cands[x]['title'])} | {clean(cands[x]['abstract'])} | "
         f"{' | '.join(earlier.get(x, ('', '')))} |"
         for n, x in enumerate(order, 1)
     ]
@@ -295,16 +310,18 @@ def collect(topic: str, per_route: int) -> None:  # noqa: C901
     )
     if any(excluded.values()):
         print(
-            f"left out as already rejected (graphs/{topic}/rejected.md): "
+            f"not collected, already rejected (graphs/{topic}/rejected.md): "
             + ", ".join(f"{r} {excluded.get(r, 0)}" for r in routes)
         )
     if any(in_pool_too.values()):
         print(
-            "left out as another record of a pool paper, by ID or title: "
+            "not collected, already in the pool under another record, by ID or title: "
             + ", ".join(f"{r} {in_pool_too.get(r, 0)}" for r in routes)
         )
     if other_records:
-        print(f"left out as another record of a candidate, by ID or title: {len(other_records)}")
+        print(f"not collected, another record of a candidate, by ID or title: {len(other_records)}")
+    if no_abstract:
+        print(f"not collected, no abstract on any record, so not screened: {len(no_abstract)}")
     for route, ids in routes.items():
         got = [cands[x] for x in ids if x in cands]
         print(
