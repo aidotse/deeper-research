@@ -8,8 +8,9 @@ Usage:
 
 `collect` gathers candidates outside the pool by the two routes of docs/process.md, "Fringe routes", by script and at
 no model cost. It needs the pool sidecar (deeper_research/pool.py) and the survey's retrieval log, not a clustering. A
-paper already recorded as out of scope in graphs/<topic>/rejected.md is not collected again, nor one whose title matches
-a pool paper's, which is most likely a second record of it.
+paper already recorded as out of scope in graphs/<topic>/rejected.md is not collected again, nor a second record of a
+pool paper, and two records of one paper count as one candidate, the one with an arXiv ID kept. All three match by ID
+or by title (check.same_title, through screen.Papers).
 
   hidden     cited by at least two pool papers, at least a year old, and the least cited overall for its age
   new        Semantic Scholar recommendations (POST /recommendations/v1/papers, positivePaperIds) from one seed set;
@@ -56,13 +57,13 @@ from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-from deeper_research.assign import rejected
+from deeper_research.assign import rejected_papers
 from deeper_research.check import sections
 from deeper_research.expand import orientation_parts
 from deeper_research.gates import log_entries
 from deeper_research.graph import parse, topic_dir
 from deeper_research.net import get_json
-from deeper_research.screen import clean, judge, pool_titles, title_key, verdicts
+from deeper_research.screen import Papers, clean, judge, pool_titles, verdicts
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -166,15 +167,17 @@ def collect(topic: str, per_route: int) -> None:  # noqa: C901
         )
     latest = max(dated)
     routes: dict[str, list[str]] = {}
-    # A paper screened out earlier is not collected again, so that it cannot get a second, opposite verdict.
-    rej = set(rejected(topic))
+    # A paper screened out earlier is not collected again, so that it cannot get a second, opposite verdict; nor is a
+    # second record of a pool paper. Both match by ID or by title (screen.Papers).
+    rej = rejected_papers(topic)
+    pool_index = Papers(pool, pool_titles(topic))
 
     def is_rejected(m: dict[str, Any]) -> bool:
-        return bool({m.get("arxiv"), m.get("corpus")} & rej)
+        return rej.find((m.get("arxiv"), m.get("corpus")), m.get("title"))[0]
 
     excluded: dict[str, int]
-    same_title: dict[str, int]
-    excluded, same_title = {}, {}
+    in_pool_too: dict[str, int]
+    excluded, in_pool_too = {}, {}
 
     # hidden: references the pool cites repeatedly, but the wider literature does not.
     counts: dict[str, int] = {}
@@ -229,20 +232,35 @@ def collect(topic: str, per_route: int) -> None:  # noqa: C901
 
     wanted = sorted({x for ids in routes.values() for x in ids} - set(meta))
     meta.update(fetch_s2(wanted))
-    cands: dict[str, dict[str, Any]] = {}
-    titles = pool_titles(topic)
+    eligible: list[tuple[str, str]] = []
     for route, ids in routes.items():
         for x in ids:
             # Again on the fetched record, in case a recommendation came back without its external IDs.
             if x in meta and is_rejected(meta[x]):
                 excluded[route] = excluded.get(route, 0) + 1
-            elif x in meta and title_key(meta[x]["title"]) in titles:
-                same_title[route] = same_title.get(route, 0) + 1
+            elif x in meta and pool_index.find((meta[x]["arxiv"], meta[x]["corpus"]), meta[x]["title"])[0]:
+                in_pool_too[route] = in_pool_too.get(route, 0) + 1
             elif x in meta:
-                m = cands.setdefault(x, dict(meta[x], routes=[]))
-                m["routes"].append(route)
-                if route == "hidden":
-                    m["pool_citers"] = counts.get(x, 0)
+                eligible.append((route, x))
+    # Records of one paper count as one candidate: the first with an arXiv ID is kept, else the first. A paper both
+    # routes found, under either record, keeps both routes.
+    paper: dict[str, str]
+    seen, paper = Papers(), {}
+    for _, x in sorted(eligible, key=lambda e: not meta[e[1]]["arxiv"]):
+        if x not in paper:
+            rec_ids = (meta[x]["arxiv"], meta[x]["corpus"])
+            found, label = seen.find(rec_ids, meta[x]["title"])
+            if not found:
+                seen.add(x, rec_ids, meta[x]["title"])
+            paper[x] = cast("str", label) if found else x
+    cands: dict[str, dict[str, Any]] = {}
+    for route, x in eligible:
+        m = cands.setdefault(paper[x], dict(meta[paper[x]], routes=[]))
+        if route not in m["routes"]:
+            m["routes"].append(route)
+        if route == "hidden":
+            m["pool_citers"] = max(m.get("pool_citers", 0), counts.get(x, 0))
+    other_records = sorted(x for x, p in paper.items() if p != x)
     (d / "fringe.json").write_text(
         json.dumps(
             {"collected": time.strftime("%Y-%m-%d"), "routes": routes, "new_seeds": seeds, "candidates": cands},
@@ -280,11 +298,13 @@ def collect(topic: str, per_route: int) -> None:  # noqa: C901
             f"left out as already rejected (graphs/{topic}/rejected.md): "
             + ", ".join(f"{r} {excluded.get(r, 0)}" for r in routes)
         )
-    if any(same_title.values()):
+    if any(in_pool_too.values()):
         print(
-            "left out as another record of a pool paper, by title: "
-            + ", ".join(f"{r} {same_title.get(r, 0)}" for r in routes)
+            "left out as another record of a pool paper, by ID or title: "
+            + ", ".join(f"{r} {in_pool_too.get(r, 0)}" for r in routes)
         )
+    if other_records:
+        print(f"left out as another record of a candidate, by ID or title: {len(other_records)}")
     for route, ids in routes.items():
         got = [cands[x] for x in ids if x in cands]
         print(

@@ -53,12 +53,12 @@ identifier.
 import json
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, cast
 
 from deeper_research.check import ID, arxiv_of, cells_of, link, row_id, s2_ref, sections, table_rows
-from deeper_research.screen import judged, pool_titles, title_key, verdicts
+from deeper_research.screen import Papers, judged, pool_titles, title_key, verdicts
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -157,6 +157,21 @@ def rejected(topic: str) -> dict[str, tuple[str, str]]:
     }
 
 
+def rejected_papers(topic: str) -> Papers:
+    """The papers in graphs/<topic>/rejected.md, indexed by ID and by title, each labelled by its ID.
+
+    A row written before rejections carried their titles names the paper by its ID alone, so it matches by ID only.
+    """
+    path = topic_dir(topic) / "rejected.md"
+    out = Papers()
+    for h, c, _, line in table_rows(path.read_text() if path.exists() else ""):
+        pid = row_id(line)
+        if h and h[0] == "paper" and pid:
+            text = c[0].lstrip("[").split("](")[0]
+            out.add(pid, [pid], *([text] if text != pid else []))
+    return out
+
+
 def warn_rejected(topic: str, added: list[str]) -> None:
     """Name each added paper that an earlier screening rejected: two opposite verdicts on record need reconciling."""
     rej = rejected(topic)
@@ -180,6 +195,12 @@ def next_step(topic: str) -> str:
 # --- add ------------------------------------------------------------------------------------------
 
 
+def paper_cell(pid: str, title: str | None) -> str:
+    """A table cell naming a paper: its title, or failing that its ID, linked to its page."""
+    text = " ".join((title or pid).split()).replace("|", "/").replace("[", "(").replace("]", ")")
+    return f"[{text}]({link(pid)})"
+
+
 def append_pool_rows(topic: str, titled: dict[str, str]) -> list[str]:
     """Append rows for {arxiv id: title} not already in the Pool table. Returns the IDs added."""
     have = set(pool_ids(topic))
@@ -189,9 +210,7 @@ def append_pool_rows(topic: str, titled: dict[str, str]) -> list[str]:
     path = survey_path(topic)
     lines = path.read_text().splitlines(keepends=True)
     start, end = section_span(lines, "Pool")
-    rows = "".join(
-        f"| [{t.replace('|', '/').replace('[', '(').replace(']', ')')}]({link(a)}) |  |  |  |  |\n" for a, t in new
-    )
+    rows = "".join(f"| {paper_cell(a, t)} |  |  |  |  |\n" for a, t in new)
     if not any(line.startswith("|") for line in lines[start:end]):
         lines[start:start] = ["\n", POOL_HEADER, rows]
     else:
@@ -306,6 +325,7 @@ def add_expand(topic: str) -> int:
                 if canonical(cands[s]) and canonical(cands[s]) not in pool | set(rej)
             ],
         ),
+        {canonical(cands[s]) or "": cands[s]["title"] for s in no},
     )
     print(f"recorded {len(recorded)} rejection(s) in graphs/{topic}/rejected.md")
     if conflict:
@@ -539,12 +559,14 @@ judgements are in
 
 
 def write_rejections(
-    topic: str, todo: list[tuple[str, str]]
+    topic: str, todo: list[tuple[str, str]], titles: Mapping[str, str | None] | None = None
 ) -> tuple[Path, list[tuple[str, str]], list[tuple[str, str]]]:
     """Append [(paper id, reason)] to rejected.md, dated today, skipping a paper already recorded today.
 
-    Returns (path, recorded, skipped).
+    Each row names its paper by its title from `titles`, where given, so that a second record of the paper, under
+    another ID, can be matched to it (`rejected_papers`). Returns (path, recorded, skipped).
     """
+    titles = titles or {}
     path = topic_dir(topic) / "rejected.md"
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -561,7 +583,9 @@ def write_rejections(
         (again if pid in done else new).append((pid, reason))
         done.add(pid)
     if new:
-        path.write_text(text.rstrip("\n") + "\n" + "".join(f"| [{p}]({link(p)}) | {today} | {r} |\n" for p, r in new))
+        path.write_text(
+            text.rstrip("\n") + "\n" + "".join(f"| {paper_cell(p, titles.get(p))} | {today} | {r} |\n" for p, r in new)
+        )
     return path, new, again
 
 

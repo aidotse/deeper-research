@@ -23,11 +23,12 @@ theme and, with `--targeted`, traverses backward from the papers given, which ar
 the first paper given, or, for an expected theme with no cluster and so no papers, by the theme.
 
 It leaves out a candidate already in the pool, by ID or by title (a second record of a pool paper, such as its venue
-version); one already in graphs/<topic>/rejected.md; one already on the sheet, by ID or by title; a second record of
-another new candidate, by title, keeping the one with an arXiv ID; and one Semantic Scholar does not know. It records
-every source's full result, and what it left out and why, in graphs/<topic>/expand.json, and appends the rest to the
-screening sheet graphs/<topic>/expand-screen.md, one numbered row each, with title and abstract. The sheet only grows:
-a row keeps its number and its verdict. Rerunning a collection in the same pass replaces its record and appends only
+version); one already in graphs/<topic>/rejected.md, by ID or by title; one already on the sheet, by ID or by title; a
+second record of another new candidate, by ID or by title, keeping the one with an arXiv ID; and one Semantic Scholar
+does not know. Titles match by check.same_title, through screen.Papers. It records every source's full result, and
+what it left out and why, in graphs/<topic>/expand.json, and appends the rest to the screening sheet
+graphs/<topic>/expand-screen.md, one numbered row each, with title and abstract. The sheet only grows: a row keeps its
+number and its verdict. Rerunning a collection in the same pass replaces its record and appends only
 what is new, and any candidate of expand.json that has lost its row gets it back.
 
 Progress is saved in expand.json after every batch and every search. If the Graph API stays busy past its retries,
@@ -53,7 +54,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, cast
 
-from deeper_research.assign import pool_ids, rejected, survey_path, topic_dir
+from deeper_research.assign import pool_ids, rejected_papers, survey_path, topic_dir
 from deeper_research.check import BARE_ID, ID, arxiv_of, s2_ref, sections
 from deeper_research.net import get_json
 from deeper_research.screen import Papers, clean, judge, judged, pool_titles, verdicts
@@ -348,7 +349,7 @@ def collect(  # noqa: C901
         )
 
     # Records of one paper (screen.Papers: a shared ID, or the same title by check.same_title) count as one candidate.
-    pool, rej = Papers(pool_ids(topic), pool_titles(topic)), set(rejected(topic))
+    pool, rej = Papers(pool_ids(topic), pool_titles(topic)), rejected_papers(topic)
     sheet, seen = Papers(), Papers()  # earlier rounds' rows; this round's papers, a rerun's own rows among them
     for x, c in cands.items():
         (sheet if x in on_sheet else seen).add(x, (c.get("arxiv"), c.get("corpus")), c["title"])
@@ -372,7 +373,7 @@ def collect(  # noqa: C901
             left["not found"].append(x)
         elif pool.find(ids, m["title"])[0]:
             left["in the pool"].append(x)
-        elif set(ids) & rej:
+        elif rej.find(ids, m["title"])[0]:
             left["rejected earlier"].append(x)
         elif sheet.find(ids, m["title"])[0]:
             left["on the sheet already"].append(x)

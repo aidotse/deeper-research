@@ -352,8 +352,17 @@ def test_expansion_sheets(check: Check) -> None:
     r = tool("-m", "deeper_research.assign", "add-expand", T)
     check(
         "add-expand rerun records nothing twice",
-        r.returncode == 0 and (G / "rejected.md").read_text().count("| [2401.00001]") == 1,
+        r.returncode == 0 and (G / "rejected.md").read_text().count("(https://arxiv.org/abs/2401.00001)") == 1,
         r.stdout + r.stderr,
+    )
+    sheet_title = next(
+        c[2] for h, c, _, _ in chk.table_rows((G / "expand-screen.md").read_text()) if h and "s2" in h and c[4] == "no"
+    )
+    check(
+        "add-expand names a rejection by its title, so a second record can be matched to it",
+        f"| [{sheet_title}](https://arxiv.org/abs/2401.00001) |" in (G / "rejected.md").read_text()
+        and assign.rejected_papers(T).find((), sheet_title.upper()) == (True, "2401.00001"),
+        (G / "rejected.md").read_text()[-400:],
     )
 
     # 6h2 a `no` for a paper in the pool is a conflict, listed and not recorded
@@ -420,8 +429,19 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     (G / "expand.json").write_text(json.dumps(ex_data))
     pool_s2 = json.loads((G / "pool.json").read_text())["papers"][sorted(f["a"])[0]]["s2"]
     pool_title = cast("re.Match[str]", re.search(r"^\| \[([^\]]+)\]", S.read_text().split("## Pool")[1], re.M)).group(1)
-    A, C, D, E, G1, H = (f"{k:040x}".replace("0", "a", 1) for k in range(1, 7))
+    A, C, D, E, G1, H, J = (f"{k:040x}".replace("0", "a", 1) for k in range(1, 8))
+    # A rejection named by its title: a second record of that paper, a word apart, is left out as rejected too.
+    with (G / "rejected.md").open("a") as fh:
+        fh.write(
+            "| [Scaling laws for synthetic data in recursive training](https://arxiv.org/abs/2403.33333) | "
+            "2026-10-09 | about capability gains, not degradation |\n"
+        )
     recs = {
+        J: {
+            "title": "Scaling laws of synthetic data in recursive training",
+            "abstract": "",
+            "externalIds": {"CorpusId": 7},
+        },
         A: {
             "title": "A new paper on reasoning",
             "abstract": "We study it.",
@@ -442,7 +462,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                 chk.s2_ref(f["fr1"]): {
                     "referenceCount": 5,
                     "citationCount": 1,
-                    "references": [{"paperId": x} for x in (A, pool_s2, C, D)] + [{"paperId": None}],
+                    "references": [{"paperId": x} for x in (A, pool_s2, C, D, J)] + [{"paperId": None}],
                     "citations": [{"paperId": E}],
                 },
                 chk.s2_ref(f["fr2"]): {"referenceCount": 0, "citationCount": 3, "references": [], "citations": []},
@@ -492,9 +512,11 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     d2 = json.loads((G / "expand.json").read_text())
     left = {k: len(v) for k, v in d2["rounds"][1]["left out"].items()}
     check(
-        "collect leaves out pool papers (by s2 and title), rejected, on-sheet, second records and unknown papers",
+        "collect leaves out pool papers (by s2 and title), rejected (by ID and title), on-sheet, second records and "
+        "unknown papers",
         left
-        == {"in the pool": 2, "rejected earlier": 1, "on the sheet already": 1, "another record": 1, "not found": 1}
+        == {"in the pool": 2, "rejected earlier": 2, "on the sheet already": 1, "another record": 1, "not found": 1}
+        and J in d2["rounds"][1]["left out"]["rejected earlier"]
         and "partial" not in d2,
         str(left),
     )
@@ -611,11 +633,37 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         for x in r["refs"]:
             counts[x] = counts.get(x, 0) + 1
     multi = [x for x, n in counts.items() if n >= 2 and x not in {r["s2"] for r in pool.values()}][:2]
+    # From the `new` route: two records of one paper, the second with an arXiv ID, and a record of a rejected paper,
+    # under another title a word apart.
+    N1, N2, N3 = (f"{k:040x}".replace("0", "b", 1) for k in range(1, 4))
+    newer = {
+        N1: ("Recursive training on generated data: a study", None),
+        N2: ("Recursive Training on Generated Data: A Study.", "2409.00002"),
+        N3: ("Scaling laws of synthetic data in recursive training", None),
+    }
+    with (G / "rejected.md").open("a") as fh:
+        fh.write(
+            "| [Scaling laws for synthetic data in recursive training](https://arxiv.org/abs/2403.33333) | "
+            "2026-10-09 | about capability gains, not degradation |\n"
+        )
 
     def fake_fetch(ids: list[str]) -> dict[str, dict[str, Any]]:
         out: dict[str, dict[str, Any]] = {}
         for k, x in enumerate(ids):
-            if x in multi:
+            if x in newer:
+                out[x] = {
+                    "s2": x,
+                    "title": newer[x][0],
+                    "abstract": "New.",
+                    "arxiv": newer[x][1],
+                    "corpus": f"CorpusId:{800 + k}",
+                    "date": "2026-10-01",
+                    "year": 2026,
+                    "citations": 0,
+                    "refs": [],
+                    "embedding": [0.1],
+                }
+            elif x in multi:
                 out[x] = {
                     "s2": x,
                     "title": pool_title if x == multi[0] else "An older theory paper",
@@ -630,18 +678,27 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                 }
         return out
 
-    def fake_fringe_call(url: str, body: dict[str, Any] | None = None) -> dict[str, list[str]]:
-        return {"recommendedPapers": []}
+    def fake_fringe_call(url: str, body: dict[str, Any] | None = None) -> dict[str, list[dict[str, Any]]]:
+        return {"recommendedPapers": [{"paperId": x, "externalIds": {}} for x in newer]}
 
     monkeypatch.setattr(fringe, "fetch_s2", fake_fetch)
     monkeypatch.setattr(fringe, "call", fake_fringe_call)
-    with contextlib.redirect_stdout(io.StringIO()):
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
         fringe.collect(T, 60)
     got = json.loads((G / "fringe.json").read_text())["candidates"]
     check(
         "fringe collect leaves out a candidate titled as a pool paper",
         len(multi) == 2 and multi[0] not in got and multi[1] in got,
         str(list(got)),
+    )
+    check(
+        "fringe collect keeps one record of a paper, the one with an arXiv ID, and leaves out a rejected one by title",
+        N2 in got
+        and N1 not in got
+        and N3 not in got
+        and got[N2]["routes"] == ["new"]
+        and "another record of a candidate, by ID or title: 1" in buf.getvalue(),
+        buf.getvalue()[-600:],
     )
     # The sheet numbers its rows, for handing them over as ranges, and the shared parser still finds them.
     fr_lines = [

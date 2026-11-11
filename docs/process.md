@@ -322,8 +322,8 @@ field's vocabulary, and traversal follows citations. A fringe paper is by defini
 it reliably. Two routes add overlooked papers to the pool at the end of step 2. Both run by script, at no model cost,
 and the candidates are then screened blind: titles and abstracts in shuffled order, without the route that found them,
 and without the year, which would give the route away, since `new` finds only recent work. A paper already rejected in
-`rejected.md` is not collected again, nor one whose title matches a pool paper's: that is most likely a second Semantic
-Scholar record of the same paper, such as its venue version.
+`rejected.md` is not collected again, by ID or by title, nor a second Semantic Scholar record of a pool paper, such as
+its venue version, found by ID or by a near-identical title.
 
 - `hidden` — papers cited by at least two pool papers, at least a year old, and the least cited overall for their age.
     The field's own work draws on them; the wider literature has not noticed them. This is where cross-field work turns
