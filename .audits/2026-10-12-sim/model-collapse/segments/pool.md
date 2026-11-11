@@ -237,7 +237,11 @@ Spot checks:
   token-saving tool the user runs everywhere, not this project's), rewrites some commands, such as `cat x` into
   `rtk read x`, and this repo's `.claude/settings.local.json` allows `Bash(rtk read *)`. A rewritten `cat` would then
   run without a prompt; whether the scratch copy carried that local setting is `UNVERIFIED`. It passes `sed -i` through
-  unchanged, so the `sed -i` that ran without a denial is still unexplained.
+  unchanged, so the `sed -i` that ran without a denial is still unexplained. Weakened on 2026-11-11: given a `cat`,
+  `rtk hook claude` answers with the rewritten command only, and no `permissionDecision`, so it does not approve what it
+  rewrites. The same day, `~/.claude/settings.json` was found malformed (a trailing comma), which kept every user setting
+  from loading, the `rtk` hook among them; whether it was malformed during iteration 2 is `UNVERIFIED`. From iteration
+  3 the runner runs without user settings, so the question no longer bears on a run.
 - `Deterministic enforcement` — decided by the user, 2026-11-08: where code can check a rule, a hook or a script
   enforces it, rather than a brief asking for it. The brief still states the rule, so that an agent knows it before it
   tries; the hook makes breaking it fail, and its refusal names the command to use instead. The mechanisms, from Claude
@@ -313,6 +317,32 @@ Spot checks:
   what the reconcile row needs); an independent review of the code by a separate agent; the docs; then iteration 3
   from the checkpoint `sim-checkpoint-model-collapse-plan`. The scripts now send the user's Semantic Scholar key
   (`v0.2.0`), so `E21`'s comparison of relevance and bulk search can be folded into iteration 3.
+
+- `Decided by the user, 2026-11-10 and 2026-11-11`, on the recommendations above:
+  - `E24` — adopted. A known limit, recorded and not fixed: a version renamed between records escapes the title test.
+    Rows 124 and 1007 of iteration 2's sheet are two, whose arXiv versions, `2406.07515` and `2407.04503`, are in the
+    pool. The harm is a duplicate row in the pool, which the plain check can show and `Corrections` merges.
+  - `E26` — adopted, with "no lookups" enforced by a screening agent type. A candidate with no abstract is not screened
+    at all: no lookup, and no verdict from the title. `collect` and `deeper_research/fringe.py` leave it off the sheet, keep it in
+    their saved state, and count it in their summary line, so the loss is stated rather than silent. It does not go to
+    `rejected.md`, which holds verdicts, and these have none. The user's reasons: a title too often misleads about where
+    a paper goes, and a manual search rarely went past what arXiv holds. The check behind it, 2026-11-10: of iteration
+    2's 238 rows with no abstract (225 on the expansion sheet, 13 on the fringe sheet), Semantic Scholar still had no
+    abstract for any, and none carried an arXiv ID, so a fallback to arXiv by ID would never fire. 211 were judged `no`.
+    Of the 27 judged `yes`, at least 6 are second records of pool papers, found by an arXiv title search: rows 124, 995,
+    1007, 1015, 1126 and 1131. The rest are mostly older work not on arXiv, and a few look on topic (rows 238, 1281).
+  - `E27` — adopted. The refusal in `assign.py reject` is the enforcement; the doc line explains it.
+  - `E28`, `E29`, `E30`, `E33` — adopted as proposed.
+  - `Guards` — adopted as listed under "Deterministic enforcement".
+  - `Runner` — `runner.sh` launches `claude -p` without the user's own token-saving layers: with `ANTHROPIC_BASE_URL`
+    unset, so the `headroom` proxy is out of the path, and with `--setting-sources project,local`, so the user's `rtk`
+    hook does not load. It refuses to start without `S2_API_KEY`. Why: `headroom` compresses what the model reads, `Read`
+    included, which no guard can undo; and `rtk` rewrites commands after a guard or a reviewer has seen them, which
+    leaves `E22` open and, on 2026-11-11, stopped auto mode from clearing a call in the auditor's own session. Whether
+    Asta's MCP server still loads under `--setting-sources project,local` is `UNVERIFIED`, and tested before the launch.
+    Token efficiency waits until the pipeline runs end to end (`docs/roadmap.md`).
+  - `E21` — the comparison of relevance and bulk search runs as a side probe on iteration 3's themes; `collect` stays on
+    the bulk endpoint, so that a change in the pool traces to this iteration's fixes alone.
 
 ### Result
 

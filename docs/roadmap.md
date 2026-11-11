@@ -35,9 +35,15 @@ what does not. It runs as a simulation audit (`docs/audits.md`): a narrow topic 
 input for the rerun.
 
 - `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
-    its `simulation.md` first. `plan` has converged; `pool` is next, at iteration 3, whose fixes await the user's
-    decisions (`segments/pool.md`, iteration 2, "Fixes"). Work on it happens on the branch
-    `audit/model-collapse-pool-3`.
+    its `simulation.md` first. `plan` has converged; `pool` is next, at iteration 3. The user decided its fixes on
+    2026-11-10 and 2026-11-11 (`segments/pool.md`, iteration 2, "Fixes"); they are still to build, in the order given
+    there. Work on it happens on the branch `audit/model-collapse-pool-3`.
+
+- `Token efficiency, later` — decided by the user, 2026-11-11: optimize tokens only once the pipeline runs end to end.
+    Until then the runner runs without the user's own token-saving layers, `rtk` (a `Bash` hook that rewrites commands
+    and may filter their output) and `headroom` (an API proxy that compresses everything the model reads). Then measure
+    them, rather than assume: rerun one converged segment with each layer on and compare the tokens per dispatch, and
+    whether any screening or verification verdict changes.
 
 - `Measure` — pool size against coreset size, per cluster and in total; tokens per dispatch against the estimates in the
     order of operations (`docs/process.md`); every gate failure and halt, and what resolved it; every place the main

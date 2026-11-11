@@ -20,8 +20,9 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-11-08: `pool` iteration 3. Its fixes await the user's decisions, listed with recommendations in
-`segments/pool.md`, iteration 2, "Fixes", under "State on 2026-11-08".
+Next, as of 2026-11-11: `pool` iteration 3. The user has decided its fixes (`segments/pool.md`, iteration 2, "Fixes",
+under "Decided by the user, 2026-11-10 and 2026-11-11"); they are still to build, in the order given there under "State
+on 2026-11-08".
 
 Open risk: none yet on the launch itself (see below). Blindness to the real repo, which sits on the same disk, holds by
 instruction only, as `docs/audits.md` expects. `.audits/runner.sh collect` lists every file a runner wrote outside its
@@ -59,6 +60,9 @@ All by the user, 2026-10-12.
 - `Deterministic enforcement`, 2026-11-08 — where code can check a rule, a hook or a script enforces it, rather than an
   instruction the runner or an agent may not follow. Briefs still state the rule. First applied to `pool` iteration 3:
   `segments/pool.md`, iteration 2, "Fixes".
+- `Runner without the user's layers`, 2026-11-11 — from `pool` iteration 3 on, the runner runs without the user's
+  `rtk` hook and `headroom` proxy, which can alter what the model reads, and with `S2_API_KEY` required. Token
+  efficiency waits until the pipeline runs end to end (`docs/roadmap.md`, "Token efficiency, later").
 
 ## How the runner is launched
 
