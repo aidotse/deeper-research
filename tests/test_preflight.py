@@ -32,7 +32,7 @@ def test_no_key_fails_without_asking(
 
 
 @pytest.mark.parametrize(("code", "passed", "text"), [(200, True, "ok (key)"), (403, False, "was refused")])
-def test_with_key(  # noqa: PLR0913
+def test_with_key(
     monkeypatch: pytest.MonkeyPatch,
     asked: list[str],
     capsys: pytest.CaptureFixture[str],

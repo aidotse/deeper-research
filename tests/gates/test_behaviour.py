@@ -798,21 +798,57 @@ def test_proposals_dimensions_and_notes(check: Check) -> None:
     check("a rejected paper in the pool is noted", "both rejected" in out, out)
 
 
-def test_reject_legacy_and_print(check: Check) -> None:
+def test_reject_legacy_and_print(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     """Steps 7 to 9: assign.py reject, the legacy survey, and check.py --print."""
-    # 7 assign.py reject
+    # 7 assign.py reject, against a fake Graph API: it records a row titled from Semantic Scholar, and refuses another
+    # record of a pool paper, by a shared ID or by title (E27)
     f = build()
-    r = subprocess.run(
-        [sys.executable, "-m", "deeper_research.assign", "reject", T, "2402.00001", "about", "vision"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    pool_id = f["rows"][0]
+    pool_title = cast(
+        "re.Match[str]", re.search(rf"^\| \[([^\]]+)\]\([^)]*{re.escape(pool_id)}\)", S.read_text(), re.M)
+    ).group(1)
+    recs = {
+        "2402.00001": {"title": "A  vision paper", "externalIds": {"ArXiv": "2402.00001"}},
+        "CorpusId:777": {"title": "A venue version", "externalIds": {"CorpusId": 777, "ArXiv": pool_id}},
+        "2402.00003": {"title": pool_title.upper(), "externalIds": {"ArXiv": "2402.00003"}},
+    }
+
+    def fake_get_json(url: str, body: dict[str, Any] | None = None, **kw: object) -> list[dict[str, Any] | None]:
+        by_ref = {chk.s2_ref(k): v for k, v in recs.items()}
+        return [by_ref.get(x) for x in cast("dict[str, Any]", body)["ids"]]
+
+    monkeypatch.setattr(net, "get_json", fake_get_json)
+
+    def reject(*args: str, stdin: str = "") -> str:
+        """Run reject in-process; return what it exits with, or "" when it records."""
+        monkeypatch.setattr("sys.stdin", io.StringIO(stdin))
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                assign.reject(T, list(args))
+            except SystemExit as e:
+                return str(e)
+        return ""
+
+    out = reject("2402.00001", "about", "vision")
     check(
-        "reject records a row",
-        r.returncode == 0 and "2402.00001" in (G / "rejected.md").read_text(),
-        r.stdout + r.stderr,
+        "reject records a row, naming the paper by its Semantic Scholar title",
+        out == "" and "| [A vision paper](https://arxiv.org/abs/2402.00001) |" in (G / "rejected.md").read_text(),
+        out,
+    )
+    before = (G / "rejected.md").read_text()
+    out = reject("CorpusId:777", "a", "venue", "version")
+    check(
+        "reject refuses another record of a pool paper, by a shared arXiv ID",
+        f"another record of the pool paper {pool_id}" in out and (G / "rejected.md").read_text() == before,
+        out,
+    )
+    out = reject(stdin="2402.00004\tabout robotics\n2402.00003\tabout something else\n")
+    check(
+        "reject refuses another record of a pool paper by title, and records none of the batch",
+        "2402.00003 is another record" in out
+        and "nothing recorded: 1 of 2" in out
+        and (G / "rejected.md").read_text() == before,
+        out,
     )
     r = subprocess.run(
         [sys.executable, "-m", "deeper_research.assign", "reject", T, f["rows"][0], "x"],

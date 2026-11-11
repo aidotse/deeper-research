@@ -135,7 +135,10 @@ hand:
     in `graphs/<topic>/rejected.md`, with the date and the reason, so that the judgement can be reviewed
     (`docs/gates.md`). Without a paper ID, it reads one `<paper-id><TAB><reason>` per line from stdin, and records them
     all, or none if any line is wrong. It refuses a paper already in the pool: leaving the pool needs the user's
-    permission (`H12`).
+    permission (`H12`). It also refuses another record of a pool paper, such as its venue version, found by a shared
+    arXiv or corpus ID or by a near-identical title: that paper is in scope, and is left out instead (`docs/formats.md`,
+    "Paper IDs"). For this it fetches each paper's record from Semantic Scholar, and names the paper in its row by the
+    title it finds there.
 - `uv run python -m deeper_research.assign remap <topic>` runs after a recluster. It moves each name to the new cluster
     it matched, clears the ones that did not match, and lists the new clusters to name. Until it has run, `clusters`
     refuses, so old names cannot land on new clusters.

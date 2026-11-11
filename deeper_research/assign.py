@@ -42,7 +42,10 @@ remap       After a recluster, moves each named cluster's `computed` id to the n
 reject      Records a candidate screened out of scope, with a one-line reason, in graphs/<topic>/rejected.md: the trace
             of a judgement that would otherwise leave none (docs/gates.md). Used in orientation (step 1); expansion
             judges on its sheet, and add-expand copies its rejections here; the fringe routes keep theirs on their own
-            sheet. Refuses a paper already in the pool.
+            sheet. Refuses a paper already in the pool, and another record of one: a paper whose Semantic Scholar
+            record shares an arXiv or corpus ID with a pool paper, or whose title is the same by check.same_title.
+            Each row names its paper by the title Semantic Scholar gives it, so that a later collect can match a
+            second record of the paper to the rejection.
             Without a paper ID, it reads one `<paper-id><TAB><reason>` per line from stdin, and records them all or,
             if any line is wrong, none.
 
@@ -157,19 +160,24 @@ def rejected(topic: str) -> dict[str, tuple[str, str]]:
     }
 
 
-def rejected_papers(topic: str) -> Papers:
-    """The papers in graphs/<topic>/rejected.md, indexed by ID and by title, each labelled by its ID.
+def linked_papers(text: str) -> Papers:
+    """The papers of a table whose first column, `paper`, links each title to its ID; indexed by both, labelled by ID.
 
-    A row written before rejections carried their titles names the paper by its ID alone, so it matches by ID only.
+    A row that names its paper by its ID alone, as rejected.md's rows did before 2026-11-11, matches by ID only.
     """
-    path = topic_dir(topic) / "rejected.md"
     out = Papers()
-    for h, c, _, line in table_rows(path.read_text() if path.exists() else ""):
+    for h, c, _, line in table_rows(text):
         pid = row_id(line)
         if h and h[0] == "paper" and pid:
-            text = c[0].lstrip("[").split("](")[0]
-            out.add(pid, [pid], *([text] if text != pid else []))
+            title = c[0].lstrip("[").split("](")[0]
+            out.add(pid, [pid], *([title] if title != pid else []))
     return out
+
+
+def rejected_papers(topic: str) -> Papers:
+    """The papers in graphs/<topic>/rejected.md, indexed by ID and by title, each labelled by its ID."""
+    path = topic_dir(topic) / "rejected.md"
+    return linked_papers(path.read_text() if path.exists() else "")
 
 
 def warn_rejected(topic: str, added: list[str]) -> None:
@@ -589,6 +597,35 @@ def write_rejections(
     return path, new, again
 
 
+def second_records(topic: str, todo: list[tuple[str, str]]) -> tuple[dict[str, str], list[str]]:
+    """({paper id: title}, problems) for papers about to be rejected, from their Semantic Scholar records.
+
+    A problem is a paper that is another record of a pool paper, by a shared arXiv or corpus ID or by its title
+    (screen.Papers): that paper is in scope, and the pool row already stands for it.
+    """
+    # local: looked up at call time, so that a replacement of net.get_json (the behaviour tests' fake) is used
+    from deeper_research.net import get_json  # noqa: PLC0415
+
+    pool = linked_papers(sections(survey_path(topic).read_text()).get("Pool", ""))
+    titles: dict[str, str] = {}
+    problems: list[str] = []
+    ids = [p for p, _ in todo]
+    for i in range(0, len(ids), 100):
+        batch = ids[i : i + 100]
+        for pid, rec in zip(batch, get_json(S2_TITLES, {"ids": [s2_ref(x) for x in batch]}), strict=False):
+            if not (rec and rec.get("title")):
+                continue  # not in Semantic Scholar: recorded by its ID alone
+            titles[pid] = " ".join(rec["title"].split())
+            corpus = (rec.get("externalIds") or {}).get("CorpusId")
+            found, other = pool.find((pid, arxiv_of(rec), f"CorpusId:{corpus}" if corpus else None), titles[pid])
+            if found:
+                problems.append(
+                    f"{pid} is another record of the pool paper {other}, so it is in scope, not rejected: leave it "
+                    'out; the pool row already stands for it (docs/formats.md, "Paper IDs")'
+                )
+    return titles, problems
+
+
 def reject(topic: str, args: list[str]) -> int:  # noqa: C901
     """args: a paper ID and its reason; or none, to read `<paper-id><TAB><reason>` lines from stdin."""
     if args:
@@ -623,11 +660,14 @@ def reject(topic: str, args: list[str]) -> int:  # noqa: C901
             )
         else:
             todo.append((pid, reason))
+    titles: dict[str, str] = {}
+    if not problems:
+        titles, problems = second_records(topic, todo)
     if problems:
         sys.exit(
             "\n".join(problems) + ("" if args else f"\nnothing recorded: {len(problems)} of {len(items)} line(s) wrong")
         )
-    path, new, again = write_rejections(topic, todo)
+    path, new, again = write_rejections(topic, todo, titles)
     if args:
         print(
             f"{args[0]} is already recorded as rejected today"

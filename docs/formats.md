@@ -177,6 +177,10 @@ IDs, and on two pool rows with the same title, and notes near-identical titles. 
 other into it: its venue goes into `venue+year`. Log the merge under `Corrections to existing rows`. A merge is not a
 deletion, so it needs no permission.
 
+A second record of a pool paper is never rejected: it is in scope, and the pool row already stands for it. Leave it out.
+`deeper_research/assign.py reject` refuses one, found by a shared arXiv or corpus ID or by a near-identical title, and
+the collectors leave one out (`docs/tooling.md`).
+
 A paper that is not in Semantic Scholar at all cannot yet enter the pool: nothing can fetch its references or embedding.
 Nor can one without a SPECTER2 embedding, which clustering needs. Record either in Open work.
 
