@@ -7,13 +7,13 @@ Usage: uv run python -m deeper_research.preflight
 
 Prints one line per check and the matching part of the retrieval log's `Preflight` line, and exits 1 if any check
 fails, which halts the pass (H1). An unreachable service is tried twice, 90 s each, before it counts as failed. A
-Graph API 429 counts as reachable: it means busy, and the scripts retry. The Graph API check says whether the
-Semantic Scholar key (S2_API_KEY) is in use; the key is optional, but one that is set and refused (401 or 403) fails the
-check. The Asta tools and WebSearch are checked by the `survey-pass` agent, since only an agent can call them.
+Graph API 429 counts as reachable: it means busy, and the scripts retry. The Semantic Scholar key (S2_API_KEY) is
+required: with none set, the Graph API check fails without sending anything, and a key that Semantic Scholar refuses
+(401 or 403) fails it too. The Asta tools and WebSearch are checked by the `survey-pass` agent, since only an agent can
+call them.
 
-Each request is one small GET or POST for a public paper. The Graph API request carries the Semantic Scholar key, if
-set, and waits its turn as the scripts' requests do (deeper_research/net.py); no other key and no user identifier is
-sent.
+Each request is one small GET or POST for a public paper. The Graph API request carries the Semantic Scholar key, and
+waits its turn as the scripts' requests do (deeper_research/net.py); no other key and no user identifier is sent.
 """
 
 import shutil
@@ -59,18 +59,21 @@ def status(url: str, data: bytes | None = None, tries: int = 2) -> int | str:  #
 def main() -> int:
     """Run the checks, print one line each and the log's summary, and return 1 if any failed, else 0."""
     checks = []
-    s2 = status(S2_URL, f'{{"ids":["ARXIV:{PAPER}"]}}'.encode())
-    keyed = bool(net.s2_headers(S2_URL))
-    mode = "key" if keyed else "no key"
-    if s2 == 200:
-        graph = f"ok ({mode})"
-    elif s2 == 429:
-        graph = f"ok ({mode}; 429, busy)"
-    elif keyed and s2 in (401, 403):
-        graph = f"failed ({s2}: the S2_API_KEY key was refused)"
+    try:
+        net.s2_key()
+    except net.MissingKeyError:
+        checks.append(("Graph API", False, f"failed (no key: {net.S2_KEY_ENV} is not set; export it in ~/.profile)"))
     else:
-        graph = f"failed ({mode}; {s2})"
-    checks.append(("Graph API", s2 in (200, 429), graph))
+        s2 = status(S2_URL, f'{{"ids":["ARXIV:{PAPER}"]}}'.encode())
+        if s2 == 200:
+            graph = "ok (key)"
+        elif s2 == 429:
+            graph = "ok (key; 429, busy)"
+        elif s2 in (401, 403):
+            graph = f"failed ({s2}: the {net.S2_KEY_ENV} key was refused)"
+        else:
+            graph = f"failed (key; {s2})"
+        checks.append(("Graph API", s2 in (200, 429), graph))
     api = status(f"https://export.arxiv.org/api/query?id_list={PAPER}")
     html = status(f"https://arxiv.org/html/{PAPER}")
     ok = api == 200 and html in (200, 404)  # 404: no HTML for this paper, but the site answers

@@ -20,8 +20,8 @@ log's `Pool` line: the papers in scope, how many of them have an arXiv ID, and t
 
 This runs outside any model's context, so it costs no tokens.
 
-Calls go through `net`, which paces them to the rate limit and sends the S2_API_KEY key if set; no other key and no
-user identifier is sent.
+Calls go through `net`, which paces them to the rate limit and sends the S2_API_KEY key, which it requires; no other
+key and no user identifier is sent.
 """
 
 import json

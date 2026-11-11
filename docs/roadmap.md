@@ -90,11 +90,11 @@ word a theme differently, while an exact phrase finds only papers that use it, a
 work. A theme that is a description rather than a phrase papers use matches little or nothing: 4 of 9 themes tried on
 `model-collapse` matched none (the auditor's probes, recorded under `E21` in the simulation audit's `segments/pool.md`).
 
-- `The comparison` — the scripts now send a Semantic Scholar key when one is set (2026-11-08), which may make the
-    relevance endpoint answer reliably; that it does is `UNVERIFIED`. Once it does, run both on the same themes of a
-    real pass, and compare: the overlap of the two result sets; how many of each are judged in scope; what each finds
-    that traversal did not; and how many themes match nothing as a phrase. Then choose one, or keep both, with the
-    reason in the spec.
+- `The comparison` — the scripts send a Semantic Scholar key, required since 2026-11-11, which may make the relevance
+    endpoint answer reliably; that it does is `UNVERIFIED`. Once it does, run both on the same themes of a real pass,
+    and compare: the overlap of the two result sets; how many of each are judged in scope; what each finds that
+    traversal did not; and how many themes match nothing as a phrase. Then choose one, or keep both, with the reason in
+    the spec.
 - `Meanwhile, watch` — whether orientation writes its themes as phrases papers use, now that the Orient brief asks for
     it, and how many themes the `Expansion` line shows matching nothing.
 

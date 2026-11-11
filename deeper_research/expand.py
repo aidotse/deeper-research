@@ -38,8 +38,8 @@ it refuses, and it locks the sheet while it writes, so that agents judging disjo
 takes the same lock to append. Then `uv run python -m deeper_research.assign add-expand <topic>` adds each `yes` to the
 pool, records each `no` in rejected.md, and prints the log's `Expansion` line.
 
-Calls go through `net`, which paces them to the rate limit and sends the S2_API_KEY key if set; no other key and no
-user identifier is sent.
+Calls go through `net`, which paces them to the rate limit and sends the S2_API_KEY key, which it requires; no other
+key and no user identifier is sent.
 """
 
 import fcntl

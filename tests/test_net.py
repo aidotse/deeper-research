@@ -57,15 +57,23 @@ def key_of(req: urllib.request.Request) -> str | None:
 
 
 def test_key_only_for_semantic_scholar(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The key header is for the Semantic Scholar API's host alone, and only when a key is set."""
+    """The key header is for the Semantic Scholar API's host alone."""
     monkeypatch.setenv(net.S2_KEY_ENV, "k")
     assert net.s2_headers(S2) == {"x-api-key": "k"}
     assert net.s2_headers(ARXIV) == {}
     assert net.s2_headers("https://api.semanticscholar.org.example.com/graph/v1") == {}
-    monkeypatch.setenv(net.S2_KEY_ENV, " ")
-    assert net.s2_headers(S2) == {}
-    monkeypatch.delenv(net.S2_KEY_ENV)
-    assert net.s2_headers(S2) == {}
+
+
+@pytest.mark.parametrize("value", [None, "", " "])
+def test_key_required(monkeypatch: pytest.MonkeyPatch, value: str | None) -> None:
+    """An unset or blank key raises for a Semantic Scholar URL, naming the variable; other hosts need none."""
+    if value is None:
+        monkeypatch.delenv(net.S2_KEY_ENV, raising=False)
+    else:
+        monkeypatch.setenv(net.S2_KEY_ENV, value)
+    with pytest.raises(net.MissingKeyError, match=net.S2_KEY_ENV):
+        net.s2_headers(S2)
+    assert net.s2_headers(ARXIV) == {}
 
 
 def test_request_sends_key_and_waits_its_turn(monkeypatch: pytest.MonkeyPatch, sent: list[Any]) -> None:
@@ -81,11 +89,13 @@ def test_request_sends_key_and_waits_its_turn(monkeypatch: pytest.MonkeyPatch, s
 
 
 def test_request_without_key(monkeypatch: pytest.MonkeyPatch, sent: list[Any]) -> None:
-    """Without a key, a Graph API request goes unauthenticated, and still waits its turn."""
+    """Without a key, a Graph API request raises before it waits its turn or is sent; another host's is unaffected."""
     monkeypatch.delenv(net.S2_KEY_ENV, raising=False)
-    net.request(S2)
-    assert sent[0] == 0, "an unauthenticated request is paced too"
-    assert key_of(sent[1]) is None
+    with pytest.raises(net.MissingKeyError):
+        net.request(S2)
+    assert sent == [], "nothing is paced or sent"
+    net.request(ARXIV)
+    assert len(sent) == 1
 
 
 @pytest.mark.parametrize(("to", "kept"), [(ARXIV, False), (S2 + "&x=1", True)])

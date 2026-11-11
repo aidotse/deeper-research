@@ -44,8 +44,8 @@ add-fringe and for the G1 gate alike.
 consistently papers keep their cluster-mates across reruns, how close they sit to their nearest neighbours, and whether
 they form clusters of their own. See docs/process.md, "Fringe routes".
 
-Calls go through `net`, which paces them to the rate limit and sends the S2_API_KEY key if set; no other key and no
-user identifier is sent.
+Calls go through `net`, which paces them to the rate limit and sends the S2_API_KEY key, which it requires; no other
+key and no user identifier is sent.
 """
 
 import json

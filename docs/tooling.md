@@ -87,9 +87,9 @@ block is a usage error, and the message lists the ones there are.
 ## Preflight
 
 `uv run python -m deeper_research.preflight` runs the preflight checks that need no agent: the Graph API, with the
-Semantic Scholar key if one is set, the arXiv API and HTML, `uv`, and the Asta key. It prints their part of the log's
-`Preflight` line, and exits 1 on any failure, which halts the pass (`H1`). The Asta tools and WebSearch are checked by
-the agent (`docs/external_services.md`, "Preflight").
+Semantic Scholar key, which it requires, the arXiv API and HTML, `uv`, and the Asta key. It prints their part of the
+log's `Preflight` line, and exits 1 on any failure, which halts the pass (`H1`). The Asta tools and WebSearch are
+checked by the agent (`docs/external_services.md`, "Preflight").
 
 ## Input
 

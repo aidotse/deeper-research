@@ -5,9 +5,10 @@ A transient failure is retried: a 429 (rate limited), a 5xx, a dropped connectio
 this way halts the pass (docs/process.md, "When a pass ends", H3).
 
 A request to the Semantic Scholar API waits its turn first: requests from every process on the machine are spaced
-S2_INTERVAL apart, since the key's rate limit counts every endpoint together. It carries the key in S2_KEY_ENV, if set,
-and only such a request does: the key is never sent to another host. No other key and no user identifier is sent from
-here (docs/external_services.md, "Credentials and privacy").
+S2_INTERVAL apart, since the key's rate limit counts every endpoint together. It carries the key in S2_KEY_ENV, and
+only such a request does: the key is never sent to another host. The key is required: with none set, a Semantic
+Scholar request raises MissingKeyError before anything is sent, rather than running at the shared anonymous limit. No
+other key and no user identifier is sent from here (docs/external_services.md, "Credentials and privacy").
 """
 
 import fcntl
@@ -38,10 +39,28 @@ def is_s2(url: str) -> bool:
     return urllib.parse.urlsplit(url).hostname == S2_HOST
 
 
-def s2_headers(url: str) -> dict[str, str]:
-    """The key header for a Semantic Scholar API URL when S2_KEY_ENV is set; empty for any other URL, or no key."""
+class MissingKeyError(RuntimeError):
+    """No Semantic Scholar key is set in S2_KEY_ENV, which the scripts require."""
+
+    def __init__(self) -> None:
+        """The error, saying which variable to set and where."""
+        super().__init__(
+            f"no Semantic Scholar key: {S2_KEY_ENV} is not set. The scripts require it; export it in ~/.profile "
+            '(docs/external_services.md, "Credentials and privacy")'
+        )
+
+
+def s2_key() -> str:
+    """The Semantic Scholar key in S2_KEY_ENV; raises MissingKeyError if it is unset or blank."""
     key = os.environ.get(S2_KEY_ENV, "").strip()
-    return {"x-api-key": key} if key and is_s2(url) else {}
+    if not key:
+        raise MissingKeyError
+    return key
+
+
+def s2_headers(url: str) -> dict[str, str]:
+    """The key header for a Semantic Scholar API URL, empty for any other URL; raises MissingKeyError with no key."""
+    return {"x-api-key": s2_key()} if is_s2(url) else {}
 
 
 class KeepKeyHome(urllib.request.HTTPRedirectHandler):
