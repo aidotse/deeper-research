@@ -23,7 +23,10 @@ in `segments/runs/`.
 Next, as of 2026-11-12: `pool` iteration 4. Iteration 3 ran through `G1` after three halts and did not converge
 (`segments/pool.md`, iteration 3). Its fixes for `E34`–`E36` are built; the proposals for `E37`–`E45` await the user,
 with the user's ruling on four scope questions for the input (`E40`), and the step 0 record is to refresh first
-(`E42`).
+(`E42`). The order of work: the user's decisions; code and tests; an independent review by a separate agent; the docs;
+the step 0 refresh, committed, with the tag `sim-checkpoint-model-collapse-plan` moved to it; then iteration 4 from that
+checkpoint. Iteration 3's lesson for steering: an auditor's edit to a sheet is checked by script over the whole sheet,
+not against the runner's list (`segments/pool.md`, iteration 3, "Run", and `E45`).
 
 Open risk: none yet on the launch itself (see below). Blindness to the real repo, which sits on the same disk, holds by
 instruction only, as `docs/audits.md` expects. `.audits/runner.sh collect` lists every file a runner wrote outside its
