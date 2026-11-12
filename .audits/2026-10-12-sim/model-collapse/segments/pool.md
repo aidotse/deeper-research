@@ -344,6 +344,27 @@ Spot checks:
   - `E21` — the comparison of relevance and bulk search runs as a side probe on iteration 3's themes; `collect` stays on
     the bulk endpoint, so that a change in the pool traces to this iteration's fixes alone.
 
+- `Built, 2026-11-11 and 2026-11-12`, on the branch `audit/model-collapse-pool-3`; lint and tests pass (223 tests):
+  - `4087de5` the decisions above; `20e7c38` the scripts require `S2_API_KEY` (`v0.2.0`'s key, now failing loudly).
+  - `E24` (`f91fcbd`): records of one paper matched by ID or title in `collect`, `fringe.py` and against `rejected.md`,
+    whose rows now carry titles. `E27` (`d4b31c9`): `assign.py reject` refuses a second record of a pool paper.
+  - `E26` (`42de23d`): the `survey-screen` agent type, with no Asta, WebSearch or WebFetch; no-abstract candidates
+    left off the sheets and counted as `no abstract`; "left out" renamed "not put on the sheet", so that it is not
+    read as a pool paper outside the coreset.
+  - `E25` (`7b7aa54`): `expand.py verdicts` and `fringe.py verdicts`, and the "Reconcile" rows and brief. The same
+    commit fixes the docs of `E28`, `E29`, `E30` and `E33` as proposed.
+  - `Guards` and `Runner` (`259eb48`): `deeper_research/guard.py`, a `PreToolUse` and a `SubagentStop` hook, logging
+    every refusal to `.claude/guard.jsonl`, which `runner.sh collect <topic> <log>` lists and copies out. Settled by a
+    live test with `rtk` loaded: the guard sees the command as the agent wrote it, not `rtk`'s rewrite, and its `deny`
+    wins. A live `survey-screen` agent was refused `curl`, and sent back once with its range unjudged. The other
+    `UNVERIFIED` point, Asta under `--setting-sources project,local`: it does not load, since its entry is in the user
+    scope of `~/.claude.json`; the runner now hands the session that entry alone (`--mcp-config`, `--strict-mcp-config`),
+    and Asta loads (tested 2026-11-12). Reviewed by a separate agent: 13 findings, all fixed with tests. The main ones:
+    the documented multi-line `printf` into `judge` was refused; commands inside `for`, `if` and `{ }` went unchecked;
+    `/dev/stderr` counted as outside the repo; and shell `grep` or `jq .` could still read `graphs/` JSON whole.
+  - Next: iteration 3 from `sim-checkpoint-model-collapse-plan`, with `E21`'s side probe. Its runner prompt
+    (`.audits/runner-prompt.md`) is still to write for this iteration, and `runner.sh collect` takes the log's path.
+
 ### Result
 
 Not converged: `E24` is `silent` and `E25`–`E30`, `E33` are `guess`. Confirmed fixed from iteration 1: `E16`–`E18`

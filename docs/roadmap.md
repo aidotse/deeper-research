@@ -36,8 +36,9 @@ input for the rerun.
 
 - `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
     its `simulation.md` first. `plan` has converged; `pool` is next, at iteration 3. The user decided its fixes on
-    2026-11-10 and 2026-11-11 (`segments/pool.md`, iteration 2, "Fixes"); they are still to build, in the order given
-    there. Work on it happens on the branch `audit/model-collapse-pool-3`.
+    2026-11-10 and 2026-11-11, and all are built, reviewed and committed (`segments/pool.md`, iteration 2, "Fixes",
+    "Built"). Next is the iteration 3 run itself, from the checkpoint `sim-checkpoint-model-collapse-plan`. Work on it
+    happens on the branch `audit/model-collapse-pool-3`.
 
 - `Token efficiency, later` — decided by the user, 2026-11-11: optimize tokens only once the pipeline runs end to end.
     Until then the runner runs without the user's own token-saving layers, `rtk` (a `Bash` hook that rewrites commands
