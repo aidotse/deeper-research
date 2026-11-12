@@ -10,8 +10,14 @@
 #                                       With a session id, resume that session instead, e.g. with a halt's decision.
 #                                       Limits (docs/audits.md, "Limits"): LIMIT_TIME (default 3h, for timeout) and
 #                                       LIMIT_TURNS (default 300, the runner's own turns), set in the environment.
-#   runner.sh collect <topic>           after a run: list every file the runner wrote or deleted in the copy, then
-#                                       copy the topic's files back into the repo (survey, output, bib, graphs).
+#                                       The session runs without the user's own layers: no user settings (so no
+#                                       user hooks, such as rtk's) and no ANTHROPIC_BASE_URL (so no proxy, such as
+#                                       headroom), and with no MCP server but Asta. It runs with DEEPER_RESEARCH_PASS=1, so the pass's guards
+#                                       (deeper_research/guard.py) hold for the main session too. It refuses to
+#                                       start without S2_API_KEY.
+#   runner.sh collect <topic> [<log>]   after a run: list every file the runner wrote or deleted in the copy, and
+#                                       every refusal of the guards; then copy the topic's files back into the repo
+#                                       (survey, output, bib, graphs), and the guards' log to <log> if given.
 #                                       A change outside them is a finding; it is listed, never copied back.
 set -euo pipefail
 REPO="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
@@ -33,12 +39,14 @@ build)
     --exclude .git --exclude .audits --exclude tests \
     --exclude docs/roadmap.md --exclude docs/audits.md \
     --exclude .venv --exclude .serena --exclude __pycache__ \
-    --exclude .claude/worktrees --exclude .claude/settings.local.json \
+    --exclude .claude/worktrees --exclude .claude/settings.local.json --exclude .claude/guard.jsonl \
     "$REPO"/ "$SCRATCH"/
   cd "$SCRATCH"
   git init -q
   git add -A
   git -c user.name=runner -c user.email=runner@localhost commit -qm "scratch copy for a simulation runner"
+  # the copy's environment, built now: the guards' hook runs through uv on the first tool call, within its timeout
+  uv sync --frozen --quiet
   echo "scratch copy at $SCRATCH: $(git log --oneline | head -1)"
   ;;
 run)
@@ -47,11 +55,23 @@ run)
   RESUME=()
   if [ -n "${4:-}" ]; then RESUME=(--resume "$4"); fi
   [ -d "$SCRATCH/.git" ] || { echo "no scratch copy at $SCRATCH: run build first" >&2; exit 1; }
+  [ -n "${S2_API_KEY:-}" ] || { echo "S2_API_KEY is not set: export it in ~/.profile (docs/external_services.md)" >&2; exit 1; }
   mkdir -p "$(dirname "$OUT")"
+  # Without user settings, the session loses the user-scope MCP servers, Asta among them: hand it Asta's entry from
+  # ~/.claude.json (this repo's local scope first, then user scope), and no other server. The entry holds the key, so
+  # it goes in a private temporary file outside the copy, removed on exit, never on the command line.
+  MCP="$(mktemp)"
+  trap 'rm -f "$MCP"' EXIT
+  jq -e --arg repo "$REPO" '{mcpServers: {asta: (.projects[$repo].mcpServers.asta // .mcpServers.asta)}}
+    | select(.mcpServers.asta != null)' ~/.claude.json > "$MCP" ||
+    { echo "no Asta MCP server in ~/.claude.json: add it as README.md says" >&2; exit 1; }
   cd "$SCRATCH"
   # --allowedTools takes several values, so the prompt goes on stdin, never as an argument after it
   CODE=0
-  timeout "$LIMIT_TIME" claude -p --output-format json --max-turns "$LIMIT_TURNS" "${RESUME[@]}" \
+  # without the user's settings, proxy and other MCP servers, and with the guards on (see the usage above)
+  timeout "$LIMIT_TIME" env -u ANTHROPIC_BASE_URL DEEPER_RESEARCH_PASS=1 \
+    claude -p --output-format json --max-turns "$LIMIT_TURNS" "${RESUME[@]}" \
+    --setting-sources project,local --mcp-config "$MCP" --strict-mcp-config \
     --allowedTools "$ALLOWED" < "$PROMPT" > "$OUT" || CODE=$?
   if [ "$CODE" = 124 ]; then
     echo "LIMIT: wall-clock time ($LIMIT_TIME) reached; the run was stopped. Its session's transcript is the record."
@@ -73,12 +93,15 @@ if d.get("subtype") == "error_max_turns":
 EOF
   ;;
 collect)
-  TOPIC="${2:?usage: runner.sh collect <topic>}"
+  TOPIC="${2:?usage: runner.sh collect <topic> [<log>]}"
+  LOGTO=""
+  if [ -n "${3:-}" ]; then LOGTO="$(realpath -m "$3")"; fi
   cd "$SCRATCH"
   # every file written since the build, ignored files included; deletions show in git status
-  # .serena/ and __pycache__/ are written by the user-level Serena server and by Python, not by the runner
-  CHANGED="$(find . \( -path ./.git -o -path ./.serena -o -name __pycache__ \) -prune -o -type f -newer .git/HEAD -print |
-    sed 's#^\./##' | sort)"
+  # .serena/ and __pycache__/ are written by the user-level Serena server and by Python, not by the runner, and
+  # .claude/guard.jsonl by the guards; .venv/ by uv, on the first script run in the copy
+  CHANGED="$(find . \( -path ./.git -o -path ./.serena -o -path ./.venv -o -name __pycache__ \) -prune -o \
+    -type f -newer .git/HEAD -print | { grep -vx './.claude/guard.jsonl' || true; } | sed 's#^\./##' | sort)"
   echo "written in the copy since the build:"
   echo "${CHANGED:-none}" | sed 's/^/  /'
   echo "deleted:"
@@ -94,9 +117,21 @@ collect)
     rsync -a --delete "graphs/$TOPIC/" "$REPO/graphs/$TOPIC/"
   fi
   echo "copied the topic's files back to $REPO"
+  # every refusal of the guards is a finding: the rule an agent tried to break (deeper_research/guard.py). The log
+  # also holds the guards' own notes and errors, counted apart. A line that is not JSON is skipped, not fatal.
+  LOG=.claude/guard.jsonl
+  if [ -s "$LOG" ]; then
+    jq -R -s -r '[split("\n")[] | fromjson? | select(type == "object")]
+      | [.[] | select(.rule | IN("guard-error", "screen-unjudged-gave-up", "screen-range-unknown"))] as $notes
+      | "refused by the guards: \(length - ($notes | length)); the guards'"'"' own notes and errors: \($notes | length)",
+        (.[] | "  \(.time) \(.agent_type) \(.rule): \(.input // .reason // "" | tostring | .[0:160])")' "$LOG"
+    if [ -n "$LOGTO" ]; then cp "$LOG" "$LOGTO" && echo "the guards' log copied to $LOGTO"; fi
+  else
+    echo "refused by the guards: 0"
+  fi
   ;;
 *)
-  sed -n '2,15p' "$0"
+  sed -n '2,/^set -euo/p' "$0" | sed '$d'
   exit 1
   ;;
 esac

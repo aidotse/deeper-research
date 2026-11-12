@@ -221,6 +221,45 @@ printf '%s\t%s\t%s\n' \
 Its count of rows still unjudged is for the whole sheet: other agents' ranges, and rows of earlier passes, included. To
 confirm your own range is done, read its rows again.
 
+`uv run python -m deeper_research.expand verdicts <topic>` and
+`uv run python -m deeper_research.fringe verdicts <topic>` print the sheet without its abstracts: one line per row, with
+its number, title, verdict and reason, and a count of the verdicts. They are for the agent that reconciles the verdicts
+(`docs/process.md`, "Reconciling the verdicts"): about 30 tokens a row, where the sheet takes about 200.
+
+## Guards
+
+`deeper_research/guard.py` holds two Claude Code hooks, set in `.claude/settings.json`, that refuse what the spec
+forbids rather than trust a brief to prevent it. A refusal tells the agent what to use instead. They hold for every
+agent of the pass's own types, `survey-pass`, `survey-screen` and `survey-edit`, and, when `DEEPER_RESEARCH_PASS` is set
+in the environment that starts Claude Code, for the main session and every other agent too. Set it for a pass; a
+development session in the repo leaves it unset.
+
+The `PreToolUse` guard refuses:
+
+- a write outside the repository, by a file tool or by the shell: a redirect, `tee`, `cp`, `mv`, `rm` and the like;
+- a write in `graphs/`, which only the scripts write (`docs/formats.md`, "`graphs/<topic>/`"), except a verifying
+    agent's files in `graphs/<topic>/evidence/`;
+- a program of the agent's own, saved or inline: `python -c`, Python from stdin or from a script file, `awk`, `perl` and
+    the like, `sed -i`, or a script run by a shell or by its path. `python -m` passes for the repo's modules,
+    `deeper_research.*`, and for `pytest`, `mdformat` and `pre_commit`;
+- a shell read of a pipeline file (`cat`, `head`, `tail`, `sed` and the like, or a `<` redirect, from `inputs/`,
+    `surveys/`, `outputs/`, `bib/` or `graphs/`): the Read tool shows a file whole and unaltered, where a shell layer
+    may shorten or rewrite what a command prints;
+- a read or search of a JSON file in `graphs/`, or of `graph.html`, whole: by Read, Grep, `grep` or `jq .`; and a
+    recursive `grep` that reaches them, unless it filters by name (`--include='*.md'`). `jq` reads one field;
+- for `survey-screen`, any shell command but `grep`, `cd`, and `printf` piped to the sheet's `judge` or `verdicts`; and
+    any search of `graphs/` that reaches a file other than a screening sheet, which keeps the fringe sheet blind.
+
+The `SubagentStop` guard sends a `survey-screen` agent back to work while a row of its range is unjudged, by the test
+`judge` and `G1` use, naming the rows. It reads the sheet and the range from the brief's `Scope:` line
+(`docs/dispatch.md`, "Screening"), and gives up after three tries. A report whose first line is `STOP:` ends the job
+regardless: a halt is the way out of a range that cannot be finished.
+
+Every refusal is appended, one JSON line each, to `.claude/guard.jsonl` (not in git): when, which agent, the call, the
+rule and the reason. A refusal is the record of a rule an agent tried to break, so the log is reviewed with the pass,
+and a rule that is refused often marks a brief to fix. An error inside a guard lets the call through, and is logged too:
+a guard must not stop a pass by its own fault.
+
 ## Pool metadata
 
 `uv run python -m deeper_research.pool <topic>` fetches publication dates, citation counts, full reference lists and

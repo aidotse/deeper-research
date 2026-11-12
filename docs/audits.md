@@ -348,11 +348,20 @@ hand-over between the main session and its agents is tested too (smoke test, 202
 disk, so blindness to it holds by instruction only. The runner reports any breach, and `runner.sh collect` lists every
 file it wrote outside its topic.
 
+The run leaves out the user's own layers, so that what it measures is the spec: it loads no user settings, and with them
+no user hooks, such as `rtk`'s, which rewrite commands; it unsets `ANTHROPIC_BASE_URL`, so that no proxy, such as
+`headroom`, compresses what the model reads; and it has no MCP server but Asta, whose entry it copies from
+`~/.claude.json` into a private temporary file. It refuses to start without `S2_API_KEY`. It sets
+`DEEPER_RESEARCH_PASS`, so that the pass's guards (`docs/tooling.md`, "Guards") hold for the runner's main session as
+well as its agents. Each refusal is a finding: the auditor records it as the breach it prevented, under the rule it
+enforced.
+
 Each iteration runs `runner.sh build` after restoring the checkpoint, then `runner.sh run <prompt> <out.json>`, then
-`runner.sh collect <topic>`, which copies the topic's files back into the repo. The prompt is built from
-`.audits/runner-prompt.md`. It names the rows to run and where to stop, gives the steering, and asks for the report
-below. It says nothing else about the audit. A halt ends the run with its decision pending. The auditor's decision goes
-in as steering, by `runner.sh run` with the session's id, which resumes the session.
+`runner.sh collect <topic> <log>`, which copies the topic's files back into the repo, lists the guards' refusals, and
+copies their log to `<log>`, in the iteration's `runs/`. The prompt is built from `.audits/runner-prompt.md`. It names
+the rows to run and where to stop, gives the steering, and asks for the report below. It says nothing else about the
+audit. A halt ends the run with its decision pending. The auditor's decision goes in as steering, by `runner.sh run`
+with the session's id, which resumes the session.
 
 Two setup steps are the user's to make or approve, once per machine. Why the user's: they widen what an agent may do, so
 an agent does not take them on its own. The scratch directory is marked as a trusted workspace (`hasTrustDialogAccepted`

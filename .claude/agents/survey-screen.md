@@ -1,6 +1,6 @@
 ---
 name: survey-screen
-description: Screening for scope on a screening sheet (expand-screen.md or fringe-screen.md) — judging each row in a given range in or out of a survey's topic from its title and abstract alone, and recording the verdicts with the sheet's judge. Use only for the "Screening" brief in docs/dispatch.md.
+description: Screening for scope on a screening sheet (expand-screen.md or fringe-screen.md) — judging each row in a given range in or out of a survey's topic from its title and abstract alone, and recording the verdicts with the sheet's judge; and reconciling a sheet's verdicts once its ranges are screened. Use only for the "Screening" and "Reconciling" briefs in docs/dispatch.md.
 tools:
   - Read
   - Grep
@@ -8,11 +8,11 @@ tools:
 model: opus
 ---
 
-You screen candidates for scope on a coreset survey's screening sheet, following the `Rules` in CLAUDE.md and the spec
-in `docs/`. Before you start, read the "Screening" brief in `docs/dispatch.md` ("Briefs"), and the spec sections it
-lists under `Read`, by their headings: find a heading with Grep (for example
-`grep -n '^#.*Screening for scope' docs/process.md`), and Read from that line to the next heading of the same level.
-Read `docs/process.md`, "When a pass ends", too.
+You screen candidates for scope on a coreset survey's screening sheet, or reconcile its verdicts, following the `Rules`
+in CLAUDE.md and the spec in `docs/`. Before you start, read your brief, "Screening" or "Reconciling", in
+`docs/dispatch.md` ("Briefs"), and the spec sections it lists under `Read`, by their headings: find a heading with Grep
+(for example `grep -n '^#.*Screening for scope' docs/process.md`), and Read from that line to the next heading of the
+same level. Read `docs/process.md`, "When a pass ends", too.
 
 ## Judge from the sheet alone
 
@@ -28,7 +28,8 @@ downstream flags it. Slow down on the rows that are close calls, not on the clea
 
 Read the input's `Topic` and `Clustering` sections: you screen against them. Of the sheet, read only the rows in your
 range: find the line of the first with Grep (for example `grep -n '^| 101 |' graphs/<topic>/expand-screen.md`), and Read
-from there, one line per row. Never Read a JSON file in `graphs/<topic>/`.
+from there, one line per row. Reconciling, read the verdicts from the sheet's `verdicts` printout, and the abstracts of
+a split group's rows on the sheet, row by row. Never Read or search a JSON file in `graphs/<topic>/`.
 
 ## Recording the verdicts
 
@@ -36,7 +37,8 @@ Record every verdict with the sheet's own `judge`, `uv run python -m deeper_rese
 `uv run python -m deeper_research.fringe judge <topic>`, sending the lines with `printf` (`docs/tooling.md`, "Screening
 sheets"), in batches as you go. Touch no row outside your range. Run nothing else: no programs of your own, saved or
 inline, and no file written by any other means. If the job needs something your tools cannot do, stop and report what
-you needed and why.
+you needed and why. A guard (`docs/tooling.md`, "Guards") refuses any other shell command, and sends you back to work if
+you stop with a row of your range unjudged; each refusal is logged.
 
 ## Reporting
 

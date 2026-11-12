@@ -72,8 +72,8 @@ dispatched as an incremental pass (`docs/process.md`, "Changing the clusters aft
 
 ## Briefs
 
-A brief is what you hand a `survey-pass` agent, or for "Screening" a `survey-screen` agent, for one job, and what it
-hands back. Each dispatch prompt gives:
+A brief is what you hand a `survey-pass` agent, or for "Screening" and "Reconciling" a `survey-screen` agent, for one
+job, and what it hands back. Each dispatch prompt gives:
 
 ```text
 Topic: <topic>. Job: <brief name> (docs/dispatch.md, "Briefs"), step <n> of the pass of YYYY-MM-DD.
@@ -114,17 +114,29 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
         WebFetch", "Tools, and when to use each" and "Rate limits and errors"; `docs/formats.md`, "Paper IDs", "1.
         Retrieval log" and "5. Open work"; `docs/tooling.md`, "Pool table".
 - **Screening** (step 2, and every targeted expansion), by `survey-screen`. One agent per block of at most 100 rows, run
-    in parallel; the blocks partition the rows to screen, so that no row has two owners. Hand over: the sheet's path,
-    `graphs/<topic>/expand-screen.md` or `graphs/<topic>/fringe-screen.md`, and the range of row numbers (`#`) this
-    agent owns. The agent reads the input's `Topic` and `Clustering` sections, which it screens against, then judges
-    each row in its range in or out of scope from its title and abstract on the sheet, and nothing else: its tools allow
-    no lookup. It records the verdicts with the sheet's own `judge`, `deeper_research/expand.py judge` or
-    `deeper_research/fringe.py judge`, in batches as it goes. It resolves every `maybe` before it finishes, and touches
-    no row outside its range. On the fringe sheet it screens blind: it does not look up a paper's route, year or
-    citations, which would unblind it. Writes: the `in scope` and `reason` cells of its rows. Returns: the rows it was
-    unsure about, and that every row in its range is judged, which it confirms by reading them again: `judge`'s count of
-    unjudged rows covers the whole sheet.
+    in parallel; the blocks partition the rows to screen, so that no row has two owners. Give the scope as
+    `Scope: rows <a>–<b> of graphs/<topic>/expand-screen.md` (or `fringe-screen.md`): the range of row numbers (`#`)
+    this agent owns, and its sheet. A guard reads that line, and sends the agent back to work if it tries to stop with a
+    row of its range unjudged (`docs/tooling.md`, "Guards"). Hand over: nothing else. The agent reads the input's
+    `Topic` and `Clustering` sections, which it screens against, then judges each row in its range in or out of scope
+    from its title and abstract on the sheet, and nothing else: its tools allow no lookup. It records the verdicts with
+    the sheet's own `judge`, `deeper_research/expand.py judge` or `deeper_research/fringe.py judge`, in batches as it
+    goes. It resolves every `maybe` before it finishes, and touches no row outside its range. On the fringe sheet it
+    screens blind: it does not look up a paper's route, year or citations, which would unblind it. Writes: the
+    `in scope` and `reason` cells of its rows. Returns: the rows it was unsure about, and that every row in its range is
+    judged, which it confirms by reading them again: `judge`'s count of unjudged rows covers the whole sheet.
     - Read: `docs/process.md`, "Screening for scope"; `docs/tooling.md`, "Screening sheets".
+    - Re-judging a pool paper's `no` (the `add-expand` row): the same brief, for the one row, its scope that row alone.
+        Hand over: the pool row the candidate is a record of, by ID and title. If the agent keeps the `no`, the pass halts
+        (`H12`).
+- **Reconciling** (step 2, and every targeted expansion), by `survey-screen`, once per sheet and round, after every
+    Screening agent of the round has returned. Give the scope as for Screening: the rows of this round. The agent prints
+    the sheet's verdicts with `deeper_research/expand.py verdicts` or `deeper_research/fringe.py verdicts`, groups the
+    rows that turn on the same scope question, decides each group judged both ways once, and re-judges the rows of its
+    range that disagree with the decision, through the sheet's `judge`. On the fringe sheet it is blind, as Screening
+    is. Writes: the verdicts it changes. Returns: the `Reconciliation` line, under `Log:`.
+    - Read: `docs/process.md`, "Screening for scope" and "Reconciling the verdicts"; `docs/tooling.md`, "Screening
+        sheets"; `docs/formats.md`, "1. Retrieval log", the `Reconciliation` line.
 - **Naming** (step 3). Hand over: the printout of `deeper_research/cluster.py`, which has the diagnostics, the notes and
     the `Clustering` line; the regions a targeted expansion covered, by paper ID or theme, and whether each is still
     thin; on a later pass, or after a rerun, the printout of `deeper_research/assign.py remap`. The agent reads

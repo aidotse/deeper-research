@@ -112,6 +112,8 @@ ipython_config.py
 # deliberately absent.
 .claude/worktrees/
 .claude/.headroom*
+# the guards' refusal log (deeper_research/guard.py); a simulation's is gathered by .audits/runner.sh collect
+.claude/guard.jsonl
 .idea/
 .vscode/
 
