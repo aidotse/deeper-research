@@ -36,10 +36,10 @@ input for the rerun.
 
 - `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
     its `simulation.md` first. `plan` has converged; `pool` ran its iteration 3 on 2026-11-12, through `G1` after three
-    halts, and did not converge (`segments/pool.md`, iteration 3). Its fixes for `E34`–`E36` (abstracts with no letter,
-    the documented `judge` command, records known only by arXiv's DOI) are built and reviewed. Next: the user's
-    decisions on the proposals for `E37`–`E45`, and on four scope questions for the input (`E40`); refresh the step 0
-    record and move the checkpoint (`E42`); then iteration 4. Work happens on the branch `audit/model-collapse-pool-3`.
+    halts, and did not converge (`segments/pool.md`, iteration 3). Its fixes for `E34`–`E45` are built and reviewed,
+    with the user's decisions of 2026-11-12, among them four scope rulings in the input and a fringe Reconcile that
+    reads both sheets (`E40`). Next: refresh the step 0 record and move the checkpoint (`E42`); then iteration 4. Work
+    happens on the branch `audit/model-collapse-pool-3`.
 
 - `Token efficiency, later` — decided by the user, 2026-11-11: optimize tokens only once the pipeline runs end to end.
     Until then the runner runs without the user's own token-saving layers, `rtk` (a `Bash` hook that rewrites commands
@@ -96,7 +96,7 @@ work. A theme that is a description rather than a phrase papers use matches litt
     checks"). With the key, both endpoints still met frequent 429s, and one bulk search failed past its retries. The two
     shared 0–14 of 50 results per theme. Relevance ranks better (of the results the pass saw, 67 of 94 in scope against
     bulk's 49 of 233), but the pass had found its in-scope papers by other routes, and the 459 it returned beyond them
-    looked off topic (0 in a sample of 20). Recommended, awaiting the user: keep bulk; repeat the comparison on a wide
+    looked off topic (0 in a sample of 20). Decided by the user, 2026-11-12: keep bulk; repeat the comparison on a wide
     topic before choosing for good.
 - `Abstracts beyond the chain` — the collectors now take a missing abstract from the arXiv record, else show Semantic
     Scholar's labelled `tldr` (decided 2026-11-12). Left out, to revisit if the `no abstract` count proves to lose

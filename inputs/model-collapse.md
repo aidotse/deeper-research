@@ -6,7 +6,9 @@ Model collapse: what happens when generative models are trained, generation afte
 generative models produced. I want to understand when the model's distribution degrades (losing its tails, narrowing,
 drifting), when it does not, and why. This covers the theory of recursive training, the experiments on language and
 image models, and the proposed mitigations, such as keeping real data in the mix, curating or verifying synthetic data,
-and detecting generated content before it enters a training set.
+and detecting generated content before it enters a training set. It also covers measurements of how much of the text a
+model might train on (the web, social media, papers, news) is already AI-generated, since they bear on whether collapse
+matters at today's scale.
 
 ## Context
 
@@ -47,7 +49,10 @@ Use `n/a` where a dimension genuinely does not apply, rather than leaving it bla
 
 - `expect`: mitigations of model collapse
 - `exclude`: mode collapse in GANs, a failure within one training run, with no recursion over generations; neural
-  collapse, the geometry of last-layer features; synthetic data used once for training, with no recursive loop;
+  collapse, the geometry of last-layer features; synthetic data used once for training, with no recursive loop, unless
+  the study's main finding is how the trained model's distribution narrows, loses its tails or drifts, which is one
+  generation of the loop and is in; feedback loops of predictive or recommender models (performative prediction), where
+  a deployed model's outputs shape the data it later learns from but no generative model is trained on generated data;
   self-training for capability gains, where a model trains on its own filtered outputs to improve a skill such as
   reasoning, and the question is the gain rather than whether the model degrades over generations; detection,
   watermarking or curation of generated content that cites model collapse only as motivation, rather than testing its

@@ -514,24 +514,46 @@ Spot checks:
   (Open work) is unchanged.
 - `E35` — the `judge` example in `docs/tooling.md`, and `.claude/agents/survey-screen.md`, now say to keep the command
   on one line, and why. `runner.sh` unchanged.
-- Proposed, awaiting the user:
-  - `E37` — `H3`'s wording covers a script or tool call that fails, or writes what the spec forbids, with no allowed
-    action to repair it; one halt, rather than new IDs.
-  - `E38` — one sentence in the `survey-screen` definition, beside the guard: a report that begins `STOP:` ends the job
-    whatever the guard says, and a row the spec forbids judging is a reason to stop.
-  - `E39` — the collectors' rerun rule made general: `fringe collect`, like `expand collect`, is rerun once after a
-    network failure before `H3`.
-  - `E40` — the user's ruling on the four `undecided` groups, in the input's `Clustering` section; and in the spec,
-    either one Reconcile over both sheets, or the fringe sheet's Reconcile handed the expansion sheet's decided groups.
-  - `E41` — no change: "borderline is in" puts such a paper at the clustering's edge, and the coreset never reaches it
-    unverified. Alternative: count an abstract cell that opens with a citation list as none.
-  - `E42` — refresh the step 0 record before iteration 4: rerun the preflight row, date the pass on the run's day, and
-    move `sim-checkpoint-model-collapse-plan` (the user's wish, 2026-11-12).
-  - `E44` — in the `survey-screen` definition, how to find a doc section and a row: the Grep tool, by pattern, never a
-    shell pipe.
-  - `E45` — `add-expand` prints how many `no` rows shared a rejection already recorded.
+- `E37`–`E45` and `E21` — decided by the user, 2026-11-12, each on the auditor's recommendation but `E41`. Code in
+  `deeper_research/{screen,assign,expand,fringe}.py` with tests (224 pass), reviewed by a separate agent: one bug, the
+  citation-list opener taking "Recently, A. Smith, …" for an author, fixed by requiring the comma after the initials; the
+  conflict rows added to `add-expand`'s count; three test gaps filled.
+  - `E37` — `H3` (`docs/process.md`, "When a pass ends") covers a script or tool call that fails, or writes what the spec
+    forbids, with no allowed action to repair it: a permission denial and a row that may not be judged among its
+    examples, and a guard's refusal named as not `H3`. One halt, no new IDs.
+  - `E38` — `.claude/agents/survey-screen.md`, beside the guard: a report that begins `STOP:` ends the job whatever the
+    guard says, and a row the spec forbids judging is a reason to stop, never to judge it from its title. The guard
+    already let such a report through (`deeper_research/guard.py`, `stop`); no code.
+  - `E39` — the rerun rule moved into `H3`: a script that fails on the network after its retries is run once more, and a
+    second failure halts. Every fetching script reruns safely (`expand`, `pool`, `graph` and `fulltext` keep what they
+    fetched; `fringe collect` writes nothing until it ends). Deleted from the `expand collect` row; stated in
+    `docs/external_services.md` and `docs/dispatch.md`.
+  - `E40` — the input (`inputs/model-collapse.md`): a single round of training on generated data stays out unless its
+    main finding is how the trained model's distribution narrows, loses its tails or drifts (one generation of the loop,
+    in); measurements of how much of the text a model might train on is AI-generated are in, as a sentence of the
+    `Topic`, since `Clustering` has only `expect` and `exclude`; feedback loops of predictive or recommender models are
+    out. The spec: the fringe sheet's Reconcile, and every Reconcile of step 3, prints both sheets' verdicts and takes
+    the other sheet's as precedent; a group judged both ways across the sheets is flagged even when each sheet is
+    uniform (`docs/process.md`, "Reconciling the verdicts" and the order of operations; `docs/dispatch.md`,
+    "Reconciling"). Not chosen: handing over only the expansion sheet's `Reconciliation` line, which would have missed
+    performative prediction, never split on that sheet; one Reconcile after both sheets, which reorders step 2. No code:
+    the guard already lets a `survey-screen` agent print either sheet's verdicts.
+  - `E41` — the user's choice over the auditor's "no change": an abstract cell that opens with a reference list counts
+    as none (`screen.citation_list`: an opening `[1]`, or `Surname, I.,` with three authors in citation form in the
+    first 400 characters), so the record falls back to its arXiv record, then its labelled `tldr`. Over the 1,413
+    distinct abstracts under `graphs/`, it flags the two rows of `E41` and nothing else. They are rows 998 and 999 on
+    the sheet as it stands: the runner's 999 and 1000 predate the second renumbering (`E38`'s row 730). Known misses, the
+    cheap direction: initials first, a numbered `1.`, a non-ASCII or lower-case surname.
+  - `E42` — the step 0 refresh, below under iteration 4's "Run".
   - `E43` — no change; reported by the runner itself.
+  - `E44` — the two examples in `.claude/agents/survey-screen.md` are Grep tool calls rather than shell lines, and it
+    says never to pipe into `head`, `wc`, `awk` or `cut`. Orient's `cat` is left to the guard.
+  - `E45` — `add-expand` prints the `no` rows it did not record, by cause: already in `rejected.md`, another row of a
+    paper just recorded, no ID, or in the pool; with the recorded ones they add up to the `no` rows.
   - `E21` — keep `collect` on the bulk endpoint; the comparison is recorded above and in `docs/roadmap.md`.
+- Docs, before → after: `docs/process.md` 85822 → 86810 B, `docs/dispatch.md` 21253 → 21360 B, `docs/tooling.md`
+  41845 → 42190 B, `docs/external_services.md` 20658 → 20798 B, `.claude/agents/survey-screen.md` 3642 → 4021 B;
+  `inputs/model-collapse.md` 3559 → 4121 B.
 
 ### Result
 
