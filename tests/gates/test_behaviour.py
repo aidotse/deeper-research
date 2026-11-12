@@ -657,12 +657,16 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     multi = [x for x, n in counts.items() if n >= 2 and x not in {r["s2"] for r in pool.values()}][:2]
     # From the `new` route: two records of one paper, the second with an arXiv ID, and a record of a rejected paper,
     # under another title a word apart.
-    N1, N2, N3, N4 = (f"{k:040x}".replace("0", "b", 1) for k in range(1, 5))
+    N1, N2, N3, N4, N5, N6 = (f"{k:040x}".replace("0", "b", 1) for k in range(1, 7))
     newer = {
         N1: ("Recursive training on generated data: a study", None, "New."),
         N2: ("Recursive Training on Generated Data: A Study.", "2409.00002", ""),
         N3: ("Scaling laws of synthetic data in recursive training", None, "New."),
         N4: ("A paper with no abstract anywhere", None, ""),
+        # no abstract (fetch_s2 has made `,` empty), an arXiv ID from its DOI: its arXiv record's abstract
+        N5: ("A paper whose abstract is on its arXiv record", "2409.00005", ""),
+        # no abstract and no arXiv ID, but a tldr: the labelled tldr
+        N6: ("A paper with only a tldr", None, ""),
     }
     with (G / "rejected.md").open("a") as fh:
         fh.write(
@@ -678,6 +682,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                     "s2": x,
                     "title": newer[x][0],
                     "abstract": newer[x][2],
+                    "tldr": f"{screen.TLDR} A summary." if x == N6 else "",
                     "arxiv": newer[x][1],
                     "corpus": f"CorpusId:{800 + k}",
                     "date": "2026-10-01",
@@ -701,7 +706,15 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                 }
         return out
 
-    def fake_fringe_call(url: str, body: dict[str, Any] | None = None) -> dict[str, list[dict[str, Any]]]:
+    arxiv_asked: list[Any] = []
+
+    def fake_fringe_call(url: str, body: dict[str, Any] | None = None) -> object:
+        if "/paper/batch" in url:  # the arXiv records of candidates with no abstract
+            arxiv_asked.append(cast("dict[str, Any]", body)["ids"])
+            return [
+                {"abstract": "From the arXiv record."} if a == "ARXIV:2409.00005" else None
+                for a in cast("dict[str, Any]", body)["ids"]
+            ]
         return {"recommendedPapers": [{"paperId": x, "externalIds": {}} for x in newer]}
 
     monkeypatch.setattr(fringe, "fetch_s2", fake_fetch)
@@ -730,6 +743,13 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         and json.loads((G / "fringe.json").read_text())["no abstract"] == [N4]
         and "no abstract on any record, so not screened: 1" in buf.getvalue(),
         buf.getvalue()[-600:],
+    )
+    check(
+        "fringe collect takes a missing abstract from the arXiv record, else the labelled tldr",
+        got.get(N5, {}).get("abstract") == "From the arXiv record."
+        and got.get(N6, {}).get("abstract") == f"{screen.TLDR} A summary."
+        and arxiv_asked == [["ARXIV:2409.00005"]],
+        str(arxiv_asked) + str({x: got.get(x, {}).get("abstract") for x in (N5, N6)}),
     )
     # The sheet numbers its rows, for handing them over as ranges, and the shared parser still finds them.
     fr_lines = [
@@ -780,6 +800,129 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         and sent
         and sent[0]["ids"] == ["CorpusId:999"],
         buf.getvalue()[-500:],
+    )
+
+
+def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Step 6h9: a candidate's abstract, else its arXiv record's, else its labelled tldr; else it is not screened."""
+    check(
+        "an abstract with no letter is none, and a tldr is labelled",
+        screen.abstract_cell(" , ") == ""
+        and screen.abstract_cell("12.") == ""
+        and screen.abstract_cell("Ça va.") == "Ça va."
+        and screen.tldr_cell({"tldr": {"text": "It works."}}) == f"{screen.TLDR} It works."
+        and screen.tldr_cell({"tldr": None}) == ""
+        and screen.tldr_cell({"tldr": {"text": ","}}) == "",
+    )
+    check(
+        "arXiv's DOI gives a record its arXiv ID",
+        chk.arxiv_of({"externalIds": {"DOI": "10.48550/arXiv.2410.15234"}}) == "2410.15234"
+        and chk.arxiv_of({"externalIds": {"DOI": "10.48550/ARXIV.HEP-TH/9901001"}}) == "hep-th/9901001"
+        and chk.arxiv_of({"externalIds": {"DOI": "10.18653/v1/2025.ijcnlp-long.8"}}) is None
+        and chk.arxiv_of({"externalIds": {"ArXiv": "2401.00001", "DOI": "10.48550/arXiv.2410.15234"}}) == "2401.00001",
+    )
+    f = build()
+    in_pool = next(x for x in sorted(assign.pool_ids(T)) if re.fullmatch(chk.ARXIV_ID, x))
+    P1, P2, P3, P4, P5, P6, P7, P8 = (f"{k:040x}".replace("0", "c", 1) for k in range(1, 9))
+    recs = {
+        # an abstract of one comma, as Semantic Scholar gives for some papers, and nothing else: not screened
+        P1: {"title": "A paper whose abstract is a comma", "abstract": ",", "externalIds": {"CorpusId": 21}},
+        # arXiv's DOI and no abstract: the arXiv record's abstract, though the record has a tldr too
+        P2: {
+            "title": "A second record of an arXiv paper",
+            "abstract": None,
+            "tldr": {"text": "Not used."},
+            "externalIds": {"DOI": "10.48550/arXiv.2405.12345", "CorpusId": 22},
+        },
+        # no abstract, no arXiv ID, a tldr: the labelled tldr
+        P3: {
+            "title": "A paper with only a tldr",
+            "abstract": "",
+            "tldr": {"text": "It studies collapse."},
+            "externalIds": {"CorpusId": 23},
+        },
+        # arXiv's DOI of a pool paper, under another title: already in the pool, by the ID its DOI gives
+        P4: {"title": "A renamed version", "abstract": "", "externalIds": {"DOI": f"10.48550/arXiv.{in_pool}"}},
+        # arXiv's DOI, and an arXiv record with neither abstract nor tldr: not screened
+        P5: {"title": "Nothing anywhere", "abstract": "", "externalIds": {"DOI": "10.48550/arXiv.2405.55555"}},
+        # two records of one paper: the arXiv one is kept and takes the other's abstract, with no arXiv fetch
+        P6: {"title": "Two records of one paper", "abstract": "", "externalIds": {"ArXiv": "2405.66666"}},
+        P7: {
+            "title": "Two Records of One Paper.",
+            "abstract": "From the other record.",
+            "externalIds": {"CorpusId": 27},
+        },
+        # its own tldr comes before its arXiv record's
+        P8: {
+            "title": "Its own tldr first",
+            "abstract": "",
+            "tldr": {"text": "Its own summary."},
+            "externalIds": {"DOI": "10.48550/arXiv.2405.88888"},
+        },
+    }
+    asked: list[list[str]] = []
+    fail = {"arxiv": 1}
+
+    def fake(url: str, body: dict[str, Any] | None = None) -> object:
+        ids = (body or {}).get("ids", [])
+        if "fields=citationCount" in url:
+            lists = {chk.s2_ref(f["fr1"]): {"referenceCount": 8, "references": [{"paperId": x} for x in recs]}}
+            return [lists.get(x) for x in ids]
+        if "fields=abstract,tldr" in url:
+            if fail["arxiv"]:
+                fail["arxiv"] -= 1
+                raise urllib.error.URLError("busy")
+            asked.append(ids)
+            arxiv_recs = {
+                "ARXIV:2405.12345": {"abstract": "From the arXiv record.", "tldr": {"text": "Not used."}},
+                "ARXIV:2405.88888": {"abstract": None, "tldr": {"text": "Not this one."}},
+            }
+            return [arxiv_recs.get(a, {}) for a in ids]
+        if "/paper/batch" in url:
+            return [recs.get(x) for x in ids]
+        return {"total": 0, "data": []}
+
+    monkeypatch.setattr(ex, "call", fake)
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        try:
+            ex.collect(T)
+            stopped = ""
+        except SystemExit as e:
+            stopped = str(e)
+    check(
+        "a busy API at the arXiv records stops collect with its progress saved",
+        "run the same command again" in stopped
+        and "partial" in json.loads((G / "expand.json").read_text())
+        and P2 not in (G / "expand-screen.md").read_text(),
+        stopped,
+    )
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        ex.collect(T)
+    d = json.loads((G / "expand.json").read_text())
+    off = d["rounds"][-1]["not on the sheet"]
+    rows = {c[1]: c for h, c, _, _ in chk.table_rows((G / "expand-screen.md").read_text()) if h and "s2" in h}
+    check(
+        "collect fills a missing abstract from the arXiv record, else the labelled tldr, and counts the rest",
+        rows.get(P2, ["", "", "", ""])[3] == "From the arXiv record."
+        and rows.get(P3, ["", "", "", ""])[3] == f"{screen.TLDR} It studies collapse."
+        and d["candidates"].get(P2, {}).get("arxiv") == "2405.12345"
+        and sorted(off["no abstract"]) == sorted([P1, P5])
+        and P1 not in rows
+        and P5 not in rows,
+        buf.getvalue()[-600:] + str({k: v for k, v in off.items() if v}),
+    )
+    check(
+        "collect knows a pool paper by the arXiv ID its DOI gives, and asks only for the arXiv records it needs",
+        P4 in off["already in the pool"] and asked == [["ARXIV:2405.12345", "ARXIV:2405.55555", "ARXIV:2405.88888"]],
+        str(asked) + str({k: v for k, v in off.items() if v}),
+    )
+    check(
+        "a record of a paper takes another record's abstract before its arXiv record's, and its own tldr before the "
+        "arXiv record's",
+        rows.get(P6, ["", "", "", ""])[3] == "From the other record."
+        and P7 in off["another record"]
+        and rows.get(P8, ["", "", "", ""])[3] == f"{screen.TLDR} Its own summary.",
+        str({x: rows.get(x, ["", "", "", ""])[3] for x in (P6, P8)}),
     )
 
 

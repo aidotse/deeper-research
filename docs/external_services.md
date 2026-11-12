@@ -132,12 +132,14 @@ otherwise: what it returns in bulk would flood a model's context, and the script
     `deeper_research/bib.py` and `deeper_research/fulltext.py` use it for papers without an arXiv ID, and
     `deeper_research/preflight.py` for its check.
 - `deeper_research/expand.py` uses the batch endpoint for the reference and citer lists of the papers expansion starts
-    from, and for its candidates' titles, abstracts and IDs; each paper's references and citations endpoints, to page a
-    list the batch cut short; and the bulk search endpoint, `/paper/search/bulk`, for its theme searches. The relevance
+    from, and for its candidates' titles, abstracts, `tldr`s and IDs, and, for a candidate with no abstract but an arXiv
+    ID, its arXiv record's abstract, by `ARXIV:<id>`; each paper's references and citations endpoints, to page a list
+    the batch cut short; and the bulk search endpoint, `/paper/search/bulk`, for its theme searches. The relevance
     search endpoint, `/paper/search`, refused every unauthenticated call for hours on 2026-10-13, while the others
     answered, so no script uses it.
-- `deeper_research/fringe.py` uses the batch endpoint and the recommendations endpoint. Recommendations return only
-    papers from about the last two months; see `docs/process.md` ("Fringe routes").
+- `deeper_research/fringe.py` uses the batch endpoint, the arXiv records included as `expand.py` does, and the
+    recommendations endpoint. Recommendations return only papers from about the last two months; see `docs/process.md`
+    ("Fringe routes").
 
 Why the fringe routes use the Graph API and not Asta. Both reach the Semantic Scholar corpus, as far as is known (see
 "Asta"), so the choice is not about which finds better papers. It is about what each route needs:

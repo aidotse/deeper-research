@@ -265,10 +265,11 @@ What some lines need, beyond their form:
     many unique papers the collection returned; how many it did not put on the screening sheet, and why; how many list
     entries had no paper ID; and how many of its candidates were screened, and with what verdict. `Not put on the sheet`
     is a collection outcome, before any judgement: `already in the pool` counts papers the pool already holds, under
-    this ID or another record, not papers dropped from it; `no abstract` counts papers not screened, because a title
-    alone misleads too often, and so neither in nor out of scope. Neither is the same as a pool paper that is not in the
-    coreset: such a paper is in scope, and stays in the pool. A targeted expansion adds a part that opens `targeted,`,
-    naming the region by its first paper, or by its theme when the region had no papers, and why it was expanded.
+    this ID or another record, not papers dropped from it; `no abstract` counts papers not screened, because no record
+    had an abstract or a `tldr` and a title alone misleads too often, and so neither in nor out of scope. Neither is the
+    same as a pool paper that is not in the coreset: such a paper is in scope, and stays in the pool. A targeted
+    expansion adds a part that opens `targeted,`, naming the region by its first paper, or by its theme when the region
+    had no papers, and why it was expanded.
 - `Late papers` — `deeper_research/assign.py late` prints the first form. After a recluster nothing prints it: the main
     session writes the second form, from `deeper_research/cluster.py`'s `changes:` line.
 - `Fringe` — `no ID, not added` counts the in-scope candidates that have neither an arXiv ID nor a `CorpusId`, so could

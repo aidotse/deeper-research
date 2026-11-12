@@ -157,16 +157,21 @@ candidate. A list shorter than the paper's own count is paged from the paper's r
 up to that endpoint's limit of about 10,000, where the traversal is marked `capped`. Then it runs one search per theme
 on the bulk search endpoint: the theme as an exact phrase in a paper's title or abstract, stemmed, so that "model
 collapse" also matches "modeling collapse", keeping the 50 most-cited matches, and recording how many papers matched in
-all. Last, it fetches the title, abstract and IDs of every candidate left, in batches.
+all. Last, it fetches the title, abstract, `tldr` and IDs of every candidate left, in batches. A record that carries
+arXiv's DOI, `10.48550/arXiv.<id>`, has that arXiv ID, though Semantic Scholar lists none (`check.arxiv_of`).
 
 It does not put on the sheet a candidate already in the pool, by ID or by title; one in `rejected.md`, by ID or by
 title; one already on the sheet, by ID or by title; a second record of another new candidate, by ID or by title, keeping
-the one with an arXiv ID, which takes the other's abstract if it has none; one Semantic Scholar does not know; and one
-with no abstract on any record. These are collection outcomes, not judgements: `already in the pool` means the pool
-holds the paper, not that it was dropped (`docs/formats.md`, "1. Retrieval log", `Expansion`). Titles match when they
-name one paper by `check.same_title`: the same once spaces are dropped, or, at four words or more, the same first word
-and a character-level similarity of at least 0.93, which allows a venue version's changed word. A version renamed by
-more than that is not caught. It records every source's full result, and what it did not put on the sheet and why, in
+the one with an arXiv ID; one Semantic Scholar does not know; and one with nothing to screen from (`no abstract`). An
+abstract with no letter, such as the `,` Semantic Scholar gives for some papers, counts as none. A kept record with no
+abstract takes, in this order: another record's abstract; the abstract of its arXiv record, fetched by `ARXIV:<id>`,
+which is often another record than the one collected; or, failing both, Semantic Scholar's `tldr`, a one-line summary
+written by its model, labelled as such on the sheet (see "Screening sheets"). With none of them, it is `no abstract`.
+These are collection outcomes, not judgements: `already in the pool` means the pool holds the paper, not that it was
+dropped (`docs/formats.md`, "1. Retrieval log", `Expansion`). Titles match when they name one paper by
+`check.same_title`: the same once spaces are dropped, or, at four words or more, the same first word and a
+character-level similarity of at least 0.93, which allows a venue version's changed word. A version renamed by more than
+that is not caught. It records every source's full result, and what it did not put on the sheet and why, in
 `graphs/<topic>/expand.json`, one round per collection. It appends the rest to the screening sheet
 `graphs/<topic>/expand-screen.md`, one numbered row each (see "Screening sheets"). The sheet only grows: a row keeps its
 number and its verdict. A row from an earlier pass is left as it is: `collect` does not offer it again, and this pass's
@@ -194,9 +199,11 @@ sheets"). Then `uv run python -m deeper_research.assign add-expand <topic>` acts
 Two sheets hold candidates for agents to screen for scope: `expand-screen.md`, written by
 `deeper_research/expand.py collect`, and `fringe-screen.md`, written by `deeper_research/fringe.py collect`. Each is a
 table, one row per candidate: its row number `#`, its Semantic Scholar ID `s2`, its title, its whole abstract, and the
-two columns the agent fills, `in scope` and `reason`. A candidate with no abstract on any of its records is never put on
-a sheet (`docs/process.md`, "Screening for scope"). The fringe sheet is blind: shuffled, with the route and the year
-hidden. The agents that screen them are `survey-screen` agents, whose tools allow no lookup.
+two columns the agent fills, `in scope` and `reason`. For a paper with no abstract, the cell holds its arXiv record's
+abstract if it has one, else Semantic Scholar's `tldr`, which begins
+`TLDR (Semantic Scholar's model-written summary; the paper has no abstract):`. A candidate with none of these is never
+put on a sheet (`docs/process.md`, "Screening for scope"). The fringe sheet is blind: shuffled, with the route and the
+year hidden. The agents that screen them are `survey-screen` agents, whose tools allow no lookup.
 
 `uv run python -m deeper_research.expand judge <topic>` and `uv run python -m deeper_research.fringe judge <topic>`
 write verdicts into their sheet, from stdin: one `<s2><TAB>yes|no|maybe<TAB><reason>` per line, where `<s2>` is the
@@ -209,13 +216,11 @@ how many rows are still unjudged. A `maybe` parks a row: it counts as unjudged u
 add steps and for `G1` alike. Never edit a sheet by hand.
 
 To send the tab-separated lines without writing a program, use `printf`, which repeats its format for every three
-arguments, for example:
+arguments. Keep the command on one line: a command split with `\` across lines needs the user's approval, which a pass
+without a user cannot get. For example:
 
 ```bash
-printf '%s\t%s\t%s\n' \
-  <s2> no "about image classification; the topic is language-model reasoning" \
-  <s2> yes "tests recursive training on generated text" \
-  | uv run python -m deeper_research.expand judge <topic>
+printf '%s\t%s\t%s\n' <s2> no "about image classification; the topic is language-model reasoning" <s2> yes "tests recursive training on generated text" | uv run python -m deeper_research.expand judge <topic>
 ```
 
 Its count of rows still unjudged is for the whole sheet: other agents' ranges, and rows of earlier passes, included. To

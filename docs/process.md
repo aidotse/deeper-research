@@ -305,12 +305,14 @@ Every candidate, from orientation, expansion, the fringe routes or a coverage te
 - `Borderline is in` — when the abstract leaves it unclear, the paper is in. A wrong inclusion is visible and cheap: it
     sits in the pool, and the clustering places it at an edge. A wrong rejection leaves no trace in the pool at all.
 
-A candidate with no abstract is not screened at all, neither in nor out: a title alone too often misleads about where a
-paper goes (the user's decision, 2026-11-10). Often such a record is a thin second record of a paper whose other record
-has one, and the collectors then take the abstract from it. One with no abstract on any record is not put on a screening
-sheet: the `Expansion` line counts it under `no abstract`, and `fringe.json` lists it. In orientation, record such a
-candidate in Open work's `Papers that could not enter the pool`, with `no abstract` as the reason, rather than judging
-it. It is not a rejection, so it never goes to `rejected.md`.
+A candidate with no abstract is not screened from its title, neither in nor out: a title alone too often misleads about
+where a paper goes (the user's decision, 2026-11-10). Often such a record is a thin second record of a paper whose other
+record has one, such as its arXiv record, and the collectors then take the abstract from it. Failing that, they put
+Semantic Scholar's `tldr` in the abstract cell, labelled as a model-written summary (the user's decision, 2026-11-12):
+judge from it as from an abstract. A candidate with neither is not put on a screening sheet: the `Expansion` line counts
+it under `no abstract`, and `fringe.json` lists it (`docs/tooling.md`, "Expansion candidates"). In orientation, record
+such a candidate in Open work's `Papers that could not enter the pool`, with `no abstract` as the reason, rather than
+judging it. It is not a rejection, so it never goes to `rejected.md`.
 
 The reason, for a rejection or for any verdict on a screening sheet, is one line of at least two words that ties the
 verdict to the `Topic`, such as "about image classification; the topic is language-model reasoning". Never "not

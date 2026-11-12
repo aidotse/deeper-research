@@ -11,8 +11,9 @@ Usage:
 no model cost. It needs the pool sidecar (deeper_research/pool.py) and the survey's retrieval log, not a clustering. A
 paper already recorded as out of scope in graphs/<topic>/rejected.md is not collected again, nor a second record of a
 pool paper, and two records of one paper count as one candidate, the one with an arXiv ID kept. All three match by ID
-or by title (check.same_title, through screen.Papers). A candidate with no abstract on any of its records is not
-collected either, since a title alone misleads too often; fringe.json lists it under `no abstract`.
+or by title (check.same_title, through screen.Papers). A candidate with no abstract on any of its records takes its
+arXiv record's, else shows Semantic Scholar's labelled tldr, as in deeper_research/expand.py collect. One with none of
+these is not collected, since a title alone misleads too often; fringe.json lists it under `no abstract`.
 
   hidden     cited by at least two pool papers, at least a year old, and the least cited overall for its age
   new        Semantic Scholar recommendations (POST /recommendations/v1/papers, positivePaperIds) from one seed set;
@@ -61,12 +62,21 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from deeper_research.assign import rejected_papers
-from deeper_research.check import sections
-from deeper_research.expand import orientation_parts
+from deeper_research.check import arxiv_of, sections
+from deeper_research.expand import arxiv_texts, orientation_parts
 from deeper_research.gates import log_entries
 from deeper_research.graph import parse, topic_dir
 from deeper_research.net import get_json
-from deeper_research.screen import Papers, clean, judge, pool_titles, verdict_table, verdicts
+from deeper_research.screen import (
+    Papers,
+    abstract_cell,
+    clean,
+    judge,
+    pool_titles,
+    tldr_cell,
+    verdict_table,
+    verdicts,
+)
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -75,7 +85,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 API = "https://api.semanticscholar.org"
 FIELDS = (
-    "title,abstract,externalIds,publicationDate,year,citationCount,referenceCount,references.paperId,"
+    "title,abstract,tldr,externalIds,publicationDate,year,citationCount,referenceCount,references.paperId,"
     "embedding.specter_v2"
 )
 CITED_SEEDS = 10  # the most-cited pool papers added to the frontier candidates as seeds for the `new` route
@@ -105,8 +115,10 @@ def fetch_s2(ids: list[str]) -> dict[str, dict[str, Any]]:
             out[rec["paperId"]] = {
                 "s2": rec["paperId"],
                 "title": rec.get("title") or "",
-                "abstract": rec.get("abstract") or "",
-                "arxiv": (rec.get("externalIds") or {}).get("ArXiv"),
+                # an abstract with no letter counts as none; the tldr is labelled as one (screen.tldr_cell)
+                "abstract": abstract_cell(rec.get("abstract")),
+                "tldr": tldr_cell(rec),
+                "arxiv": arxiv_of(rec),
                 "date": rec.get("publicationDate"),
                 "corpus": f"CorpusId:{rec['externalIds']['CorpusId']}"
                 if (rec.get("externalIds") or {}).get("CorpusId")
@@ -225,7 +237,7 @@ def collect(topic: str, per_route: int) -> None:  # noqa: C901
         if p["paperId"] in in_pool:
             continue
         if is_rejected(
-            {"arxiv": ext.get("ArXiv"), "corpus": f"CorpusId:{ext['CorpusId']}" if ext.get("CorpusId") else None}
+            {"arxiv": arxiv_of(p), "corpus": f"CorpusId:{ext['CorpusId']}" if ext.get("CorpusId") else None}
         ):
             excluded["new"] = excluded.get("new", 0) + 1
             continue
@@ -264,9 +276,19 @@ def collect(topic: str, per_route: int) -> None:  # noqa: C901
         if route == "hidden":
             m["pool_citers"] = max(m.get("pool_citers", 0), counts.get(x, 0))
     other_records = sorted(x for x, p in paper.items() if p != x)
-    for x in other_records:  # a kept record without an abstract takes one from another record of its paper
+    for x in other_records:  # a kept record without an abstract or tldr takes one from another record of its paper
         if not cands[paper[x]]["abstract"] and meta[x]["abstract"]:
             cands[paper[x]]["abstract"] = meta[x]["abstract"]
+        if not cands[paper[x]].get("tldr") and meta[x].get("tldr"):
+            cands[paper[x]]["tldr"] = meta[x]["tldr"]
+    # Still without an abstract: its arXiv record's (expand.arxiv_texts); failing that, the labelled tldr, its own or
+    # its arXiv record's (the user's decision, 2026-11-12).
+    lack = sorted({m["arxiv"] for m in cands.values() if not m["abstract"] and m["arxiv"]})
+    arx = arxiv_texts(call, lack, f"{API}/graph/v1") if lack else {}
+    for m in cands.values():
+        if not m["abstract"]:
+            a_abstract, a_tldr = arx.get(m["arxiv"] or "", ["", ""])
+            m["abstract"] = a_abstract or m.get("tldr") or a_tldr
     # Not screened from its title alone, which too often misleads (the user's decision, 2026-11-10); kept in
     # fringe.json, so that the loss is on record.
     no_abstract = sorted(x for x, m in cands.items() if not m["abstract"])

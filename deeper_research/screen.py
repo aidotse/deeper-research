@@ -90,6 +90,23 @@ def clean(s: str | None) -> str:
     return re.sub(r"\s+", " ", s or "").replace("|", "/").strip()
 
 
+# The label of a sheet's abstract cell that holds Semantic Scholar's tldr instead, for a paper with no abstract.
+TLDR = "TLDR (Semantic Scholar's model-written summary; the paper has no abstract):"
+
+
+def abstract_cell(s: str | None) -> str:
+    """An abstract as a sheet's cell (`clean`), or empty if it has no letter: Semantic Scholar gives `,` for some."""
+    t = clean(s)
+    return t if re.search(r"[^\W\d_]", t) else ""
+
+
+def tldr_cell(rec: dict[str, object] | None) -> str:
+    """A Semantic Scholar record's tldr, labelled by TLDR, for the abstract cell of a paper with none; else empty."""
+    tldr = (rec or {}).get("tldr")
+    t = abstract_cell(tldr.get("text") if isinstance(tldr, dict) else None)
+    return f"{TLDR} {t}" if t else ""
+
+
 def sheet_rows(text: str) -> list[tuple[int, list[str], list[str]]]:
     """(line index, header, cells) for each candidate row of a screening sheet, its columns located by name."""
     header: list[str] | None

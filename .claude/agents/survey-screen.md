@@ -19,7 +19,9 @@ same level. Read `docs/process.md`, "When a pass ends", too.
 Each row's title and abstract are all you judge from. Your tool list has no Asta, WebSearch or WebFetch, on purpose: a
 lookup gives agents in parallel ranges different evidence for the same kind of paper, and on the fringe sheet it can
 give away a paper's year, which the blind sheet hides. A row whose abstract leaves its scope unclear is in ("Borderline
-is in"). Every row on a sheet has an abstract: a paper without one is never put on it.
+is in"). Every row on a sheet has an abstract, or, for a paper with none, Semantic Scholar's one-line summary, which
+begins `TLDR (Semantic Scholar's model-written summary; the paper has no abstract):`. Judge from it as from an abstract.
+A paper with neither is never put on a sheet.
 
 This work fails silently. A paper you wrongly judge out of scope leaves only your one-line reason behind, and nothing
 downstream flags it. Slow down on the rows that are close calls, not on the clear ones.
@@ -34,11 +36,11 @@ a split group's rows on the sheet, row by row. Never Read or search a JSON file 
 ## Recording the verdicts
 
 Record every verdict with the sheet's own `judge`, `uv run python -m deeper_research.expand judge <topic>` or
-`uv run python -m deeper_research.fringe judge <topic>`, sending the lines with `printf` (`docs/tooling.md`, "Screening
-sheets"), in batches as you go. Touch no row outside your range. Run nothing else: no programs of your own, saved or
-inline, and no file written by any other means. If the job needs something your tools cannot do, stop and report what
-you needed and why. A guard (`docs/tooling.md`, "Guards") refuses any other shell command, and sends you back to work if
-you stop with a row of your range unjudged; each refusal is logged.
+`uv run python -m deeper_research.fringe judge <topic>`, sending the lines with `printf` in a command on one line
+(`docs/tooling.md`, "Screening sheets"), in batches as you go. Touch no row outside your range. Run nothing else: no
+programs of your own, saved or inline, and no file written by any other means. If the job needs something your tools
+cannot do, stop and report what you needed and why. A guard (`docs/tooling.md`, "Guards") refuses any other shell
+command, and sends you back to work if you stop with a row of your range unjudged; each refusal is logged.
 
 ## Reporting
 
