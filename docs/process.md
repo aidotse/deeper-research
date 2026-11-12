@@ -61,14 +61,14 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 0 | Preflight: Asta and WebSearch | `survey-pass` "Preflight" | the script's printout | `Preflight`, both halves | the report has no `STOP:` |
 | 0 | Gate `G0` | main: `uv run python -m deeper_research.check <topic> --gate G0` | — | `Gates` | passes (`docs/gates.md`) |
 | 1 | Orient | `survey-pass` "Orient" | WebSearch results for the input's topic, context and questions, with and without the recency window | Pool rows, by `deeper_research/assign.py add`; rejections, by `deeper_research/assign.py reject`; `Orientation`, with the themes (among them every other name the input gives the topic), the input's seeds and the frontier candidates; `Recency window`; `Errored queries`; Open work: papers that could not enter the pool | every frontier candidate listed is in the pool, every seed the input names is in the pool or in Open work, every errored query was retried once (`H2` if it still fails), and orientation stopped by its rule ("Screening for scope") |
-| 2 | Collect expansion candidates | main: `uv run python -m deeper_research.expand collect <topic>` | the `Orientation` line | `expand.json`; the screening sheet `expand-screen.md`, its new rows appended; Open work: `Papers that could not enter the pool`, for a seed or frontier candidate it warns Semantic Scholar does not know | exit 0. If the Graph API stays busy past the script's retries, run the same command once more: it resumes where it stopped. A second failure halts the pass (`H3`). `STOP: H14` halts it too. A refusal for a line with no themes sends the pass back to Orient, re-dispatched to complete its line |
+| 2 | Collect expansion candidates | main: `uv run python -m deeper_research.expand collect <topic>` | the `Orientation` line | `expand.json`; the screening sheet `expand-screen.md`, its new rows appended; Open work: `Papers that could not enter the pool`, for a seed or frontier candidate it warns Semantic Scholar does not know | exit 0. `STOP: H14` halts the pass. A refusal for a line with no themes sends the pass back to Orient, re-dispatched to complete its line |
 | 2 | Screen expansion candidates | `survey-screen` "Screening", one per block of at most 100 unjudged rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/expand.py judge` | every row of this pass `yes` or `no`, with a reason; no `maybe` left |
 | 2 | Reconcile expansion verdicts | `survey-screen` "Reconciling", once, after every Screening agent of the round has returned | `deeper_research/expand.py verdicts`'s printout; the abstracts of the rows in a split group; the input's `Topic` and `Clustering` | the verdicts it changes, by `deeper_research/expand.py judge`; `Log:` `Reconciliation` | every split group decided once, and its rows in the range judged that way ("Reconciling the verdicts") |
 | 2 | Add expansion candidates | main: `uv run python -m deeper_research.assign add-expand <topic>` | — | Pool rows, for the `yes` rows; rejections, in `rejected.md`, for the `no` rows; `Expansion`, as it prints it; Open work: `Papers that could not enter the pool`, for the in-scope candidates it lists without an ID or an embedding | exit 0; it refuses while any row of this pass is unjudged. A `no` it reports for a pool paper is re-judged on the sheet by one `survey-screen` "Screening" agent, told which pool row the candidate is a record of; if it keeps the `no`, the pass halts (`H12`), since the paper would leave the pool |
 | 2 | Fetch pool data | main: `uv run python -m deeper_research.pool <topic>` | — | `pool.json`; the Pool's `year`, `citations` and `cites`; `Pool` | exit 0, and `deeper_research/check.py` notes no unfetched paper |
 | 2 | Collect fringe candidates | main: `uv run python -m deeper_research.fringe collect <topic>` | — | `fringe.json`; the blind screening sheet `fringe-screen.md` | exit 0 |
 | 2 | Screen fringe candidates | `survey-screen` "Screening", blind, one per block of at most 100 rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/fringe.py judge` | every row `yes` or `no`, with a reason; no `maybe` left |
-| 2 | Reconcile fringe verdicts | `survey-screen` "Reconciling", blind, once, after every Screening agent has returned | `deeper_research/fringe.py verdicts`'s printout; the abstracts of the rows in a split group; the input's `Topic` and `Clustering` | the verdicts it changes, by `deeper_research/fringe.py judge`; `Log:` `Reconciliation` | as for expansion |
+| 2 | Reconcile fringe verdicts | `survey-screen` "Reconciling", blind, once, after every Screening agent has returned | `deeper_research/fringe.py verdicts`'s and `deeper_research/expand.py verdicts`'s printouts; the abstracts of the rows in a split group; the input's `Topic` and `Clustering` | the verdicts it changes, by `deeper_research/fringe.py judge`; `Log:` `Reconciliation` | as for expansion |
 | 2 | Add fringe candidates | main: `uv run python -m deeper_research.assign add-fringe <topic>` | — | Pool rows; `Fringe`; Open work: `Papers that could not enter the pool`, for the in-scope candidates it lists without an ID | exit 0; it refuses while any row is unjudged |
 | 2 | Fetch again | main: `uv run python -m deeper_research.pool <topic>` | — | as above; `Pool`, replacing the earlier one | as above |
 | 2 | Gate `G1` | main: `uv run python -m deeper_research.check <topic> --gate G1` | — | `Gates` | passes |
@@ -141,10 +141,13 @@ A halt is not always a fault. `no structure`, for example, is a finding about th
 - `H1` — a preflight check fails (step 0). A Graph API 429 counts as reachable: it means busy, and the scripts retry.
 - `H2` — an Asta or WebSearch call still errors after the retry at the end of its step (`docs/external_services.md`,
     "Rate limits and errors").
-- `H3` — a script fails after its own retries: a service error, or a crash with a Python traceback. Not `H3`: a script's
-    printed `STOP: <id>`, which is that halt; a refusal that names the command to run first, such as
-    `deeper_research/assign.py clusters` before `remap`; and `deeper_research/assign.py late` printing `RECLUSTER:`
-    (exit 3). Failures of `deeper_research/check.py` are `H9`.
+- `H3` — a script or tool call fails, or writes what the spec forbids, and no allowed action repairs it: a service
+    error, a crash with a Python traceback, a call Claude Code's permission check denies, or a sheet row that may not be
+    judged. A script that fails on the network after its own retries is first run once more, which resumes it or redoes
+    it safely (`docs/external_services.md`, "Rate limits and errors"); a second failure is `H3`. Not `H3`: a guard's
+    refusal, which names what to do instead; a script's printed `STOP: <id>`, which is that halt; a refusal that names
+    the command to run first, such as `deeper_research/assign.py clusters` before `remap`; and
+    `deeper_research/assign.py late` printing `RECLUSTER:` (exit 3). Failures of `deeper_research/check.py` are `H9`.
 
 **Halt: clustering, at step 3.** The main session shows the user the Clusters table and the viewer, and the pass resumes
 from their decision (see "Cluster review").
@@ -339,6 +342,13 @@ once against the input's `Topic` and `Clustering`, with "Borderline is in" break
 range that disagree, through the sheet's `judge`, with a reason that states the group's question. Its range is the rows
 of this round; earlier rows, already added or rejected, serve as precedent and are not changed. It does not re-judge a
 row that no group splits: a lone verdict is not a disagreement.
+
+Earlier rows include the other sheet's, once both exist: the fringe sheet's Reconcile, and every Reconcile of step 3,
+prints both sheets' verdicts, since the two sheets meet the same kinds of paper. A group judged both ways across the
+sheets is flagged, even when each sheet is uniform on its own, and a group that earlier rows decide is decided their
+way. On the model-collapse simulation of 2026-11-12, feedback loops of predictive models were out throughout the
+expansion sheet but reconciled in on the fringe sheet, and measurements of generated text the other way round: nothing
+compared the sheets. The other sheet's verdicts show no fringe row's route, so the fringe sheet stays blind.
 
 It returns the `Reconciliation` line: each flagged group, its question, the decision, and the rows it changed; `none` if
 no group was split. A group the `Topic` and `Clustering` do not decide is a gap in the input: its rows are judged in, by

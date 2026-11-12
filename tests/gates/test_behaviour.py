@@ -365,6 +365,42 @@ def test_expansion_sheets(check: Check) -> None:
         (G / "rejected.md").read_text()[-400:],
     )
 
+    # 6h1b add-expand accounts for every `no` it does not record: a second row of a paper it records in the same run,
+    # one with no ID, one for a pool paper, and, on a rerun, one already in rejected.md
+    f = build()
+    (G / "rejected.md").unlink()
+    resub(G / "expand-screen.md", r"\| yes \| studies test-time compute \|$", "| no | about something else |")
+    D, N = "d" * 40, "b" * 40
+    d = json.loads((G / "expand.json").read_text())
+    d["candidates"][D] = {"title": "A second record", "abstract": "Text.", "arxiv": "2401.00001", "round": 0}
+    d["candidates"][N] = {"title": "No ID at all", "abstract": "Text.", "arxiv": None, "corpus": None, "round": 0}
+    (G / "expand.json").write_text(json.dumps(d))
+    (G / "expand-screen.md").write_text(
+        (G / "expand-screen.md").read_text()
+        + f"| 4 | {D} | A second record | Text. | no | about image classification |\n"
+        f"| 5 | {N} | No ID at all | Text. | no | about image classification |\n"
+    )
+    r = tool("-m", "deeper_research.assign", "add-expand", T)
+    check(
+        "add-expand says which `no` rows it did not record, and why",
+        r.returncode == 0
+        and "recorded 1 rejection(s)" in r.stdout
+        and "of the 4 `no` row(s), not recorded: 1 another row of a paper just recorded: ['2401.00001']; "
+        f"1 without an arXiv or corpus ID: ['{N}']; 1 in the pool (below)"
+        in r.stdout,
+        r.stdout + r.stderr,
+    )
+    r = tool("-m", "deeper_research.assign", "add-expand", T)
+    check(
+        "add-expand rerun counts the `no` rows already in rejected.md",
+        r.returncode == 0
+        and "recorded 0 rejection(s)" in r.stdout
+        and f"of the 4 `no` row(s), not recorded: 2 already in rejected.md; 1 without an arXiv or corpus ID: ['{N}']; "
+        "1 in the pool (below)"
+        in r.stdout,
+        r.stdout + r.stderr,
+    )
+
     # 6h2 a `no` for a paper in the pool is a conflict, listed and not recorded
     f = build()
     resub(G / "expand-screen.md", r"\| yes \| studies test-time compute \|$", "| no | about something else |")
@@ -814,6 +850,29 @@ def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatc
         and screen.tldr_cell({"tldr": None}) == ""
         and screen.tldr_cell({"tldr": {"text": ","}}) == "",
     )
+    refs = (
+        "Alemohammad, S., J. Casco-Rodriguez, L. Luzi, A. Imtiaz Humayun, H. Babaei, D. LeJeune, A. Siahkoohi, and "
+        "R. G. Baraniuk. 2023. Self-consuming generative models Go MAD. arXiv preprint arXiv:2307.01850."
+    )
+    check(
+        "an abstract that opens with a reference list is none, and a summary that cites a few is kept",
+        screen.abstract_cell(refs) == ""
+        and screen.abstract_cell("[1] S. Alemohammad et al. Self-consuming generative models go MAD. 2023.") == ""
+        and screen.tldr_cell({"tldr": {"text": refs}}) == ""
+        # one author in citation form opening a real abstract, and three named later, are not a reference list
+        and screen.abstract_cell("Shumailov, I. and colleagues showed collapse; we revisit it.") != ""
+        and screen.abstract_cell(
+            "We extend Shumailov, I., Gerstgrasser, M. and Dohmatob, E. to the accumulating regime."
+        )
+        != ""
+        and screen.abstract_cell("We study [1] how recursion narrows tails.") != ""
+        # a word and a comma before initials is no author, and an author's year in brackets is a citation in a sentence
+        and screen.abstract_cell("Recently, A. Smith, B. Jones, C. Lee and D. Wu showed that tails collapse.") != ""
+        and screen.abstract_cell(
+            "Smith, J. (2020) argued that collapse is inevitable; Jones, K. and Lee, M. disagreed."
+        )
+        != "",
+    )
     check(
         "arXiv's DOI gives a record its arXiv ID",
         chk.arxiv_of({"externalIds": {"DOI": "10.48550/arXiv.2410.15234"}}) == "2410.15234"
@@ -827,17 +886,17 @@ def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatc
     recs = {
         # an abstract of one comma, as Semantic Scholar gives for some papers, and nothing else: not screened
         P1: {"title": "A paper whose abstract is a comma", "abstract": ",", "externalIds": {"CorpusId": 21}},
-        # arXiv's DOI and no abstract: the arXiv record's abstract, though the record has a tldr too
+        # arXiv's DOI and a reference list for its abstract: the arXiv record's abstract, though the record has a tldr
         P2: {
             "title": "A second record of an arXiv paper",
-            "abstract": None,
+            "abstract": refs,
             "tldr": {"text": "Not used."},
             "externalIds": {"DOI": "10.48550/arXiv.2405.12345", "CorpusId": 22},
         },
-        # no abstract, no arXiv ID, a tldr: the labelled tldr
+        # a reference list for its abstract, no arXiv ID, a tldr: the labelled tldr
         P3: {
             "title": "A paper with only a tldr",
-            "abstract": "",
+            "abstract": refs,
             "tldr": {"text": "It studies collapse."},
             "externalIds": {"CorpusId": 23},
         },

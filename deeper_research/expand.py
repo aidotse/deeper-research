@@ -217,7 +217,8 @@ def search(query: str) -> dict[str, Any]:
 def lite(rec: dict[str, Any] | None) -> dict[str, str | None] | None:
     """What a candidate keeps of its batch record: title, abstract, tldr and canonical IDs; None for a paper not found.
 
-    An abstract with no letter counts as none (screen.abstract_cell); the tldr is labelled as one (screen.tldr_cell).
+    An abstract with no letter, or a reference list, counts as none (screen.abstract_cell); the tldr is labelled as one
+    (screen.tldr_cell).
     """
     if not rec or not rec.get("title"):
         return None

@@ -115,7 +115,8 @@ def fetch_s2(ids: list[str]) -> dict[str, dict[str, Any]]:
             out[rec["paperId"]] = {
                 "s2": rec["paperId"],
                 "title": rec.get("title") or "",
-                # an abstract with no letter counts as none; the tldr is labelled as one (screen.tldr_cell)
+                # an abstract with no letter, or a reference list, counts as none (screen.abstract_cell); the tldr
+                # is labelled as one (screen.tldr_cell)
                 "abstract": abstract_cell(rec.get("abstract")),
                 "tldr": tldr_cell(rec),
                 "arxiv": arxiv_of(rec),

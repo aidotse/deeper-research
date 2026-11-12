@@ -38,7 +38,8 @@ dispatched as an incremental pass (`docs/process.md`, "Changing the clusters aft
     (`.claude/agents/survey-pass.md`, "Tools and files").
 - Run the scripts of the order of operations yourself, between dispatches, and hand the next subagent the printout it
     needs. A subagent runs only the scripts its own job needs, such as `deeper_research/fulltext.py show` during
-    verification. A script that fails after its own retries halts the pass (`H3`).
+    verification. A script that fails after its own retries halts the pass (`H3`), after one rerun if the network
+    failed.
 - Write the log lines that the `writes` column of the order of operations gives to `main`. That column is the only
     authority on who writes what. `Clustering` is printed by `deeper_research/cluster.py` but written by the naming
     agent, which replaces the computed cluster ids with names. A pass's log entry is written as the pass goes; a line
@@ -131,10 +132,11 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
         (`H12`).
 - **Reconciling** (step 2, and every targeted expansion), by `survey-screen`, once per sheet and round, after every
     Screening agent of the round has returned. Give the scope as for Screening: the rows of this round. The agent prints
-    the sheet's verdicts with `deeper_research/expand.py verdicts` or `deeper_research/fringe.py verdicts`, groups the
-    rows that turn on the same scope question, decides each group judged both ways once, and re-judges the rows of its
-    range that disagree with the decision, through the sheet's `judge`. On the fringe sheet it is blind, as Screening
-    is. Writes: the verdicts it changes. Returns: the `Reconciliation` line, under `Log:`.
+    the sheet's verdicts with `deeper_research/expand.py verdicts` or `deeper_research/fringe.py verdicts`, and the
+    other sheet's too once both exist, groups the rows that turn on the same scope question, decides each group judged
+    both ways once, on either sheet, and re-judges the rows of its range that disagree with the decision, through the
+    sheet's `judge`. On the fringe sheet it is blind, as Screening is. Writes: the verdicts it changes. Returns: the
+    `Reconciliation` line, under `Log:`.
     - Read: `docs/process.md`, "Screening for scope" and "Reconciling the verdicts"; `docs/tooling.md`, "Screening
         sheets"; `docs/formats.md`, "1. Retrieval log", the `Reconciliation` line.
 - **Naming** (step 3). Hand over: the printout of `deeper_research/cluster.py`, which has the diagnostics, the notes and

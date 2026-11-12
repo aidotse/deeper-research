@@ -322,20 +322,25 @@ def add_expand(topic: str) -> int:
     if no_id:
         print(f"in scope but without an arXiv or corpus ID, so not added; record them in Open work: {no_id}")
     pool, rej = set(pool_ids(topic)), rejected(topic)
-    conflict = [canonical(cands[s]) for s in no if canonical(cands[s]) in pool]
-    _, recorded, _ = write_rejections(
+    ref = {s: canonical(cands[s]) for s in no}
+    conflict = [p for p in ref.values() if p in pool]
+    no_ref = [s for s, p in ref.items() if not p]
+    prior = [s for s, p in ref.items() if p in rej and p not in pool]
+    _, recorded, again = write_rejections(
         topic,
-        cast(
-            "list[tuple[str, str]]",
-            [
-                (canonical(cands[s]), said[s][1])
-                for s in no
-                if canonical(cands[s]) and canonical(cands[s]) not in pool | set(rej)
-            ],
-        ),
-        {canonical(cands[s]) or "": cands[s]["title"] for s in no},
+        [(p, said[s][1]) for s, p in ref.items() if p and p not in pool and p not in rej],
+        {p or "": cands[s]["title"] for s, p in ref.items()},
     )
     print(f"recorded {len(recorded)} rejection(s) in graphs/{topic}/rejected.md")
+    # Every `no` row is accounted for: recorded, or one of these.
+    skipped = [
+        (len(prior), "already in rejected.md"),
+        (len(again), f"another row of a paper just recorded: {sorted({p for p, _ in again})}"),
+        (len(no_ref), f"without an arXiv or corpus ID: {no_ref}"),
+        (len(conflict), "in the pool (below)"),
+    ]
+    if any(n for n, _ in skipped):
+        print(f"of the {len(no)} `no` row(s), not recorded: " + "; ".join(f"{n} {why}" for n, why in skipped if n))
     if conflict:
         print(
             f"judged `no` on the sheet but in the pool, so not recorded as rejected: {conflict}; one verdict is wrong: "

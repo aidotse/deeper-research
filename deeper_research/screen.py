@@ -94,10 +94,28 @@ def clean(s: str | None) -> str:
 TLDR = "TLDR (Semantic Scholar's model-written summary; the paper has no abstract):"
 
 
+# A reference list given as a paper's abstract, as Semantic Scholar gives for some: it opens with an author in citation
+# form, "Surname, I.," (the comma after the initials tells it from "Recently, A. Smith"), and names at least three in
+# its first 400 characters; or it opens with a numbered "[1]".
+CITATION_AUTHOR = re.compile(r"\b[A-Z][\w'’-]+, (?:[A-Z]\.\s?){1,3}")
+CITATION_FIRST = re.compile(r"\W*[A-Z][\w'’-]+, (?:[A-Z]\.\s?){1,3},")
+CITATION_NUMBERED = re.compile(r"\s*\[1\]\s")
+
+
+def citation_list(t: str) -> bool:
+    """Whether an abstract opens with a reference list rather than a summary of the paper."""
+    if CITATION_NUMBERED.match(t):
+        return True
+    return bool(CITATION_FIRST.match(t)) and len(CITATION_AUTHOR.findall(t[:400])) >= 3
+
+
 def abstract_cell(s: str | None) -> str:
-    """An abstract as a sheet's cell (`clean`), or empty if it has no letter: Semantic Scholar gives `,` for some."""
+    """An abstract as a sheet's cell (`clean`), or empty if it is none.
+
+    None: it has no letter (Semantic Scholar gives `,` for some), or it opens with a reference list (`citation_list`).
+    """
     t = clean(s)
-    return t if re.search(r"[^\W\d_]", t) else ""
+    return t if re.search(r"[^\W\d_]", t) and not citation_list(t) else ""
 
 
 def tldr_cell(rec: dict[str, object] | None) -> str:

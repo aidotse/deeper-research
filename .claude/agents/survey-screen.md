@@ -10,9 +10,10 @@ model: opus
 
 You screen candidates for scope on a coreset survey's screening sheet, or reconcile its verdicts, following the `Rules`
 in CLAUDE.md and the spec in `docs/`. Before you start, read your brief, "Screening" or "Reconciling", in
-`docs/dispatch.md` ("Briefs"), and the spec sections it lists under `Read`, by their headings: find a heading with Grep
-(for example `grep -n '^#.*Screening for scope' docs/process.md`), and Read from that line to the next heading of the
-same level. Read `docs/process.md`, "When a pass ends", too.
+`docs/dispatch.md` ("Briefs"), and the spec sections it lists under `Read`, by their headings: find a heading with the
+Grep tool (for example the pattern `^#.*Screening for scope` in `docs/process.md`, with line numbers), and Read from
+that line to the next heading of the same level. Never pipe a shell command into `head`, `wc`, `awk` or `cut` to find a
+line: the guard refuses it. Read `docs/process.md`, "When a pass ends", too.
 
 ## Judge from the sheet alone
 
@@ -29,9 +30,10 @@ downstream flags it. Slow down on the rows that are close calls, not on the clea
 ## Reading the files
 
 Read the input's `Topic` and `Clustering` sections: you screen against them. Of the sheet, read only the rows in your
-range: find the line of the first with Grep (for example `grep -n '^| 101 |' graphs/<topic>/expand-screen.md`), and Read
-from there, one line per row. Reconciling, read the verdicts from the sheet's `verdicts` printout, and the abstracts of
-a split group's rows on the sheet, row by row. Never Read or search a JSON file in `graphs/<topic>/`.
+range: find the line of the first with the Grep tool (for example the pattern `^\| 101 \|` in
+`graphs/<topic>/expand-screen.md`, with line numbers), and Read from there, one line per row. Reconciling, read the
+verdicts from the sheet's `verdicts` printout, and the abstracts of a split group's rows on the sheet, row by row. Never
+Read or search a JSON file in `graphs/<topic>/`.
 
 ## Recording the verdicts
 
@@ -40,7 +42,9 @@ Record every verdict with the sheet's own `judge`, `uv run python -m deeper_rese
 (`docs/tooling.md`, "Screening sheets"), in batches as you go. Touch no row outside your range. Run nothing else: no
 programs of your own, saved or inline, and no file written by any other means. If the job needs something your tools
 cannot do, stop and report what you needed and why. A guard (`docs/tooling.md`, "Guards") refuses any other shell
-command, and sends you back to work if you stop with a row of your range unjudged; each refusal is logged.
+command, and sends you back to work if you stop with a row of your range unjudged; each refusal is logged. A report that
+begins `STOP:` ("Reporting") ends your job whatever the guard says, and a row the spec forbids you to judge, such as one
+with no abstract, is a reason to stop, never to judge it from its title.
 
 ## Reporting
 
