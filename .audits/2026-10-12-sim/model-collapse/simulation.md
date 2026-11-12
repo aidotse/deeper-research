@@ -20,9 +20,10 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-11-11: `pool` iteration 3. The user has decided its fixes (`segments/pool.md`, iteration 2, "Fixes",
-under "Decided by the user, 2026-11-10 and 2026-11-11"); they are still to build, in the order given there under "State
-on 2026-11-08".
+Next, as of 2026-11-12: `pool` iteration 4. Iteration 3 ran through `G1` after three halts and did not converge
+(`segments/pool.md`, iteration 3). Its fixes for `E34`–`E36` are built; the proposals for `E37`–`E45` await the user,
+with the user's ruling on four scope questions for the input (`E40`), and the step 0 record is to refresh first
+(`E42`).
 
 Open risk: none yet on the launch itself (see below). Blindness to the real repo, which sits on the same disk, holds by
 instruction only, as `docs/audits.md` expects. `.audits/runner.sh collect` lists every file a runner wrote outside its
@@ -80,7 +81,7 @@ A second launch, made only to check the trust setting, was denied by the auditor
 | segment | status | iterations | `E` IDs (by tag) | docs touched, size before → after | checkpoint |
 | -- | -- | -- | -- | -- | -- |
 | `plan` | converged | 4 | it. 1: `E1`–`E8` (1 `blocker`, 2 `guess`, 1 `silent`, 4 `minor`; `E6` later retagged `guess`); it. 2: `E7` recurs, `E9`–`E11` (3 `guess`, 1 `minor`); it. 3: `E12`–`E14` (2 `guess`, 1 `minor`); it. 4: none | it. 1: `docs/audits.md` 33033 → 34095 B, `tools/preflight.py` 2891 → 3279 B, `tools/gates.py` 54399 → 54355 B; it. 2: `docs/formats.md` 35393 → 35581 B, `docs/dispatch.md` 18642 → 18764 B, `docs/process.md` 75704 → 74311 B, `docs/audits.md` 34095 → 34608 B, and three docs shortened (cost estimates deleted); it. 3: `docs/formats.md` 35581 → 35880 B, `docs/dispatch.md` 18764 → 18824 B | `sim-checkpoint-model-collapse-plan` |
-| `pool` | open | 2 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`) | — |
+| `pool` | open | 3 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness); it. 3: `E34`–`E45` (2 `blocker`, 6 `guess`, 1 `silent`, 3 `minor`; `E35` partly in the harness) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`); it. 3: `docs/tooling.md` 40951 → 41845 B, `docs/process.md` 85577 → 85822 B, `docs/formats.md` 41001 → 41047 B, `docs/external_services.md` 20491 → 20658 B, `.claude/agents/survey-screen.md` 3420 → 3642 B | — |
 | `clusters` | not started | 0 | — | — | — |
 | `coreset` | not started | 0 | — | — | — |
 | `verification` | not started | 0 | — | — | — |
@@ -107,6 +108,11 @@ All on `claude-opus-5-5`. Dollar figures are list-price equivalents, as the runs
 - `plan`, the Preflight dispatch across iterations 2–4: 34215, 35731 and 39077 tokens; 114, 349 and 149 s.
 - `pool`, iteration 1, cut off by the usage limit after 56 min, 15 runner turns, $14.31: Orient 157053 tokens, 17 min;
   Expand cut off at a context of 448k after 187 turns, 38 min, about 1490 candidates screened.
+- `pool`, iteration 3, four legs over three halts: about 79 min of running, $27.26, 1.94M dispatch tokens (the runner's
+  sum). Orient 163619 tokens, 25 min. Screening agents of 100 rows with whole abstracts: 69835–94071 tokens when they
+  finished (first round 81477–91444), about 1.5–3 min each; against iteration 2's 33562–90594 with 700-character cuts.
+  Reconcile: 167499 tokens and 6 min for 1,166 rows; 67314 for the 117-row fringe sheet. Pool: 222 papers, 182 with an
+  arXiv ID; expansion sheet 1,166 rows (134 in), fringe sheet 117 (21 in); 311 and 2 candidates with no abstract.
 - `Tokens per dispatch`, what the figure means: the Agent tool's `subagent_tokens` is the agent's final context size,
   not a cumulative count. For the Preflight agent it was 34215, and its last turn's context 33650 (from its transcript).
   So it is the unit the spec's `Tokens` line and estimates use. This settles what the 2026-10-09 audit left `UNVERIFIED`
@@ -161,5 +167,9 @@ would show.
 - `E32`, legs that end with the work intact: a usage limit mid-dispatch, or `claude -p` exiting while the runner waits
   for an agent's notification. Resume the session with a prompt that only restates the state, and count the legs as
   one iteration.
-- `pool` iteration 3: watch whether the reconcile row (`E25`) settles the boundary kinds the iteration 2 report lists,
-  and what showing whole abstracts (`E26`) costs per screening agent.
+- `E32` did not recur in iteration 3: the headless session waited for its agents in every leg.
+- `Step 0 record` — the user wants it refreshed (2026-11-12): rerun the preflight row with the current scripts, date the
+  pass on the run's day, and move `sim-checkpoint-model-collapse-plan`, before `pool` iteration 4 (`E42`).
+- `pool` iteration 4: watch the new fallback chain (arXiv record, labelled `tldr`) on both sheets; whether
+  `2407.04503` and `2410.15234` reach the pool; whether `E27` and `E30` are exercised at last; and the reconcile across
+  sheets, if adopted (`E40`).

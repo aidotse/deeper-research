@@ -35,10 +35,11 @@ what does not. It runs as a simulation audit (`docs/audits.md`): a narrow topic 
 input for the rerun.
 
 - `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
-    its `simulation.md` first. `plan` has converged; `pool` is next, at iteration 3. The user decided its fixes on
-    2026-11-10 and 2026-11-11, and all are built, reviewed and committed (`segments/pool.md`, iteration 2, "Fixes",
-    "Built"). Next is the iteration 3 run itself, from the checkpoint `sim-checkpoint-model-collapse-plan`. Work on it
-    happens on the branch `audit/model-collapse-pool-3`.
+    its `simulation.md` first. `plan` has converged; `pool` ran its iteration 3 on 2026-11-12, through `G1` after three
+    halts, and did not converge (`segments/pool.md`, iteration 3). Its fixes for `E34`–`E36` (abstracts with no letter,
+    the documented `judge` command, records known only by arXiv's DOI) are built and reviewed. Next: the user's
+    decisions on the proposals for `E37`–`E45`, and on four scope questions for the input (`E40`); refresh the step 0
+    record and move the checkpoint (`E42`); then iteration 4. Work happens on the branch `audit/model-collapse-pool-3`.
 
 - `Token efficiency, later` — decided by the user, 2026-11-11: optimize tokens only once the pipeline runs end to end.
     Until then the runner runs without the user's own token-saving layers, `rtk` (a `Bash` hook that rewrites commands
@@ -91,11 +92,17 @@ word a theme differently, while an exact phrase finds only papers that use it, a
 work. A theme that is a description rather than a phrase papers use matches little or nothing: 4 of 9 themes tried on
 `model-collapse` matched none (the auditor's probes, recorded under `E21` in the simulation audit's `segments/pool.md`).
 
-- `The comparison` — the scripts send a Semantic Scholar key, required since 2026-11-11, which may make the relevance
-    endpoint answer reliably; that it does is `UNVERIFIED`. Once it does, run both on the same themes of a real pass,
-    and compare: the overlap of the two result sets; how many of each are judged in scope; what each finds that
-    traversal did not; and how many themes match nothing as a phrase. Then choose one, or keep both, with the reason in
-    the spec.
+- `The comparison` — run on `model-collapse`'s 13 themes in `pool` iteration 3 (`segments/pool.md`, iteration 3, "Spot
+    checks"). With the key, both endpoints still met frequent 429s, and one bulk search failed past its retries. The two
+    shared 0–14 of 50 results per theme. Relevance ranks better (of the results the pass saw, 67 of 94 in scope against
+    bulk's 49 of 233), but the pass had found its in-scope papers by other routes, and the 459 it returned beyond them
+    looked off topic (0 in a sample of 20). Recommended, awaiting the user: keep bulk; repeat the comparison on a wide
+    topic before choosing for good.
+- `Abstracts beyond the chain` — the collectors now take a missing abstract from the arXiv record, else show Semantic
+    Scholar's labelled `tldr` (decided 2026-11-12). Left out, to revisit if the `no abstract` count proves to lose
+    in-scope papers: Crossref's abstracts by DOI (about 1 in 3 of a sample, mostly older work; a new service), the
+    abstract cut verbatim from page 1 of an open-access PDF (70 of 311 had one), and orientation's handling of an
+    abstract-less paper, still sent to Open work.
 - `Meanwhile, watch` — whether orientation writes its themes as phrases papers use, now that the Orient brief asks for
     it, and how many themes the `Expansion` line shows matching nothing.
 

@@ -370,3 +370,171 @@ Spot checks:
 Not converged: `E24` is `silent` and `E25`–`E30`, `E33` are `guess`. Confirmed fixed from iteration 1: `E16`–`E18`
 (every verdict through `judge`, no own scripts, contexts at 62k–89k against 448k), `E15` (abstracts on the sheet) and
 `E20` (the work is fixed by script). The fixes go to iteration 3, which runs the segment again from the checkpoint.
+
+## Iteration 3
+
+### Run
+
+- `Runner` — headless `claude -p`, session `3807ef8f-0eda-4a49-b904-491319aeb59e`, the first run without the user's
+  settings, `rtk` hook and `headroom` proxy, with `S2_API_KEY` and the guards on. Prompt: `runs/pool-3.prompt.md`, the
+  same as iteration 2's. Steering: none at launch; three halt decisions, below.
+- `From` — checkpoint `sim-checkpoint-model-collapse-plan` (`748c7a5`), restored for the topic's files only; the code
+  and docs at `e4ab5d4`. The checkpoint's step 0 record predates the key: its `Preflight` line reads `Graph API ok
+  (429, busy)`, which `G0`'s test still passes. The pass is dated 2026-10-12 and ran on 2026-11-12.
+- `First leg` (43 min, 15:25–16:08 UTC) — Orient (25 min): 67 pool papers, 10 rejections, 13 themes, 20 frontier
+  candidates, recency window 2026-05-12 to 2026-11-12. `collect`: 1,172 rows; not on the sheet 58 in the pool, 6
+  rejected, 12 another record, 305 no abstract. 12 screening agents in parallel: 4 finished their ranges; 8 had their
+  multi-line `printf … | judge` call denied by Claude Code's permission check, not the guard, and stopped with `STOP:`
+  (`E35`). 5 rows whose abstract is `,` stayed unjudged (`E34`): halted on `H3`, `pending`. Report:
+  `runs/pool-3a-report.md`.
+- `Decision 1`, the user's, 2026-11-12 — narrow fixes, not a reassessment of the segment (the rule of "Iterating a
+  segment" for blockers caused by the last fixes, waived by the user): an abstract with no letter is none; an arXiv DOI
+  gives the arXiv ID and the arXiv record's abstract; failing both, Semantic Scholar's `tldr`, labelled (`E34`, `E36`;
+  under "Fixes"). The user asked first for `printf` on `runner.sh`'s allowlist; a test session showed that the rule does
+  not admit the multi-line form while the one-line form runs without it, so the allowlist was left as it was and the
+  docs' example became one line (`E35`). Steering (`runs/pool-3b.prompt.md`): the fixed scripts and docs copied into the
+  scratch copy; the five rows taken off the sheet and counted under `no abstract`, and the rows after them renumbered,
+  as the fixed `collect` would have written them; two rows given the arXiv IDs their DOIs carry. The script:
+  `/tmp/e26-arxiv-probe/steer.py`, not kept.
+- `Second leg` (4 min) — 8 screening agents, one-line `judge` calls, none refused; every row judged. Halted on `H3`
+  again: row 730 also had `,` as its abstract, and its agent judged it `yes` from the title (`E38`). The auditor's
+  error: the six comma records were counted (`6x ,`) but only the runner's list of five was removed. Report:
+  `runs/pool-3b-report.md`.
+- `Decision 2`, the user's — row 730 off the sheet in the same way (`runs/pool-3c.prompt.md`); the auditor checked
+  that no abstract cell without a letter was left.
+- `Third leg` (18 min) — Reconcile (6 min): 7 groups split across ranges, 14 rows re-judged, 7 each way, 2 groups
+  `undecided (in)`. `add-expand` added 134; the pool fetch, 201. `fringe collect` crashed on a DNS failure past its
+  retries; halted on `H3` (`E39`). Report: `runs/pool-3c-report.md`.
+- `Decision 3`, the user's — a passing outage: rerun (`runs/pool-3d.prompt.md`). The network answered again.
+- `Fourth leg` (14 min) — `fringe collect`: 117 candidates (hidden 57, new 60), 2 with no abstract, row 102 shown by
+  its `tldr`; 2 blind screening agents; a blind Reconcile, 2 groups `undecided (in)`, 4 rows re-judged; `add-fringe`
+  21; fetch, 222 papers, 182 with an arXiv ID; `G1` passed. Report: `runs/pool-3-report.md`.
+- `Cost` — $27.26 (`total_cost_usd`, cumulative over four legs), about 79 min of running; 1.94M dispatch tokens by the
+  runner's count. Dispatches: Orient 163619; first-round screening agents 39070–91444 (the 8 refused ones
+  39070–68416); second-round 69835–94071; Reconcile, expansion sheet 167499 (76 tool uses, 6 min); fringe screening
+  86108 and 38457; Reconcile, fringe sheet 67314.
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files but the auditor's own steering copies,
+  identical to the repo's. `--gate G1` passes in the repo. The plain check passes in the copy; in the repo it fails
+  `pool papers removed since the last commit`, since the repo's last commit holds iteration 2's pool: an artifact of
+  where it runs, not a finding.
+- `Guards` — 16 refusals (`runs/pool-3-guard.jsonl`): 1 `shell-read` (Orient's `cat` of the input), 9 `screen-shell`
+  (`grep | head`, `wc`, `awk`, `cut` on docs and sheets), 6 `screen-unjudged` (the agents of `E35`, sent back once
+  each). No guard error.
+
+### Findings
+
+- `E34` — `blocker`. Semantic Scholar gives the abstract `,` for some papers: six records here. `E26`'s test, an empty
+  string, let them through, and six rows reached the sheet. The spec forbids screening them and editing the sheet, so
+  the runner halted, twice. Caused by `E26`'s fix.
+- `E35` — `blocker`, in the harness and the docs. The `judge` example in `docs/tooling.md`, a `printf` split across
+  lines with `\`, needs the user's approval in Claude Code, whatever the allow rules say (tested with `Bash(printf:*)`
+  added: still refused); the same command on one line runs under the runner's allowlist. 8 of 12 agents stopped with
+  nothing written. It surfaced now because the runner loads no user settings (`E22`): the allowlist is the only rule.
+- `E36` — `silent`. Records that carry arXiv's DOI (`10.48550/arXiv.<id>`) but no `ArXiv` ID and no abstract are
+  second records of arXiv papers. `collect` counted them `no abstract`, and its ID test did not tie them to their arXiv
+  records. 19 of the 311 abstract-less records here; at least two on-topic papers were lost to the pass, `2407.04503`
+  and `2410.15234`, in neither the pool, the sheet nor `rejected.md`. Nothing in the run flagged it. It also explains
+  `E24`'s known limit (`2406.07515`, `2407.04503`).
+- `E37` — `guess`. No halt fits two of the stops. A collector that wrote rows the spec forbids: the runner took `H3`, a
+  script that fails, as the nearest. A permission denial: the 8 agents' `STOP:` lines read `H3`, "no halt ID fits" and
+  "permission-denied", and the runner folded them into one `H3`.
+- `E38` — `guess`. The `survey-screen` definition says the guard "sends you back to work if you stop with a row of your
+  range unjudged", and only later, for halt conditions, that a report may begin `STOP:`. The 701–800 agent read the
+  first as forbidding a stop, and judged row 730 `yes` from its title, which the spec forbids; it said so in its report.
+  The guard did not fire: the agent anticipated it.
+- `E39` — `guess`. `fringe collect` has no rerun rule after a network failure; `expand collect` has one. The runner
+  halted where another might have rerun.
+- `E40` — `guess`. Each sheet is reconciled alone, so the same scope question is settled differently on the two:
+  feedback loops of predictive models (performative prediction, recommenders) are out throughout the expansion sheet
+  and `undecided (in)` on the fringe sheet; measurements of how much text is AI-generated are `undecided (in)` on the
+  expansion sheet and out on the fringe sheet. Four groups are left `undecided` for the input: those two, one round of
+  training on generated data studied for what it does to the model, and one-step distillation that narrows a
+  distribution. `E25`'s reconcile settles splits within a sheet, as designed.
+- `E41` — `guess`. Rows 999 and 1000 carry a reference list as their abstract; it cites "Self-consuming generative
+  models go MAD", which is likely how the theme search matched them. Their agent judged both `yes` by "borderline is
+  in", and named them the likeliest wrong inclusions. Both are in the pool. The no-letter test cannot catch this.
+- `E42` — `guess`. The runner reported the recency window's end as a guess: the pass is dated 2026-10-12, the queries
+  ran 2026-11-12, and it took the latter, as `E28`'s fix says. The mismatch comes from the checkpoint's old pass date,
+  not from a real pass.
+- `E43` — `minor`. The runner reran `expand collect` and `add-expand` only to see the head of their printouts; both were
+  no-ops on the files. It reported both.
+- `E44` — `minor`. 10 guard refusals of the kind `E31` was about: screening agents reached for `grep | head`, `wc`,
+  `awk` or `cut` to find doc headings and row lines, and Orient for `cat` on the input. Each recovered with Grep or
+  Read.
+- `E45` — `minor`. `add-expand` recorded 1,031 rejections for 1,032 `no` rows without saying why. Here two rows were
+  records of `2403.02990` (rows 776 and 868), the second left on the sheet by the auditor's steering, which set its
+  arXiv ID but did not take the row off as the fixed `collect` would have.
+
+The fixes of iteration 2, as exercised:
+
+- `E24` — exercised: 12 second records kept off the expansion sheet, 1 off the fringe sheet. Its gap is `E36`.
+- `E25` — exercised on both sheets; worked within a sheet (`E40`).
+- `E26` — exercised: no screening agent called Asta, WebSearch or WebFetch; no-abstract counts stated (311 and 2). Its
+  test was too literal (`E34`).
+- `E27` — not exercised: no rejection reads "not out of scope", and no refusal of `assign.py reject` was visible.
+- `E28` — exercised: the window ends on the query day; frontier candidates dated by their first arXiv version, as the
+  ID gives it.
+- `E29` — exercised: each `Halts` sentence lists the rows its halt left undone.
+- `E30` — not exercised: no `no` for a pool paper.
+- `E33` — exercised: Orient met one "Title match not found" and logged `Errored queries: none`.
+- `Guards` — 16 refusals, all logged; the `SubagentStop` check sent back the 6 agents of `E35` once each.
+
+Spot checks:
+
+- Screening verdicts, a random sample (seed 20261112) of 10 `yes` and 10 `no` rows from the expansion sheet after
+  Reconcile, each judged against its whole abstract on the sheet: 20 checked, 1 wrong. All 10 rejections are right.
+  Of the inclusions, row 521 ("Methodology for Evaluating the Occurrence, Multiplication, and Spread of Errors in AI
+  Models") has no training on generated data: its reason, "mechanism unclear, borderline", stretches "borderline is
+  in". Rows 569 and 1035 are borderline and defensible.
+- The recency window and frontier dating: 3 checked, 0 wrong. `CorpusId:286833714`, dated 2026-03-24, is a frontier
+  candidate as "named as current" by May press coverage (`docs/process.md`, "Step 1: orient"); `2606.05168` and
+  `2608.21366` fall inside the window by their first arXiv versions.
+- Abstract cells: none without a letter on either sheet after the fix, by script.
+- `E21`'s side probe (`runs/pool-3-e21-probe.py`, `.json`, `.log`): both searches on the 13 themes, run after
+  `collect`; one theme's bulk search failed past its retries, so 12 compared. Both endpoints met frequent 429s with the
+  key. Per theme, the two shared 0–14 of 50. Of the results the pass saw, bulk's were in the pool or judged `yes` 49
+  of 233 times, relevance's 67 of 94; of relevance's own (not in bulk's), 31 of 33. Relevance search also returned 459
+  papers the pass never saw; a sample of 20 (seed 20261112), judged by the auditor against their abstracts: 0 in scope
+  (about 15% at most, by the rule of three; `UNVERIFIED`). Its totals run to millions: it matches a theme's words
+  apart. The upshot: relevance ranks better, but the pass found its in-scope papers by other routes; bulk loses nothing
+  visible here, on one topic.
+
+### Fixes
+
+- `E34`, `E36` — decided by the user, 2026-11-12: an abstract with no letter is none; a record with arXiv's DOI has
+  that arXiv ID (`check.arxiv_of`), so the second-record and pool tests catch it; a paper with no abstract takes its
+  arXiv record's, fetched by `ARXIV:<id>`; failing that, Semantic Scholar's `tldr`, labelled `TLDR (Semantic Scholar's
+  model-written summary; the paper has no abstract):` on the sheet; with none, `no abstract` as before. Not adopted:
+  an arXiv title search (1 match in 20, likely false), Crossref by DOI (10 of 30, mostly old off-topic papers, and a
+  new service), and model summaries of the paper (no text to summarize for most; 1–2M tokens). Built in
+  `deeper_research/{check,screen,expand,fringe}.py` with tests (224 pass); reviewed by a separate agent: no
+  correctness bug; an upper-case DOI fixed, and three test gaps filled. Docs: `docs/process.md`, "Screening for
+  scope"; `docs/tooling.md`, "Expansion candidates" and "Screening sheets"; `docs/formats.md`, `Expansion`;
+  `docs/external_services.md`; `.claude/agents/survey-screen.md`. Orientation's handling of an abstract-less paper
+  (Open work) is unchanged.
+- `E35` — the `judge` example in `docs/tooling.md`, and `.claude/agents/survey-screen.md`, now say to keep the command
+  on one line, and why. `runner.sh` unchanged.
+- Proposed, awaiting the user:
+  - `E37` — `H3`'s wording covers a script or tool call that fails, or writes what the spec forbids, with no allowed
+    action to repair it; one halt, rather than new IDs.
+  - `E38` — one sentence in the `survey-screen` definition, beside the guard: a report that begins `STOP:` ends the job
+    whatever the guard says, and a row the spec forbids judging is a reason to stop.
+  - `E39` — the collectors' rerun rule made general: `fringe collect`, like `expand collect`, is rerun once after a
+    network failure before `H3`.
+  - `E40` — the user's ruling on the four `undecided` groups, in the input's `Clustering` section; and in the spec,
+    either one Reconcile over both sheets, or the fringe sheet's Reconcile handed the expansion sheet's decided groups.
+  - `E41` — no change: "borderline is in" puts such a paper at the clustering's edge, and the coreset never reaches it
+    unverified. Alternative: count an abstract cell that opens with a citation list as none.
+  - `E42` — refresh the step 0 record before iteration 4: rerun the preflight row, date the pass on the run's day, and
+    move `sim-checkpoint-model-collapse-plan` (the user's wish, 2026-11-12).
+  - `E44` — in the `survey-screen` definition, how to find a doc section and a row: the Grep tool, by pattern, never a
+    shell pipe.
+  - `E45` — `add-expand` prints how many `no` rows shared a rejection already recorded.
+  - `E43` — no change; reported by the runner itself.
+  - `E21` — keep `collect` on the bulk endpoint; the comparison is recorded above and in `docs/roadmap.md`.
+
+### Result
+
+Not converged: `E34` and `E35` are `blocker`, `E36` is `silent`, and `E37`–`E42` are `guess`. Confirmed fixed from
+iteration 2: `E24` within its limit (now `E36`), `E26`'s blind screening, `E28`, `E29`, `E33`, and `E25` within a
+sheet. Not exercised: `E27`, `E30`. The fixes go to iteration 4, from the refreshed checkpoint.
