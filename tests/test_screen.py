@@ -1,9 +1,11 @@
 """Telling records of one paper apart from different papers: `check.same_title` and `screen.Papers`."""
 
+from pathlib import Path
+
 import pytest
 
 from deeper_research.check import same_title, words
-from deeper_research.screen import Papers
+from deeper_research.screen import Papers, verdict_table
 
 
 @pytest.mark.parametrize(
@@ -71,3 +73,22 @@ def test_papers_first_label_wins() -> None:
     p.add("later", ["2305.17493"], "Model Collapse")
     assert p.find(["2305.17493"], None) == (True, None)
     assert p.find([], "model collapse") == (True, None)
+
+
+def test_verdict_table(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """`verdicts` prints every row without its abstract, escaped pipes kept, and counts the verdicts."""
+    sheet = tmp_path / "expand-screen.md"
+    head = "| # | s2 | title | abstract | in scope | reason |\n| -- | -- | -- | -- | -- | -- |\n"
+    rows = [
+        f"| 1 | {'a' * 40} | Self-Consuming Models | A long abstract. | yes | recursive training loop |",
+        f"| 2 | {'b' * 40} | A \\| B Tests | Another abstract. | no | unrelated field |",
+        f"| 3 | {'c' * 40} | Third Paper | Third abstract. | maybe | unsure |",
+    ]
+    sheet.write_text("# Sheet\n\n" + head + "\n".join(rows) + "\n")
+    assert verdict_table(sheet, "collect") == 0
+    out = capsys.readouterr().out
+    assert "abstract" not in out.lower()
+    assert "| 1 | Self-Consuming Models | yes | recursive training loop |" in out
+    assert "| 2 | A \\| B Tests | no | unrelated field |" in out
+    assert "| 3 | Third Paper | maybe | unsure |" in out
+    assert "3 row(s): 1 yes, 1 no, 1 unjudged" in out

@@ -113,8 +113,10 @@ binding. When a call returns 429 or any other error:
     `docs/process.md`, "When a pass ends"). A step that silently lost a query cannot be told apart from one that
     searched and found nothing.
 
-An errored query is not a query that returned no results, and neither is evidence of absence. An empty result is
-evidence about the index, not about the field: indexing lags publication, and not every paper has body text indexed.
+An errored query is not a query that returned no results, and neither is evidence of absence. `search_paper_by_title`
+answering "Title match not found" is an empty result, not an error: Asta answered, and holds no paper by that title. It
+is not retried, and not recorded under `Errored queries`. An empty result is evidence about the index, not about the
+field: indexing lags publication, and not every paper has body text indexed.
 
 A call can also hang rather than fail. `snippet_search` has been seen to run for over two minutes. Treat a call that has
 not answered in five minutes as errored.

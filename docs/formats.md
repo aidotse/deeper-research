@@ -201,7 +201,9 @@ One entry per pass, in date order. An entry's lines keep the order below, so a l
   already on the sheet <n>, another record <n>, not found <n>, no abstract <n>; <n> without a paper ID; screened <m>: in scope <y>, rejected <z>[; targeted,
   <id> | "<theme>" (<why>): <its traversals, queries and counts, as above>; ...]
 - **Errored queries:** none | "<query>" (429, failed after 3 retries; retried at the end of the step: ok | failed)
-- **Recency window:** <the window>, applied to the recency queries only
+- **Recency window:** YYYY-MM-DD to YYYY-MM-DD, the day the recency queries ran; applied to the recency queries only
+- **Reconciliation:** expansion | fringe, rows <a>–<b>: none | "<scope question>" -> in | out | undecided (in),
+  rows changed: <#>, ... | none; ...
 - **Fringe:** collected YYYY-MM-DD: hidden H, new W candidates (U unique); in scope S; added to the pool A, of which
   C without an arXiv ID; no ID, not added X
 - **Pool:** N papers in scope, A with an arXiv ID; metadata fetched <date> | <first date> to <last date>
@@ -271,7 +273,14 @@ What some lines need, beyond their form:
     session writes the second form, from `deeper_research/cluster.py`'s `changes:` line.
 - `Fringe` — `no ID, not added` counts the in-scope candidates that have neither an arXiv ID nor a `CorpusId`, so could
     not be added; they belong in Open work.
-- `Errored queries` — `none` until a query errors; the first entry replaces the `none`.
+- `Reconciliation` — one entry per reconciled sheet and round, by the `survey-screen` "Reconciling" agent
+    (`docs/process.md`, "Reconciling the verdicts"): each scope question its rows split on, the one decision taken, and
+    the rows re-judged to it. `undecided (in)` marks a question the input does not settle, its rows judged in by
+    "Borderline is in" until the user settles it in the input.
+- `Recency window` — it ends on the day the recency queries ran. A paper is inside it by its first arXiv version's date,
+    where it has one, and otherwise by Semantic Scholar's publication date (`docs/process.md`, "Step 1: orient").
+- `Errored queries` — `none` until a query errors; the first entry replaces the `none`. Asta's "Title match not found"
+    is an empty result, not an error (`docs/external_services.md`, "Rate limits and errors").
 - `Dissent searches` — one entry per searched cluster, separated by `;` or `|`, so neither may appear inside "what was
     searched", and the arrow is `->`, not `→`; an entry the check cannot read counts as missing. Every ID after `found:`
     must be a `dissent` row of that cluster, or be named in `Demotions`. A `dissent` row a coverage round added has no
@@ -288,7 +297,8 @@ What some lines need, beyond their form:
     and its scope if it ran on part of the work, such as `Selection c1+c2`, without commas or colons, then the tokens,
     without thousands separators, for example `Preflight: 4k, Orient: 81k, Selection c1+c2: 64200`.
 - `Halts` and `Waivers` are written as `none` when the entry is created, so that a pass that met neither says so. A
-    halt's `<what happened>` is one sentence: the failure as printed, and the rows it left undone.
+    halt's `<what happened>` is one sentence: the failure as printed, and the rows or steps it left undone, which go
+    here rather than in Open work (`docs/process.md`, "When a pass ends").
 - `Ended` — `finished (F1)` or `halted (<id>)`, then the measured numbers: the last round's K of N and its bound, the
     radius (max and p90) that round's sheet records, the number of rounds, and the coreset's rows, for example
     `finished (F1); round 2: 0 of 12, bound 26%; radius 0.45, p90 0.22; 2 rounds; 54 rows`.

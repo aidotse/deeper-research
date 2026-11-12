@@ -4,6 +4,7 @@ Usage:
   uv run python -m deeper_research.fringe collect <topic> [--per-route 60]
   uv run python -m deeper_research.fringe judge <topic> < lines
       (one `<s2><TAB>yes|no|maybe<TAB><reason>` per line)
+  uv run python -m deeper_research.fringe verdicts <topic>
   uv run python -m deeper_research.fringe analyse <topic> [--level 6]
 
 `collect` gathers candidates outside the pool by the two routes of docs/process.md, "Fringe routes", by script and at
@@ -40,7 +41,8 @@ deeper_research/assign.py add-fringe then adds the in-scope ones to the pool.
 `judge` writes screening verdicts into the sheet's `in scope` and `reason` cells, from stdin, so that an agent need not
 edit the rows by hand. It is the shared judge of deeper_research/screen.py, which says what it refuses. A `maybe` is a
 reminder to come back: until it is resolved to yes or no, the row counts as unjudged, for deeper_research/assign.py
-add-fringe and for the G1 gate alike.
+add-fringe and for the G1 gate alike. `verdicts` prints the sheet without its abstracts, one line per row (number,
+title, verdict, reason), for the agent that reconciles the verdicts (docs/process.md, "Reconciling the verdicts").
 
 `analyse` adds the in-scope candidates to the pool and reclusters with the chosen measure. Per route, it reports how
 consistently papers keep their cluster-mates across reruns, how close they sit to their nearest neighbours, and whether
@@ -64,7 +66,7 @@ from deeper_research.expand import orientation_parts
 from deeper_research.gates import log_entries
 from deeper_research.graph import parse, topic_dir
 from deeper_research.net import get_json
-from deeper_research.screen import Papers, clean, judge, pool_titles, verdicts
+from deeper_research.screen import Papers, clean, judge, pool_titles, verdict_table, verdicts
 
 if TYPE_CHECKING:
     from numpy.typing import NDArray
@@ -345,12 +347,17 @@ def main(argv: list[str]) -> int:
         opts = None
     if (
         len(argv) < 2
-        or argv[0] not in ("collect", "judge", "analyse")
+        or argv[0] not in ("collect", "judge", "verdicts", "analyse")
         or opts is None
         or (argv[0] == "judge" and (opts or sys.stdin.isatty()))
+        or (argv[0] == "verdicts" and len(argv) != 2)
     ):
         print(__doc__.strip())
         return 2
+    if argv[0] == "verdicts":
+        return verdict_table(
+            topic_dir(argv[1]) / "fringe-screen.md", f"`uv run python -m deeper_research.fringe collect {argv[1]}`"
+        )
     if argv[0] == "collect":
         collect(argv[1], opts.get("--per-route", 60))
     elif argv[0] == "judge":

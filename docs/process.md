@@ -63,10 +63,12 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 1 | Orient | `survey-pass` "Orient" | WebSearch results for the input's topic, context and questions, with and without the recency window | Pool rows, by `deeper_research/assign.py add`; rejections, by `deeper_research/assign.py reject`; `Orientation`, with the themes (among them every other name the input gives the topic), the input's seeds and the frontier candidates; `Recency window`; `Errored queries`; Open work: papers that could not enter the pool | every frontier candidate listed is in the pool, every seed the input names is in the pool or in Open work, every errored query was retried once (`H2` if it still fails), and orientation stopped by its rule ("Screening for scope") |
 | 2 | Collect expansion candidates | main: `uv run python -m deeper_research.expand collect <topic>` | the `Orientation` line | `expand.json`; the screening sheet `expand-screen.md`, its new rows appended; Open work: `Papers that could not enter the pool`, for a seed or frontier candidate it warns Semantic Scholar does not know | exit 0. If the Graph API stays busy past the script's retries, run the same command once more: it resumes where it stopped. A second failure halts the pass (`H3`). `STOP: H14` halts it too. A refusal for a line with no themes sends the pass back to Orient, re-dispatched to complete its line |
 | 2 | Screen expansion candidates | `survey-screen` "Screening", one per block of at most 100 unjudged rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/expand.py judge` | every row of this pass `yes` or `no`, with a reason; no `maybe` left |
-| 2 | Add expansion candidates | main: `uv run python -m deeper_research.assign add-expand <topic>` | — | Pool rows, for the `yes` rows; rejections, in `rejected.md`, for the `no` rows; `Expansion`, as it prints it; Open work: `Papers that could not enter the pool`, for the in-scope candidates it lists without an ID or an embedding | exit 0; it refuses while any row of this pass is unjudged. A `no` it reports for a pool paper is re-judged on the sheet, or halts the pass (`H12`) |
+| 2 | Reconcile expansion verdicts | `survey-screen` "Reconciling", once, after every Screening agent of the round has returned | `deeper_research/expand.py verdicts`'s printout; the abstracts of the rows in a split group; the input's `Topic` and `Clustering` | the verdicts it changes, by `deeper_research/expand.py judge`; `Log:` `Reconciliation` | every split group decided once, and its rows in the range judged that way ("Reconciling the verdicts") |
+| 2 | Add expansion candidates | main: `uv run python -m deeper_research.assign add-expand <topic>` | — | Pool rows, for the `yes` rows; rejections, in `rejected.md`, for the `no` rows; `Expansion`, as it prints it; Open work: `Papers that could not enter the pool`, for the in-scope candidates it lists without an ID or an embedding | exit 0; it refuses while any row of this pass is unjudged. A `no` it reports for a pool paper is re-judged on the sheet by one `survey-screen` "Screening" agent, told which pool row the candidate is a record of; if it keeps the `no`, the pass halts (`H12`), since the paper would leave the pool |
 | 2 | Fetch pool data | main: `uv run python -m deeper_research.pool <topic>` | — | `pool.json`; the Pool's `year`, `citations` and `cites`; `Pool` | exit 0, and `deeper_research/check.py` notes no unfetched paper |
 | 2 | Collect fringe candidates | main: `uv run python -m deeper_research.fringe collect <topic>` | — | `fringe.json`; the blind screening sheet `fringe-screen.md` | exit 0 |
 | 2 | Screen fringe candidates | `survey-screen` "Screening", blind, one per block of at most 100 rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/fringe.py judge` | every row `yes` or `no`, with a reason; no `maybe` left |
+| 2 | Reconcile fringe verdicts | `survey-screen` "Reconciling", blind, once, after every Screening agent has returned | `deeper_research/fringe.py verdicts`'s printout; the abstracts of the rows in a split group; the input's `Topic` and `Clustering` | the verdicts it changes, by `deeper_research/fringe.py judge`; `Log:` `Reconciliation` | as for expansion |
 | 2 | Add fringe candidates | main: `uv run python -m deeper_research.assign add-fringe <topic>` | — | Pool rows; `Fringe`; Open work: `Papers that could not enter the pool`, for the in-scope candidates it lists without an ID | exit 0; it refuses while any row is unjudged |
 | 2 | Fetch again | main: `uv run python -m deeper_research.pool <topic>` | — | as above; `Pool`, replacing the earlier one | as above |
 | 2 | Gate `G1` | main: `uv run python -m deeper_research.check <topic> --gate G1` | — | `Gates` | passes |
@@ -115,9 +117,10 @@ step needs the user's permission. This list is the only definition of both. The 
 
 How a halt works:
 
-1. The agent that meets the condition stops its job and records what is outstanding in Open work (`docs/formats.md`). An
-    agent running in parallel with others returns those items under `Open work:` instead, since it never writes the
-    shared sections.
+1. The agent that meets the condition stops its job and says what it leaves undone. The rows or steps the halt leaves
+    undone go in the halt's sentence in the log's `Halts` line (`docs/formats.md`), not in Open work, whose headings
+    are for work a finished pass leaves. An agent stopped this way returns them in its report, and the main session
+    writes the line.
 2. A subagent cannot reach the user. It returns a report whose first line is `STOP: <id> — <the reason>`, with the
     measured numbers.
 3. The main session records the halt in the log's `Halts` line with the decision `pending`, tells the user, and waits.
@@ -206,8 +209,10 @@ Run WebSearch from the input's topic, its `Context`, and any research questions 
 `Coreset Spec`. Collect candidate frontier papers and the vocabulary the field uses, and resolve each candidate to its
 canonical ID (`docs/formats.md`, "Paper IDs"). Run orientation queries without a date restriction. In addition, run a
 set of recency queries limited to the period since the last pass, or the last six months on a first pass, so that recent
-work is not drowned out. Record that window in the log. It applies to the recency queries only: older work is in scope
-throughout, and step 2's backward traversal is what reaches it.
+work is not drowned out. The window ends on the day the recency queries run. A paper is inside it by the date of its
+first arXiv version, where it has one, and otherwise by Semantic Scholar's publication date: a venue's date can come
+months after the work appeared. Record the window in the log, with both dates. It applies to the recency queries only:
+older work is in scope throughout, and step 2's backward traversal is what reaches it.
 
 Screen each candidate for scope ("Screening for scope" below). Add the in-scope ones to the pool with
 `deeper_research/assign.py add` (see step 2), and record the rest with `deeper_research/assign.py reject`. The input's
@@ -263,7 +268,8 @@ what it did not put on the sheet and why, in `graphs/<topic>/expand.json`, and a
 rows, in blocks of at most 100, to `survey-screen` "Screening" agents, which run in parallel. Each screens its rows for
 scope ("Screening for scope" below) and records each verdict with `deeper_research/expand.py judge`: `yes` or `no`, with
 a reason. A `maybe` parks a row to come back to; it counts as unjudged until it is resolved. Until the next step runs, a
-verdict can be replaced by judging the row again.
+verdict can be replaced by judging the row again. Once every block has returned, one `survey-screen` "Reconciling" agent
+settles the scope questions the blocks answered differently ("Reconciling the verdicts" below).
 
 Then `deeper_research/assign.py add-expand` acts on the sheet. Each `yes` enters the Pool table through
 `deeper_research/assign.py add`, and each `no` enters `rejected.md` with its reason: a rejection is a judgement too, and
@@ -313,6 +319,28 @@ relevant". The judging scripts refuse a `yes` or `no` with a shorter reason.
 When to stop. Orientation stops when two consecutive queries add no new frontier candidate. This number is a first
 guess, to be revisited on a real pool. Expansion has no stopping rule: its work is fixed by the `Orientation` line, and
 it ends when every row on its sheet is judged.
+
+#### Reconciling the verdicts
+
+Agents screening in parallel blocks each settle the same open scope question in their own way. On the model-collapse
+simulation of 2026-10-13, for example, one block rejected some 30 papers on performative prediction while another let
+one in, and the input's `Topic` decided neither way. Each agent was consistent within its block; nothing compared
+blocks. So after the blocks return, one `survey-screen` agent reconciles them, rather than several agents voting on
+every row: voting averages out a misreading, but these splits come from a boundary the input leaves open, which voters
+split as well, at several times the cost.
+
+The agent reads the sheet's verdicts without the abstracts, from `deeper_research/expand.py verdicts <topic>` (or
+`deeper_research/fringe.py verdicts <topic>`), and groups the rows that turn on the same scope question: the same kind
+of paper, such as "a loop over a corpus with no model retrained", not merely the same subject. It flags each group whose
+rows were judged both ways. For each flagged group it reads those rows' abstracts on the sheet, decides the question
+once against the input's `Topic` and `Clustering`, with "Borderline is in" breaking a tie, and re-judges the rows of its
+range that disagree, through the sheet's `judge`, with a reason that states the group's question. Its range is the rows
+of this round; earlier rows, already added or rejected, serve as precedent and are not changed. It does not re-judge a
+row that no group splits: a lone verdict is not a disagreement.
+
+It returns the `Reconciliation` line: each flagged group, its question, the decision, and the rows it changed; `none` if
+no group was split. A group the `Topic` and `Clustering` do not decide is a gap in the input: its rows are judged in, by
+"Borderline is in", and the line marks the group `undecided`, so that the user can settle it in the input.
 
 #### Fringe routes
 

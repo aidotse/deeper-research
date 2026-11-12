@@ -4,6 +4,7 @@ Usage:
   uv run python -m deeper_research.expand collect <topic>
   uv run python -m deeper_research.expand collect <topic> [--targeted <id>[,<id> ...]] --query "<theme>" --why "<why>"
   uv run python -m deeper_research.expand judge <topic> < lines      (one `<s2><TAB>yes|no|maybe<TAB><reason>` per line)
+  uv run python -m deeper_research.expand verdicts <topic>
 
 `collect`, on a pass's first expansion, reads the seeds, the frontier candidates and the themes from the latest pass's
 `Orientation` line, and calls the Semantic Scholar Graph API:
@@ -41,6 +42,9 @@ it refuses, and it locks the sheet while it writes, so that agents judging disjo
 takes the same lock to append. Then `uv run python -m deeper_research.assign add-expand <topic>` adds each `yes` to the
 pool, records each `no` in rejected.md, and prints the log's `Expansion` line.
 
+`verdicts` prints the sheet without its abstracts, one line per row (number, title, verdict, reason), for the agent that
+reconciles the verdicts before the add step (docs/process.md, "Reconciling the verdicts").
+
 Calls go through `net`, which paces them to the rate limit and sends the S2_API_KEY key, which it requires; no other
 key and no user identifier is sent.
 """
@@ -59,7 +63,7 @@ from typing import Any, cast
 from deeper_research.assign import pool_ids, rejected_papers, survey_path, topic_dir
 from deeper_research.check import BARE_ID, ID, arxiv_of, s2_ref, sections
 from deeper_research.net import get_json
-from deeper_research.screen import Papers, clean, judge, judged, pool_titles, verdicts
+from deeper_research.screen import Papers, clean, judge, judged, pool_titles, verdict_table, verdicts
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -486,19 +490,18 @@ def expansion_line(data: dict[str, Any], verdict_of: dict[str, tuple[str, str]],
 
 def main(argv: list[str]) -> int:
     """Run the command line; returns the exit status."""
-    if len(argv) < 2 or argv[0] not in ("collect", "judge"):
+    if len(argv) < 2 or argv[0] not in ("collect", "judge", "verdicts"):
         print(__doc__.strip())
         return 2
     topic = argv[1]
     if not survey_path(topic).exists():
         sys.exit(f"surveys/{topic}.md does not exist; run steps 0 and 1 of docs/process.md first")
-    if argv[0] == "judge":
-        if len(argv) != 2 or sys.stdin.isatty():
+    if argv[0] in ("judge", "verdicts"):
+        if len(argv) != 2 or (argv[0] == "judge" and sys.stdin.isatty()):
             print(__doc__.strip())
             return 2
-        return judge(
-            topic_dir(topic) / "expand-screen.md", f"`uv run python -m deeper_research.expand collect {topic}`"
-        )
+        run = judge if argv[0] == "judge" else verdict_table
+        return run(topic_dir(topic) / "expand-screen.md", f"`uv run python -m deeper_research.expand collect {topic}`")
     opts: dict[str, str] | None
     try:
         opts = {argv[i]: argv[i + 1] for i in range(2, len(argv), 2)}

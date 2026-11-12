@@ -124,6 +124,27 @@ def judged(verdict: str, reason: str) -> bool:
     return verdict.startswith(("yes", "no")) and len(words(reason)) >= 2
 
 
+def verdict_table(path: Path, hint: str) -> int:
+    """Print the sheet at `path` without its abstracts: each row's number, title, verdict and reason, in sheet order.
+
+    For reconciling a sheet's verdicts once it is screened (docs/process.md, "Reconciling the verdicts"): a reader
+    groups the rows that turn on one scope question, from about 30 tokens a row rather than the sheet's 200. `hint`
+    names the command that writes the sheet.
+    """
+    if not path.exists():
+        sys.exit(f"no {path.relative_to(ROOT)}; run {hint} first")
+    rows = sheet_rows(path.read_text())
+    print("| # | title | in scope | reason |\n| -- | -- | -- | -- |")
+    for _, h, cells in rows:
+        shown = [cells[h.index(k)] if k in h else "" for k in ("#", "title", "in scope", "reason")]
+        print("| " + " | ".join(c.replace("\0", "\\|") for c in shown) + " |")
+    now = verdicts(path.read_text()).values()
+    yes = sum(1 for v, r in now if judged(v, r) and v.startswith("yes"))
+    no = sum(1 for v, r in now if judged(v, r) and v.startswith("no"))
+    print(f"\n{len(rows)} row(s): {yes} yes, {no} no, {len(rows) - yes - no} unjudged")
+    return 0
+
+
 def judge(path: Path, hint: str) -> int:  # noqa: C901
     """Write the verdicts on stdin into the sheet at `path`. `hint` names the command that writes the sheet."""
     if not path.exists():
