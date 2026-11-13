@@ -653,17 +653,28 @@ Spot checks:
 
 ### Fixes
 
-- Proposed, awaiting the user:
-  - `E46` — in the Screening brief (`docs/dispatch.md`): a block whose agent stopped is handed to a new agent with its
-    `Scope:` narrowed to the rows still unjudged; the rows already judged stand, as any verdict on the sheet does, and
-    the Reconcile sees them with the rest. That is what the runner did; the brief would say it.
-  - `E47` — in `docs/formats.md`, `Tokens`: a dispatch that ended without a count is listed as `<brief>: unreported`,
-    so the line says it understates.
-  - `E48` — in `docs/process.md`, "Reconciling the verdicts": a condition that splits a kind of paper makes two groups,
-    each with one decision; and `check.py` refuses a `Reconciliation` decision other than `in`, `out` or
-    `undecided (in)`, as the deterministic-enforcement decision prefers.
-  - `E49` — `verdicts` exits quietly when its reader closes the pipe.
+- `E46`–`E52` — decided by the user, 2026-11-13, as the auditor proposed. Code in `deeper_research/{gates,screen}.py`
+  with tests (229 pass), reviewed by a separate agent: one bug, the new gate rule refusing a valid line whose scope
+  question holds `->`, and three lines it let through (a `→` arrow, a condition after `rows changed:`, a non-list
+  value); fixed by matching each quoted question to one well-formed decision, with three more faults and a fixture
+  line that covers `undecided (in)`, a row list and a line wrapped mid-decision. The pipe test now asserts an empty
+  stderr: the old failure printed no traceback.
+  - `E46` — the Screening brief (`docs/dispatch.md`): a block whose agent stopped goes to a new agent with its `Scope:`
+    narrowed to the rows still unjudged; the rows already judged stand, and the Reconcile sees them with the rest.
+  - `E47` — `docs/formats.md`, `Tokens`: a dispatch that ended without a count is `<brief>: unreported`. `G5`'s
+    `Tokens` pattern accepts it (`gates.TOKENS`); the fixture carries one.
+  - `E48` — `docs/process.md`, "Reconciling the verdicts": a condition that splits a kind of paper makes two groups,
+    each with one decision. A new `G1` rule, `g1.reconciliation` (`docs/gates.md`), refuses any other decision form;
+    on iteration 4's line it refuses the three fringe decisions and accepts the eight expansion ones.
+  - `E49` — `verdicts` exits 0, silently, when its reader closes the pipe.
   - `E50`, `E51`, `E52` — no change: the sheet is the record, nothing was missed, and the guard did its job.
+- Docs, before → after: `docs/process.md` 86810 → 87063 B, `docs/dispatch.md` 21360 → 21787 B, `docs/formats.md`
+  41047 → 41224 B, `docs/gates.md` 12373 → 12469 B.
+- `The user's ruling on scope calls`, 2026-11-13: whether a given paper is in or out matters to the audit only where a
+  decision breaks a rule or pattern the spec sets. From iteration 5 on, the auditor settles scope questions (an
+  `undecided` group, a borderline paper such as row 595) as steering, recorded, and brings the user only decisions on
+  rules, behaviour, the spec or the harness. The screening spot checks stay: they test whether verdicts follow the
+  input.
 
 ### Result
 
