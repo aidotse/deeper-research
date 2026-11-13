@@ -336,12 +336,14 @@ split as well, at several times the cost.
 
 The agent reads the sheet's verdicts without the abstracts, from `deeper_research/expand.py verdicts <topic>` (or
 `deeper_research/fringe.py verdicts <topic>`), and groups the rows that turn on the same scope question: the same kind
-of paper, such as "a loop over a corpus with no model retrained", not merely the same subject. It flags each group whose
-rows were judged both ways. For each flagged group it reads those rows' abstracts on the sheet, decides the question
-once against the input's `Topic` and `Clustering`, with "Borderline is in" breaking a tie, and re-judges the rows of its
-range that disagree, through the sheet's `judge`, with a reason that states the group's question. Its range is the rows
-of this round; earlier rows, already added or rejected, serve as precedent and are not changed. It does not re-judge a
-row that no group splits: a lone verdict is not a disagreement.
+of paper, such as "a loop over a corpus with no model retrained", not merely the same subject. A condition that splits a
+kind of paper, such as "one round of distillation, measuring narrowing" against "one round, measuring task gains", makes
+two groups, each with one decision; `--gate G1` refuses any decision but `in`, `out` or `undecided (in)`. It flags each
+group whose rows were judged both ways. For each flagged group it reads those rows' abstracts on the sheet, decides the
+question once against the input's `Topic` and `Clustering`, with "Borderline is in" breaking a tie, and re-judges the
+rows of its range that disagree, through the sheet's `judge`, with a reason that states the group's question. Its range
+is the rows of this round; earlier rows, already added or rejected, serve as precedent and are not changed. It does not
+re-judge a row that no group splits: a lone verdict is not a disagreement.
 
 Earlier rows include the other sheet's, once both exist: the fringe sheet's Reconcile, and every Reconcile of step 3,
 prints both sheets' verdicts, since the two sheets meet the same kinds of paper. A group judged both ways across the

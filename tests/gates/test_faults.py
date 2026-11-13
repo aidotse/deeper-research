@@ -82,6 +82,13 @@ F: dict[str, Callable[[Built], object]] = {
         "**Errored queries:** none",
         '**Errored queries:** none; "q" (429, failed after 3 retries; retried at the end of the step: failed)',
     ),
+    "g1.reconciliation": lambda f: sub(
+        S, "-> out, rows changed: none", "-> in only when it narrows, rows changed: none"
+    ),
+    "g1.reconciliation ": lambda f: sub(S, "-> out, rows changed: none", "-> out"),
+    "g1.reconciliation  ": lambda f: sub(S, "-> out, rows changed: none", "→ out, rows changed: none"),
+    "g1.reconciliation   ": lambda f: sub(S, "rows changed: none;", "rows changed: none (in when narrowing);"),
+    "g1.reconciliation    ": lambda f: sub(S, "rows changed: 1, 2;", "rows changed: most of them;"),
     "g1.fetched": lambda f: jset("pool.json", lambda d: d["papers"].pop(f["rows"][0])),
     "g1.fringe-collected": lambda f: jset("fringe.json", lambda d: d.update(collected="2026-09-01")),
     "g1.fringe-screened": lambda f: resub(G / "fringe-screen.md", r"\| no \| out of scope \|$", "|  |  |"),

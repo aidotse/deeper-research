@@ -8,6 +8,7 @@ shares no state with the others, so the functions may run apart (for example on 
 import contextlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -400,6 +401,22 @@ def test_expansion_sheets(check: Check) -> None:
         in r.stdout,
         r.stdout + r.stderr,
     )
+
+    # 6h1c `verdicts` stops quietly when its reader has closed the pipe, as `| head` does
+    r_end, w_end = os.pipe()
+    os.close(r_end)
+    try:
+        p = subprocess.run(
+            [sys.executable, "-m", "deeper_research.expand", "verdicts", T],
+            cwd=ROOT,
+            stdout=w_end,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=False,
+        )
+    finally:
+        os.close(w_end)
+    check("verdicts stops quietly on a closed pipe", p.returncode == 0 and not p.stderr, p.stderr)
 
     # 6h2 a `no` for a paper in the pool is a conflict, listed and not recorded
     f = build()

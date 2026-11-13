@@ -15,6 +15,7 @@ counts as unjudged, for the add step and for the G1 gate alike, until it becomes
 """
 
 import fcntl
+import os
 import re
 import sys
 from collections.abc import Iterable
@@ -169,14 +170,20 @@ def verdict_table(path: Path, hint: str) -> int:
     if not path.exists():
         sys.exit(f"no {path.relative_to(ROOT)}; run {hint} first")
     rows = sheet_rows(path.read_text())
-    print("| # | title | in scope | reason |\n| -- | -- | -- | -- |")
-    for _, h, cells in rows:
-        shown = [cells[h.index(k)] if k in h else "" for k in ("#", "title", "in scope", "reason")]
-        print("| " + " | ".join(c.replace("\0", "\\|") for c in shown) + " |")
     now = verdicts(path.read_text()).values()
     yes = sum(1 for v, r in now if judged(v, r) and v.startswith("yes"))
     no = sum(1 for v, r in now if judged(v, r) and v.startswith("no"))
-    print(f"\n{len(rows)} row(s): {yes} yes, {no} no, {len(rows) - yes - no} unjudged")
+    try:
+        print("| # | title | in scope | reason |\n| -- | -- | -- | -- |")
+        for _, h, cells in rows:
+            shown = [cells[h.index(k)] if k in h else "" for k in ("#", "title", "in scope", "reason")]
+            print("| " + " | ".join(c.replace("\0", "\\|") for c in shown) + " |")
+        print(f"\n{len(rows)} row(s): {yes} yes, {no} no, {len(rows) - yes - no} unjudged")
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader, such as `head`, closed the pipe: stop quietly. Python's recipe: point stdout at devnull, so that
+        # the flush at exit does not raise again.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
     return 0
 
 

@@ -88,7 +88,8 @@ SOURCE_RANK: dict[str | None, int] = {"abstract": 0, "snippet": 1, "full-text": 
 QUOTE_WORDS = 6  # the fewest words in each part of an evidence quote, so that a quote cannot be vacuous
 QUOTE_WINDOW = 3000  # the most characters of normalised text between two parts of an elided quote
 COVERAGE_SAMPLE = 10  # the fewest sampled candidates in a coverage-test round (docs/process.md: 10-15)
-TOKENS = re.compile(r"^[^:,]+:\s*~?\d[\d,.]*\s*[kKM]?$")
+# `unreported`: a dispatch that ended without a count, such as one stopped by a usage limit (docs/formats.md, `Tokens`)
+TOKENS = re.compile(r"^[^:,]+:\s*(?:~?\d[\d,.]*\s*[kKM]?|unreported)$")
 
 
 # --- parsing --------------------------------------------------------------------------------------
@@ -605,6 +606,30 @@ def r_fringe_added(c: Ctx) -> str | None:
             f"`uv run python -m deeper_research.assign add-fringe {c.topic}`"
         )
         if missing
+        else None
+    )
+
+
+# One decision of the `Reconciliation` line, from its quoted scope question to the end of its entry
+# (docs/formats.md): `"<question>" -> in | out | undecided (in), rows changed: none | <#>, ...`
+RECONCILE_DECISION = re.compile(
+    r'"[^"]*"\s*->\s*(?:in|out|undecided \(in\)),\s*rows changed:\s*(?:none|\d+(?:,\s*\d+)*)\s*(?=;|$)'
+)
+
+
+def r_reconciliation(c: Ctx) -> str | None:
+    """Each decision of the `Reconciliation` line is `in`, `out` or `undecided (in)`, with the rows it changed."""
+    text = c.line("Reconciliation").strip()
+    bad = [
+        text[q.start() : q.start() + 120]
+        for q in re.finditer(r'"[^"]*"', text)
+        if not RECONCILE_DECISION.match(text, q.start())
+    ]
+    return (
+        f"`Reconciliation` has a decision that is not `in`, `out` or `undecided (in)`, or one not followed by its "
+        f"`rows changed: none | <#>, ...`: {bad[:3]}; a condition that splits a kind of paper makes two groups, each "
+        'with one decision (docs/process.md, "Reconciling the verdicts")'
+        if bad
         else None
     )
 
@@ -1408,6 +1433,7 @@ REQUIREMENTS: dict[int, list[tuple[str, Callable[[Ctx], str | None]]]] = {
         ("g1.expansion-screened", r_expansion_screened),
         ("g1.expansion-added", r_expansion_added),
         ("g1.expansion-line", r_expansion_line),
+        ("g1.reconciliation", r_reconciliation),
         ("g1.errored", r_errored),
         ("g1.fetched", r_fetched),
         ("g1.fringe-collected", r_fringe_collected),
