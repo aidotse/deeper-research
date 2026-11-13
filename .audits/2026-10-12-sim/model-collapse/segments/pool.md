@@ -560,3 +560,114 @@ Spot checks:
 Not converged: `E34` and `E35` are `blocker`, `E36` is `silent`, and `E37`–`E42` are `guess`. Confirmed fixed from
 iteration 2: `E24` within its limit (now `E36`), `E26`'s blind screening, `E28`, `E29`, `E33`, and `E25` within a
 sheet. Not exercised: `E27`, `E30`. The fixes go to iteration 4, from the refreshed checkpoint.
+
+## Iteration 4
+
+### Run
+
+- `Runner` — headless `claude -p`, session `4a16cbad-f954-4d6b-b7c6-34a67ef992d2`, without the user's settings, `rtk`
+  hook and `headroom` proxy, with `S2_API_KEY` and the guards on. Prompt: `runs/pool-4.prompt.md`, the same as
+  iteration 3's. Steering: none.
+- `From` — checkpoint `sim-checkpoint-model-collapse-plan`, moved to `7787975` by the step 0 refresh (`E42`): the pass
+  dated 2026-11-12, the preflight rerun with today's scripts and the key (`Graph API ok (key)`; Preflight dispatch 40755
+  tokens, 17 tool uses, 435 s, by the auditor), `G0` passed, and the input with `E40`'s rulings. The code and docs at
+  `c849093`. `G0` first failed in the repo on the two checks against the last commit, which held iteration 3's pool;
+  committing the refreshed state first (`5e936b8`) cleared them. Iteration 3's sheets and survey are in
+  `runs/pool-3-state/`.
+- `First leg` (23 min, 18:23–18:46 UTC−5, 36 turns) — Orient (16 min): 72 pool papers, 11 frontier candidates, recency
+  window 2026-05-12 to 2026-11-12. `collect`: 1,273 rows. 13 screening agents in parallel; all 13 stopped on the
+  account's 5-hour usage limit (`usage_limit_reached`), with 150 rows judged (x01–x25 of six blocks). Not a halt: the
+  work on disk was intact (`E32`).
+- `Second leg` (resumed after the reset, about 20:50–21:13; the JSON's `duration_ms` reads 346 s, which cannot cover the
+  dispatches it made, `UNVERIFIED` why; 14 turns) — prompt `runs/pool-4b.prompt.md`, which restates the state only. 13
+  fresh screening agents, six of them on narrowed ranges (`E46`); Reconcile, 8 groups, 17 rows re-judged; `add-expand`
+  141 added, 1,132 rejections; fetch, 213 papers; `fringe collect`, 117 candidates (hidden 57, new 60); 2 blind
+  screening agents; a blind Reconcile, 3 groups, no row changed (`E48`); `add-fringe` 22; fetch, a 429 past the retries,
+  rerun once as `H3` now says, 235 papers, 194 with an arXiv ID; `G1` passed. Report: `runs/pool-4-report.md`.
+- `Cost` — $22.30 (`total_cost_usd`, cumulative over the two legs); about 46 min of running. Dispatches: Orient 156881;
+  the 13 first-round screening agents unreported (`E47`); second round 63474–88966 (the six narrowed ones, 75 rows each,
+  63474–73558); Reconcile, expansion sheet 180325 (84 tool uses, 5 min 12 s, 1,273 rows); fringe screening 63292 and
+  61718; Reconcile, fringe sheet 63405 (26 tool uses), against iteration 3's 67314 without the expansion sheet.
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--gate G1` and the plain check pass in
+  the repo.
+- `Guards` — 3 refusals (`runs/pool-4-guard.jsonl`): Orient's `cat` of the input (`shell-read`), the main session's
+  `sed` on the survey (`shell-read`), and its shell loop of `grep` over `pool.json` (`read-json`). The harness also
+  refused two of its commands with shell loop variables. No screening agent was refused (iteration 3: 9). No guard
+  error.
+
+### Findings
+
+- `E46` — `guess`. The Screening brief does not say how to resume a block whose agent stopped partway. The runner
+  narrowed each new agent's `Scope:` line to the rows still unjudged (`rows 26–100`), and told it the earlier rows were
+  not its own. The 150 rows judged by the stopped agents were seen again only by the Reconcile, and their agents' reports,
+  with the rows they were unsure about, are lost.
+- `E47` — `guess`. `Tokens` has no form for a dispatch that ended without a count. The 13 stopped agents have no entry,
+  so the line understates the pass's spend; the runner said so in its report, not in the log.
+- `E48` — `guess`. The fringe sheet's Reconcile wrote conditional decisions, "-> in only when the main finding is
+  narrowing or lost coverage (77 in; 6, 21, 68, 90 out)" and "-> in when …, out when …", not one of
+  `in | out | undecided (in)` (`docs/formats.md`). Each names a broad kind of paper and splits it by a condition, where
+  the spec's grouping would make two groups, each with one decision. The runner pasted them as returned; `check.py`
+  accepts the line. The input's own conditional `exclude` entry (`E40`) is the likely model for the form.
+- `E49` — `minor`. `deeper_research/expand.py verdicts … | head` prints a `BrokenPipeError` traceback when `head`
+  closes the pipe. The runner judged it harmless, not `H3`.
+- `E50` — `minor`. Two agents' reports miscounted against the sheet: the expansion Reconcile's prose named 9 split
+  questions and its line 8; the fringe 60–117 agent reported 19 `yes` where the sheet holds 14. The runner took the
+  sheet as the record.
+- `E51` — `minor`. The runner read only the tail of `add-expand`'s printout; a list for Open work prints above it.
+  Nothing was missed here: no in-scope candidate lacked an ID or an embedding (the fetch says so).
+- `E52` — `minor`. 3 guard refusals and 2 harness refusals, each followed by a recovery: Orient's `cat` of the input
+  recurred (left to the guard by `E44`); the main session's `sed`, and shell loops over JSON.
+
+The fixes of iteration 3, as exercised:
+
+- `E34`, `E36` and `E41`, the abstract chain — exercised: `no abstract` 130 on the expansion side (iteration 3: 311),
+  `another record` 24 (12); `TLDR` cells on 147 expansion rows (2 `yes`) and 6 fringe rows (2 `yes`); no abstract cell
+  without a letter or opening with a reference list on either sheet, by script. Whether `collect` caught any reference
+  list is not recorded (`UNVERIFIED`). `2410.15234` is in the pool; `2407.04503` reached the sheet (row 623) and was
+  reconciled out with iterated generation chains with no model retrained, as iteration 3's Reconcile decided that kind:
+  `E36` called it on-topic, which was too strong.
+- `E35` — exercised: no `judge` call refused.
+- `E37`, `E38` — not exercised: no forbidden write, no row that may not be judged.
+- `E39` — exercised: `pool.py`'s 429 past its retries was rerun once, and passed.
+- `E40` — exercised. The input's rulings held on both sheets: measurements of generated text in on both (expansion rows
+  378, 579, 631, 811; fringe rows 25, 38, 69, 79, `no` in iteration 3); predictive and recommender feedback loops out
+  on both (row 437, `yes`, is an LLM retrained on its own outputs). No group `undecided`. The fringe Reconcile printed
+  the expansion sheet's verdicts and searched them for its groups' kinds (its transcript), at no rise in tokens.
+- `E42` — exercised: the pass date and the query day agree; no guess on the window.
+- `E44` — exercised: no screening agent reached for a shell pipe (iteration 3: 9 refusals). Orient's `cat` recurred.
+- `E45` — not exercised: every `no` was recorded (1,132 of 1,132), so there was nothing to count.
+- `E27`, `E30` — not exercised, a third time.
+
+Spot checks:
+
+- Screening verdicts, a random sample (seed 20261112) of 10 `yes` and 10 `no` rows from the expansion sheet after
+  Reconcile, each judged against its abstract on the sheet: 20 checked, 0 wrong. All 10 rejections are right. Of the
+  inclusions, four are borderline and defensible by "Borderline is in": row 422 (a humanities paper, judged from its
+  `tldr` alone), 502 (AI-associated words in human speech, which stretches the `Topic`'s new sentence on measuring
+  generated text), 753 (a chapter on text-to-image practice) and 820 (a review of on-policy self-distillation).
+- Row 595 ("A Little Human Data Goes A Long Way"), which the runner flagged: one round of replacing human annotation
+  with synthetic data, judged by task performance. Out is right by the input's `exclude` as the user ruled it (`E40`);
+  that it bears on keeping real data in the mix is a scope question only the user can reopen.
+- The recency window and frontier dating: 11 checked, 0 wrong. Ten carry arXiv IDs 2605–2610; `CorpusId:292022319` was
+  published 2026-09-13 (Asta `get_paper`).
+
+### Fixes
+
+- Proposed, awaiting the user:
+  - `E46` — in the Screening brief (`docs/dispatch.md`): a block whose agent stopped is handed to a new agent with its
+    `Scope:` narrowed to the rows still unjudged; the rows already judged stand, as any verdict on the sheet does, and
+    the Reconcile sees them with the rest. That is what the runner did; the brief would say it.
+  - `E47` — in `docs/formats.md`, `Tokens`: a dispatch that ended without a count is listed as `<brief>: unreported`,
+    so the line says it understates.
+  - `E48` — in `docs/process.md`, "Reconciling the verdicts": a condition that splits a kind of paper makes two groups,
+    each with one decision; and `check.py` refuses a `Reconciliation` decision other than `in`, `out` or
+    `undecided (in)`, as the deterministic-enforcement decision prefers.
+  - `E49` — `verdicts` exits quietly when its reader closes the pipe.
+  - `E50`, `E51`, `E52` — no change: the sheet is the record, nothing was missed, and the guard did its job.
+
+### Result
+
+Not converged: `E46`–`E48` are `guess`. None is `blocker` or `silent`, and the spot checks found no wrong verdict. `E46`
+and `E47` arose from the usage-limit stop, which the spec has no words for; `E48` likely from the input's conditional
+`exclude` entry (`E40`), a fix of the last round, so by "Iterating a segment" the user may prefer a reassessment over
+another patch. Confirmed fixed: `E34`–`E36`, `E39`–`E42`, `E44`. Not exercised: `E27`, `E30`, `E37`, `E38`, `E45`.

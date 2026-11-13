@@ -35,11 +35,10 @@ what does not. It runs as a simulation audit (`docs/audits.md`): a narrow topic 
 input for the rerun.
 
 - `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
-    its `simulation.md` first. `plan` has converged; `pool` ran its iteration 3 on 2026-11-12, through `G1` after three
-    halts, and did not converge (`segments/pool.md`, iteration 3). Its fixes for `E34`–`E45` are built and reviewed,
-    with the user's decisions of 2026-11-12, among them four scope rulings in the input and a fringe Reconcile that
-    reads both sheets (`E40`). Next: refresh the step 0 record and move the checkpoint (`E42`); then iteration 4. Work
-    happens on the branch `audit/model-collapse-pool-3`.
+    its `simulation.md` first. `plan` has converged; `pool` ran its iteration 4 on 2026-11-12, through `G1` with no
+    halt, and did not converge on three `guess` findings, `E46`–`E48` (`segments/pool.md`, iteration 4); its spot checks
+    found no wrong verdict. Next: the user's decisions on `E46`–`E49`, then iteration 5 from
+    `sim-checkpoint-model-collapse-plan` (`7787975`). Work happens on the branch `audit/model-collapse-pool-3`.
 
 - `Token efficiency, later` — decided by the user, 2026-11-11: optimize tokens only once the pipeline runs end to end.
     Until then the runner runs without the user's own token-saving layers, `rtk` (a `Bash` hook that rewrites commands
