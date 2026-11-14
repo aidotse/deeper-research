@@ -682,3 +682,83 @@ Not converged: `E46`–`E48` are `guess`. None is `blocker` or `silent`, and the
 and `E47` arose from the usage-limit stop, which the spec has no words for; `E48` likely from the input's conditional
 `exclude` entry (`E40`), a fix of the last round, so by "Iterating a segment" the user may prefer a reassessment over
 another patch. Confirmed fixed: `E34`–`E36`, `E39`–`E42`, `E44`. Not exercised: `E27`, `E30`, `E37`, `E38`, `E45`.
+
+## Iteration 5
+
+### Run
+
+- `Runner` — headless `claude -p`, session `057bf2c3-2dc6-4fcf-bfd1-75d707c7eca5`, as in iteration 4. Prompt:
+  `runs/pool-5.prompt.md`, the same as iteration 4's. Steering: none.
+- `From` — checkpoint `sim-checkpoint-model-collapse-plan` (`7787975`), the topic's files only; the code and docs at
+  `976501e`.
+- `First leg` (2026-11-13) — Orient: 60 pool papers, 11 frontier candidates; `collect`: 1,163 rows; 12 screening agents;
+  Reconcile, 4 groups, 6 rows re-judged; `add-expand` 166 added, 997 rejections; fetch, 226 papers; `fringe collect`,
+  117 candidates; 2 blind screening agents; the fringe Reconcile stopped on the account's usage limit after 16 tool uses,
+  with no verdict changed. The JSON reports 1 turn and 922 ms for the leg, which cannot be its whole: a usage-limit stop
+  seems to report only its last turn (`UNVERIFIED`).
+- `Second leg` (2026-11-14, 16 turns, 256 s by the JSON) — prompt `runs/pool-5b.prompt.md`, the state only. A fresh
+  fringe Reconcile: the iterated-learning group decided by the expansion sheet's precedent, 4 rows to `yes`;
+  `add-fringe` 25; fetch, 251 papers, 200 with an arXiv ID; `G1` failed `g1.reconciliation`, the runner repaired the
+  line's form (`E55`), and `G1` passed. Report: `runs/pool-5-report.md`.
+- `Cost` — $19.57 (`total_cost_usd`, cumulative over the two legs). Dispatches: Orient 147432 (71 tool uses, 25 min);
+  screening agents 74002–89188 (63 rows: 62799); Reconcile, expansion sheet 159303 (68 tool uses, 5 min 26 s, 1,163
+  rows); fringe screening 62018 and 60837; fringe Reconcile 38142 when stopped, 70681 rerun (35 tool uses).
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--gate G1` passes its own rules in the
+  repo; the plain check fails only `pool papers removed since the last commit`, since the branch's last commit holds
+  iteration 4's pool, as before.
+- `Guards` — 1 refusal (`runs/pool-5-guard.jsonl`): Orient's `cat` of the survey (`shell-read`). The harness refused
+  two of the main session's commands with shell variables (`$?`, a `for` loop). No screening agent refused.
+
+### Findings
+
+- `E53` — `guess`. Orient met its stopping rule, two consecutive queries with no new frontier candidate, at queries 8–9,
+  and went on on purpose, to cover parts of the `Topic` it had not yet searched; that found two more frontier candidates,
+  and it stopped after query 16. The rule as written would have stopped orientation early on this topic (`A1`).
+- `E54` — `guess`, and the auditor's miss in iterations 3 and 4. `CorpusId:271448069`, the Nature version of seed
+  `2305.17493` ("AI models collapse when trained on recursively generated data", 2024, 1,200 citations), is a pool paper
+  beside its preprint. Semantic Scholar keeps it as a separate record, under another title, with no arXiv ID and no link
+  to the preprint, so neither `check.same_title` nor `check.arxiv_of` can tie them. It was in the pool in iterations 3
+  and 4 too; the runner flagged it this time and left it, since a merge is not its rows' decision. Two records of the
+  seed split its citations and in-degree, which step 3 reads.
+- `E55` — `guess`. The fringe Reconcile wrote `-> undecided (in), as decided on the expansion sheet, rows changed: …`.
+  `g1.reconciliation` refused it (`E48`'s fix, working); the runner, which writes the line, cut the phrase and reran
+  the gate, rather than taking `H9`. The phrase came with the cross-sheet precedent (`E40`).
+- `E56` — `guess`. The stopped fringe Reconcile did return a count (38142). `E47`'s `unreported` covers a dispatch with
+  no count, so the runner recorded it under a label of its own, `Reconciling fringe stopped by usage limit: 38142`.
+- `E57` — `minor`, as in iteration 3. The expansion Reconcile returned two questions for the input under `Open work:`,
+  for which Open work has no heading; the runner wrote neither, the `undecided` mark being the spec's trace.
+- `E58` — `minor`. The runner read the resumed session's prompt as "wait for the 12 expansion screening agents, then
+  reconcile", which `runs/pool-5b.prompt.md` does not say; where the text came from is `UNVERIFIED` (the resumed
+  session's own context, likely). It followed the prompt's instruction to read the state from the files.
+- `E59` — `minor`, the copy. `CLAUDE.md` names `tests/gates/` and a `pass/<topic>` branch; the copy has neither.
+
+The fixes of iteration 4, as exercised:
+
+- `E46` — not exercised as written: no screening block stopped partway. The stopped fringe Reconcile was rerun whole by
+  a fresh agent, which the brief allows.
+- `E47` — exercised, and too narrow (`E56`).
+- `E48` — exercised: the gate refused a decision with extra words, and the line was repaired before `G1` passed
+  (`E55`). The expansion Reconcile wrote its eight decisions in form.
+- `E49` — not exercised: no `verdicts` call was piped.
+- `E40`'s cross-sheet Reconcile — exercised: the fringe sheet decided the iterated-learning group as the expansion
+  sheet had, 4 rows changed.
+- `E27`, `E30`, `E37`, `E38`, `E45` — not exercised.
+
+Spot checks:
+
+- Screening verdicts, a random sample (seed 20261112) of 10 `yes` and 10 `no` rows from the expansion sheet after
+  Reconcile: 20 checked, 0 wrong. Borderline and defensible: rows 409 (compensating creators to keep generated content
+  out of training data) and 559 (degradation in iterative self-improvement, against the self-training exclusion).
+- Scope calls, the auditor's by the user's ruling of 2026-11-13: the iterated-learning group stays `undecided (in)`, as
+  "Borderline is in" says; rows 437 and 669, generated text accumulating in a retrieval corpus, stay in. Neither breaks a
+  rule; no input change.
+
+### Fixes
+
+- Proposed, awaiting the user (`E53`, `E54`: rules and tooling; `E55`, `E56`: see "Result").
+
+### Result
+
+Not converged: `E53`–`E56` are `guess`. None is `blocker`, and the spot checks found no wrong verdict. `E55` and `E56`
+follow from iteration 4's fixes (`E48`, `E47`), so by "Iterating a segment" the next step for them is a reassessment
+proposed to the user, not another patch. Confirmed fixed: `E48`'s gate, `E40`'s cross-sheet Reconcile.
