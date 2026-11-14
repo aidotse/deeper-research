@@ -20,7 +20,7 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-11-14: the user's decisions on `E53`–`E56`, then `pool` iteration 6. Iteration 5 ran through `G1`
+Next, as of 2026-11-14: `pool` iteration 6; the decisions on `E53`–`E59` are taken and built. Iteration 5 ran through `G1`
 with no halt, in two legs split by the usage limit, and did not converge on four `guess` findings (`segments/pool.md`,
 iteration 5); its spot checks found no wrong verdict. `E55` and `E56` follow from iteration 4's fixes, so they call for
 a reassessment proposed to the user ("Iterating a segment"). The order of work stays: decisions; code and tests; an

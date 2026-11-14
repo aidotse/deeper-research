@@ -37,7 +37,7 @@ input for the rerun.
 - `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
     its `simulation.md` first. `plan` has converged; `pool` ran its iteration 5 on 2026-11-13–14, through `G1` with no
     halt, and did not converge on four `guess` findings, `E53`–`E56` (`segments/pool.md`, iteration 5); its spot checks
-    found no wrong verdict. Next: the user's decisions on `E53`–`E56`, then iteration 6 from
+    found no wrong verdict. Next: iteration 6, the decisions on `E53`–`E59` built, from
     `sim-checkpoint-model-collapse-plan` (`7787975`). Work happens on the branch `audit/model-collapse-pool-3`.
 
 - `Token efficiency, later` — decided by the user, 2026-11-11: optimize tokens only once the pipeline runs end to end.

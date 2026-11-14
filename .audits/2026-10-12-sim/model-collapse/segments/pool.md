@@ -755,7 +755,19 @@ Spot checks:
 
 ### Fixes
 
-- Proposed, awaiting the user (`E53`, `E54`: rules and tooling; `E55`, `E56`: see "Result").
+- `E53`–`E59` — decided by the user, 2026-11-14, each on the auditor's recommendation but `E54`.
+  - `E53` — `docs/process.md`, "When to stop": orientation stops after two consecutive queries with no new frontier
+    candidate, once every part of the input's `Topic` has had a query of its own.
+  - `E54` — no change, the user's choice: a retitled, revised journal version is a paper of its own, and selection picks
+    between the two. The auditor's recommendation was a note from matching authors.
+  - `E55`, `E56` — the reassessment "Iterating a segment" asks for, as simplification rather than a new rule. `E55`: no
+    change; the gate refused the line and its writer repaired it, which is the enforcement working. `E56`: `E47`'s
+    sentence in `docs/formats.md` rewritten, not added to: a stopped dispatch is `<brief> stopped: <tokens>`, or
+    `<brief> stopped: unreported` with no count; `docs/dispatch.md`'s pointer follows. `gates.TOKENS` already accepts
+    both; the fixture's entry takes the new form. No separate review: the code change is a comment and a fixture line.
+  - `E57`, `E58`, `E59` — no change.
+- Docs, before → after: `docs/process.md` 87063 → 87368 B, `docs/dispatch.md` 21787 → 21791 B, `docs/formats.md`
+  41224 → 41274 B.
 
 ### Result
 
