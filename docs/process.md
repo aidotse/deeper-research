@@ -321,9 +321,11 @@ The reason, for a rejection or for any verdict on a screening sheet, is one line
 verdict to the `Topic`, such as "about image classification; the topic is language-model reasoning". Never "not
 relevant". The judging scripts refuse a `yes` or `no` with a shorter reason.
 
-When to stop. Orientation stops when two consecutive queries add no new frontier candidate. This number is a first
-guess, to be revisited on a real pool. Expansion has no stopping rule: its work is fixed by the `Orientation` line, and
-it ends when every row on its sheet is judged.
+When to stop. Orientation stops when two consecutive queries add no new frontier candidate, once every part of the
+input's `Topic` has had a query of its own. Why the second condition: on the model-collapse simulation of 2026-11-13,
+the two empty queries came at the eighth and ninth, before the `Topic`'s parts were all searched, and the queries after
+them found two more frontier candidates. The number two is a first guess, to be revisited on a real pool. Expansion has
+no stopping rule: its work is fixed by the `Orientation` line, and it ends when every row on its sheet is judged.
 
 #### Reconciling the verdicts
 

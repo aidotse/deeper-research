@@ -130,7 +130,7 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     - A block whose agent stopped before it finished, such as on a usage limit: the same brief for a new agent, its
         `Scope:` narrowed to the rows of the block still unjudged, from the sheet's `verdicts` printout. The rows already
         judged stand, as any verdict on the sheet does, and the Reconcile sees them with the rest. The stopped agent's
-        `Tokens` entry is `unreported` (`docs/formats.md`, `Tokens`).
+        `Tokens` entry is marked `stopped` (`docs/formats.md`, `Tokens`).
     - Re-judging a pool paper's `no` (the `add-expand` row): the same brief, for the one row, its scope that row alone.
         Hand over: the pool row the candidate is a record of, by ID and title. If the agent keeps the `no`, the pass halts
         (`H12`).

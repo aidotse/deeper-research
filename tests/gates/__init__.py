@@ -279,7 +279,7 @@ def build() -> Built:  # noqa: C901
 - **Judgement audit:** JUDGEMENT_AUDIT
 - **Probes:** none
 - **Corrections to existing rows:** none
-- **Tokens:** step 1: 80k, Screening rows 1-100: unreported
+- **Tokens:** step 1: 80k, Screening rows 1-100 stopped: unreported
 - **Halts:** none
 - **Waivers:** none
 - **Ended:** finished (F1); 1 of 12
