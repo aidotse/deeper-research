@@ -866,7 +866,31 @@ Spot checks:
 
 ### Fixes
 
-Pending the user's decisions on `E60`, `E61` and `E62`.
+- `E60`–`E62` — decided by the user, 2026-11-24, each on the auditor's recommendation.
+  - `E60` — `deeper_research/net.py`. A transient failure is retried with a wait that doubles from 10 s up to 5 min. The
+    user first chose a budget of about 30 minutes; the independent review found that the runner runs fetching scripts
+    as foreground `Bash` calls with the tool's longest timeout, 10 minutes (as its transcript shows), so a longer budget
+    would be cut off mid-wait and its message lost. The user then chose to wait as long as a call allows: the retries
+    stop once the next wait would end more than 9 minutes after the script started. Then `GaveUpError`, a `URLError`
+    so that the callers' handlers still catch it, and an `excepthook` that ends the script with one line naming the
+    host, the attempts and the time, and saying to rerun once before `H3`. With the one rerun `E39` allows, about 18
+    minutes of throttling pass before a halt. `docs/tooling.md` makes the runner's habit spec: one `Bash` call with
+    `timeout: 600000`. The review's other findings fixed: the minutes count wall time, the hook chains to the one it
+    replaced, and the tests cover a dropped connection and a timeout as well as a 429. A second review of the deadline
+    found it gave up too early and too late; fixed: the first two retries are always made, so a script that has run
+    past 9 minutes still waits out a moment's 429; the deadline counts the next request's timeout as well as the wait;
+    the retry line no longer claims a count of retries left. Left as is: a failure that is not transient, such as a bad
+    certificate, is retried too, now bounded by the deadline; a future test that lets a request fail without patching
+    `net.STARTED` could give up early in a long test session. Tests: 7 new in `tests/test_net.py`; 238 pass.
+  - `E61` — `docs/dispatch.md`, the Reconciling brief: a stopped agent's restart, as `E46`'s for Screening: the same
+    brief for a new agent over the same rows; the rows it re-judged stand; `Tokens` marks it `stopped`. No hand-over.
+  - `E62` — `docs/process.md`, step 1: the recency queries run through Asta `search_papers_by_relevance`, with its
+    publication-date filter set to the window; the Orient brief in `docs/dispatch.md` says the same.
+  - `E63`–`E65` — no change.
+- The user's side of `E60`: an email to Semantic Scholar, sent 2026-11-24, with the probe's request IDs; and a roadmap
+  item, "Alternatives to Semantic Scholar", not urgent.
+- Docs, before → after: `docs/dispatch.md` 21791 → 22183 B, `docs/process.md` 87368 → 87472 B,
+  `docs/external_services.md` 20798 → 20989 B, `docs/tooling.md` 42190 → 42545 B.
 
 ### Result
 

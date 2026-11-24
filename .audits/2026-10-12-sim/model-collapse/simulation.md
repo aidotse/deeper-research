@@ -20,7 +20,8 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-11-24: the user's decisions on `E60`–`E62`, then `pool` iteration 7. Iteration 6 ran through `G1` in
+Next, as of 2026-11-24: `pool` iteration 7; the decisions on `E60`–`E62` are taken and built, `E60`'s code reviewed
+twice. Launch only once the preflight's Graph API check reads `ok (key)` without `429`. Iteration 6 ran through `G1` in
 three legs, split by the usage limit and by halt `H3` on Semantic Scholar's 429s, which the user decided to continue,
 and did not converge on one `blocker` from outside the harness and two `guess` findings (`segments/pool.md`, iteration
 6); its spot checks found no wrong verdict, and iteration 5's fixes worked where exercised. The order of work stays: decisions; code and tests; an

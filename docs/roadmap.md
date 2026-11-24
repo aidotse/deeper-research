@@ -38,8 +38,14 @@ input for the rerun.
     its `simulation.md` first. `plan` has converged; `pool` ran its iteration 6 on 2026-11-15–24, through `G1` after
     halt `H3` on Semantic Scholar's 429s, and did not converge on `E60`, a `blocker` from outside the harness, and two
     `guess` findings, `E61` and `E62` (`segments/pool.md`, iteration 6); its spot checks found no wrong verdict. Next:
-    the user's decisions on `E60`–`E62`, then iteration 7 from `sim-checkpoint-model-collapse-plan` (`7787975`). Work
-    happens on the branch `audit/model-collapse-pool-3`.
+    iteration 7, the decisions on `E60`–`E62` built, from `sim-checkpoint-model-collapse-plan` (`7787975`). Work happens
+    on the branch `audit/model-collapse-pool-3`.
+
+- `Alternatives to Semantic Scholar`, raised by the user, 2026-11-24, not urgent — the Graph API throttled a valid key
+    at near-zero traffic (`model-collapse` simulation, `E60`), and the user has asked Semantic Scholar why (reply
+    expected by about 2026-12-01). Brainstorm other sources for what the scripts take from it: the reference and
+    citation lists for expansion and the fringe routes, batch metadata, and the SPECTER embeddings that clustering
+    reads. The embeddings are the hard part to replace, since a new model means new clusters.
 
 - `Token efficiency, later` — decided by the user, 2026-11-11: optimize tokens only once the pipeline runs end to end.
     Until then the runner runs without the user's own token-saving layers, `rtk` (a `Bash` hook that rewrites commands
