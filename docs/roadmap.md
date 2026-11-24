@@ -41,11 +41,24 @@ input for the rerun.
     iteration 7, the decisions on `E60`–`E62` built, from `sim-checkpoint-model-collapse-plan` (`7787975`). Work happens
     on the branch `audit/model-collapse-pool-3`.
 
-- `Alternatives to Semantic Scholar`, raised by the user, 2026-11-24, not urgent — the Graph API throttled a valid key
-    at near-zero traffic (`model-collapse` simulation, `E60`), and the user has asked Semantic Scholar why (reply
-    expected by about 2026-12-01). Brainstorm other sources for what the scripts take from it: the reference and
-    citation lists for expansion and the fringe routes, batch metadata, and the SPECTER embeddings that clustering
-    reads. The embeddings are the hard part to replace, since a new model means new clusters.
+- `Alternatives to Semantic Scholar`, raised by the user, 2026-11-24 — the Graph API throttled a valid key at near-zero
+    traffic (`model-collapse` simulation, `E60`), and the user has asked Semantic Scholar why (reply expected by about
+    2026-12-01). Build in the meantime; the reply then settles whether the live service stays usable. What the scripts
+    take from it: backward references (`expand.py`, `pool.py`), forward citations and phrase search sorted by citations
+    (`expand.py`), batch metadata (`pool.py`, `bib.py`, `fulltext.py`), SPECTER2 embeddings (`pool.py`, `fringe.py`) and
+    recommendations (`fringe.py`). Asta is built on Semantic Scholar, so it is no independent fallback. The user's
+    direction, 2026-11-24:
+
+    - `Snapshot or live, the user's choice per pass` — host the Semantic Scholar bulk datasets (papers, abstracts,
+        citations, embeddings) on the lab's servers, with the user keeping them current. A pass then runs on a named
+        snapshot or on the live service. Open: the datasets' sizes and licence, the update cadence (diffs), a local phrase
+        search and nearest-neighbour index in place of `search/bulk` and recommendations, and how a snapshot's lag meets
+        the recency window.
+    - `Local embeddings` — run SPECTER2 locally (a `torch` dependency is acceptable), and later other models, as a step
+        the harness controls and can tune. First check its vectors against Semantic Scholar's on an existing pool.
+    - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
+    - `arXiv` — reference parsing is viable for backward references only: no forward citations, citation counts or
+        non-arXiv papers, and one-page-per-request throttling unless a batch route serves.
 
 - `Token efficiency, later` — decided by the user, 2026-11-11: optimize tokens only once the pipeline runs end to end.
     Until then the runner runs without the user's own token-saving layers, `rtk` (a `Bash` hook that rewrites commands
