@@ -165,13 +165,14 @@ with every other unauthenticated user, and the API answers 429 often there, even
 run without it. `deeper_research/net.py` sends each Graph API request at least 1.1 s after the last one from any process
 of the user's on the machine. It keeps the time of the last request in a lock file in the temporary directory, so
 scripts run at the same time take turns rather than together. The scripts retry a 429, a 500, 502, 503 or 504, a dropped
-connection or a timeout with a growing wait, up to eight attempts, so a 429 means busy, not down. A script that fails on
-the network after all its retries is run once more, and a second failure halts the pass (`H3`). Each is safe to rerun.
-`deeper_research/pool.py` and `deeper_research/graph.py` save after every batch, and `deeper_research/fulltext.py` keeps
-every text it fetched, so a rerun fetches only what is still missing. `deeper_research/expand.py collect` asks for many
-papers per call, and saves after every batch and every search, so a busy spell costs a rerun, which resumes where it
-stopped, rather than the run. `deeper_research/fringe.py collect` keeps no cache: a failed run is rerun whole, which
-takes a few minutes.
+connection or a timeout with a wait that doubles from 10 s up to 5 min, until the script has run about 9 minutes, so a
+429 means busy, not down (`docs/tooling.md`, `deeper_research/net.py`). Even a keyed request can meet a run of 429s
+while the service is loaded. A script that fails on the network after all its retries says so in one line, and is run
+once more, and a second failure halts the pass (`H3`). Each is safe to rerun. `deeper_research/pool.py` and
+`deeper_research/graph.py` save after every batch, and `deeper_research/fulltext.py` keeps every text it fetched, so a
+rerun fetches only what is still missing. `deeper_research/expand.py collect` asks for many papers per call, and saves
+after every batch and every search, so a busy spell costs a rerun, which resumes where it stopped, rather than the run.
+`deeper_research/fringe.py collect` keeps no cache: a failed run is rerun whole, which takes a few minutes.
 
 ## arXiv
 

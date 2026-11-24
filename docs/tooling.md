@@ -474,7 +474,10 @@ are described in `docs/experiments.md`, for human reviewers.
 `uv run python -m deeper_research.asta_config` reports whether the Asta MCP server is configured with an API key,
 without printing the key; the session-start hook and the preflight check run it (`docs/external_services.md`).
 `deeper_research/net.py` is the HTTP layer that every fetching script shares. It retries a 429, a 500, 502, 503 or 504,
-a dropped connection or a timeout, and raises anything else. It also paces Graph API requests and adds the Semantic
+a dropped connection or a timeout, and raises anything else. After its first two retries, it stops once a wait and the
+next request could end more than 9 minutes after the script started, and the script then ends with one line naming the
+host and the error, not a traceback. So run a fetching script in one `Bash` call with the tool's longest timeout, 10
+minutes (`timeout: 600000`), and it ends in time to say why. It also paces Graph API requests and adds the Semantic
 Scholar key to them (`docs/external_services.md`, "Semantic Scholar Graph API" and "Credentials and privacy").
 
 ## Tests
