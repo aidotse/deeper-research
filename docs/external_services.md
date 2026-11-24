@@ -45,10 +45,10 @@ has its own key ("Credentials and privacy").
 
 Asta is the Allen Institute for AI's MCP server for scientific literature, at `https://asta-tools.allen.ai/mcp/v1`. Its
 tools appear to agents as `mcp__asta__<tool>`. It accepts Semantic Scholar paper IDs, so the IDs an agent sees and the
-IDs the scripts fetch agree. That Asta's paper tools run on the Semantic Scholar corpus itself is likely but not
-established. One check supports it: `get_paper` for `ARXIV:2408.03314` returned the Semantic Scholar `paperId`
-`8292083dd8f6ae898ea0ee54a6b97997d1a51c9d`, the same one the Graph API gave `deeper_research/pool.py` (audit of
-2026-10-09). One paper does not prove it for the whole corpus.
+IDs the scripts fetch agree. Ai2 describes this server, its Scientific Corpus Tool, as "an MCP extension of our Semantic
+Scholar API" (announcement of 2025-08-26). One check agrees: `get_paper` for `ARXIV:2408.03314` returned the Semantic
+Scholar `paperId` `8292083dd8f6ae898ea0ee54a6b97997d1a51c9d`, the same one the Graph API gave `deeper_research/pool.py`
+(audit of 2026-10-09). One paper does not prove it for the whole corpus.
 
 ### Configuration
 
