@@ -774,3 +774,102 @@ Spot checks:
 Not converged: `E53`–`E56` are `guess`. None is `blocker`, and the spot checks found no wrong verdict. `E55` and `E56`
 follow from iteration 4's fixes (`E48`, `E47`), so by "Iterating a segment" the next step for them is a reassessment
 proposed to the user, not another patch. Confirmed fixed: `E48`'s gate, `E40`'s cross-sheet Reconcile.
+
+## Iteration 6
+
+### Run
+
+- `Runner` — headless `claude -p`, session `8c8ff7b9-cccf-42bd-9bd2-c1ec90f3df86`. Prompt: `runs/pool-6.prompt.md`, the
+  same as iteration 5's. Steering: none. A first launch, session `5d0b05cf-…`, was lost with the scratch copy when `/tmp`
+  was cleared, probably by a restart of WSL (`UNVERIFIED`); its JSON is kept as `runs/pool-6-aborted.json` ($15.63, 5
+  turns). Not an iteration; the copy was rebuilt and the run relaunched from the checkpoint.
+- `From` — checkpoint `sim-checkpoint-model-collapse-plan` (`7787975`), the topic's files only; the code and docs at
+  `ff41180`.
+- `First leg` (2026-11-15, stopped on the usage limit) — Orient: 73 pool papers, 35 frontier candidates; `collect`:
+  1,448 rows; 15 screening agents, 170 `yes`; the expansion Reconcile stopped on the limit, with 9 rows re-judged and
+  its `Reconciliation` line not returned.
+- `Second leg` (22 turns, 1,530 s) — prompt `runs/pool-6b.prompt.md`, the state only. It was scheduled for the reset on
+  2026-11-16 but ran on 2026-11-18, the machine having slept (`UNVERIFIED`). A fresh Reconcile, handed the first one's
+  re-judged rows (`E61`), finished the line: 7 groups, 6 `undecided (in)` and 1 `out`, 182 `yes`; `add-expand` 182
+  added, 1,266 rejections; fetch, 255 papers. `fringe collect` failed twice on HTTP 429 with a traceback, and the
+  runner halted at `H3` (`E60`).
+- `Third leg` (2026-11-24, 14 turns, 267 s) — prompt `runs/pool-6c.prompt.md`, the user's decision on `H3` (continue)
+  and nothing else; launched once the preflight's Graph API check answered without a 429. `fringe collect`, 114
+  candidates; 2 blind screening agents, 20 `yes`; the fringe Reconcile, one group decided by the expansion sheet's
+  precedent, row 14 to `yes`; `add-fringe` 21; fetch, 276 papers, 223 with an arXiv ID; `G1` passed first time.
+  Report: `runs/pool-6-report.md`.
+- `Cost` — $25.75 (`total_cost_usd`, cumulative over the three legs), plus the lost launch's $15.63. Dispatches: Orient
+  192358 (68 tool uses, 28 min); screening agents 74936–85720 (48 rows: 47921); expansion Reconcile 174733 when stopped
+  (81 tool uses; its 109 min include the wait on the limit, `UNVERIFIED`), 195255 finishing it (79 tool uses, 5 min 35
+  s); fringe screening 81346 and 34986 (14 rows); fringe Reconcile 57027 (29 tool uses).
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--gate G1` passes its own rules in the
+  repo; the plain check fails only `pool papers removed since the last commit`, since the branch's last commit holds
+  iteration 5's pool, as before.
+- `Guards` — 1 refusal (`runs/pool-6-guard.jsonl`): Orient's `cat` of the input (`shell-read`), as in iterations 3–5. No
+  screening agent refused.
+
+### Findings
+
+- `E60` — `blocker`, from outside the harness. `fringe collect` hit HTTP 429 on 2026-11-18, ran out of `net.py`'s
+  retries (8 attempts, linear pauses of 5–35 s, about 140 s in all), and ended in an uncaught traceback, twice; `add-expand`
+  and `pool.py` had needed long backoff the same day. The runner took `H3`, after the one rerun `E39`'s fix allows: the
+  halt worked as designed. The auditor's probe of 2026-11-24 put the cause outside the harness: with this machine idle,
+  the key got 429 on every request, keyed or not, on two endpoints, while a bogus key got 403, so the key was accepted
+  and then throttled. Nothing else on the machine, in CI or in other local projects uses the key. The 429s cleared within
+  minutes (the 11:09 CET preflight answered 200). Whether another user of the key or Semantic Scholar's own load caused
+  it is `UNVERIFIED`; one request ID for their support: `b39cf468-c9a3-4c26-93b3-e152a7ef762d`, 2026-11-24 10:06:09
+  GMT. The harness's part: a retry budget of about two minutes against throttling that lasts hours, and a traceback
+  where `H3` wants a one-line cause.
+- `E61` — `guess`. The expansion Reconcile stopped on the usage limit before returning its `Reconciliation` line.
+  `docs/dispatch.md` says how to restart a stopped Screening block (`E46`'s fix) but not a stopped Reconcile. The runner
+  found the 9 rows the stopped agent had re-judged from their reasons, and handed them to a fresh agent with the
+  instruction to keep those decisions unless one contradicted the input; the fresh agent kept all six and re-judged 5
+  more rows. A group the stopped agent decided with no row changed is lost from the line; the fresh agent would find it
+  again only if it is still split.
+- `E62` — `guess`. Orient ran the recency queries through Asta `search_papers_by_relevance` with a date filter. Step 1
+  says "Run WebSearch …; In addition, run a set of recency queries", and names no tool for the second set. Asta's date
+  filter is what a window wants; another agent might run them through WebSearch, which has none.
+- `E63` — `minor`, recurring (iteration 4's measurements). Two of Orient's themes were broad: "linguistic diversity"
+  matched 10,689 papers, and its 50 most-cited were linguistics and education; "machine-generated text detection"
+  brought mostly detectors, which `exclude` rules out. About 100 of 1,448 rows, all rejected by screening.
+- `E64` — `minor`, `E57` recurring. Screening rows 901–1000 flagged row 982, whose title does not match its abstract;
+  the fringe Reconcile asked the user to rule on two `undecided` kinds of paper. Open work has no heading for either;
+  the runner wrote neither.
+- `E65` — `minor`. The runner's own small guesses, each within the spec: the `Halts` decision paraphrases the user's
+  words; the 114 fringe rows split 100 and 14, not 57 and 57; `Tokens` names a block `Screening expand <a>-<b>`, the
+  form iteration 5 used too.
+
+The fixes of iteration 5, and earlier ones, as exercised:
+
+- `E53` — exercised, and working: Orient stopped after two empty recency queries in a row, once every part of the
+  `Topic` had had a query of its own. 35 frontier candidates, against 11 in iteration 5.
+- `E56` — exercised: `Reconciling expand stopped: 174733` in `Tokens`; `G1` accepted it.
+- `E39` — exercised: `fringe collect` was rerun once after the network failure, then halted.
+- `E40`'s cross-sheet Reconcile — exercised again: the fringe sheet decided its one group by the expansion sheet's
+  precedent.
+- `E48` — exercised: both Reconciles wrote their decisions in form, and `G1` passed without a repair.
+- `E46` — not exercised as written (no Screening block stopped); `E61` is its Reconcile counterpart.
+- `E45` — not exercised: `add-expand` recorded a rejection for every `no` row, so its skip counts were all zero.
+- `E27`, `E30`, `E37`, `E38`, `E49` — not exercised. `E54`'s second record of the seed, `CorpusId:271448069`, is in the
+  pool again, as the user decided.
+
+Spot checks:
+
+- Screening verdicts, a random sample (seed 20261112) of 10 `yes` and 10 `no` rows from the expansion sheet after
+  Reconcile: 20 checked, 0 wrong. Borderline and defensible: rows 472 (iterative RLHF, a reward model retrained on
+  policy-generated data), 592 (a market model in which homogenized content feeds back into training) and 996 (fine-tuning
+  on LLM-generated errors, one generation).
+- Recency window: 2026-05-15 to 2026-11-15, ending the day the queries ran. All 35 frontier candidates fall inside it;
+  `2608.21366`, dated 2026-03-20 by Semantic Scholar, by its first arXiv version, as step 1 says.
+- Scope calls, the auditor's by the user's ruling of 2026-11-13: the six `undecided (in)` groups stand, as "Borderline
+  is in" says; none breaks a rule. No input change.
+
+### Fixes
+
+Pending the user's decisions on `E60`, `E61` and `E62`.
+
+### Result
+
+Not converged: `E60` is `blocker`, from outside the harness, and `E61` and `E62` are `guess`. None follows from
+iteration 5's fixes, which all worked where exercised, so these are new proposals, not a reassessment. The spot checks
+found no wrong verdict. Confirmed fixed: `E53`'s stopping rule, `E56`'s `stopped` form, `E39`'s rerun.

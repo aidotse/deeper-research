@@ -20,10 +20,10 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-11-14: `pool` iteration 6; the decisions on `E53`–`E59` are taken and built. Iteration 5 ran through `G1`
-with no halt, in two legs split by the usage limit, and did not converge on four `guess` findings (`segments/pool.md`,
-iteration 5); its spot checks found no wrong verdict. `E55` and `E56` follow from iteration 4's fixes, so they call for
-a reassessment proposed to the user ("Iterating a segment"). The order of work stays: decisions; code and tests; an
+Next, as of 2026-11-24: the user's decisions on `E60`–`E62`, then `pool` iteration 7. Iteration 6 ran through `G1` in
+three legs, split by the usage limit and by halt `H3` on Semantic Scholar's 429s, which the user decided to continue,
+and did not converge on one `blocker` from outside the harness and two `guess` findings (`segments/pool.md`, iteration
+6); its spot checks found no wrong verdict, and iteration 5's fixes worked where exercised. The order of work stays: decisions; code and tests; an
 independent review; the docs; then the next iteration from `sim-checkpoint-model-collapse-plan` (`7787975`). Scope
 calls are the auditor's, as steering (the user's ruling, 2026-11-13, `segments/pool.md`, iteration 4, "Fixes"). Iteration 3's lesson for steering stands: an auditor's edit to a sheet is checked by
 script over the whole sheet, not against the runner's list.
@@ -84,7 +84,7 @@ A second launch, made only to check the trust setting, was denied by the auditor
 | segment | status | iterations | `E` IDs (by tag) | docs touched, size before → after | checkpoint |
 | -- | -- | -- | -- | -- | -- |
 | `plan` | converged | 4 | it. 1: `E1`–`E8` (1 `blocker`, 2 `guess`, 1 `silent`, 4 `minor`; `E6` later retagged `guess`); it. 2: `E7` recurs, `E9`–`E11` (3 `guess`, 1 `minor`); it. 3: `E12`–`E14` (2 `guess`, 1 `minor`); it. 4: none | it. 1: `docs/audits.md` 33033 → 34095 B, `tools/preflight.py` 2891 → 3279 B, `tools/gates.py` 54399 → 54355 B; it. 2: `docs/formats.md` 35393 → 35581 B, `docs/dispatch.md` 18642 → 18764 B, `docs/process.md` 75704 → 74311 B, `docs/audits.md` 34095 → 34608 B, and three docs shortened (cost estimates deleted); it. 3: `docs/formats.md` 35581 → 35880 B, `docs/dispatch.md` 18764 → 18824 B | `sim-checkpoint-model-collapse-plan` |
-| `pool` | open | 5 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness); it. 3: `E34`–`E45` (2 `blocker`, 6 `guess`, 1 `silent`, 3 `minor`; `E35` partly in the harness); it. 4: `E46`–`E52` (3 `guess`, 4 `minor`); it. 5: `E53`–`E59` (4 `guess`, 3 `minor`) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`); it. 3: `docs/tooling.md` 40951 → 41845 → 42190 B, `docs/process.md` 85577 → 85822 → 86810 B, `docs/formats.md` 41001 → 41047 B, `docs/external_services.md` 20491 → 20658 → 20798 B, `docs/dispatch.md` 21253 → 21360 B, `.claude/agents/survey-screen.md` 3420 → 3642 → 4021 B, `inputs/model-collapse.md` 3559 → 4121 B (`E34`–`E36`, then `E37`–`E45`) | — |
+| `pool` | open | 6 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness); it. 3: `E34`–`E45` (2 `blocker`, 6 `guess`, 1 `silent`, 3 `minor`; `E35` partly in the harness); it. 4: `E46`–`E52` (3 `guess`, 4 `minor`); it. 5: `E53`–`E59` (4 `guess`, 3 `minor`); it. 6: `E60`–`E65` (1 `blocker` from outside the harness, 2 `guess`, 3 `minor`) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`); it. 3: `docs/tooling.md` 40951 → 41845 → 42190 B, `docs/process.md` 85577 → 85822 → 86810 B, `docs/formats.md` 41001 → 41047 B, `docs/external_services.md` 20491 → 20658 → 20798 B, `docs/dispatch.md` 21253 → 21360 B, `.claude/agents/survey-screen.md` 3420 → 3642 → 4021 B, `inputs/model-collapse.md` 3559 → 4121 B (`E34`–`E36`, then `E37`–`E45`) | — |
 | `clusters` | not started | 0 | — | — | — |
 | `coreset` | not started | 0 | — | — | — |
 | `verification` | not started | 0 | — | — | — |
@@ -126,6 +126,11 @@ All on `claude-opus-5-5`. Dollar figures are list-price equivalents, as the runs
   rows 74002–89188, about 2–2.5 min each. Reconcile: 159303 tokens for 1,163 rows; 70681 for the fringe sheet. Pool:
   251 papers, 200 with an arXiv ID; expansion sheet 1,163 rows (166 in), fringe sheet 117 (25 in). A usage-limit stop
   reports only its last turn in the run's JSON, so a leg's turns and duration are lost (`UNVERIFIED`).
+- `pool`, iteration 6, three legs split by the usage limit and by `H3`: $25.75, plus $15.63 for a launch lost with
+  `/tmp`. Orient 192358 tokens, 28 min, 35 frontier candidates. Screening agents of 100 rows 74936–85720, about 2–2.5
+  min each. Reconcile: 174733 when stopped, 195255 finishing, for 1,448 rows; 57027 for the 114-row fringe sheet. Pool:
+  276 papers, 223 with an arXiv ID; expansion sheet 1,448 rows (182 in), fringe sheet 114 (21 in). Two broad themes,
+  "linguistic diversity" (10,689 matches) and "machine-generated text detection", added about 100 rows (`E63`).
 - `The fixed cost of a dispatch`, a second figure: the Preflight dispatch of the step 0 refresh, 40755 tokens, 17 tool
   uses, 435 s.
 - `Tokens per dispatch`, what the figure means: the Agent tool's `subagent_tokens` is the agent's final context size,
@@ -186,7 +191,11 @@ would show.
   4: the usage limit stopped all 13 screening agents; the session was resumed with a prompt that restates the state
   only (`runs/pool-4b.prompt.md`), and the legs count as one iteration. The spec's side of it is `E46` and `E47`.
 - `Step 0 record` — refreshed on 2026-11-12 (`E42`): the tag `sim-checkpoint-model-collapse-plan` is at `7787975`.
-- `pool` iteration 6: watch the fixes for `E53`–`E56`, as decided; `E46` and `E49`, built but not yet exercised; `E27`,
-  `E30`, `E37`, `E38` and `E45`, never exercised; and Orient's broad themes.
+- `pool` iteration 7: watch the fixes for `E60`–`E62`, once decided; `E46` and `E49`, built but not yet exercised;
+  `E27`, `E30`, `E37`, `E38` and `E45`, never exercised; and Orient's broad themes (`E63`).
+- `Semantic Scholar's 429s` (`E60`): on 2026-11-24 the key was accepted and throttled at near-zero traffic from this
+  machine, from the first check at 10:59 CET until about 11:09; on 2026-11-18 it lasted through two runs of `fringe
+  collect`. The cause, another user of the key or the service's load, is the user's to take up
+  with Semantic Scholar; launch a leg only once the preflight's Graph API check reads `ok (key)` without `429`.
 - `Usage limit`: iterations 4 and 5 were each split by the account's 5-hour limit. A `pool` iteration costs about
   $20, so one per window at most.
