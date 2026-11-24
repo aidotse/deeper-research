@@ -212,10 +212,11 @@ Run WebSearch from the input's topic, its `Context`, and any research questions 
 `Coreset Spec`. Collect candidate frontier papers and the vocabulary the field uses, and resolve each candidate to its
 canonical ID (`docs/formats.md`, "Paper IDs"). Run orientation queries without a date restriction. In addition, run a
 set of recency queries limited to the period since the last pass, or the last six months on a first pass, so that recent
-work is not drowned out. The window ends on the day the recency queries run. A paper is inside it by the date of its
-first arXiv version, where it has one, and otherwise by Semantic Scholar's publication date: a venue's date can come
-months after the work appeared. Record the window in the log, with both dates. It applies to the recency queries only:
-older work is in scope throughout, and step 2's backward traversal is what reaches it.
+work is not drowned out. Run them through Asta `search_papers_by_relevance`, with its publication-date filter set to the
+window. The window ends on the day the recency queries run. A paper is inside it by the date of its first arXiv version,
+where it has one, and otherwise by Semantic Scholar's publication date: a venue's date can come months after the work
+appeared. Record the window in the log, with both dates. It applies to the recency queries only: older work is in scope
+throughout, and step 2's backward traversal is what reaches it.
 
 Screen each candidate for scope ("Screening for scope" below). Add the in-scope ones to the pool with
 `deeper_research/assign.py add` (see step 2), and record the rest with `deeper_research/assign.py reject`. The input's

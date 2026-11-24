@@ -103,14 +103,14 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     `Preflight` line: its own five checks, then the script's half as printed. Returns: ok, or `STOP: H1`.
     - Read: `docs/external_services.md`, "Preflight"; `docs/formats.md`, "1. Retrieval log".
 - **Orient** (step 1). Hand over: the recency window, which is the time since the last pass, or six months on a first
-    pass; on a later pass, the previous `Orientation` line. The agent runs WebSearch, screens each candidate for scope,
-    resolves the in-scope ones to their IDs, asking Asta for `externalIds`, adds them with
-    `deeper_research/assign.py add`, and records the rest with `deeper_research/assign.py reject`. It adds the seed
-    papers the input names. Its themes are step 2's search queries, each searched as an exact phrase, so they are
-    written as papers write them, and include every other name the input gives the topic. Writes: Pool rows; rejections;
-    `Orientation`, with the themes, the seeds and the frontier candidates; `Recency window`; `Errored queries`, `none`
-    if none; Open work: papers that could not enter the pool. Returns: why it stopped, and the candidates it was unsure
-    about.
+    pass; on a later pass, the previous `Orientation` line. The agent runs WebSearch, and the recency queries through
+    Asta with its date filter, screens each candidate for scope, resolves the in-scope ones to their IDs, asking Asta
+    for `externalIds`, adds them with `deeper_research/assign.py add`, and records the rest with
+    `deeper_research/assign.py reject`. It adds the seed papers the input names. Its themes are step 2's search queries,
+    each searched as an exact phrase, so they are written as papers write them, and include every other name the input
+    gives the topic. Writes: Pool rows; rejections; `Orientation`, with the themes, the seeds and the frontier
+    candidates; `Recency window`; `Errored queries`, `none` if none; Open work: papers that could not enter the pool.
+    Returns: why it stopped, and the candidates it was unsure about.
     - Read: `docs/process.md`, "Step 1: orient" and "Screening for scope"; `docs/external_services.md`, "WebSearch and
         WebFetch", "Tools, and when to use each" and "Rate limits and errors"; `docs/formats.md`, "Paper IDs", "1.
         Retrieval log" and "5. Open work"; `docs/tooling.md`, "Pool table".
@@ -143,6 +143,9 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     `Reconciliation` line, under `Log:`.
     - Read: `docs/process.md`, "Screening for scope" and "Reconciling the verdicts"; `docs/tooling.md`, "Screening
         sheets"; `docs/formats.md`, "1. Retrieval log", the `Reconciliation` line.
+    - An agent that stopped before it returned, such as on a usage limit: the same brief for a new agent, over the same
+        rows. The rows the stopped agent re-judged stand, as any verdict on the sheet does, and their reasons show it. The
+        stopped agent's `Tokens` entry is marked `stopped` (`docs/formats.md`, `Tokens`).
 - **Naming** (step 3). Hand over: the printout of `deeper_research/cluster.py`, which has the diagnostics, the notes and
     the `Clustering` line; the regions a targeted expansion covered, by paper ID or theme, and whether each is still
     thin; on a later pass, or after a rerun, the printout of `deeper_research/assign.py remap`. The agent reads
