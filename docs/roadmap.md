@@ -35,10 +35,11 @@ what does not. It runs as a simulation audit (`docs/audits.md`): a narrow topic 
 input for the rerun.
 
 - `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
-    its `simulation.md` first. `plan` has converged; `pool` ran its iteration 7 on 2026-11-24–25, through `G1` after two
-    halts `H3` on Semantic Scholar's 429s, and did not converge on `E66` alone, a `blocker` from outside the harness;
-    the harness's own findings are all `minor` and its spot checks found no wrong verdict (`segments/pool.md`, iteration
-    7). Next: the user's decision on how `pool` stands. Work happens on the branch `audit/model-collapse-pool-3`.
+    its `simulation.md` first. `plan` has converged, and `pool` too, on the harness's side: the user's decision of
+    2026-11-25, after iteration 7 passed `G1` with only `minor` findings of the harness's own and `E66`, Semantic
+    Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot once one
+    exists. Next: `clusters` iteration 1, from `sim-checkpoint-model-collapse-pool` (`0ec407d`). Work happens on the
+    branch `audit/model-collapse-pool-3`.
 
 - `Alternatives to Semantic Scholar`, raised by the user, 2026-11-24 — the Graph API throttled a valid key at near-zero
     traffic (`model-collapse` simulation, `E60`), and the user has asked Semantic Scholar why (reply expected by about

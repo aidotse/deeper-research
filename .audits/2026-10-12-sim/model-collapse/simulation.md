@@ -20,12 +20,12 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-11-25: the user's decision on how `pool` stands. Iteration 7 ran through `G1` in four legs, split by
-the usage limit and by two halts `H3` on Semantic Scholar's 429s, each of which the user decided to rerun. It did not
-converge on `E66` alone, a `blocker` from outside the harness; every finding of the harness's own is `minor`, its spot
-checks found no wrong verdict, and iteration 6's fixes worked where exercised (`segments/pool.md`, iteration 7). Launch
+Next, as of 2026-11-25: `clusters` iteration 1, from `sim-checkpoint-model-collapse-pool` (`0ec407d`). The user
+counted `pool` as converged on the harness's side, `E66` aside, after iteration 7 ran through `G1` in four legs split
+by the usage limit and two halts `H3` on Semantic Scholar's 429s; its own findings were all `minor`, and its spot checks
+found no wrong verdict (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot once one exists. Launch
 any leg only once the preflight's Graph API check reads `ok (key)` without `429`. The order of work stays: decisions; code and tests; an
-independent review; the docs; then the next iteration from `sim-checkpoint-model-collapse-plan` (`7787975`). Scope
+independent review; the docs; then the next iteration from the segment's checkpoint. Scope
 calls are the auditor's, as steering (the user's ruling, 2026-11-13, `segments/pool.md`, iteration 4, "Fixes"). Iteration 3's lesson for steering stands: an auditor's edit to a sheet is checked by
 script over the whole sheet, not against the runner's list.
 
@@ -85,7 +85,7 @@ A second launch, made only to check the trust setting, was denied by the auditor
 | segment | status | iterations | `E` IDs (by tag) | docs touched, size before → after | checkpoint |
 | -- | -- | -- | -- | -- | -- |
 | `plan` | converged | 4 | it. 1: `E1`–`E8` (1 `blocker`, 2 `guess`, 1 `silent`, 4 `minor`; `E6` later retagged `guess`); it. 2: `E7` recurs, `E9`–`E11` (3 `guess`, 1 `minor`); it. 3: `E12`–`E14` (2 `guess`, 1 `minor`); it. 4: none | it. 1: `docs/audits.md` 33033 → 34095 B, `tools/preflight.py` 2891 → 3279 B, `tools/gates.py` 54399 → 54355 B; it. 2: `docs/formats.md` 35393 → 35581 B, `docs/dispatch.md` 18642 → 18764 B, `docs/process.md` 75704 → 74311 B, `docs/audits.md` 34095 → 34608 B, and three docs shortened (cost estimates deleted); it. 3: `docs/formats.md` 35581 → 35880 B, `docs/dispatch.md` 18764 → 18824 B | `sim-checkpoint-model-collapse-plan` |
-| `pool` | open | 7 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness); it. 3: `E34`–`E45` (2 `blocker`, 6 `guess`, 1 `silent`, 3 `minor`; `E35` partly in the harness); it. 4: `E46`–`E52` (3 `guess`, 4 `minor`); it. 5: `E53`–`E59` (4 `guess`, 3 `minor`); it. 6: `E60`–`E65` (1 `blocker` from outside the harness, 2 `guess`, 3 `minor`); it. 7: `E66`–`E71` (1 `blocker` from outside the harness, 5 `minor`) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`); it. 3: `docs/tooling.md` 40951 → 41845 → 42190 B, `docs/process.md` 85577 → 85822 → 86810 B, `docs/formats.md` 41001 → 41047 B, `docs/external_services.md` 20491 → 20658 → 20798 B, `docs/dispatch.md` 21253 → 21360 B, `.claude/agents/survey-screen.md` 3420 → 3642 → 4021 B, `inputs/model-collapse.md` 3559 → 4121 B (`E34`–`E36`, then `E37`–`E45`) | — |
+| `pool` | converged, `E66` aside (the user, 2026-11-25) | 7 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness); it. 3: `E34`–`E45` (2 `blocker`, 6 `guess`, 1 `silent`, 3 `minor`; `E35` partly in the harness); it. 4: `E46`–`E52` (3 `guess`, 4 `minor`); it. 5: `E53`–`E59` (4 `guess`, 3 `minor`); it. 6: `E60`–`E65` (1 `blocker` from outside the harness, 2 `guess`, 3 `minor`); it. 7: `E66`–`E71` (1 `blocker` from outside the harness, 5 `minor`) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`); it. 3: `docs/tooling.md` 40951 → 41845 → 42190 B, `docs/process.md` 85577 → 85822 → 86810 B, `docs/formats.md` 41001 → 41047 B, `docs/external_services.md` 20491 → 20658 → 20798 B, `docs/dispatch.md` 21253 → 21360 B, `.claude/agents/survey-screen.md` 3420 → 3642 → 4021 B, `inputs/model-collapse.md` 3559 → 4121 B (`E34`–`E36`, then `E37`–`E45`) | `sim-checkpoint-model-collapse-pool` (`0ec407d`) |
 | `clusters` | not started | 0 | — | — | — |
 | `coreset` | not started | 0 | — | — | — |
 | `verification` | not started | 0 | — | — | — |

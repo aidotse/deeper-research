@@ -1000,3 +1000,8 @@ Spot checks:
 Not converged: `E66` is `blocker`, from outside the harness. Every finding of the harness's own is `minor`, the spot
 checks found no wrong verdict, and iteration 6's fixes worked where exercised. Confirmed fixed: `E60`'s one-line
 failure within a call, `E62`'s recency tool, `E46`'s restart of a stopped Screening block.
+
+The user's decision, 2026-11-25, on the auditor's recommendation: `pool` counts as converged on the harness's side,
+`E66` recorded as from outside it. Iteration 7's end state, commit `0ec407d`, is tagged
+`sim-checkpoint-model-collapse-pool`; the topic has no ignored files to copy at this stage. `pool` runs again on the
+lab's snapshot of Semantic Scholar once one exists. `E67`–`E71`: no change.
