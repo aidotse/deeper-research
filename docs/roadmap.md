@@ -38,9 +38,16 @@ input for the rerun.
     its `simulation.md` first. `plan` has converged, and `pool` too, on the harness's side: the user's decision of
     2026-11-25, after iteration 7 passed `G1` with only `minor` findings of the harness's own and `E66`, Semantic
     Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot once one
-    exists. `clusters` iterations 1 and 2 halted on defects in `cluster.py` and `screen.py` (`E72`, `E76`), now fixed.
-    Next: `clusters` iteration 3, from `sim-checkpoint-model-collapse-pool` (`0ec407d`). Work happens on the branch
-    `audit/model-collapse-pool-3`.
+    exists. `clusters` converged in its iteration 3, after defects in `cluster.py` and `screen.py` (`E72`, `E76`) were
+    fixed (`segments/clusters.md`). Next: `coreset` iteration 1, from `sim-checkpoint-model-collapse-clusters`. Work
+    happens on the branch `audit/model-collapse-pool-3`.
+
+- `Targeted expansion on no stable level`, from the `model-collapse` simulation, 2026-11-25 (`segments/clusters.md`,
+    `E77`, `E83`) — the spec expands "the two smallest clusters at the level chosen", a first guess to revisit on a real
+    pool. On `model-collapse`, at 3 clusters, those held 69 and 94 papers; two expansions screened 255 rows, added 3
+    papers, and stability did not rise. The diagnostic also reported 18–19% of papers with fewer than 10 references, the
+    other cause the spec names. Revisit the rule once more pools have met it: for instance, expand only clusters below a
+    size, or fetch more references for the papers that have few.
 
 - `Alternatives to Semantic Scholar`, raised by the user, 2026-11-24 — the Graph API throttled a valid key at near-zero
     traffic (`model-collapse` simulation, `E60`), and the user has asked Semantic Scholar why (reply expected by about

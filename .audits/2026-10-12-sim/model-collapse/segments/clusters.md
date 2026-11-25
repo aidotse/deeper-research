@@ -130,3 +130,76 @@ Spot checks: none; no cluster was named.
 ### Result
 
 Not converged: `E76` is `blocker`. Next: iteration 3 from the same checkpoint.
+
+## Iteration 3
+
+### Run
+
+- `Runner` — headless `claude -p`, session `9e7ef27d-d4b6-4e67-8f8d-83985d7f6b0d`. Prompt: `runs/clusters-3.prompt.md`,
+  the same as iteration 2's.
+- `From` — checkpoint `sim-checkpoint-model-collapse-pool` (`0ec407d`); the code and docs at `1e018f5`, with `E72`'s and
+  `E76`'s fixes.
+- `First leg` (25 turns, 586 s, $8.28) — `cluster.py`: `no stable level` (3 at 0.70, 4 at 0.74). Targeted expansion of
+  the two smallest clusters, `2403.07183` ("AI-generated text", 158 rows) and `2311.16822` ("language model collapse",
+  97 rows); three screening agents, a Reconcile (row 1679 to `no`), `add-expand` 3 added and 252 rejected. Fetch, 283
+  papers; recluster: still `no stable level`, so the coarsest level and `H5`. Naming: three clusters, all `high`; the
+  input's `expect` theme "mitigations of model collapse" missing, so one targeted expansion of the theme ("mitigating
+  model collapse", 9 rows, 1 added; its screening agent stopped on the usage limit with every row judged). Recluster:
+  every cluster matched (99%, 100%, 97%), still no level reaching τ (3 at 0.66, 4 at 0.72); `H7`. Naming again for the
+  clustering lines; sheets; viewer; `G2` failed on the two pending halts only. Report kept as
+  `runs/clusters-3a-report.md`.
+- `Steering` — the halts' decisions, the auditor's as content calls (the user's ruling of 2026-11-13), given as the
+  user's in `runs/clusters-3b.prompt.md`: `H5`, continue at 4 clusters with the slider, the most stable level (0.72),
+  which splits the theory cluster into its theory papers and the self-consuming image and diffusion papers; `H7`,
+  continue without a mitigations cluster, the theme carried across clusters. The auditor's slip: the `H7` text said the
+  theme's theory sits in one cluster and its methods in another, true at 3 clusters; at 4 its methods split between the
+  image and the language-model clusters. The runner noticed, kept the decision as given, and wrote the rationale as it is.
+- `Second leg` (18 turns, 462 s; $10.44 cumulative) — `cluster.py --level 4`, logged as a manual override; `remap` and
+  Naming of the new cluster (`image-self-consuming`) and the renamed one; sheets; viewer; `G2` passed. Report:
+  `runs/clusters-3-report.md`.
+- `Dispatches` — 9, 610072 tokens: screening 66822, 74715, 68509 (83–86 rows), 32520 (9 rows, stopped); Reconcile 83818
+  (255 rows), 46872 (9 rows); Naming 75986, 62983, 97847.
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--gate G2` and the plain check pass in
+  the repo.
+- `Guards` — 7 refusals (`runs/clusters-3-guard.jsonl`): the runner's `cat`, redirects into `graphs/` and `/tmp`, and
+  similar; each logged, none blocking.
+
+### Findings
+
+- `E81` — `minor`. After a recluster that matched every cluster, the runner dispatched Naming again only to bring the
+  `Clustering` lines up to date, and judged no row asked for it. The rows do: after "Fetch and recluster" the order runs
+  on through "Write the sheets" and "Name the clusters", whose `writes` include `Clustering`.
+- `E82` — `minor`. `cluster.py`'s curve printed the 4-cluster level as "0.75" (0.7479) on the line before "no level
+  reaches stability 0.75". The `level:` line and the τ sensitivity line were right, and the runner read them; a reader of
+  the curve alone would not.
+- `E83` — `minor`, `E77` measured. The two smallest clusters on `no stable level` held 69 and 94 papers. Their targeted
+  expansions screened 255 rows and added 3 papers, and stability fell rather than rose (4 clusters 0.74, 0.75, 0.72
+  over the three runs). One region's shared phrases were already step 1's themes; the other's phrase matched 6 papers
+  and added none. The spec calls the rule a first guess to revisit on a real pool; this is that pool's evidence.
+- `E84` — `minor`, as `E55`. The first Reconcile returned its decision with a parenthetical; `g1.reconciliation` refused
+  the line, and the runner removed the parenthetical. For the second, its brief spelled out the form, and the line
+  passed.
+- `E85` — `minor`. The runner's small guesses within the spec: the theme phrases for the regions and the `expect` theme,
+  written as papers write them, as the spec says; three screening blocks of about 85 rows; the expansion for `H7` run
+  while `H5` was pending, as the Cluster review row allows; Open work's `Clusters not yet reviewed by the user` written
+  by hand, as `docs/formats.md` gives it to the main session; the `Clusters` line naming two halts; the plain check's
+  `next G3` while `G2` was blocked; the Naming agent's inline `jq` read of `clusters.json`.
+
+The fixes of iterations 1 and 2, as exercised: `E72`, the cutoffs counted back from the newest real date (2026-08-23,
+2026-05-23, 2026-02-23); `E76`, no stub abstract reached a sheet.
+
+Spot checks:
+
+- Every cluster's name and definition, against the papers in its section of the naming sheet: 4 clusters, 4 checked, 0
+  wrong. `image-self-consuming` also holds a few papers with no image generator retrained, such as `2209.03942` (data
+  feedback loops in classifiers), which its definition's "analyse such loops" stretches to cover; its clusterwise score
+  is 0.60, at the line below which a cluster counts as unstable. The theory and prevalence clusters' central claims are
+  claims a paper could contradict.
+- Scope: the Naming agent flagged four pool papers as possibly out of scope from their titles ("Can Large Reasoning
+  Models Self-Train?", "KORMo", "What's In My Big Data?", "CapsFusion"). They were screened in at step 2 or 3, with
+  reasons; the auditor's call, as steering: they stand.
+
+### Result
+
+Converged: no `blocker`, `guess` or `silent` finding, and the spot checks found no wrong name or definition. The
+iteration's end state is the `clusters` checkpoint.

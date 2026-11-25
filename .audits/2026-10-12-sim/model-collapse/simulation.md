@@ -20,9 +20,9 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-11-25: `clusters` iteration 3, from `sim-checkpoint-model-collapse-pool` (`0ec407d`), on the code
-fixed for `E72` (undated papers dated 9999, which hid a `no stable level`) and `E76` (a one-word abstract on a
-screening sheet) (`segments/clusters.md`, iterations 1–2). `pool` counts as converged on the harness's side, `E66` aside (`segments/pool.md`, iteration 7), and runs
+Next, as of 2026-11-25: `coreset` iteration 1, from `sim-checkpoint-model-collapse-clusters`. `clusters` converged
+in its iteration 3, after two code defects found and fixed (`E72`, `E76`); the halts `H5` and `H7` were decided as
+steering, at 4 clusters (`segments/clusters.md`). `pool` counts as converged on the harness's side, `E66` aside (`segments/pool.md`, iteration 7), and runs
 again on the lab's snapshot once one exists. Launch
 any leg only once the preflight's Graph API check reads `ok (key)` without `429`. The order of work stays: decisions; code and tests; an
 independent review; the docs; then the next iteration from the segment's checkpoint. Scope
@@ -86,7 +86,7 @@ A second launch, made only to check the trust setting, was denied by the auditor
 | -- | -- | -- | -- | -- | -- |
 | `plan` | converged | 4 | it. 1: `E1`–`E8` (1 `blocker`, 2 `guess`, 1 `silent`, 4 `minor`; `E6` later retagged `guess`); it. 2: `E7` recurs, `E9`–`E11` (3 `guess`, 1 `minor`); it. 3: `E12`–`E14` (2 `guess`, 1 `minor`); it. 4: none | it. 1: `docs/audits.md` 33033 → 34095 B, `tools/preflight.py` 2891 → 3279 B, `tools/gates.py` 54399 → 54355 B; it. 2: `docs/formats.md` 35393 → 35581 B, `docs/dispatch.md` 18642 → 18764 B, `docs/process.md` 75704 → 74311 B, `docs/audits.md` 34095 → 34608 B, and three docs shortened (cost estimates deleted); it. 3: `docs/formats.md` 35581 → 35880 B, `docs/dispatch.md` 18764 → 18824 B | `sim-checkpoint-model-collapse-plan` |
 | `pool` | converged, `E66` aside (the user, 2026-11-25) | 7 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness); it. 3: `E34`–`E45` (2 `blocker`, 6 `guess`, 1 `silent`, 3 `minor`; `E35` partly in the harness); it. 4: `E46`–`E52` (3 `guess`, 4 `minor`); it. 5: `E53`–`E59` (4 `guess`, 3 `minor`); it. 6: `E60`–`E65` (1 `blocker` from outside the harness, 2 `guess`, 3 `minor`); it. 7: `E66`–`E71` (1 `blocker` from outside the harness, 5 `minor`) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`); it. 3: `docs/tooling.md` 40951 → 41845 → 42190 B, `docs/process.md` 85577 → 85822 → 86810 B, `docs/formats.md` 41001 → 41047 B, `docs/external_services.md` 20491 → 20658 → 20798 B, `docs/dispatch.md` 21253 → 21360 B, `.claude/agents/survey-screen.md` 3420 → 3642 → 4021 B, `inputs/model-collapse.md` 3559 → 4121 B (`E34`–`E36`, then `E37`–`E45`) | `sim-checkpoint-model-collapse-pool` (`0ec407d`) |
-| `clusters` | open | 2 | it. 1: `E72`–`E75` (1 `blocker`, a code defect; 3 `minor`); it. 2: `E76`–`E80` (1 `blocker`, a code defect; 4 `minor`) | it. 1: `docs/process.md` 87472 → 87715 B; `deeper_research/cluster.py`, `match.py`, `recursive.py` (`78e1994`); it. 2: `docs/tooling.md` 42545 → 42612 B, `deeper_research/screen.py` (`4fedb23`) | — |
+| `clusters` | converged | 3 | it. 1: `E72`–`E75` (1 `blocker`, a code defect; 3 `minor`); it. 2: `E76`–`E80` (1 `blocker`, a code defect; 4 `minor`); it. 3: `E81`–`E85` (5 `minor`) | it. 1: `docs/process.md` 87472 → 87715 B; `deeper_research/cluster.py`, `match.py`, `recursive.py` (`78e1994`); it. 2: `docs/tooling.md` 42545 → 42612 B, `deeper_research/screen.py` (`4fedb23`) | `sim-checkpoint-model-collapse-clusters` |
 | `coreset` | not started | 0 | — | — | — |
 | `verification` | not started | 0 | — | — | — |
 | `output` | not started | 0 | — | — | — |
