@@ -38,8 +38,8 @@ input for the rerun.
     its `simulation.md` first. `plan` has converged, and `pool` too, on the harness's side: the user's decision of
     2026-11-25, after iteration 7 passed `G1` with only `minor` findings of the harness's own and `E66`, Semantic
     Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot once one
-    exists. Next: `clusters` iteration 1, from `sim-checkpoint-model-collapse-pool` (`0ec407d`). Work happens on the
-    branch `audit/model-collapse-pool-3`.
+    exists. `clusters` iteration 1 halted on a defect in `cluster.py` (`E72`), now fixed. Next: `clusters` iteration 2,
+    from `sim-checkpoint-model-collapse-pool` (`0ec407d`). Work happens on the branch `audit/model-collapse-pool-3`.
 
 - `Alternatives to Semantic Scholar`, raised by the user, 2026-11-24 — the Graph API throttled a valid key at near-zero
     traffic (`model-collapse` simulation, `E60`), and the user has asked Semantic Scholar why (reply expected by about
@@ -60,6 +60,13 @@ input for the rerun.
     - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
     - `arXiv` — reference parsing is viable for backward references only: no forward citations, citation counts or
         non-arXiv papers, and one-page-per-request throttling unless a batch route serves.
+
+- `Thin Semantic Scholar records`, raised by the user, 2026-11-25 — some pool papers come as records with no date, year
+    or venue, and sometimes no authors: in `model-collapse`, three, each another record of an arXiv paper under a
+    different title (`segments/clusters.md`, iteration 1). The "another record" check matches by ID or title, so they
+    enter the pool beside their arXiv record, and the time holdout cannot date them. Proposal: a script step that looks
+    such a record up by title and authors on arXiv, deterministically, and either dates it or names the record it
+    duplicates; a WebSearch by an agent would do it too, but not reproducibly.
 
 - `Token efficiency, later` — decided by the user, 2026-11-11: optimize tokens only once the pipeline runs end to end.
     Until then the runner runs without the user's own token-saving layers, `rtk` (a `Bash` hook that rewrites commands
