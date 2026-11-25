@@ -94,10 +94,12 @@ Spot checks:
   stays an anchor; step 5 may still replace an uncheckable anchor with a verifiable paper; the entry names the paper by
   ID and ends `-> none found`, and the main session records the empty slot under `Empty roles`, which `G3` reads; the
   order of operations' Select row now lists `For the pool:`; three spaces mdformat had left inside a code span; the
-  "Sizing" sentence and the check's docstring reworded. Left for the user: whether "stays a pool paper" bars the other
-  side from another role, such as `dissent`. Tests: 253 pass. Commit `35b631b`.
+  "Sizing" sentence and the check's docstring reworded. Tests: 253 pass. Commit `35b631b`.
+- `E87`, the review's open question — decided by the user, 2026-11-25, on the auditor's recommendation: the rule bars
+  the other side of a debate from a second anchor only. It may still fill another role, such as `dissent`, on that
+  role's own test. `docs/process.md`, step 4's `anchor` bullet.
 - `E89`, `E90` — no change.
-- Docs, before → after: `docs/process.md` 87715 → 88889 B, `docs/dispatch.md` 22183 → 22369 B, `docs/tooling.md` 42612
+- Docs, before → after: `docs/process.md` 87715 → 88985 B, `docs/dispatch.md` 22183 → 22369 B, `docs/tooling.md` 42612
   → 42650 B, `docs/formats.md` 41274 → 41416 B.
 
 ### Result

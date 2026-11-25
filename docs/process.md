@@ -707,8 +707,9 @@ roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How
 
 - `anchor` — what the cluster is built on. One per cluster: the paper most cited by the other pool papers, its in-degree
     within the pool, unless step 5 finds it uncheckable and a verifiable paper takes its place. Where the cluster holds
-    both sides of a debate, the other side stays a pool paper, for the coverage test to weigh, rather than a second
-    anchor (the user's decision, 2026-11-25). `deeper_research/check.py` fails a cluster with two.
+    both sides of a debate, the other side is not a second anchor (the user's decision, 2026-11-25). It may still fill
+    another role, such as `dissent`, on that role's own test; otherwise it stays a pool paper, for the coverage test to
+    weigh. `deeper_research/check.py` fails a cluster with two anchors.
 - `frontier` — where the cluster currently stands: its strongest recent result. `Recent` means published in the last 12
     months, or, in a cluster with nothing that recent, among its most recent papers. `Strongest` is judged in this
     order: a frontier candidate from the `Orientation` line, since WebSearch found the field discussing it; then impact,
