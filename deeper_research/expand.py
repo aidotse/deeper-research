@@ -27,14 +27,14 @@ It does not put on the screening sheet a candidate already in the pool, by ID or
 paper, such as its venue version); one already in graphs/<topic>/rejected.md, by ID or by title; one already on the
 sheet, by ID or by title; a second record of another new candidate, by ID or by title, keeping the one with an arXiv ID;
 one Semantic Scholar does not know; or one with nothing to screen from, which is not screened from its title alone.
-Titles match by check.same_title, through screen.Papers. A kept record without an abstract (an abstract with no letter
-counts as none) takes one from another record of the paper; else from its arXiv record, fetched by `ARXIV:<id>`
-(arxiv_texts); else it shows Semantic Scholar's tldr, labelled by screen.TLDR. With none, it is `no abstract`. A record
-with arXiv's DOI has that arXiv ID (check.arxiv_of). It records every source's full result, and which candidates it
-did not put on the sheet and why, in graphs/<topic>/expand.json, and appends the rest to the screening sheet
-graphs/<topic>/expand-screen.md, one numbered row each, with title and abstract. The sheet only grows: a row keeps its
-number and its verdict. Rerunning a collection in the same pass replaces its record and appends only what is new, and
-any candidate of expand.json that has lost its row gets it back.
+Titles match by check.same_title, through screen.Papers. A kept record without an abstract (an abstract with no
+letter, or a stub such as `and`, counts as none) takes one from another record of the paper; else from its arXiv
+record, fetched by `ARXIV:<id>` (arxiv_texts); else it shows Semantic Scholar's tldr, labelled by screen.TLDR. With
+none, it is `no abstract`. A record with arXiv's DOI has that arXiv ID (check.arxiv_of). It records every source's
+full result, and which candidates it did not put on the sheet and why, in graphs/<topic>/expand.json, and appends the
+rest to the screening sheet graphs/<topic>/expand-screen.md, one numbered row each, with title and abstract. The sheet
+only grows: a row keeps its number and its verdict. Rerunning a collection in the same pass replaces its record and
+appends only what is new, and any candidate of expand.json that has lost its row gets it back.
 
 Progress is saved in expand.json after every batch and every search. If the Graph API stays busy past its retries,
 `collect` stops and says so, and the same command run again resumes where it stopped.
@@ -217,8 +217,8 @@ def search(query: str) -> dict[str, Any]:
 def lite(rec: dict[str, Any] | None) -> dict[str, str | None] | None:
     """What a candidate keeps of its batch record: title, abstract, tldr and canonical IDs; None for a paper not found.
 
-    An abstract with no letter, or a reference list, counts as none (screen.abstract_cell); the tldr is labelled as one
-    (screen.tldr_cell).
+    An abstract with no letter, a stub, or a reference list, counts as none (screen.abstract_cell); the tldr is
+    labelled as one (screen.tldr_cell).
     """
     if not rec or not rec.get("title"):
         return None

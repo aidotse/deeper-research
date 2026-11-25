@@ -373,8 +373,19 @@ def test_expansion_sheets(check: Check) -> None:
     resub(G / "expand-screen.md", r"\| yes \| studies test-time compute \|$", "| no | about something else |")
     D, N = "d" * 40, "b" * 40
     d = json.loads((G / "expand.json").read_text())
-    d["candidates"][D] = {"title": "A second record", "abstract": "Text.", "arxiv": "2401.00001", "round": 0}
-    d["candidates"][N] = {"title": "No ID at all", "abstract": "Text.", "arxiv": None, "corpus": None, "round": 0}
+    d["candidates"][D] = {
+        "title": "A second record",
+        "abstract": "Text of an abstract for the test.",
+        "arxiv": "2401.00001",
+        "round": 0,
+    }
+    d["candidates"][N] = {
+        "title": "No ID at all",
+        "abstract": "Text of an abstract for the test.",
+        "arxiv": None,
+        "corpus": None,
+        "round": 0,
+    }
     (G / "expand.json").write_text(json.dumps(d))
     (G / "expand-screen.md").write_text(
         (G / "expand-screen.md").read_text()
@@ -498,7 +509,11 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
             "abstract": "",
             "externalIds": {"ArXiv": "2404.44444", "CorpusId": 9},
         },
-        M: {"title": "Collapse in Recursive Training.", "abstract": "Borrowed.", "externalIds": {"CorpusId": 10}},
+        M: {
+            "title": "Collapse in Recursive Training.",
+            "abstract": "An abstract borrowed from another record.",
+            "externalIds": {"CorpusId": 10},
+        },
         J: {
             "title": "Scaling laws of synthetic data in recursive training",
             "abstract": "",
@@ -506,12 +521,16 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         },
         A: {
             "title": "A new paper on reasoning",
-            "abstract": "We study it.",
+            "abstract": "We study recursive training on generated data.",
             "externalIds": {"ArXiv": "2402.11111", "CorpusId": 1},
         },
         C: {"title": pool_title.upper(), "abstract": "", "externalIds": {"CorpusId": 2}},
         D: {"title": "Vision", "abstract": "", "externalIds": {"ArXiv": "2401.00001", "CorpusId": 3}},
-        G1: {"title": "Paged citer", "abstract": "Found on page two.", "externalIds": {"CorpusId": 5}},
+        G1: {
+            "title": "Paged citer",
+            "abstract": "A citer found on page two of the list.",
+            "externalIds": {"CorpusId": 5},
+        },
         H: {"title": "A new paper on reasoning.", "abstract": "", "externalIds": {"CorpusId": 6}},
     }  # E: not found
     calls: list[str] = []
@@ -598,8 +617,8 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         rows.get(A, [""])[0] == "4"
         and rows.get(L, [""])[0] == "5"
         and rows.get(G1, [""])[0] == "6"
-        and rows[A][3] == "We study it."
-        and rows[L][3] == "Borrowed."
+        and rows[A][3] == "We study recursive training on generated data."
+        and rows[L][3] == "An abstract borrowed from another record."
         and M not in rows,
         buf.getvalue()[-600:],
     )
@@ -712,9 +731,9 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     # under another title a word apart.
     N1, N2, N3, N4, N5, N6 = (f"{k:040x}".replace("0", "b", 1) for k in range(1, 7))
     newer = {
-        N1: ("Recursive training on generated data: a study", None, "New."),
+        N1: ("Recursive training on generated data: a study", None, "A new abstract for the test."),
         N2: ("Recursive Training on Generated Data: A Study.", "2409.00002", ""),
-        N3: ("Scaling laws of synthetic data in recursive training", None, "New."),
+        N3: ("Scaling laws of synthetic data in recursive training", None, "A new abstract for the test."),
         N4: ("A paper with no abstract anywhere", None, ""),
         # no abstract (fetch_s2 has made `,` empty), an arXiv ID from its DOI: its arXiv record's abstract
         N5: ("A paper whose abstract is on its arXiv record", "2409.00005", ""),
@@ -748,7 +767,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                 out[x] = {
                     "s2": x,
                     "title": pool_title if x == multi[0] else "An older theory paper",
-                    "abstract": "Old.",
+                    "abstract": "An old abstract for the test.",
                     "arxiv": None,
                     "corpus": f"CorpusId:{900 + k}",
                     "date": "2015-01-01",
@@ -765,7 +784,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         if "/paper/batch" in url:  # the arXiv records of candidates with no abstract
             arxiv_asked.append(cast("dict[str, Any]", body)["ids"])
             return [
-                {"abstract": "From the arXiv record."} if a == "ARXIV:2409.00005" else None
+                {"abstract": "The abstract from the arXiv record itself."} if a == "ARXIV:2409.00005" else None
                 for a in cast("dict[str, Any]", body)["ids"]
             ]
         return {"recommendedPapers": [{"paperId": x, "externalIds": {}} for x in newer]}
@@ -786,7 +805,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         and N1 not in got
         and N3 not in got
         and got[N2]["routes"] == ["new"]
-        and got[N2]["abstract"] == "New."
+        and got[N2]["abstract"] == "A new abstract for the test."
         and "another record of a candidate, by ID or title: 1" in buf.getvalue(),
         buf.getvalue()[-600:],
     )
@@ -799,7 +818,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     )
     check(
         "fringe collect takes a missing abstract from the arXiv record, else the labelled tldr",
-        got.get(N5, {}).get("abstract") == "From the arXiv record."
+        got.get(N5, {}).get("abstract") == "The abstract from the arXiv record itself."
         and got.get(N6, {}).get("abstract") == f"{screen.TLDR} A summary."
         and arxiv_asked == [["ARXIV:2409.00005"]],
         str(arxiv_asked) + str({x: got.get(x, {}).get("abstract") for x in (N5, N6)}),
@@ -822,12 +841,18 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     d = json.loads((G / "expand.json").read_text())
     d["candidates"][X] = {
         "title": "A paper with no arXiv ID",
-        "abstract": "Text.",
+        "abstract": "Text of an abstract for the test.",
         "arxiv": None,
         "corpus": "CorpusId:999",
         "round": 0,
     }
-    d["candidates"][Y] = {"title": pool_title, "abstract": "Text.", "arxiv": None, "corpus": "CorpusId:998", "round": 0}
+    d["candidates"][Y] = {
+        "title": pool_title,
+        "abstract": "Text of an abstract for the test.",
+        "arxiv": None,
+        "corpus": "CorpusId:998",
+        "round": 0,
+    }
     (G / "expand.json").write_text(json.dumps(d))
     (G / "expand-screen.md").write_text(
         (G / "expand-screen.md").read_text()
@@ -859,11 +884,13 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     """Step 6h9: a candidate's abstract, else its arXiv record's, else its labelled tldr; else it is not screened."""
     check(
-        "an abstract with no letter is none, and a tldr is labelled",
+        "an abstract with no letter, or a stub, is none, and a tldr is labelled",
         screen.abstract_cell(" , ") == ""
         and screen.abstract_cell("12.") == ""
-        and screen.abstract_cell("Ça va.") == "Ça va."
-        and screen.tldr_cell({"tldr": {"text": "It works."}}) == f"{screen.TLDR} It works."
+        and screen.abstract_cell("and") == ""
+        and screen.abstract_cell("Ça va.") == ""
+        and screen.abstract_cell("Ça va très bien, merci.") == "Ça va très bien, merci."
+        and screen.tldr_cell({"tldr": {"text": "It works on every case."}}) == f"{screen.TLDR} It works on every case."
         and screen.tldr_cell({"tldr": None}) == ""
         and screen.tldr_cell({"tldr": {"text": ","}}) == "",
     )
@@ -907,14 +934,14 @@ def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatc
         P2: {
             "title": "A second record of an arXiv paper",
             "abstract": refs,
-            "tldr": {"text": "Not used."},
+            "tldr": {"text": "A tldr that is not used here."},
             "externalIds": {"DOI": "10.48550/arXiv.2405.12345", "CorpusId": 22},
         },
         # a reference list for its abstract, no arXiv ID, a tldr: the labelled tldr
         P3: {
             "title": "A paper with only a tldr",
             "abstract": refs,
-            "tldr": {"text": "It studies collapse."},
+            "tldr": {"text": "It studies collapse in recursive training."},
             "externalIds": {"CorpusId": 23},
         },
         # arXiv's DOI of a pool paper, under another title: already in the pool, by the ID its DOI gives
@@ -925,14 +952,14 @@ def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatc
         P6: {"title": "Two records of one paper", "abstract": "", "externalIds": {"ArXiv": "2405.66666"}},
         P7: {
             "title": "Two Records of One Paper.",
-            "abstract": "From the other record.",
+            "abstract": "The abstract from the other record.",
             "externalIds": {"CorpusId": 27},
         },
         # its own tldr comes before its arXiv record's
         P8: {
             "title": "Its own tldr first",
             "abstract": "",
-            "tldr": {"text": "Its own summary."},
+            "tldr": {"text": "Its own summary of the paper."},
             "externalIds": {"DOI": "10.48550/arXiv.2405.88888"},
         },
     }
@@ -950,8 +977,11 @@ def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatc
                 raise urllib.error.URLError("busy")
             asked.append(ids)
             arxiv_recs = {
-                "ARXIV:2405.12345": {"abstract": "From the arXiv record.", "tldr": {"text": "Not used."}},
-                "ARXIV:2405.88888": {"abstract": None, "tldr": {"text": "Not this one."}},
+                "ARXIV:2405.12345": {
+                    "abstract": "The abstract from the arXiv record itself.",
+                    "tldr": {"text": "A tldr that is not used here."},
+                },
+                "ARXIV:2405.88888": {"abstract": None, "tldr": {"text": "Not this one, but another tldr."}},
             }
             return [arxiv_recs.get(a, {}) for a in ids]
         if "/paper/batch" in url:
@@ -979,8 +1009,8 @@ def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatc
     rows = {c[1]: c for h, c, _, _ in chk.table_rows((G / "expand-screen.md").read_text()) if h and "s2" in h}
     check(
         "collect fills a missing abstract from the arXiv record, else the labelled tldr, and counts the rest",
-        rows.get(P2, ["", "", "", ""])[3] == "From the arXiv record."
-        and rows.get(P3, ["", "", "", ""])[3] == f"{screen.TLDR} It studies collapse."
+        rows.get(P2, ["", "", "", ""])[3] == "The abstract from the arXiv record itself."
+        and rows.get(P3, ["", "", "", ""])[3] == f"{screen.TLDR} It studies collapse in recursive training."
         and d["candidates"].get(P2, {}).get("arxiv") == "2405.12345"
         and sorted(off["no abstract"]) == sorted([P1, P5])
         and P1 not in rows
@@ -995,9 +1025,9 @@ def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatc
     check(
         "a record of a paper takes another record's abstract before its arXiv record's, and its own tldr before the "
         "arXiv record's",
-        rows.get(P6, ["", "", "", ""])[3] == "From the other record."
+        rows.get(P6, ["", "", "", ""])[3] == "The abstract from the other record."
         and P7 in off["another record"]
-        and rows.get(P8, ["", "", "", ""])[3] == f"{screen.TLDR} Its own summary.",
+        and rows.get(P8, ["", "", "", ""])[3] == f"{screen.TLDR} Its own summary of the paper.",
         str({x: rows.get(x, ["", "", "", ""])[3] for x in (P6, P8)}),
     )
 

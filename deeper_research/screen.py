@@ -110,13 +110,25 @@ def citation_list(t: str) -> bool:
     return bool(CITATION_FIRST.match(t)) and len(CITATION_AUTHOR.findall(t[:400])) >= 3
 
 
+# An abstract shorter than this, in words and in characters both, is a stub no one can judge a paper from: Semantic
+# Scholar gives `and` for some. The characters keep a real abstract in a language written without spaces.
+MIN_ABSTRACT_WORDS = 5
+MIN_ABSTRACT_CHARS = 40
+
+
+def stub(t: str) -> bool:
+    """Whether a cleaned abstract is too short to judge from: fewer than MIN_ABSTRACT_WORDS words and characters."""
+    return len(t.split()) < MIN_ABSTRACT_WORDS and len(t) < MIN_ABSTRACT_CHARS
+
+
 def abstract_cell(s: str | None) -> str:
     """An abstract as a sheet's cell (`clean`), or empty if it is none.
 
-    None: it has no letter (Semantic Scholar gives `,` for some), or it opens with a reference list (`citation_list`).
+    None: it has no letter (Semantic Scholar gives `,` for some), it is a stub (`stub`, such as `and`), or it opens with
+    a reference list (`citation_list`).
     """
     t = clean(s)
-    return t if re.search(r"[^\W\d_]", t) and not citation_list(t) else ""
+    return t if re.search(r"[^\W\d_]", t) and not stub(t) and not citation_list(t) else ""
 
 
 def tldr_cell(rec: dict[str, object] | None) -> str:

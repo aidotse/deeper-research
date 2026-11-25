@@ -164,21 +164,22 @@ arXiv's DOI, `10.48550/arXiv.<id>`, has that arXiv ID, though Semantic Scholar l
 It does not put on the sheet a candidate already in the pool, by ID or by title; one in `rejected.md`, by ID or by
 title; one already on the sheet, by ID or by title; a second record of another new candidate, by ID or by title, keeping
 the one with an arXiv ID; one Semantic Scholar does not know; and one with nothing to screen from (`no abstract`). An
-abstract with no letter, such as the `,` Semantic Scholar gives for some papers, counts as none, and so does one that
-opens with a reference list, which it gives for others (`screen.citation_list`: an opening `[1]`, or an author in
-citation form, `Surname, I.,`, with three in the first 400 characters). A kept record with no abstract takes, in this
-order: another record's abstract; the abstract of its arXiv record, fetched by `ARXIV:<id>`, which is often another
-record than the one collected; or, failing both, Semantic Scholar's `tldr`, a one-line summary written by its model,
-labelled as such on the sheet (see "Screening sheets"). With none of them, it is `no abstract`. These are collection
-outcomes, not judgements: `already in the pool` means the pool holds the paper, not that it was dropped
-(`docs/formats.md`, "1. Retrieval log", `Expansion`). Titles match when they name one paper by `check.same_title`: the
-same once spaces are dropped, or, at four words or more, the same first word and a character-level similarity of at
-least 0.93, which allows a venue version's changed word. A version renamed by more than that is not caught. It records
-every source's full result, and what it did not put on the sheet and why, in `graphs/<topic>/expand.json`, one round per
-collection. It appends the rest to the screening sheet `graphs/<topic>/expand-screen.md`, one numbered row each (see
-"Screening sheets"). The sheet only grows: a row keeps its number and its verdict. A row from an earlier pass is left as
-it is: `collect` does not offer it again, and this pass's `add-expand` does not act on it. Whether a paper has the
-SPECTER2 embedding clustering needs is checked later, by `add-expand`, for the `yes` rows only.
+abstract with no letter, such as the `,` Semantic Scholar gives for some papers, counts as none; so does a stub of fewer
+than five words and 40 characters, such as its `and` (`screen.stub`); and so does one that opens with a reference list
+(`screen.citation_list`: an opening `[1]`, or an author in citation form, `Surname, I.,`, with three in the first 400
+characters). A kept record with no abstract takes, in this order: another record's abstract; the abstract of its arXiv
+record, fetched by `ARXIV:<id>`, which is often another record than the one collected; or, failing both, Semantic
+Scholar's `tldr`, a one-line summary written by its model, labelled as such on the sheet (see "Screening sheets"). With
+none of them, it is `no abstract`. These are collection outcomes, not judgements: `already in the pool` means the pool
+holds the paper, not that it was dropped (`docs/formats.md`, "1. Retrieval log", `Expansion`). Titles match when they
+name one paper by `check.same_title`: the same once spaces are dropped, or, at four words or more, the same first word
+and a character-level similarity of at least 0.93, which allows a venue version's changed word. A version renamed by
+more than that is not caught. It records every source's full result, and what it did not put on the sheet and why, in
+`graphs/<topic>/expand.json`, one round per collection. It appends the rest to the screening sheet
+`graphs/<topic>/expand-screen.md`, one numbered row each (see "Screening sheets"). The sheet only grows: a row keeps its
+number and its verdict. A row from an earlier pass is left as it is: `collect` does not offer it again, and this pass's
+`add-expand` does not act on it. Whether a paper has the SPECTER2 embedding clustering needs is checked later, by
+`add-expand`, for the `yes` rows only.
 
 It saves its progress in `expand.json` after every batch and every search. If the Graph API stays busy past
 `deeper_research/net.py`'s retries, it stops and says so, and the same command run again resumes where it stopped; a

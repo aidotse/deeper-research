@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from deeper_research.check import same_title, words
-from deeper_research.screen import Papers, verdict_table
+from deeper_research.screen import Papers, abstract_cell, tldr_cell, verdict_table
 
 
 @pytest.mark.parametrize(
@@ -92,3 +92,30 @@ def test_verdict_table(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> No
     assert "| 2 | A \\| B Tests | no | unrelated field |" in out
     assert "| 3 | Third Paper | maybe | unsure |" in out
     assert "3 row(s): 1 yes, 1 no, 1 unjudged" in out
+
+
+@pytest.mark.parametrize(
+    ("abstract", "kept"),
+    [
+        ("and", False),
+        (",", False),
+        ("See the full text.", False),
+        ("A" * 39, False),
+        ("A" * 40, True),
+        ("How large language models are influencing online communities.", True),
+        ("Documentation to facilitate communication between dataset creators and consumers", True),
+        ("大規模言語モデルが生成したテキストを再び学習に用いると、出力の多様性が世代ごとに失われることを示す。", True),
+    ],
+)
+def test_stub_abstract_counts_as_none(abstract: str, kept: bool) -> None:
+    """A stub abstract, under five words and 40 characters, counts as none; a short real one is kept.
+
+    So is one in a language written without spaces, which has few words but many characters.
+    """
+    assert (abstract_cell(abstract) != "") is kept
+
+
+def test_stub_tldr_counts_as_none() -> None:
+    """The stub rule applies to Semantic Scholar's tldr too, which then fills no abstract cell."""
+    assert tldr_cell({"tldr": {"text": "and"}}) == ""
+    assert tldr_cell({"tldr": {"text": "It studies collapse in recursive training."}}) != ""
