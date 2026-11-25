@@ -38,8 +38,9 @@ input for the rerun.
     its `simulation.md` first. `plan` has converged, and `pool` too, on the harness's side: the user's decision of
     2026-11-25, after iteration 7 passed `G1` with only `minor` findings of the harness's own and `E66`, Semantic
     Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot once one
-    exists. `clusters` iteration 1 halted on a defect in `cluster.py` (`E72`), now fixed. Next: `clusters` iteration 2,
-    from `sim-checkpoint-model-collapse-pool` (`0ec407d`). Work happens on the branch `audit/model-collapse-pool-3`.
+    exists. `clusters` iterations 1 and 2 halted on defects in `cluster.py` and `screen.py` (`E72`, `E76`), now fixed.
+    Next: `clusters` iteration 3, from `sim-checkpoint-model-collapse-pool` (`0ec407d`). Work happens on the branch
+    `audit/model-collapse-pool-3`.
 
 - `Alternatives to Semantic Scholar`, raised by the user, 2026-11-24 — the Graph API throttled a valid key at near-zero
     traffic (`model-collapse` simulation, `E60`), and the user has asked Semantic Scholar why (reply expected by about
