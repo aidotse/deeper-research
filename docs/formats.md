@@ -98,14 +98,14 @@ section is read as a dimension, and `deeper_research/inputs.py` fails on one not
 dimension.
 
 If the input declares none, the main session proposes a set at step 0, in the Plan row, from the input: a name and at
-least two values per dimension, with `n/a` among them if some papers will have no value, and after the values, in
-brackets, one clause on what the dimension separates and how to tell its values apart (no backticks or semicolons inside
-it, which the check reads as the line's structure). It writes them in the log's `Dimensions` line, in the form given
-there ("1. Retrieval log"), and says so when it reports the plan to the user. The pass does not wait for an answer: the
-user can stop it there, or change the dimensions in the input. Proposed dimensions are then treated exactly like
-declared ones: `deeper_research/check.py` reads them from that line, checks the rows' values and columns against them,
-and `G4` requires evidence for them. Declaring dimensions in the input is still better: the user chooses them, and one
-added after verification must be re-derived for every row.
+least two values per dimension (`n/a` is always allowed, and need not be listed), and after the values, in brackets, one
+clause on what the dimension separates and how to tell its values apart (no backticks or semicolons inside it, which the
+check reads as the line's structure). It writes them in the log's `Dimensions` line, in the form given there ("1.
+Retrieval log"), and says so when it reports the plan to the user. The pass does not wait for an answer: the user can
+stop it there, or change the dimensions in the input. Proposed dimensions are then treated exactly like declared ones:
+`deeper_research/check.py` reads them from that line, checks the rows' values and columns against them, and `G4`
+requires evidence for them. Declaring dimensions in the input is still better: the user chooses them, and one added
+after verification must be re-derived for every row.
 
 ### `Clustering`
 
@@ -222,7 +222,7 @@ One entry per pass, in date order. An entry's lines keep the order below, so a l
 - **Dissent searches:** <cluster id>: <what was searched> -> found: <id>, ...; <cluster id>: <what was searched> ->
   none found; ...
 - **Coreset:** N rows
-- **Demotions:** none | <id> — <role> in <cluster id>, replaced by <id>, and why
+- **Demotions:** <id> — <role> in <cluster id>, replaced by <id>, and why
 - **Late papers:** none | YYYY-MM-DD: N assigned to their nearest cluster (<id> -> <cluster id>, ...); late since the
   last full clustering: M of P (X%) | YYYY-MM-DD: reclustered (<why>); remap: <the `changes:` line of
   `deeper_research/cluster.py`'s printout>
@@ -287,6 +287,8 @@ What some lines need, beyond their form:
     must be a `dissent` row of that cluster, or be named in `Demotions`; a paper that could not enter the pool is named
     by ID in what was searched instead. A `dissent` row a coverage round added has no entry here; its trace is the
     `Coverage test` line.
+- `Demotions` — absent until a row is demoted: on a later pass, or when step 5 or Revise replaces a row. Until then
+    there is no line, not even `none` (the user's decision, 2026-11-25).
 - `Coverage test` — one line per round, printed from the round's sheet and pasted as printed: `deeper_research/check.py`
     compares it with the sheet, up to `new clusters:`. "What it changed" names the target and the claim, such as "Gaps:
     <the new gap>" or "Assumptions: <which one>, revised". Only the IDs that open an entry are counted, and there must
@@ -337,14 +339,14 @@ uses the same columns:
 | `paper` | title, linked by its ID (see "Paper IDs") |
 | `venue+year` | publication venue and year; `arXiv YYYY-MM` if unpublished |
 | `role` | `anchor`, `frontier`, `dissent`, `fringe`, or `bridge:<cluster-id>` |
-| `selected because` | one sentence on why this paper fills this role, e.g. "highest in-degree in cluster (31)"; for `dissent`, quoting the paper's claim that contradicts the cluster |
+| `selected because` | one sentence on why this paper fills this role, e.g. "highest in-degree in cluster (31)"; for `dissent`, quoting the paper's claim that contradicts the cluster, and, for a partial dissent, saying which part it contradicts and what it leaves standing |
 | `method name` | the method's actual name, if the paper introduces one; `n/a` if it does not. No cell is left empty |
 | `method summary` | two sentences on what the paper does and how, including the assumptions the result depends on |
 | `datasets / models` | the datasets and models of the headline evaluation |
 | `metric` | the metric of the headline evaluation |
 | `result` | the headline number, with its baseline and comparison condition, e.g. "+2.3 top-1 over X at equal FLOPs"; `n/a` if the paper reports no quantitative result |
-| *(dimensions)* | one column per dimension: declared in the input, or proposed in the log's `Dimensions` line. No other column is allowed. |
-| `source` | `full-text` or `abstract`: what the row was verified against (`docs/verification.md`). Always the last column. Legacy surveys may also carry `snippet`, from before verification quoted the full text. |
+| *(dimensions)* | one column per dimension: declared in the input, or proposed in the log's `Dimensions` line. No other column is allowed. A value applies only where its definition fits the paper's main setting. Where none fits, the cell is `n/a`, never the nearest value; `n/a` is allowed in every dimension (see "Analytic dimensions"). |
+| `source` | `full-text` or `abstract`. `full-text`: verified against the paper's fetched full text (`docs/verification.md`). `abstract`: not yet verified, the cells drafted from the abstract or from Asta snippets of the paper. Always the last column. Legacy surveys may also carry `snippet`, from before verification quoted the full text. |
 
 ### 4. Pool
 
@@ -416,7 +418,9 @@ The standard columns capture what a paper *is*. Understanding a body of work usu
     pressure not aimed at it, or only without training pressure at all.
 
 Declared dimensions become columns and must be filled for every coreset row, to make them comparable across the coreset.
-An attribute noted only in prose, or only in a subagent's report, is an anecdote.
+An attribute noted only in prose, or only in a subagent's report, is an anecdote. A value applies only where its
+definition fits the paper's main setting. Where none fits, the cell is `n/a`, never the nearest value. `n/a` is allowed
+in every dimension, whether or not its values list it (the user's decisions, 2026-11-25).
 
 Use dimensions to compare papers and to characterise clusters, never as field statistics. The coreset is chosen for
 coverage, so its proportions are biased by design, not merely noisy: "40 of 50 coreset rows are `elicited`" describes
@@ -454,10 +458,12 @@ not yet in the pool enters it as a late paper, and takes a role only once assign
 
 Outputs must carry their provenance. Every coreset row should be verified, so the default is that everything an output
 cites has been checked against body text. Where a row could not be — its `source` is `abstract` — every claim resting on
-it is marked `[abstract-only]`, right after the paper's ID. A marker that follows no cited ID fails the check, since it
-qualifies nothing. Every output opens with a short legend explaining the marker, and saying what was missing if the pass
-continued past a halt (`docs/process.md`, "When a pass ends"). Run `uv run python -m deeper_research.check <topic>`
-before treating an output as finished: it lists every `abstract`-sourced paper the output cites.
+it is marked `[abstract-only]`, right after the paper's ID. The marker means the claim was not checked against the
+paper's fetched full text: it was drafted from the abstract or from search snippets (the user's decision, 2026-11-25). A
+marker that follows no cited ID fails the check, since it qualifies nothing. Every output opens with a short legend
+explaining the marker in those terms, and saying what was missing if the pass continued past a halt (`docs/process.md`,
+"When a pass ends"). Run `uv run python -m deeper_research.check <topic>` before treating an output as finished: it
+lists every `abstract`-sourced paper the output cites.
 
 ## `graphs/<topic>/`
 

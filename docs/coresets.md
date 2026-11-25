@@ -126,8 +126,8 @@ says.
 whose removal changes nothing covers no pool paper on its own. That is a fact about the pool's geometry, not about the
 output, and a `dissent` or `fringe` row is there for what it says, not for where it sits. Otherwise, minimality is
 approximated by the role structure, which gives each row a distinct job, and by the sizing rules: about two to four rows
-per cluster, and past about 80 rows, a check that no role is filled twice. Size alone is not an error: a topic with many
-`high` clusters can legitimately need more. A direct removal test is an open item.
+per cluster, and past about 80 rows, a check that no role is filled twice for the same job. Size alone is not an error:
+a topic with many `high` clusters can legitimately need more. A direct removal test is an open item.
 
 Two different stabilities are in play, and they are easy to confuse:
 

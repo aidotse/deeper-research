@@ -270,7 +270,9 @@ def check_coreset(  # noqa: C901
         for _, c, _, line in rows:
             v = c[i] if i < len(c) else ""
             counts[v] = counts.get(v, 0) + 1
-            if v not in dims[n]:
+            # `n/a` is allowed in every dimension, declared or not (the user's decision, 2026-11-25): a cell no
+            # value's definition fits has no other legal value.
+            if v not in dims[n] and v != "n/a":
                 failures.append(f"row {row_id(line)}: {n}={v!r} is not an allowed value")
         shown = ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda t: -t[1]))
         print(f"{n + ':':13}{shown}")

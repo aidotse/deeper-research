@@ -77,7 +77,7 @@ its tool list.
 | `get_paper` | one paper's metadata, such as its `externalIds` |  |
 | `get_paper_batch` | metadata for many known papers in one call | prefer it to repeated `get_paper` |
 | `get_citations` | dissent among an anchor's citers (step 4) | default 100 results; no offset, so it cannot page past them |
-| `snippet_search` | finding the passage a claim rests on, before quoting it from the full text; characterisation; probes | about 500-word passages from the body text; a pointer, never the quoted source |
+| `snippet_search` | finding the passage a claim rests on, before quoting it from the full text; drafting a cell the abstract does not settle, at selection; characterisation; probes | about 500-word passages from the body text; a pointer, never the quoted source |
 | `search_authors_by_name`, `get_author_papers` | a named group's work, such as a lab the input names |  |
 
 Rules for calling them:

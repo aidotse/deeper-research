@@ -1050,6 +1050,9 @@ def test_proposals_dimensions_and_notes(check: Check) -> None:
     check(
         "proposed dimensions: a value outside the proposed set fails", code == 1 and "not an allowed value" in out, out
     )
+    sub(S, "| speed |", "| n/a |")
+    code, out = run()
+    check("`n/a` is allowed in a dimension that does not list it", code == 0, out)
 
     # 6k trading clusters without a bridge are noted while rows are drafts, before G3 is required
     f = build()

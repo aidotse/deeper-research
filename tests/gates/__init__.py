@@ -272,7 +272,6 @@ def build() -> Built:  # noqa: C901
 - **Dimensions:** declared in the input
 - **Dissent searches:** one: "fails to" -> found: {d1} | two: "does not" -> found: {d2}
 - **Coreset:** {len(all_rows)} rows
-- **Demotions:** none
 - **Late papers:** none
 - **Coverage test:** round 1: 1 of 12 sampled candidates changed the output ({changed}: Gaps: it adds a gap the
   output lacks); new clusters: none

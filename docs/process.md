@@ -84,13 +84,13 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 3 | Cluster review, only on `H4`–`H8` or `H13` | main and user | the Clusters table; the `Clustering` line; the viewer | `Halts`; any manual override, in `Clustering` | the user has decided; see "Cluster review". The halt is recorded where it is found, and the rows up to the viewer still run, so that the user sees the named clusters; `G2` cannot pass until the user decides |
 | 3 | Gate `G2` | main: `uv run python -m deeper_research.check <topic> --gate G2` | — | `Gates` | passes |
 | 4 | Set up the coreset blocks | main; on a later pass or a return from step 7, `survey-edit` for the existing rows | the Clusters table; the dimensions, declared or proposed | one `###` block per cluster, in the Clusters table's order, each with the table's header row (`docs/formats.md`, "3. Coreset"); existing rows moved to the block of the cluster their paper was computed into, and a retired cluster's block removed once empty | the blocks match the Clusters table, and no row sits in another cluster's block |
-| 4 | Select per cluster: anchor, frontier, dissent | `survey-pass` "Selection", one per block of clusters, in parallel | each cluster's section of `naming-sheet.md`; `deeper_research/check.py`'s lines for those clusters; the frontier candidates in `Orientation`; abstracts and dissent searches through Asta | Coreset rows, every cell drafted from the abstract, `source` `abstract`; `Log:` `Dissent searches`, and `Demotions` on a later pass; `Open work:` empty roles, and the new rows under `Rows needing verification`; `For the pool:` dissent papers outside the pool, which the main session adds, or, with no abstract, records under Open work's `Papers that could not enter the pool` and `Empty roles` | after `uv run python -m deeper_research.bib <topic>`, `deeper_research/check.py` passes |
+| 4 | Select per cluster: anchor, frontier, dissent | `survey-pass` "Selection", one per block of at most two clusters, in parallel | each cluster's section of `naming-sheet.md`; `deeper_research/check.py`'s lines for those clusters; the frontier candidates in `Orientation`; abstracts and dissent searches through Asta | Coreset rows, every cell drafted from the abstract, and from Asta snippets where the abstract does not settle it, `source` `abstract`; `Log:` `Dissent searches`, and `Demotions` on a later pass; `Open work:` empty roles, and the new rows under `Rows needing verification`; `For the pool:` dissent papers outside the pool, which the main session adds, or, with no abstract, records under Open work's `Papers that could not enter the pool` and `Empty roles` | after `uv run python -m deeper_research.bib <topic>`, `deeper_research/check.py` passes |
 | 4 | Bridges, only if `deeper_research/check.py` notes a trading pair without one | `survey-pass` "Bridges", once | the Clusters table; the trading pairs `deeper_research/check.py` notes; the coreset | `bridge:` rows; Open work: their `Rows needing verification`, and `Empty roles` for a pair left without a bridge | `deeper_research/check.py` notes no trading pair without a bridge |
 | 4 | Rewrite the sheets | main: `uv run python -m deeper_research.sheets <topic>` | — | `fringe-sheet.md`, with the coreset rows marked | exit 0 |
 | 4 | Fringe | `survey-pass` "Fringe selection", once | `fringe-sheet.md`; its papers' abstracts through Asta; the coreset rows | `fringe` rows; Open work: their `Rows needing verification` | `deeper_research/check.py` passes |
 | 4 | Gate `G3` | main: `uv run python -m deeper_research.check <topic> --gate G3` | — | `Gates` | passes |
 | 5 | Fetch the full texts | main: `uv run python -m deeper_research.fulltext <topic> --abstract` | — | `graphs/<topic>/fulltext/` | exit 0; the papers it could not fetch are listed, and their rows are uncheckable |
-| 5 | Characterise and verify | `survey-pass` "Verification", one per block of clusters, in parallel | the fetched full texts, through `deeper_research/fulltext.py show` and Grep; snippet search to find passages | every cell and `source`; `graphs/<topic>/evidence/<id>.md` per row; `Log:` `Corrections to existing rows`; `Open work:` the rows still needing verification, with why | every row verified, corrected, or uncheckable (`docs/verification.md`, "Outcomes") |
+| 5 | Characterise and verify | `survey-pass` "Verification", one per block of at most two clusters, in parallel | the fetched full texts, through `deeper_research/fulltext.py show` and Grep; snippet search to find passages | every cell and `source`; `graphs/<topic>/evidence/<id>.md` per row; `Log:` `Corrections to existing rows`; `Open work:` the rows still needing verification, with why | every row verified, corrected, or uncheckable (`docs/verification.md`, "Outcomes") |
 | 5 | Replace uncheckable rows, if any, except `fringe` | `survey-pass` "Selection", for the clusters that have one | the uncheckable rows and their roles | a verifiable paper in each role, the old row demoted (`Log:` `Demotions`); or `Open work:` that no verifiable paper fills it, and the row stays | the new rows have been through the fetch and verification rows again. Over 20% of rows still uncheckable halts the pass (`H10`) |
 | 5 | Bibliography, checks and sheets | main: `uv run python -m deeper_research.bib <topic>`, then `uv run python -m deeper_research.check <topic>`, then `uv run python -m deeper_research.sheets <topic>` | — | `bib/<topic>.bib`; `Coreset`, from the check's row count; the sheets, for step 7 | all exit 0 |
 | 5 | Gate `G4` | main: `uv run python -m deeper_research.check <topic> --gate G4` | — | `Gates` | passes |
@@ -717,20 +717,22 @@ roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How
     months, ranked that way. Say in `selected because` which of the two decided it.
 - `dissent` — a paper that contradicts the cluster's central claim, the second sentence of its definition, breaks an
     assumption that claim depends on, or reports a negative result against it. Not dissent: a paper that names a
-    limitation and then fixes it, or one that disagrees on a detail the central claim does not depend on. Dissent needs
-    a dedicated search for each high-alignment cluster. Search the forward citations of the cluster's anchor and
-    frontier papers, and run relevance queries phrased as challenges: "fails to", "does not", "revisiting", "limits of",
-    "rethinking", etc. Quote, in `selected because`, the paper's claim that contradicts the cluster. Record each search
-    in the `Dissent searches` line, naming every dissent row it found. A dissent paper must be a pool paper computed
-    into that cluster. One found outside the pool is returned to the main session, which adds it, assigns it as a late
-    paper, and dispatches Selection again for its cluster; one computed into another cluster cannot be this cluster's
-    dissent, though it may make a `bridge`. A paper outside the pool with no abstract cannot be screened, as in
-    orientation ("Screening for scope"): the main session records it in Open work's
-    `Papers that could not enter the pool`, with `no abstract` as the reason, and the slot stays as searched. The
-    `Dissent searches` entry names it by ID in what was searched, not after `found:`. If the search found no other
-    dissent, the entry ends `-> none found`, and the main session records the empty slot under `Empty roles`. If a search
-    finds no dissent, record that the slot is empty and what was searched. An empty dissent slot is information about
-    the cluster, not a failure.
+    limitation and then fixes it, or one that disagrees on a detail the central claim does not depend on. A paper that
+    contradicts only part of the claim, or the claim in one setting, is dissent if its `selected because` says which
+    part it contradicts and what it leaves standing. A cluster may have more than one dissent row, each contradicting a
+    different part (the user's decision, 2026-11-25). Dissent needs a dedicated search for each high-alignment cluster.
+    Search the forward citations of the cluster's anchor and frontier papers, and run relevance queries phrased as
+    challenges: "fails to", "does not", "revisiting", "limits of", "rethinking", etc. Quote, in `selected because`, the
+    paper's claim that contradicts the cluster. Record each search in the `Dissent searches` line, naming every dissent
+    row it found. A dissent paper must be a pool paper computed into that cluster. One found outside the pool is
+    returned to the main session, which adds it, assigns it as a late paper, and dispatches Selection again for its
+    cluster; one computed into another cluster cannot be this cluster's dissent, though it may make a `bridge`. A paper
+    outside the pool with no abstract cannot be screened, as in orientation ("Screening for scope"): the main session
+    records it in Open work's `Papers that could not enter the pool`, with `no abstract` as the reason, and the slot
+    stays as searched. The `Dissent searches` entry names it by ID in what was searched, not after `found:`. If the
+    search found no other dissent, the entry ends `-> none found`, and the main session records the empty slot under
+    `Empty roles`. If a search finds no dissent, record that the slot is empty and what was searched. An empty dissent
+    slot is information about the cluster, not a failure.
 - `bridge` — a paper that connects two clusters, for example by applying one cluster's method to another's question.
     Written `bridge:<other-cluster-id>`, in the block of the cluster the paper was computed into, which must be one of
     the two. It is optional, but bridges are where the Landscape's structure becomes visible. Where the clustering
@@ -756,8 +758,9 @@ more papers it has:
 The number of clusters is not chosen; it is the stable level found in step 3. Where the level below it splits a
 high-alignment cluster into two or more sub-clusters with a clusterwise score of at least 0.6, the cluster counts as
 internally divided and gets the extra frontier or bridge. Expect roughly two to four rows per cluster, plus the topic's
-five to ten `fringe` rows. Past roughly 80 rows, check whether any role is filled twice. If none is, the size is
-legitimate, for example on a topic with many `high` clusters; report the count and the reason.
+five to ten `fringe` rows. Past roughly 80 rows, check whether any role is filled twice for the same job; two dissents
+on different parts of the claim are not. If none is, the size is legitimate, for example on a topic with many `high`
+clusters; report the count and the reason.
 
 ### Step 5: characterise and verify
 

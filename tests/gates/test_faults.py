@@ -49,7 +49,7 @@ F: dict[str, Callable[[Built], object]] = {
     "g0.preflight": lambda f: sub(S, "uv ok", "uv failed"),
     "g0.placeholders": lambda f: sub(S, "step 1: 80k", "<step>: <tokens>"),
     "g0.labels": lambda f: sub(
-        S, "- **Demotions:** none", "- **Demotions:** none\n- **Pool:** 195 papers in scope; metadata fetched x"
+        S, "- **Late papers:** none", "- **Late papers:** none\n- **Pool:** 195 papers in scope; metadata fetched x"
     ),
     "g0.dimensions": lambda f: sub(S, "declared in the input", "as before"),
     "g0.dimensions ": lambda f: no_declared_dimensions(f, "proposed and adopted provisionally: TBD"),
