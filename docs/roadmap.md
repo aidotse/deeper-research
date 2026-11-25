@@ -39,8 +39,10 @@ input for the rerun.
     2026-11-25, after iteration 7 passed `G1` with only `minor` findings of the harness's own and `E66`, Semantic
     Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot once one
     exists. `clusters` converged in its iteration 3, after defects in `cluster.py` and `screen.py` (`E72`, `E76`) were
-    fixed (`segments/clusters.md`). Next: `coreset` iteration 1, from `sim-checkpoint-model-collapse-clusters`. Work
-    happens on the branch `audit/model-collapse-pool-3`.
+    fixed (`segments/clusters.md`). `coreset` iteration 1 passed `G3` with 22 rows; its fixes are a lifted ceiling on
+    the headless runner's background agents (`E86`), one anchor per cluster, checked by script (`E87`), and a rule for a
+    dissent paper with no abstract (`E88`) (`segments/coreset.md`). Next: `coreset` iteration 2, from
+    `sim-checkpoint-model-collapse-clusters`. Work happens on the branch `audit/model-collapse-pool-3`.
 
 - `Targeted expansion on no stable level`, from the `model-collapse` simulation, 2026-11-25 (`segments/clusters.md`,
     `E77`, `E83`) — the spec expands "the two smallest clusters at the level chosen", a first guess to revisit on a real
