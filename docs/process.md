@@ -477,10 +477,12 @@ disturbing the data, each compared against the same reference:
 1. `Reference` — cluster the full pool once. The resolution found for the level is then held fixed for every rerun.
 2. `Disturb and recluster` — each test reclusters a changed version of the data:
     - `time holdout` — keep only the papers older than a cutoff, and recompute the similarity measure on them alone,
-        neighbour ranks included, as the pool would have been then. Three cutoffs, three, six and nine months back, each
-        run with three random seeds: nine reruns. A cutoff that would keep less than 30% of the pool is skipped. If every
-        cutoff is skipped, stability rests on resampling alone, and the report says so. It asks whether these clusters
-        would have been found months ago, which is the six-month criterion run backwards.
+        neighbour ranks included, as the pool would have been then. Three cutoffs, three, six and nine months back from
+        the newest publication date in the pool (a year alone does not count), each run with three random seeds: nine
+        reruns. A paper with a year but no date counts from the middle of its year. One with neither is left out of every
+        holdout, since nothing shows it existed then. A cutoff that would keep less than 30% of the pool is skipped. If
+        every cutoff is skipped, stability rests on resampling alone, and the report says so. It asks whether these
+        clusters would have been found months ago, which is the six-month criterion run backwards.
     - `resampling` — drop a random 20% of the papers. Twenty reruns by default (`--reps`). It asks whether the clusters
         depend on which particular papers retrieval happened to find.
     - `seeds` — cluster the full pool again, with five different random seeds. It asks whether the algorithm's own

@@ -8,9 +8,11 @@ Reads the pool sidecar graphs/<topic>/pool.json (from deeper_research/pool.py). 
 converted to per-paper neighbour ranks and mixed per pair with weight w = n / (n + c) on references, n being the shorter
 of the two reference lists. For each level of a grid of cluster counts, it clusters the pool with Leiden and measures
 stability by time holdout and resampling. A holdout rerun recomputes the similarity on the older papers alone, rank
-normalisation included, as the pool would have been months ago. The chosen level is the finest whose stability is at
-least --tau, 0.75 by default, even if a coarser level dips below it. If every holdout cutoff is skipped (less
-than 30% of the pool older than it), stability is the resampling score alone, and the printout says so.
+normalisation included, as the pool would have been months ago, counting back from the newest publication date (a
+year alone does not count); a paper with neither a date nor a year is left out of every holdout. The chosen level is
+the finest whose stability is at least --tau, 0.75 by default, even if a coarser level dips below it. If every holdout
+cutoff is skipped (less than 30% of the pool older than it), or no paper has a publication date, stability is the
+resampling score alone, and the printout says so.
 
 It also runs the same pipeline once on structure-free null data of the same size and shape (--nulls draws, 1 by
 default, averaged). The null serves only as the `no structure` guard: real stability exceeding it by less than 0.15 at
@@ -727,6 +729,38 @@ def month_back(d: date, months: int) -> str:
     return date(y, m, min(d.day, 28)).isoformat()
 
 
+# The holdout date of a paper with neither a date nor a year: later than any cutoff, so every holdout leaves it out.
+# Never a date to count the cutoffs back from (`newest`).
+UNDATED = "9999-12-31"
+
+
+def paper_dates(recs: list[dict[str, Any]]) -> NDArray[np.str_]:
+    """Each paper's date for the time holdout, as an ISO string.
+
+    A paper with a year but no date counts from the middle of its year. One with neither is UNDATED: nothing shows it
+    existed months ago, so no holdout keeps it.
+    """
+    return np.array([r.get("date") or (f"{r['year']}-07-01" if r.get("year") else UNDATED) for r in recs])
+
+
+def newest(recs: list[dict[str, Any]]) -> date | None:
+    """The newest real publication date among the records, or None if none has one; a year alone never counts."""
+    real = [r["date"] for r in recs if r.get("date")]
+    return date.fromisoformat(max(real)) if real else None
+
+
+def holdout_cutoffs(recs: list[dict[str, Any]], dates: NDArray[np.str_]) -> list[str]:
+    """The cutoffs HOLDOUT_MONTHS back from the records' newest real date that keep MIN_HOLDOUT_SHARE of them.
+
+    `dates` is `paper_dates(recs)`. With no real date among the records there is nothing to count back from, and no
+    cutoff.
+    """
+    latest = newest(recs)
+    if latest is None:
+        return []
+    return [cut for cut in (month_back(latest, m) for m in HOLDOUT_MONTHS) if (dates < cut).mean() >= MIN_HOLDOUT_SHARE]
+
+
 # --- main -----------------------------------------------------------------------------------------
 
 
@@ -762,11 +796,8 @@ def main(argv: list[str]) -> None:  # noqa: C901
     edges = sorted(
         {tuple(sorted((i, by_s2[x]))) for i, r in enumerate(recs) for x in r["refs"] if x in by_s2 and by_s2[x] != i}
     )
-    dates = np.array([r["date"] or f"{r['year'] or 9999}-07-01" for r in recs])
-    latest = date.fromisoformat(max(dates))
-    cutoffs = [
-        cut for cut in (month_back(latest, m) for m in HOLDOUT_MONTHS) if (dates < cut).mean() >= MIN_HOLDOUT_SHARE
-    ]
+    dates = paper_dates(recs)
+    cutoffs = holdout_cutoffs(recs, dates)
 
     T, C = text_sim(recs), refs_sim(recs)
     S = combined_sim(T, C, recs, c)
@@ -774,7 +805,12 @@ def main(argv: list[str]) -> None:  # noqa: C901
         f"{topic}: {n} papers ({len(skipped)} without data), {len(edges)} citation links; levels {levels}; "
         f"measure {MEASURE}, tau={tau}, k={k}, c={c}; holdout cutoffs {cutoffs}"
     )
-    if not cutoffs:
+    if newest(recs) is None:
+        print(
+            "NOTE: no pool paper has a publication date, so there is no holdout cutoff: stability is the resampling "
+            "score alone"
+        )
+    elif not cutoffs:
         print(
             f"NOTE: every holdout cutoff ({', '.join(f'{m} months' for m in HOLDOUT_MONTHS)} back) leaves less than "
             f"{MIN_HOLDOUT_SHARE:.0%} of the pool, so all are skipped: stability is the resampling score alone"

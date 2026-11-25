@@ -48,7 +48,6 @@ import sys
 import time
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
-from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -57,19 +56,20 @@ from numpy.typing import NDArray
 from sklearn.metrics import adjusted_rand_score as ari
 
 from deeper_research.cluster import (
-    HOLDOUT_MONTHS,
     LEVELS,
     MEASURE,
     MIN_CLUSTER,
-    MIN_HOLDOUT_SHARE,
     SMALL,
     choose_level,
     combined_sim,
+    holdout_cutoffs,
     knn_graph,
     leiden,
     level_stats,
     month_back,
+    newest,
     opt,
+    paper_dates,
     refs_sim,
     text_sim,
     tune,
@@ -178,19 +178,13 @@ def subset(idx: NDArray[np.intp], measure: str, c: float) -> Callable[[NDArray[n
     return lambda j: sim(idx[j], measure, c)
 
 
-def cutoffs_for(dates: NDArray[np.str_]) -> list[str]:
-    """The holdout cutoffs, months back from the latest date, that leave enough older papers."""
-    latest = date.fromisoformat(max(dates))
-    return [cut for cut in (month_back(latest, m) for m in HOLDOUT_MONTHS) if (dates < cut).mean() >= MIN_HOLDOUT_SHARE]
-
-
 def curve(job: tuple[NDArray[np.intp], str, int, float, int]) -> list[dict[str, Any]]:
     """The stability curve on the papers idx, as deeper_research/cluster.py computes it."""
     idx, measure, k, c, reps = job
     S, d = sim(idx, measure, c), DATES[idx]
     rng = np.random.default_rng(0)
     return [
-        level_stats(S, k, L, cutoffs_for(d), d, reps, rng, subset(idx, measure, c))
+        level_stats(S, k, L, holdout_cutoffs([RECS[i] for i in idx], d), d, reps, rng, subset(idx, measure, c))
         for L in LEVELS
         if L <= len(idx) // 4
     ]
@@ -214,11 +208,13 @@ def simulate(argv: list[str]) -> None:
     cache = json.loads((topic_dir(topic) / "pool.json").read_text())["papers"]
     ids = rep["ids"]
     recs = [cache[a] for a in ids]
-    dates = np.array([r["date"] or f"{r['year'] or 9999}-07-01" for r in recs])
+    dates = paper_dates(recs)
     setup(recs, dates)
     today = rep["assignment"]
     cites = {a: r["citations"] or 0 for a, r in zip(ids, recs, strict=False)}
-    latest = date.fromisoformat(max(dates))
+    latest = newest(recs)
+    if latest is None:
+        sys.exit("no pool paper has a publication date; there are no earlier passes to simulate")
     passes = [(m, np.flatnonzero(dates < month_back(latest, m))) for m in months]
     print(
         f"{topic}: {len(ids)} papers today; level {rep['level']}; "
@@ -304,7 +300,16 @@ def snapshot(job: tuple[NDArray[np.intp], str, int, float, int, int, int]) -> di
     S, d = sim(idx, measure, c), DATES[idx]
     g = knn_graph(S, k)
     gamma, got = tune(g, target)
-    st = level_stats(S, k, target, cutoffs_for(d), d, reps, np.random.default_rng(0), subset(idx, measure, c))
+    st = level_stats(
+        S,
+        k,
+        target,
+        holdout_cutoffs([RECS[i] for i in idx], d),
+        d,
+        reps,
+        np.random.default_rng(0),
+        subset(idx, measure, c),
+    )
     return {"clusters": got, "stability": st["stability"], "labels": [leiden(g, gamma, s) for s in range(seeds)]}
 
 
@@ -412,7 +417,7 @@ def history(argv: list[str]) -> None:
     cache = json.loads((topic_dir(topic) / "pool.json").read_text())["papers"]
     ids = rep["ids"]
     recs = [cache[a] for a in ids]
-    dates = np.array([r["date"] or f"{r['year'] or 9999}-07-01" for r in recs])
+    dates = paper_dates(recs)
     h = cluster_history(
         ids,
         recs,
