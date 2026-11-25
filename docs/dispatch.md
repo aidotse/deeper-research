@@ -162,18 +162,19 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     row. Hand over: the block's cluster ids and their alignment, and the lines of the `deeper_research/check.py`
     printout for those clusters (pool size, roles filled, in-degree leaders); the log's `Dimensions` line; in step 5,
     the uncheckable rows instead; in step 7's Revise, each paper the coverage round counted, with what it changed and
-    its proposed role. The agent fills anchor, frontier and dissent per "Sizing" (`docs/process.md`, step 4), and the
-    extra frontier or bridge for a `high` cluster that `naming-sheet.md` marks internally divided. A dissent row's
-    `selected because` quotes the claim that contradicts the cluster's central claim. It drafts every cell from the
-    abstract, dimensions included, with `source` `abstract`; verification re-derives them from the body text. On a later
-    pass, it keeps every verified row that still fills a role, and demotes the rest. In step 5, it looks for another
-    paper to take the uncheckable row's role, preferring one with an arXiv ID (its ID is one, or
+    its proposed role. The agent fills anchor, frontier and dissent per "Sizing" (`docs/process.md`, step 4), one anchor
+    per cluster, and the extra frontier or bridge for a `high` cluster that `naming-sheet.md` marks internally divided.
+    A dissent row's `selected because` quotes the claim that contradicts the cluster's central claim. It drafts every
+    cell from the abstract, dimensions included, with `source` `abstract`; verification re-derives them from the body
+    text. On a later pass, it keeps every verified row that still fills a role, and demotes the rest. In step 5, it
+    looks for another paper to take the uncheckable row's role, preferring one with an arXiv ID (its ID is one, or
     `jq '.papers["<id>"].arxiv' graphs/<topic>/pool.json` gives one), since those are the papers whose full text can
     most surely be fetched; the main session's next batch fetch settles it. It demotes the old row if it finds one.
     Writes: Coreset rows, in its blocks only. Returns, under `Log:`, its parts of `Dissent searches` and `Demotions`,
-    and under `Open work:`, its empty roles and its new rows, for `Rows needing verification`; and, under `For the pool:`,
-    dissent papers it found outside the pool, which the main session adds and assigns before dispatching Selection
-    again for their cluster.
+    and under `Open work:`, its empty roles and its new rows, for `Rows needing verification`; and, under
+    `For the pool:`, dissent papers it found outside the pool, which the main session adds and assigns before
+    dispatching Selection again for their cluster, or, for one with no abstract, records under Open work's
+    `Papers that could not enter the pool`, and under `Empty roles` if the search found no other dissent.
     - Read: `docs/process.md`, "Step 4: select" and "Sizing", on a later pass "Rules for re-runs", and in Revise "Step 7:
         the coverage test"; `docs/formats.md`, "3. Coreset", "1. Retrieval log" and "5. Open work";
         `docs/external_services.md`, "Tools, and when to use each" and "Rate limits and errors".

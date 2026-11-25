@@ -10,9 +10,10 @@ Two kinds of check, both failing with exit status 1:
              under two IDs, as two records with one title, or as a CorpusId row for a paper that has an arXiv ID); every
              pool paper's `cluster` its computed cluster, through the Clusters table's `computed` column; once the
              Coreset has rows, one row per unique paper ID, the required columns, `source` last, declared dimension
-             values, blocks headed by known clusters in the Clusters table's order, valid roles and bridges, every
-             coreset paper in the pool and in the block of its computed cluster, and coreset/bib parity; once the
-             output exists, every cited paper ID in the coreset, every citation of an `abstract`-sourced paper marked
+             values, blocks headed by known clusters in the Clusters table's order, valid roles and bridges, at most
+             one anchor per cluster, every coreset paper in the pool and in the block of its computed cluster, and
+             coreset/bib parity; once the output exists, every cited paper ID in the coreset, every citation of an
+             `abstract`-sourced paper marked
              [abstract-only] with a legend before the first section, no marker after the legend that follows no
              citation, and a section per target plus Questions and Reading.
   gates      what each step must have left behind, G0 to G5 (deeper_research/gates.py, docs/gates.md). The gates the
@@ -603,6 +604,11 @@ def check_structure(  # noqa: C901
         r = roles[cid]
         shown = ", ".join(f"{k} {v}" for k, v in sorted(r.items())) or "no rows"
         gaps = [k for k in NEEDED.get(alignment, ()) if not r.get(k)]
+        if r.get("anchor", 0) > 1:
+            # E87, the user's decision of 2026-11-25: the other side of a debate stays a pool paper.
+            failures.append(
+                f"{cid}: {r['anchor']} anchor rows; a cluster has one anchor, the paper most cited within the pool"
+            )
         print(
             f"  {cid} [{alignment}]: pool {sum(1 for p in pool if pool_cluster.get(p) == cid)}; coreset {shown}"
             + (f"; missing {', '.join(gaps)}" if gaps else "")

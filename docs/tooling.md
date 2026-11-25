@@ -40,8 +40,8 @@ ends"). It runs two kinds of check.
 - once the Coreset has rows: one row per unique paper ID, the required columns, `source` last and either `full-text` or
     `abstract` (`snippet` only in a legacy survey), and one column count throughout; dimension values within the sets
     the input declares; blocks headed by known cluster ids, in the Clusters table's order; valid roles, and every
-    `bridge:` target a known cluster other than the row's own; every coreset paper in the pool, and in the block of the
-    cluster it was computed into; coreset and bib holding the same IDs;
+    `bridge:` target a known cluster other than the row's own; at most one `anchor` row per cluster; every coreset paper
+    in the pool, and in the block of the cluster it was computed into; coreset and bib holding the same IDs;
 - once the output exists: every paper ID it cites in the coreset; every citation of an `abstract`-sourced paper followed
     directly by `[abstract-only]`, with only whitespace, bold markers and punctuation between them, and no other ID,
     and, if the output cites any such paper, a legend before its first `##` section; in the coreset layout, no marker

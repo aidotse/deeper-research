@@ -284,8 +284,9 @@ What some lines need, beyond their form:
     is an empty result, not an error (`docs/external_services.md`, "Rate limits and errors").
 - `Dissent searches` — one entry per searched cluster, separated by `;` or `|`, so neither may appear inside "what was
     searched", and the arrow is `->`, not `→`; an entry the check cannot read counts as missing. Every ID after `found:`
-    must be a `dissent` row of that cluster, or be named in `Demotions`. A `dissent` row a coverage round added has no
-    entry here; its trace is the `Coverage test` line.
+    must be a `dissent` row of that cluster, or be named in `Demotions`; a paper that could not enter the pool is named
+    by ID in what was searched instead. A `dissent` row a coverage round added has no entry here; its trace is the
+    `Coverage test` line.
 - `Coverage test` — one line per round, printed from the round's sheet and pasted as printed: `deeper_research/check.py`
     compares it with the sheet, up to `new clusters:`. "What it changed" names the target and the claim, such as "Gaps:
     <the new gap>" or "Assumptions: <which one>, revised". Only the IDs that open an entry are counted, and there must
@@ -397,9 +398,9 @@ What goes under each heading:
 - `Coverage-test candidates not yet assessed` — sampled candidates a coverage round did not reach.
 - `Probes requested` — a probe the user asked for, with its status.
 - `Papers that could not enter the pool` — a paper judged in scope that Semantic Scholar does not know, that has no
-    SPECTER2 embedding, or that has no ID at all; and an orientation candidate not screened, for want of an abstract
-    (`docs/process.md`, "Screening for scope"). A candidate of a screening sheet without one is counted by its collector
-    instead.
+    SPECTER2 embedding, or that has no ID at all; and an orientation candidate or a dissent paper from Selection not
+    screened, for want of an abstract (`docs/process.md`, "Screening for scope" and "Step 4: select"). A candidate of a
+    screening sheet without one is counted by its collector instead.
 
 ### Analytic dimensions
 

@@ -1033,7 +1033,7 @@ def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatc
 
 
 def test_proposals_dimensions_and_notes(check: Check) -> None:
-    """Steps 6i to 6m: an overruled cluster proposal, proposed dimensions, and the notes of the plain check."""
+    """Steps 6i to 6n: an overruled cluster proposal, proposed dimensions, the notes of the plain check, two anchors."""
     # 6i a proposed cluster the recluster overruled does not block convergence
     f = build()
     sub(S, "lacks); new clusters: none", "lacks); new clusters: none (proposed agent memory, not formed)")
@@ -1076,6 +1076,13 @@ def test_proposals_dimensions_and_notes(check: Check) -> None:
     )
     code, out = run()
     check("a rejected paper in the pool is noted", "both rejected" in out, out)
+
+    # 6n a second anchor in one cluster fails (E87): the other side of a debate stays a pool paper
+    f = build()
+    frontier = first_row("frontier")
+    S.write_text(S.read_text().replace(frontier, frontier.replace("| frontier |", "| anchor |", 1), 1))
+    code, out = run()
+    check("a cluster with two anchor rows fails", code == 1 and "2 anchor rows" in out, out)
 
 
 def test_reject_legacy_and_print(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:

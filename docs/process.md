@@ -84,7 +84,7 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 3 | Cluster review, only on `H4`–`H8` or `H13` | main and user | the Clusters table; the `Clustering` line; the viewer | `Halts`; any manual override, in `Clustering` | the user has decided; see "Cluster review". The halt is recorded where it is found, and the rows up to the viewer still run, so that the user sees the named clusters; `G2` cannot pass until the user decides |
 | 3 | Gate `G2` | main: `uv run python -m deeper_research.check <topic> --gate G2` | — | `Gates` | passes |
 | 4 | Set up the coreset blocks | main; on a later pass or a return from step 7, `survey-edit` for the existing rows | the Clusters table; the dimensions, declared or proposed | one `###` block per cluster, in the Clusters table's order, each with the table's header row (`docs/formats.md`, "3. Coreset"); existing rows moved to the block of the cluster their paper was computed into, and a retired cluster's block removed once empty | the blocks match the Clusters table, and no row sits in another cluster's block |
-| 4 | Select per cluster: anchor, frontier, dissent | `survey-pass` "Selection", one per block of clusters, in parallel | each cluster's section of `naming-sheet.md`; `deeper_research/check.py`'s lines for those clusters; the frontier candidates in `Orientation`; abstracts and dissent searches through Asta | Coreset rows, every cell drafted from the abstract, `source` `abstract`; `Log:` `Dissent searches`, and `Demotions` on a later pass; `Open work:` empty roles, and the new rows under `Rows needing verification` | after `uv run python -m deeper_research.bib <topic>`, `deeper_research/check.py` passes |
+| 4 | Select per cluster: anchor, frontier, dissent | `survey-pass` "Selection", one per block of clusters, in parallel | each cluster's section of `naming-sheet.md`; `deeper_research/check.py`'s lines for those clusters; the frontier candidates in `Orientation`; abstracts and dissent searches through Asta | Coreset rows, every cell drafted from the abstract, `source` `abstract`; `Log:` `Dissent searches`, and `Demotions` on a later pass; `Open work:` empty roles, and the new rows under `Rows needing verification`; `For the pool:` dissent papers outside the pool, which the main session adds, or, with no abstract, records under Open work's `Papers that could not enter the pool` and `Empty roles` | after `uv run python -m deeper_research.bib <topic>`, `deeper_research/check.py` passes |
 | 4 | Bridges, only if `deeper_research/check.py` notes a trading pair without one | `survey-pass` "Bridges", once | the Clusters table; the trading pairs `deeper_research/check.py` notes; the coreset | `bridge:` rows; Open work: their `Rows needing verification`, and `Empty roles` for a pair left without a bridge | `deeper_research/check.py` notes no trading pair without a bridge |
 | 4 | Rewrite the sheets | main: `uv run python -m deeper_research.sheets <topic>` | — | `fringe-sheet.md`, with the coreset rows marked | exit 0 |
 | 4 | Fringe | `survey-pass` "Fringe selection", once | `fringe-sheet.md`; its papers' abstracts through Asta; the coreset rows | `fringe` rows; Open work: their `Rows needing verification` | `deeper_research/check.py` passes |
@@ -682,17 +682,19 @@ from there for what changed. That reuses rows already written and checked, rathe
     computed into, then step 7's Revise.
 
 Until step 4 has run again, the plain check fails on what the return has yet to do: rows in another cluster's block, a
-`bridge:` naming a retired cluster, roles not yet filled in a new or changed cluster, a dissent search not yet run for
-it, rows not yet verified, and an `abstract` share over 20% until they are. That is the return's open work, not `H9`.
-Every other failure is `H9` as usual. The open work is done when `deeper_research/check.py` passes again.
+`bridge:` naming a retired cluster, a second anchor moved in by a merge, roles not yet filled in a new or changed
+cluster, a dissent search not yet run for it, rows not yet verified, and an `abstract` share over 20% until they are.
+That is the return's open work, not `H9`. Every other failure is `H9` as usual. The open work is done when
+`deeper_research/check.py` passes again.
 
 Skip the gate rows of steps 3 to 5 on a return, until Revise is done. The pass's `Coverage test` line already makes the
 plain check require every gate up to `G4`, so `--gate G2` cannot pass while the return's open work stands. The plain
 check does the gates' work meanwhile, and the `Gates` line keeps the dates of the first passes.
 
 A moved row keeps its role only if it still fills it: a moved dissent row must still contradict its new cluster's
-central claim, and a `bridge:` row must still join its block's cluster to another. A round has at most one return to
-step 3, since the expansion runs before the recluster.
+central claim, a `bridge:` row must still join its block's cluster to another, and of two anchors a merge brings into
+one block, only the paper most cited within the pool stays an anchor. A round has at most one return to step 3, since
+the expansion runs before the recluster.
 
 ## Stage 2: the coreset
 
@@ -703,8 +705,10 @@ Each coreset paper is selected to play one role in its cluster. Which roles a cl
 take a role: one added to the pool after step 3 is a late paper, and is assigned first (see "Late papers"). Why the
 roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How coverage is achieved").
 
-- `anchor` — what the cluster is built on. Anchors come from in-degree within the pool: usually the paper most cited by
-    the other pool papers.
+- `anchor` — what the cluster is built on. One per cluster: the paper most cited by the other pool papers, its in-degree
+    within the pool, unless step 5 finds it uncheckable and a verifiable paper takes its place. Where the cluster holds
+    both sides of a debate, the other side stays a pool paper, for the coverage test to weigh, rather than a second
+    anchor (the user's decision, 2026-11-25). `deeper_research/check.py` fails a cluster with two.
 - `frontier` — where the cluster currently stands: its strongest recent result. `Recent` means published in the last 12
     months, or, in a cluster with nothing that recent, among its most recent papers. `Strongest` is judged in this
     order: a frontier candidate from the `Orientation` line, since WebSearch found the field discussing it; then impact,
@@ -719,8 +723,13 @@ roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How
     in the `Dissent searches` line, naming every dissent row it found. A dissent paper must be a pool paper computed
     into that cluster. One found outside the pool is returned to the main session, which adds it, assigns it as a late
     paper, and dispatches Selection again for its cluster; one computed into another cluster cannot be this cluster's
-    dissent, though it may make a `bridge`. If a search finds no dissent, record that the slot is empty and what was
-    searched. An empty dissent slot is information about the cluster, not a failure.
+    dissent, though it may make a `bridge`. A paper outside the pool with no abstract cannot be screened, as in
+    orientation ("Screening for scope"): the main session records it in Open work's
+    `Papers that could not enter the pool`, with `no abstract` as the reason, and the slot stays as searched. The
+    `Dissent searches` entry names it by ID in what was searched, not after `found:`. If the search found no other
+    dissent, the entry ends `-> none found`, and the main session records the empty slot under `Empty roles`. If a search
+    finds no dissent, record that the slot is empty and what was searched. An empty dissent slot is information about
+    the cluster, not a failure.
 - `bridge` — a paper that connects two clusters, for example by applying one cluster's method to another's question.
     Written `bridge:<other-cluster-id>`, in the block of the cluster the paper was computed into, which must be one of
     the two. It is optional, but bridges are where the Landscape's structure becomes visible. Where the clustering
@@ -735,7 +744,8 @@ roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How
 
 #### Sizing
 
-A cluster gets more rows the more directly it bears on the input, not the more papers it has:
+A cluster gets one anchor, whatever its alignment. It gets more rows the more directly it bears on the input, not the
+more papers it has:
 
 - `high` — anchor, frontier and dissent at minimum. Add a second frontier paper or a bridge where the cluster is
     internally divided.
