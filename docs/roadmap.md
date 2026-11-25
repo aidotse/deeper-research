@@ -35,11 +35,10 @@ what does not. It runs as a simulation audit (`docs/audits.md`): a narrow topic 
 input for the rerun.
 
 - `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
-    its `simulation.md` first. `plan` has converged; `pool` ran its iteration 6 on 2026-11-15–24, through `G1` after
-    halt `H3` on Semantic Scholar's 429s, and did not converge on `E60`, a `blocker` from outside the harness, and two
-    `guess` findings, `E61` and `E62` (`segments/pool.md`, iteration 6); its spot checks found no wrong verdict. Next:
-    iteration 7, the decisions on `E60`–`E62` built, from `sim-checkpoint-model-collapse-plan` (`7787975`). Work happens
-    on the branch `audit/model-collapse-pool-3`.
+    its `simulation.md` first. `plan` has converged; `pool` ran its iteration 7 on 2026-11-24–25, through `G1` after two
+    halts `H3` on Semantic Scholar's 429s, and did not converge on `E66` alone, a `blocker` from outside the harness;
+    the harness's own findings are all `minor` and its spot checks found no wrong verdict (`segments/pool.md`, iteration
+    7). Next: the user's decision on how `pool` stands. Work happens on the branch `audit/model-collapse-pool-3`.
 
 - `Alternatives to Semantic Scholar`, raised by the user, 2026-11-24 — the Graph API throttled a valid key at near-zero
     traffic (`model-collapse` simulation, `E60`), and the user has asked Semantic Scholar why (reply expected by about
@@ -49,11 +48,12 @@ input for the rerun.
     recommendations (`fringe.py`). Asta is built on Semantic Scholar, so it is no independent fallback. The user's
     direction, 2026-11-24:
 
-    - `Snapshot or live, the user's choice per pass` — host the Semantic Scholar bulk datasets (papers, abstracts,
-        citations, embeddings) on the lab's servers, with the user keeping them current. A pass then runs on a named
-        snapshot or on the live service. Open: the datasets' sizes and licence, the update cadence (diffs), a local phrase
-        search and nearest-neighbour index in place of `search/bulk` and recommendations, and how a snapshot's lag meets
-        the recency window.
+    - `Snapshot or live, the user's choice per pass` — made urgent by the user, 2026-11-25, and to be built on the lab's
+        server from the brief `design/s2-snapshot.md` on the branch `feat/local`. Host the Semantic Scholar bulk datasets
+        (papers, abstracts, citations, embeddings) on the lab's servers, with the user keeping them current. A pass then
+        runs on a named snapshot or on the live service. Open: the datasets' sizes and licence, the update cadence
+        (diffs), a local phrase search and nearest-neighbour index in place of `search/bulk` and recommendations, and how
+        a snapshot's lag meets the recency window.
     - `Local embeddings` — run SPECTER2 locally (a `torch` dependency is acceptable), and later other models, as a step
         the harness controls and can tune. First check its vectors against Semantic Scholar's on an existing pool.
     - `OpenAlex` — stress-test its coverage and rate limits before relying on it.

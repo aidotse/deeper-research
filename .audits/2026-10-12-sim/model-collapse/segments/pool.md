@@ -897,3 +897,106 @@ Spot checks:
 Not converged: `E60` is `blocker`, from outside the harness, and `E61` and `E62` are `guess`. None follows from
 iteration 5's fixes, which all worked where exercised, so these are new proposals, not a reassessment. The spot checks
 found no wrong verdict. Confirmed fixed: `E53`'s stopping rule, `E56`'s `stopped` form, `E39`'s rerun.
+
+## Iteration 7
+
+### Run
+
+- `Runner` — headless `claude -p`, session `00eb4f6b-fe20-4b0f-8f05-e4a229342e3a`. Prompt: `runs/pool-7.prompt.md`, the
+  same as iteration 6's. Steering: none beyond the user's two `H3` decisions. Launched by a loop that waited for the
+  preflight's Graph API check to read `ok (key)` without `429`; each later leg was launched the same way.
+- `From` — checkpoint `sim-checkpoint-model-collapse-plan` (`7787975`), the topic's files only; the code and docs at
+  `7bba647`.
+- `First leg` (2026-11-24, 30 turns, 93 min) — Orient: 71 pool papers, both seeds, 33 frontier candidates, stopped by its
+  rule; `expand collect` failed twice on HTTP 429, each time in one line inside one `Bash` call (`E60`'s fix), and the
+  runner halted at `H3`. Report kept as `runs/pool-7a-report.md`.
+- `Second leg` (2026-11-24) — prompt `runs/pool-7b.prompt.md`, the user's decision (rerun `collect`) and nothing else.
+  `collect` resumed and finished: 1,458 rows. 15 screening agents, all stopped on the account's usage limit, and the
+  leg with them. The JSON reports only the last turn (`is_error`, 1 turn, 381 ms), as in iteration 5.
+- `Third leg` (2026-11-24, 22 turns, 24 min) — prompt `runs/pool-7c.prompt.md`. The auditor's slip: the prompt said the
+  second leg had stopped before its first turn, with nothing done, reading the JSON's one turn as the whole leg. The
+  runner went by the sheets and the log, as the procedure says, and was not misled: 8 replacement agents for the 225
+  unjudged rows (`E46`'s fix), the expansion Reconcile (6 groups, 12 rows changed, 192 `yes`), `add-expand` (one 429,
+  then the one rerun allowed), fetch, 263 papers; then `fringe collect` failed twice on HTTP 429, `H3` again. Report
+  kept as `runs/pool-7c-report.md`.
+- `Fourth leg` (2026-11-25, 15 turns, 5 min) — prompt `runs/pool-7d.prompt.md`, the user's second decision (rerun
+  `fringe collect`) and nothing else. 115 candidates; 2 blind screening agents; the fringe Reconcile, 2 groups, row 91
+  to `no`, 17 `yes`; `add-fringe` 17; fetch, 280 papers, 227 with an arXiv ID; `G1` passed first time. Report:
+  `runs/pool-7-report.md`.
+- `Cost` — $28.41 (`total_cost_usd`, cumulative over the four legs). Dispatches: Orient 197283 (126 tool uses, 78 min);
+  the 15 stopped screening agents unreported; replacement agents 39720–57271 for 25–50 rows; expansion Reconcile 188580
+  (76 tool uses, 6 min); fringe screening 61187 and 58681 (58 and 57 rows); fringe Reconcile 89553 (40 tool uses).
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--gate G1` passes its own rules in the
+  repo; the plain check fails only `pool papers removed since the last commit`, since the branch's last commit holds
+  iteration 6's pool, as before.
+- `Guards` — 4 refusals (`runs/pool-7-guard.jsonl`), all in the first leg: Orient's `cat` of the input, as in iterations
+  3–6; the runner's `cat` and `head` of pipeline files (`shell-read`); its redirect of `collect`'s output into `graphs/`
+  (`write-graphs`). No screening agent refused.
+
+### Findings
+
+- `E66` — `blocker`, from outside the harness, `E60` recurring. Semantic Scholar's 429s halted the pass twice at `H3`:
+  `expand collect` on 2026-11-24 and `fringe collect` on 2026-11-24/25, each after the one rerun allowed; `add-expand`
+  needed its rerun too, and the Asta MCP server once failed to connect with a 429. Between legs the preflight read
+  `429, busy` for hours with nothing of the audit's running. `E60`'s fix worked as designed: every failure ended in one
+  line naming the host, the attempts and the minutes, inside one `Bash` call, and the runner reran once and halted. The
+  remedy is outside this audit's fixes: the user's email to Semantic Scholar of 2026-11-24, and a local snapshot of its
+  datasets (`docs/roadmap.md`, "Alternatives to Semantic Scholar"; the brief `design/s2-snapshot.md` on `feat/local`).
+- `E67` — `minor`, `E57` and `E64` recurring. The expansion Reconcile returned an `Open work:` item asking the user to
+  settle a group in the input (generated content fed back into generation with no model retrained: rows 677, 742, 1145,
+  and Orient's `2608.22118`), and the fringe Reconcile one about expansion row 670 (below). The brief's `Returns` is the
+  `Reconciliation` line alone, and the runner wrote neither item, reporting both: the `undecided (in)` mark is how the
+  user is told.
+- `E68` — `minor`. Expansion row 670 (DataSpinner, one round of curating synthetic data, collapse cited as motivation)
+  is `no`, while 166, 787 and 1131, which the fringe Reconcile grouped with it, are `yes`. The expansion Reconcile did
+  not group them; the fringe Reconcile decided the group `in` but could change only its own rows, as the brief says. So
+  one borderline paper stays out where its group is in. The distinction 670's reason draws ("no generations") is
+  defensible, so this is not a wrong verdict.
+- `E69` — `minor`. The runner filtered a network script's output twice and hid its failure: `collect` piped through `tail`
+  lost the exit code, and `fringe collect` filtered with `grep -v "HTTP 429"` dropped the one-line error, which names
+  the 429. It caught both, from the missing output files, and ran the scripts bare from then on. `docs/tooling.md` says
+  to run a fetching script in one `Bash` call, not that its output must not be filtered.
+- `E70` — `minor`. `fringe collect` keeps the screening judgements across a rerun but refetches everything, while
+  `expand collect` resumes where it stopped (the runner's observation; the code carries judgements over and has no
+  fetch cache). Under throttling, a rerun repeats every request the failed run made.
+- `E71` — `minor`. Small guesses, each within the spec: a replacement agent's brief carried one extra sentence; the
+  fringe sheet split 58 and 57; the fringe Reconcile was told the expansion sheet is the earlier one, which its brief
+  already says; Orient's `Orientation` line has a "resolution lookups" group, which the format has no place for; Orient
+  rejected plainly unrelated titles (cell biology, physics, generative-model applications) without reading their
+  abstracts; `Tokens` lists 15 agents `stopped: unreported`, so it understates the spend.
+
+The fixes of iteration 6, and earlier ones, as exercised:
+
+- `E60` — exercised, and working: five failures across three scripts, each one line inside a `Bash` call; two `H3`s.
+- `E62` — exercised, and working: the recency queries ran through Asta `search_papers_by_relevance` with the window's
+  date filter, as the `Orientation` line records.
+- `E46` — exercised for the first time, and working: 8 replacement agents over the unjudged rows of the 15 stopped
+  blocks, the judged rows standing; the Reconcile saw all of them.
+- `E56` — exercised: `stopped: unreported` for each stopped agent; `G1` accepted it.
+- `E39` — exercised: one rerun after each network failure, then `H3`.
+- `E53` — exercised: Orient reports stopping by its rule; 33 frontier candidates.
+- `E40`'s cross-sheet Reconcile — exercised: the fringe Reconcile read the expansion sheet's verdicts.
+- `E61` — not exercised: no Reconcile stopped. `E45` — not exercised: 1,266 rejections for 1,266 `no` rows. `E27`,
+  `E30`, `E37`, `E38`, `E49` — not exercised.
+- `E63` — recurring, `minor`: the theme "model autophagy" brought cell-biology papers on autophagy, all rejected.
+
+Spot checks:
+
+- Screening verdicts, a random sample (seed 20261112) of 10 `yes` and 10 `no` rows from the expansion sheet after
+  Reconcile (rows 378, 977, 376, 764, 1437, 461, 1122, 224, 437, 820; 841, 421, 1128, 1294, 493, 543, 1184, 1018, 1032,
+  63): 20 checked, 0 wrong. Borderline and defensible: 977 (one-round LLM distillation data losing the tails), 224
+  (iterative RLHF, as row 472 in iteration 6), 437 (self-improvement reversal), 764 (entropy collapse in feedback loops).
+- Recency window: 2026-05-24 to 2026-11-24, ending the day the queries ran. 32 of 33 frontier candidates fall inside it,
+  `2608.21366` by its first arXiv version as in iteration 6. `2510.16657` ("Escaping Model Collapse via Synthetic Data
+  Verification", first version 2025-10-18) is outside; step 1 allows a frontier candidate "named as current by the
+  sources orientation reads", and the verification theme is one the input's questions name, so it stands.
+- Orient's rejections: the first 57 of the 175 it recorded, read by title and reason: none in doubt.
+- Scope calls, the auditor's by the user's ruling of 2026-11-13: the `undecided (in)` group stands, as "Borderline is
+  in" says; row 141 ("AI and the problem of knowledge collapse", human knowledge collapse, model collapse only an
+  analogy) stays out; row 670 stays as the spec leaves it (`E68`). No input change.
+
+### Result
+
+Not converged: `E66` is `blocker`, from outside the harness. Every finding of the harness's own is `minor`, the spot
+checks found no wrong verdict, and iteration 6's fixes worked where exercised. Confirmed fixed: `E60`'s one-line
+failure within a call, `E62`'s recency tool, `E46`'s restart of a stopped Screening block.
