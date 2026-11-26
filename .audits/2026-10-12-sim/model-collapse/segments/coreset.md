@@ -312,3 +312,82 @@ Not converged: `E98`–`E101` are `guess`. None comes from an earlier fix: the f
 rules were untouched before, so the stop-patching rule of `docs/audits.md` does not apply. The guesses grow narrower:
 iteration 2's were about what a role is and how a cell is drafted, iteration 3's about procedure and a tie. Next:
 iteration 4 from the same checkpoint.
+
+## Iteration 4
+
+### Run
+
+- `Runner` — headless `claude -p`, session `25363338-feee-455d-a252-8974a7bf652b`. Prompt: `runs/coreset-4.prompt.md`,
+  the same as iteration 1's. Steering: none.
+- `From` — checkpoint `sim-checkpoint-model-collapse-clusters` (`6a727ed`); the code and docs at `02c26b7`, with the
+  fixes of iterations 1–3.
+- `Outcome` — one leg, launched 13:53 CET once the preflight read `ok (key)`, report written 14:35: about 42 min. $8.78;
+  the JSON reports only the last 9 turns (65 s). Set up the blocks; two Selection agents in parallel, two clusters each;
+  the log's lines and Open work; `bib` and the check; Bridges skipped by its condition; the sheets; Fringe selection;
+  `G3` passed. Report: `runs/coreset-4-report.md`.
+- `Coreset` — 26 rows, all `abstract`: 4 `anchor`, one per cluster, each its in-degree leader; 4 `frontier`; 9
+  `dissent`, all partial (2, 2, 3, 2 by cluster); 9 `fringe`; no `bridge`. Dimensions: `regime` `n/a` 11, `modality`
+  `n/a` 4. Two dissent papers outside the pool with no abstract, `CorpusId:290638020` and `CorpusId:286849112`, went to
+  `Papers that could not enter the pool`.
+- `Dispatches` — 3, 519626 tokens: Selection 195244 (54 tool uses, 24.8 min) and 203067 (66, 27.3 min); Fringe
+  selection 121315 (35, 9.8 min).
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--gate G3` in the repo fails only on
+  the rows changed since the last commit, which holds iteration 3's survey; the copy's own check passed.
+- `Guards` — 4 refusals (`runs/coreset-4-guard.jsonl`): `cat` and `head` reads of pipeline files (`shell-read`) and an
+  inline loop (`own-program`), by the Selection and Fringe agents; each logged, none blocking. No dispatch met the new
+  `agent-type` rule.
+
+### Findings
+
+- `E103` — `minor`, reported by the runner as `guess` and retagged under the user's ruling of 2026-11-26 (below). The
+  runner wrote the `Dissent searches` line itself, after `Dimensions`, and joined the two agents' parts with `;`. Its
+  report cites the rules that settle each: parallel agents return their log lines for the main session to write
+  (`docs/dispatch.md`), an entry's lines keep the template's order, and entries are separated by `;` or `|`
+  (`docs/formats.md`).
+- `E104` — `minor`, retagged likewise. Two dissent papers outside the pool had no abstract. The runner recorded both
+  under `Papers that could not enter the pool` and wrote no `Empty roles` entry, since each cluster kept dissent rows,
+  citing `E88`'s rule, which says exactly that. The one point the docs left open, the order of items within a heading,
+  is fixed as wording (below).
+- `E105` — `minor`. Small things: the runner's first `bib` and check outran the Bash tool's 120 s and went to the
+  background, while the second Selection agent was still writing, so it ran `bib` again once both had returned; a
+  compound command refused by the permission layer, split; the `Tokens` entries named by cluster id rather than the
+  example's `c1+c2`, which only illustrates a scope; both agents' `Errored queries: none`, not written, the line being
+  Orient's; the Fringe agent leaving `bib` to the main session, as the order of operations does.
+
+The fixes of iterations 1–3, as exercised: one anchor per cluster (`E87`); no-abstract dissent papers recorded and
+named (`E88`); two clusters per agent (`E91`); no `Demotions` line (`E93`); partial dissents saying what they leave
+standing (`E94`); `n/a` where no value fits (`E95`); a quote drafted from a snippet (`E96`); the frontier tie broken by
+the naming sheet's order, `2610.09409` taking `image-self-consuming`'s frontier and saying so (`E100`); the frontier
+candidates pasted into the briefs (`E101`). `E98`'s guard and `E99`'s stopped-agent rule were not met: no agent was
+dispatched outside the pipeline's, and none stopped.
+
+Spot checks:
+
+- Every row's role against its definition: 26 rows, 26 checked, 0 wrong. Anchors against `check`'s in-degree leaders;
+  frontiers against the `Orientation` line's candidates; fringe rows against `fringe-sheet.md`; the dissent rows by
+  reading. In `llm-self-consuming`, the three dissents contradict different parts of the central claim: that the decline
+  is inherent and human data counters it (`2611.01059`), that recursive finetuning distorts behaviour (`2605.01130`),
+  and that the diversity measures show narrowing (`2611.08892`).
+- Every dissent quote against the paper: 9 rows, 15 quotes. 14 verbatim against arXiv's abstracts, by script. The 15th,
+  `2311.12202`'s "at the same rate", is from a snippet, as `E96` allows, and is verbatim in the paper's `RESULTS`
+  section. In `2611.08892`'s row, "narrows" quotes the cluster's claim, the word it contests, not the paper. The
+  auditor's call, as content: all nine stand.
+- A correction to iteration 3's spot checks: they called `2311.12202`'s two snippet quotes verbatim before the auditor
+  had read the snippet's text, which the `headroom` proxy had compressed out of the search result. Retrieved whole on
+  2026-11-26 (`headroom_retrieve`), the text holds both verbatim, so the result stands; the claim had been made
+  unverified.
+
+### Fixes
+
+- The rule on runner-reported guesses — decided by the user, 2026-11-26, on the auditor's recommendation:
+  `docs/audits.md`, "Iterating a segment". A `guess` whose own report cites the rule that settles it, where the runner
+  followed that rule, is retagged `minor`, with the reason recorded. `E103` and `E104` are such guesses.
+- `E104` — wording, without another run: in `docs/formats.md`, "5. Open work", a new item is appended after its
+  heading's last.
+- `E103`, `E105` — no change.
+- Docs, before → after: `docs/audits.md` 35649 → 35868 B, `docs/formats.md` 42440 → 42489 B.
+
+### Result
+
+Converged: no `blocker`, `guess` or `silent` finding, and the spot checks found no wrong role or quote. The iteration's
+end state is the `coreset` checkpoint, `sim-checkpoint-model-collapse-coreset`.
