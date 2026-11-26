@@ -202,6 +202,45 @@ def test_file_tools(repo: Path) -> None:
     assert tool("Grep", "survey-pass", path=str(repo / T), pattern="x") is None
 
 
+def test_agent_types(monkeypatch: pytest.MonkeyPatch) -> None:
+    """In a pass, only the pipeline's agents are dispatched; a development session dispatches any."""
+
+    def dispatch(subagent_type: str | None, agent: str | None = None) -> str | None:
+        inp = {"prompt": "x"} | ({"subagent_type": subagent_type} if subagent_type else {})
+        event: dict[str, Any] = {"tool_name": "Agent", "tool_input": inp, "cwd": str(guard.ROOT)}
+        if agent:
+            event["agent_type"] = agent
+        try:
+            guard.pretool(event)
+        except guard.Refused as r:
+            return r.rule
+        return None
+
+    assert dispatch("claude") is None
+    monkeypatch.setenv("DEEPER_RESEARCH_PASS", "1")
+    for ok in guard.PIPELINE_AGENTS:
+        assert dispatch(ok) is None
+    assert dispatch("claude") == "agent-type"
+    assert dispatch("general-purpose") == "agent-type"
+    assert dispatch(None) == "agent-type"
+    assert dispatch("Explore", "survey-pass") == "agent-type"
+
+
+def test_agent_type_hook(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    """A refused dispatch, by `Agent` or the older `Task`, is denied and logged with the type it asked for."""
+    monkeypatch.setenv("DEEPER_RESEARCH_PASS", "1")
+    for name in ("Agent", "Task"):
+        event = {"hook_event_name": "PreToolUse", "tool_name": name, "tool_input": {"subagent_type": "claude"}}
+        out = json.loads(run(["pretool"], event, monkeypatch, capsys))["hookSpecificOutput"]
+        assert out["permissionDecision"] == "deny"
+        assert "survey-pass" in out["permissionDecisionReason"]
+    entries = log_entries()
+    assert [(e["rule"], e["tool"], e["input"]) for e in entries] == [
+        ("agent-type", "Agent", "subagent_type=claude"),
+        ("agent-type", "Task", "subagent_type=claude"),
+    ]
+
+
 def run(
     args: list[str], event: dict[str, Any], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> str:

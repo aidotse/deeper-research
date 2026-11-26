@@ -64,6 +64,15 @@ dispatched as an incremental pass (`docs/process.md`, "Changing the clusters aft
     per-cluster work is done.
 - Instruct subagents to write each row as they finish it, not to batch all writes to the end. Subagents die — on spend
     limits, on timeouts — and partial work on disk beats complete work lost.
+- Any agent may stop before it returns, such as on a usage limit. Give its brief to a new agent, and tell it what the
+    stopped one left on disk. That work stands, but a row left incomplete does not: the new agent finishes it. The new
+    agent's report covers the whole scope. For work already on disk it reports what the disk shows, and it redoes any
+    part that was only to be reported, such as a dissent search. Mark the stopped agent's `Tokens` entry `stopped`
+    (`docs/formats.md`, `Tokens`). This holds for every brief (the user's decision, 2026-11-26); Screening and
+    Reconciling add what is particular to a sheet.
+- Dispatch only the pipeline's agents, `survey-pass`, `survey-screen` and `survey-edit`, for the briefs below and
+    `survey-edit`'s jobs. In a pass the runner starts, the guard refuses any other (`docs/tooling.md`, "Guards").
+    Waiting on an agent needs no dispatch: its notification arrives by itself.
 - A subagent's report that starts with `STOP:` is a halt (`docs/process.md`, "When a pass ends"). Tell the user what
     halted and why, wait for their decision, and record it in the log's `Halts` line.
 - Do not take a subagent's report at face value. Check that what it wrote on disk matches what it reports, and run the
@@ -127,10 +136,8 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     `in scope` and `reason` cells of its rows. Returns: the rows it was unsure about, and that every row in its range is
     judged, which it confirms by reading them again: `judge`'s count of unjudged rows covers the whole sheet.
     - Read: `docs/process.md`, "Screening for scope"; `docs/tooling.md`, "Screening sheets".
-    - A block whose agent stopped before it finished, such as on a usage limit: the same brief for a new agent, its
-        `Scope:` narrowed to the rows of the block still unjudged, from the sheet's `verdicts` printout. The rows already
-        judged stand, as any verdict on the sheet does, and the Reconcile sees them with the rest. The stopped agent's
-        `Tokens` entry is marked `stopped` (`docs/formats.md`, `Tokens`).
+    - A block whose agent stopped (see "Rules for the main session"): the new agent's `Scope:` is the rows of the block
+        still unjudged, from the sheet's `verdicts` printout. The Reconcile sees the rows already judged with the rest.
     - Re-judging a pool paper's `no` (the `add-expand` row): the same brief, for the one row, its scope that row alone.
         Hand over: the pool row the candidate is a record of, by ID and title. If the agent keeps the `no`, the pass halts
         (`H12`).
@@ -143,9 +150,8 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     `Reconciliation` line, under `Log:`.
     - Read: `docs/process.md`, "Screening for scope" and "Reconciling the verdicts"; `docs/tooling.md`, "Screening
         sheets"; `docs/formats.md`, "1. Retrieval log", the `Reconciliation` line.
-    - An agent that stopped before it returned, such as on a usage limit: the same brief for a new agent, over the same
-        rows. The rows the stopped agent re-judged stand, as any verdict on the sheet does, and their reasons show it. The
-        stopped agent's `Tokens` entry is marked `stopped` (`docs/formats.md`, `Tokens`).
+    - A Reconcile that stopped (see "Rules for the main session"): the rows it re-judged show by their reasons, which
+        state the group's question. The new agent counts those groups and rows in its `Reconciliation` line.
 - **Naming** (step 3). Hand over: the printout of `deeper_research/cluster.py`, which has the diagnostics, the notes and
     the `Clustering` line; the regions a targeted expansion covered, by paper ID or theme, and whether each is still
     thin; on a later pass, or after a rerun, the printout of `deeper_research/assign.py remap`. The agent reads
@@ -160,25 +166,25 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
         log".
 - **Selection** (step 4), one agent per block of at most two clusters, in parallel; and in step 5, for a cluster with an
     uncheckable row. Hand over: the block's cluster ids and their alignment, and the lines of the
-    `deeper_research/check.py` printout for those clusters (pool size, roles filled, in-degree leaders); the log's
-    `Dimensions` line; in step 5, the uncheckable rows instead; in step 7's Revise, each paper the coverage round
-    counted, with what it changed and its proposed role. The agent fills anchor, frontier and dissent per "Sizing"
-    (`docs/process.md`, step 4), one anchor per cluster, and the extra frontier or bridge for a `high` cluster whose
-    `Sub-clusters at the next finer level` line on `naming-sheet.md` ends `(internally divided)`; without that mark, the
-    cluster is not divided. A dissent row's `selected because` quotes the claim that contradicts the cluster's central
-    claim; for a partial dissent, it also says which part it contradicts and what it leaves standing. The agent drafts
-    every cell, dimensions included, from the abstract. Where the abstract does not settle a cell, it may draft from
-    Asta snippets of the paper. Every draft row has `source` `abstract`, and verification re-derives its cells from the
-    full text. A dimension value applies only where its definition fits; otherwise the cell is `n/a`. On a later pass,
-    it keeps every verified row that still fills a role, and demotes the rest. In step 5, it looks for another paper to
-    take the uncheckable row's role, preferring one with an arXiv ID (its ID is one, or
-    `jq '.papers["<id>"].arxiv' graphs/<topic>/pool.json` gives one), since those are the papers whose full text can
-    most surely be fetched; the main session's next batch fetch settles it. It demotes the old row if it finds one.
-    Writes: Coreset rows, in its blocks only. Returns, under `Log:`, its parts of `Dissent searches` and `Demotions`, and
-    under `Open work:`, its empty roles and its new rows, for `Rows needing verification`; and, under `For the pool:`,
-    dissent papers it found outside the pool, which the main session adds and assigns before dispatching Selection again
-    for their cluster, or, for one with no abstract, records under Open work's `Papers that could not enter the pool`,
-    and under `Empty roles` if the search found no other dissent.
+    `deeper_research/check.py` printout for those clusters (pool size, roles filled, in-degree leaders); the frontier
+    candidates of the `Orientation` line, pasted; the log's `Dimensions` line; in step 5, the uncheckable rows instead;
+    in step 7's Revise, each paper the coverage round counted, with what it changed and its proposed role. The agent
+    fills anchor, frontier and dissent per "Sizing" (`docs/process.md`, step 4), one anchor per cluster, and the extra
+    frontier or bridge for a `high` cluster whose `Sub-clusters at the next finer level` line on `naming-sheet.md` ends
+    `(internally divided)`; without that mark, the cluster is not divided. A dissent row's `selected because` quotes the
+    claim that contradicts the cluster's central claim; for a partial dissent, it also says which part it contradicts
+    and what it leaves standing. The agent drafts every cell, dimensions included, from the abstract. Where the abstract
+    does not settle a cell, it may draft from Asta snippets of the paper. Every draft row has `source` `abstract`, and
+    verification re-derives its cells from the full text. A dimension value applies only where its definition fits;
+    otherwise the cell is `n/a`. On a later pass, it keeps every verified row that still fills a role, and demotes the
+    rest. In step 5, it looks for another paper to take the uncheckable row's role, preferring one with an arXiv ID (its
+    ID is one, or `jq '.papers["<id>"].arxiv' graphs/<topic>/pool.json` gives one), since those are the papers whose
+    full text can most surely be fetched; the main session's next batch fetch settles it. It demotes the old row if it
+    finds one. Writes: Coreset rows, in its blocks only. Returns, under `Log:`, its parts of `Dissent searches` and
+    `Demotions`, and under `Open work:`, its empty roles and its new rows, for `Rows needing verification`; and, under
+    `For the pool:`, dissent papers it found outside the pool, which the main session adds and assigns before
+    dispatching Selection again for their cluster, or, for one with no abstract, records under Open work's
+    `Papers that could not enter the pool`, and under `Empty roles` if the search found no other dissent.
     - Read: `docs/process.md`, "Step 4: select" and "Sizing", on a later pass "Rules for re-runs", and in Revise "Step 7:
         the coverage test"; `docs/formats.md`, "3. Coreset", "1. Retrieval log" and "5. Open work";
         `docs/external_services.md`, "Tools, and when to use each" and "Rate limits and errors".

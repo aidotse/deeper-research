@@ -19,7 +19,8 @@ in the repo is not guarded. What `pretool` refuses:
   `bib/` or `graphs/`), which the Read tool does whole and unaltered;
 - a Read or Grep of a JSON file in `graphs/`, or of `graph.html`: `jq` reads one field;
 - for `survey-screen`, any shell command but `grep`, `cd`, and `printf` piped to the sheet's `judge`; and any search
-  of `graphs/` but of a screening sheet.
+  of `graphs/` but of a screening sheet;
+- a dispatch of any agent but the pipeline's own (the user's decision, 2026-11-25).
 
 `stop` finds the agent's sheet and range in its brief's `Scope:` line (`docs/dispatch.md`, "Screening"), and blocks
 the stop while a row in the range is not judged by the test of `deeper_research/screen.py`, at most three times.
@@ -589,6 +590,13 @@ def pretool(event: dict[str, Any]) -> None:
     tool, inp = event.get("tool_name", ""), event.get("tool_input") or {}
     screen = event.get("agent_type") == "survey-screen"
     cwd = Path(os.path.realpath(event.get("cwd") or ROOT))
+    if tool in ("Agent", "Task") and inp.get("subagent_type") not in PIPELINE_AGENTS:
+        raise Refused(
+            "agent-type",
+            f"a pass dispatches only its own agents, {', '.join(f'`{a}`' for a in PIPELINE_AGENTS)}, each for a brief "
+            f"in docs/dispatch.md, not `{inp.get('subagent_type') or 'the default agent'}`. Waiting on an agent needs "
+            "no dispatch: its notification arrives by itself",
+        )
     if tool == "Bash":
         check_bash(str(inp.get("command", "")), cwd, screen)
     elif tool in ("Write", "Edit", "MultiEdit", "NotebookEdit"):
@@ -619,7 +627,11 @@ def log(event: dict[str, Any], rule: str, reason: str, **extra: object) -> None:
         "agent_type": event.get("agent_type") or "main",
         "agent_id": event.get("agent_id"),
         "tool": event.get("tool_name"),
-        "input": inp.get("command") or inp.get("file_path") or inp.get("path") or inp.get("notebook_path"),
+        "input": inp.get("command")
+        or inp.get("file_path")
+        or inp.get("path")
+        or inp.get("notebook_path")
+        or (f"subagent_type={inp.get('subagent_type')}" if event.get("tool_name") in ("Agent", "Task") else None),
         "rule": rule,
         "reason": reason,
         **extra,

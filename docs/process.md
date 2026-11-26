@@ -714,7 +714,11 @@ roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How
     months, or, in a cluster with nothing that recent, among its most recent papers. `Strongest` is judged in this
     order: a frontier candidate from the `Orientation` line, since WebSearch found the field discussing it; then impact,
     measured as citations per month since publication. The naming sheet lists each cluster's papers from the last 12
-    months, ranked that way. Say in `selected because` which of the two decided it.
+    months, ranked that way. Where two papers tie on both, the one listed first under the cluster's
+    `Last 12 months, by   citations per month` on the naming sheet takes the role, since that list breaks an exact tie
+    by paper ID (the user's decision, 2026-11-26). In a cluster with nothing that recent, the higher rate under
+    `Most recent` decides, and an exact tie goes to the lower paper ID. Say in `selected because` what decided it: the
+    frontier candidate, the rate, or the tie-break.
 - `dissent` — a paper that contradicts the cluster's central claim, the second sentence of its definition, breaks an
     assumption that claim depends on, or reports a negative result against it. Not dissent: a paper that names a
     limitation and then fixes it, or one that disagrees on a detail the central claim does not depend on. A paper that

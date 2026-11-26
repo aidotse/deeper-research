@@ -256,7 +256,9 @@ The `PreToolUse` guard refuses:
 - a read or search of a JSON file in `graphs/`, or of `graph.html`, whole: by Read, Grep, `grep` or `jq .`; and a
     recursive `grep` that reaches them, unless it filters by name (`--include='*.md'`). `jq` reads one field;
 - for `survey-screen`, any shell command but `grep`, `cd`, and `printf` piped to the sheet's `judge` or `verdicts`; and
-    any search of `graphs/` that reaches a file other than a screening sheet, which keeps the fringe sheet blind.
+    any search of `graphs/` that reaches a file other than a screening sheet, which keeps the fringe sheet blind;
+- a dispatch, by the `Agent` tool (`Task` in older builds), of any agent but `survey-pass`, `survey-screen` or
+    `survey-edit`.
 
 The `SubagentStop` guard sends a `survey-screen` agent back to work while a row of its range is unjudged, by the test
 `judge` and `G1` use, naming the rows. It reads the sheet and the range from the brief's `Scope:` line
