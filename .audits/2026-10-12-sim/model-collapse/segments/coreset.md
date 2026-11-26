@@ -215,3 +215,100 @@ All decided by the user, 2026-11-25, on the auditor's recommendations unless not
 Not converged: `E91`–`E96` are `guess`, reported by the runner. The spot checks found no wrong role or quote, and every
 fix of iteration 1 held. The fixes of iteration 1 caused no new `guess`: `E91`–`E96` concern rules no earlier fix
 touched, so the stop-patching rule of `docs/audits.md` does not apply. Next: iteration 3 from the same checkpoint.
+
+## Iteration 3
+
+### Run
+
+- `Runner` — headless `claude -p`, session `8a6aae7a-ee3e-4b71-be35-402570845b3f`. Prompt: `runs/coreset-3.prompt.md`,
+  the same as iteration 1's. Steering: none.
+- `From` — checkpoint `sim-checkpoint-model-collapse-clusters` (`6a727ed`); the code and docs at `aef89dd`, with the
+  fixes of iterations 1 and 2.
+- `First leg` (10 turns, $6.13; launched 19:09 CET) — set up the blocks; two Selection agents in parallel, two clusters
+  each, which wrote 14 rows; the log's lines, Open work, `bib` and the plain check; Bridges skipped by its condition;
+  the sheets; then Fringe selection, which the account's 5-hour usage limit stopped after 24 tool uses, with nothing
+  written. JSON: `runs/coreset-3.json`.
+- `Second leg` (14 turns; $8.83 cumulative; launched 20:31 CET, once the preflight read `ok (key)`) — resumed in the same
+  session with a prompt that only restates the state (`runs/coreset-3b.prompt.md`), as `E32` prescribes. The runner
+  logged the stopped Fringe agent as `stopped`, dispatched the same brief to a new agent, which wrote 9 `fringe` rows,
+  ran `bib` and the check, and passed `G3`. Report: `runs/coreset-3-report.md`, covering both legs.
+- `Coreset` — 23 rows, all `abstract`: 4 `anchor`, one per cluster, each its in-degree leader; 4 `frontier`; 6
+  `dissent`, two each in `recursive-training-theory` and `llm-self-consuming`, all six partial and saying so; 9
+  `fringe`; no `bridge`. Dimensions: `regime` `n/a` 9 (iteration 2: 5), `modality` `n/a` 2.
+- `Dispatches` — 5, 556048 tokens by the runner's sum: Selection 176973 (54 tool uses, 28 min) and 177352 (48, 19 min);
+  Fringe selection 84448 when stopped (24, 7 min) and 97527 on rerun (35; its 12.6 h of wall-clock time includes the
+  wait for the usage limit); a no-op agent of 19748 (`E98`).
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--gate G3` in the repo fails only on
+  the rows changed since the last commit, which holds iteration 2's survey; the copy's own check passed.
+- `Guards` — 4 refusals (`runs/coreset-3-guard.jsonl`): an inline loop (`own-program`) and `sed`, `head` reads of
+  pipeline files (`shell-read`), by the Selection and Fringe agents; each logged, none blocking.
+
+### Findings
+
+- `E98` — `guess`, reported by the runner as its own mistake. While its Selection agents ran, the main session
+  dispatched a no-op `claude` agent (haiku, "Reply with OK") "to pass the time": 19748 tokens for nothing, left out of
+  `Tokens`. Nothing in the spec or the guards stops a pass from dispatching an agent that is not the pipeline's.
+- `E99` — `guess`, `E90` recurring. The usage limit stopped the Fringe agent, and the runner re-dispatched its brief
+  with the stopped entry in `Tokens`. `docs/dispatch.md` gives that procedure for Screening and Reconciling only.
+- `E100` — `guess`. The frontier of `image-self-consuming` came from an exact tie: `2610.09409` and `2610.09415` share a
+  date, 1 citation and 0.6 per month. The Selection agent broke it by its own judgement. Iteration 1 chose
+  `2610.09409`, iterations 2 and 3 `2610.09415`.
+- `E101` — `guess`. The runner pointed the Selection agents at the `Orientation` line for the frontier candidates,
+  through `check --print Orientation` or a line number, rather than pasting the 33 IDs, and did not confirm `--print`
+  takes a log line's name; it takes only a section's. The Selection brief's hand-over omits the candidates, though the
+  order of operations names them as the row's input. Both agents found them.
+- `E102` — `minor`. Small things: a typo of the runner's own in one brief ("deeprecheck"), with the printout pasted
+  whole; both agents' reports rendered `->` as `-&gt;`, which the runner corrected in `Dissent searches`; the Fringe
+  agent left the check failing on the bib, which the main session's `bib` run settles; a system note in the first
+  session listing Asta tools, which were the agents' calls.
+
+The fixes of iteration 2, as exercised: `E91`, two clusters per agent, paired in the table's order; `E93`, no
+`Demotions` line; `E94`, every dissent row partial and saying which part it contradicts and what it leaves standing;
+`E95`, `n/a` where no value fits (`regime` `n/a` on 9 rows); `E96`, cells drafted from snippets, among them two
+dissent quotes. `E92`'s mark read as meant: no cluster divided.
+
+Spot checks:
+
+- Every row's role against its definition: 23 rows, 23 checked, 0 wrong. Anchors against `check`'s in-degree leaders;
+  frontiers against the `Orientation` line's candidates; fringe rows against `fringe-sheet.md`; the dissent rows by
+  reading, below. The frontier `2606.13732` and the dissent `CorpusId:292863766` both carry the idea that curation can
+  backfire, as the Selection agent flagged; they fill different roles, and both stand.
+- Every dissent quote against its abstract: 6 rows. 8 quotes verbatim, by script against arXiv's abstracts; the quote of
+  `CorpusId:292863766` verbatim against Semantic Scholar's abstract, from Asta, but for an editorial `[we]`. Two quotes
+  of `2311.12202` are from snippets, as `E96` now allows; both verbatim in the paper's `RESULTS` section, from Asta's
+  snippet search. `2409.01754`'s dissent is an inference, that humans adopting LLM words undercuts the excess-vocabulary
+  estimators, and its row says so; it breaks an assumption the central claim's measurements depend on, which the
+  definition allows. The auditor's call, as content: all six stand.
+
+### Fixes
+
+All decided by the user, 2026-11-26, on the auditor's recommendations unless noted.
+
+- `E98` — by script, as the user prefers: in a pass, `deeper_research/guard.py` refuses an `Agent` (or `Task`) call
+  whose `subagent_type` is not `survey-pass`, `survey-screen` or `survey-edit`, rule `agent-type`, and logs the type
+  asked for. `.claude/settings.json`: the `PreToolUse` matcher gains `Agent|Task`. `docs/dispatch.md`, the main
+  session's rules, says to dispatch only the pipeline's agents, and that waiting needs no dispatch; `docs/tooling.md`,
+  "Guards". Tests: `test_agent_types` and `test_agent_type_hook` in `tests/test_guard.py`.
+- `E99` — one stopped-agent rule for every brief, in the main session's rules: the same brief to a new agent, told what
+  the stopped one left on disk; the brief-specific copies shrink to what is particular to a sheet.
+- `E100` — a frontier tie on both measures goes to the paper listed first under the cluster's `Last 12 months, by
+  citations per month` on the naming sheet, which sorts an exact tie by ID. `docs/process.md`, step 4's `frontier`.
+- `E101` — the auditor's wording fix: the Selection brief hands over the `Orientation` line's frontier candidates,
+  pasted, as the order of operations already names them.
+- Independent review: no bug in the guard. Taken from it: a new agent after a stop finishes a row left incomplete and
+  redoes any part that was only to be reported, such as a dissent search, which `G3` would otherwise miss; a stopped
+  Reconcile's re-judged rows, shown by their reasons, count in the new agent's `Reconciliation` line, as the removed
+  text had said; the tie-break names its list, covers a cluster with nothing from the last 12 months, and
+  `selected because` names what decided; the refusal log records the type asked for; the dispatch rule says the guard
+  holds in a pass the runner starts, where `DEEPER_RESEARCH_PASS` is set; a test of `Task` and of the hook's output.
+  Tests: 255 pass. Commit `93c0aee`.
+- `E102` — no change.
+- Docs, before → after: `docs/process.md` 89442 → 89860 B, `docs/dispatch.md` 22820 → 23521 B, `docs/tooling.md` 42650
+  → 42780 B.
+
+### Result
+
+Not converged: `E98`–`E101` are `guess`. None comes from an earlier fix: the fixes of iterations 1 and 2 held, and these
+rules were untouched before, so the stop-patching rule of `docs/audits.md` does not apply. The guesses grow narrower:
+iteration 2's were about what a role is and how a cell is drafted, iteration 3's about procedure and a tie. Next:
+iteration 4 from the same checkpoint.

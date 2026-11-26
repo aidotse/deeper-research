@@ -20,11 +20,14 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-11-25: `coreset` iteration 3, from `sim-checkpoint-model-collapse-clusters` (`6a727ed`). Iteration 1
+Next, as of 2026-11-26: `coreset` iteration 4, from `sim-checkpoint-model-collapse-clusters` (`6a727ed`). Iteration 1
 passed `G3` with 22 rows, but met `E86` (headless `claude -p` stopped its background agents after 10 minutes), now fixed
 in `runner.sh`, and `guess` findings the user decided, among them one anchor per cluster (`E87`). Iteration 2 passed
 `G3` with 23 rows and every spot check, but its runner reported six `guess` findings, now decided and built (`E91`–`E96`:
-agent grouping, `Demotions`, partial dissent, `n/a`, drafting from snippets) (`segments/coreset.md`). `clusters` converged in its iteration 3, after two code defects found and fixed
+agent grouping, `Demotions`, partial dissent, `n/a`, drafting from snippets). Iteration 3 passed `G3` with 23 rows, in
+two legs split by the usage limit, with four narrower `guess` findings, now built (`E98`–`E101`: a guard on agent
+types, stopped agents for every brief, a frontier tie-break, the frontier candidates handed over)
+(`segments/coreset.md`). `clusters` converged in its iteration 3, after two code defects found and fixed
 (`E72`, `E76`); the halts `H5` and `H7` were decided as steering, at 4 clusters (`segments/clusters.md`). `pool` counts as converged on the harness's side, `E66` aside (`segments/pool.md`, iteration 7), and runs
 again on the lab's snapshot once one exists. Launch
 any leg only once the preflight's Graph API check reads `ok (key)` without `429`. The order of work stays: decisions; code and tests; an
@@ -90,7 +93,7 @@ A second launch, made only to check the trust setting, was denied by the auditor
 | `plan` | converged | 4 | it. 1: `E1`–`E8` (1 `blocker`, 2 `guess`, 1 `silent`, 4 `minor`; `E6` later retagged `guess`); it. 2: `E7` recurs, `E9`–`E11` (3 `guess`, 1 `minor`); it. 3: `E12`–`E14` (2 `guess`, 1 `minor`); it. 4: none | it. 1: `docs/audits.md` 33033 → 34095 B, `tools/preflight.py` 2891 → 3279 B, `tools/gates.py` 54399 → 54355 B; it. 2: `docs/formats.md` 35393 → 35581 B, `docs/dispatch.md` 18642 → 18764 B, `docs/process.md` 75704 → 74311 B, `docs/audits.md` 34095 → 34608 B, and three docs shortened (cost estimates deleted); it. 3: `docs/formats.md` 35581 → 35880 B, `docs/dispatch.md` 18764 → 18824 B | `sim-checkpoint-model-collapse-plan` |
 | `pool` | converged, `E66` aside (the user, 2026-11-25) | 7 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness); it. 3: `E34`–`E45` (2 `blocker`, 6 `guess`, 1 `silent`, 3 `minor`; `E35` partly in the harness); it. 4: `E46`–`E52` (3 `guess`, 4 `minor`); it. 5: `E53`–`E59` (4 `guess`, 3 `minor`); it. 6: `E60`–`E65` (1 `blocker` from outside the harness, 2 `guess`, 3 `minor`); it. 7: `E66`–`E71` (1 `blocker` from outside the harness, 5 `minor`) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`); it. 3: `docs/tooling.md` 40951 → 41845 → 42190 B, `docs/process.md` 85577 → 85822 → 86810 B, `docs/formats.md` 41001 → 41047 B, `docs/external_services.md` 20491 → 20658 → 20798 B, `docs/dispatch.md` 21253 → 21360 B, `.claude/agents/survey-screen.md` 3420 → 3642 → 4021 B, `inputs/model-collapse.md` 3559 → 4121 B (`E34`–`E36`, then `E37`–`E45`) | `sim-checkpoint-model-collapse-pool` (`0ec407d`) |
 | `clusters` | converged | 3 | it. 1: `E72`–`E75` (1 `blocker`, a code defect; 3 `minor`); it. 2: `E76`–`E80` (1 `blocker`, a code defect; 4 `minor`); it. 3: `E81`–`E85` (5 `minor`) | it. 1: `docs/process.md` 87472 → 87715 B; `deeper_research/cluster.py`, `match.py`, `recursive.py` (`78e1994`); it. 2: `docs/tooling.md` 42545 → 42612 B, `deeper_research/screen.py` (`4fedb23`) | `sim-checkpoint-model-collapse-clusters` (`6a727ed`) |
-| `coreset` | iterating | 2 | it. 1: `E86`–`E90` (1 `blocker` in the harness, 3 `guess`, 1 `minor`; `E89` retagged); it. 2: `E91`–`E97` (6 `guess`, 1 `minor`) | it. 1: `docs/process.md` 87715 → 88985 B, `docs/dispatch.md` 22183 → 22369 B, `docs/tooling.md` 42612 → 42650 B, `docs/formats.md` 41274 → 41416 B; `deeper_research/check.py` (`35b631b`); `.audits/runner.sh` (`530a57e`); it. 2: `docs/process.md` 88985 → 89442 B, `docs/dispatch.md` 22369 → 22820 B, `docs/formats.md` 41416 → 42440 B, `docs/verification.md` 10812 → 11144 B, `docs/coresets.md` 12395 → 12412 B, `docs/external_services.md` 21022 → 21082 B; `deeper_research/check.py` (`a269349`) | — |
+| `coreset` | iterating | 3 | it. 1: `E86`–`E90` (1 `blocker` in the harness, 3 `guess`, 1 `minor`; `E89` retagged); it. 2: `E91`–`E97` (6 `guess`, 1 `minor`); it. 3: `E98`–`E102` (4 `guess`, 1 `minor`) | it. 1: `docs/process.md` 87715 → 88985 B, `docs/dispatch.md` 22183 → 22369 B, `docs/tooling.md` 42612 → 42650 B, `docs/formats.md` 41274 → 41416 B; `deeper_research/check.py` (`35b631b`); `.audits/runner.sh` (`530a57e`); it. 2: `docs/process.md` 88985 → 89442 B, `docs/dispatch.md` 22369 → 22820 B, `docs/formats.md` 41416 → 42440 B, `docs/verification.md` 10812 → 11144 B, `docs/coresets.md` 12395 → 12412 B, `docs/external_services.md` 21022 → 21082 B; `deeper_research/check.py` (`a269349`); it. 3: `docs/process.md` 89442 → 89860 B, `docs/dispatch.md` 22820 → 23521 B, `docs/tooling.md` 42650 → 42780 B; `deeper_research/guard.py`, `.claude/settings.json` (`93c0aee`) | — |
 | `verification` | not started | 0 | — | — | — |
 | `output` | not started | 0 | — | — | — |
 | `coverage` | not started | 0 | — | — | — |
@@ -144,6 +147,11 @@ All on `claude-opus-5-5`. Dollar figures are list-price equivalents, as the runs
   of two clusters each 179418 and 160063 tokens, 54 and 53 tool uses, about 21 min each; Fringe selection 93479, 26 tool
   uses, 4.9 min. Coreset: 22 rows for a pool of 284 in 4 clusters (`recursive-training-theory` 64 pool papers, 6 rows;
   `image-self-consuming` 51, 4; `llm-self-consuming` 100, 6; `ai-text-prevalence` 69, 6), 10 of them `fringe`.
+- `coreset`, iteration 2, one leg of about 36 min: $7.88. Selection 153601 and 156859 tokens (44 and 49 tool uses,
+  18 and 26 min); Fringe selection 107503 (36, 7 min). Coreset: 23 rows, 10 `fringe`.
+- `coreset`, iteration 3, two legs split by the usage limit: $8.83 cumulative. Selection 176973 and 177352 tokens (54
+  and 48 tool uses, 28 and 19 min); Fringe selection 84448 when stopped, 97527 on rerun. Coreset: 23 rows, 9 `fringe`.
+  Across iterations 1–3, a Selection agent of two `high` clusters costs 153k–179k tokens and 18–28 min.
 - `The fixed cost of a dispatch`, a second figure: the Preflight dispatch of the step 0 refresh, 40755 tokens, 17 tool
   uses, 435 s.
 - `Tokens per dispatch`, what the figure means: the Agent tool's `subagent_tokens` is the agent's final context size,
