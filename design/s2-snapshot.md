@@ -4,6 +4,32 @@ A brief for a Claude Code session on the lab server, written 2026-11-25. It says
 measured, and what is still to decide. It is not spec: nothing here binds a pass until it is moved into the docs listed
 in `CLAUDE.md`. Read `CLAUDE.md` and `README.md` first, for the project and its conventions.
 
+## Setting up from scratch
+
+For a machine with neither the repo nor its tools. The user does this, or the session with the user's go-ahead.
+
+1. Install `git`, [uv](https://docs.astral.sh/uv/) and [Claude Code](https://code.claude.com/docs/en/overview), and log
+    in to Claude Code.
+
+2. Clone the repo and install its environment. The repo is private, so cloning needs a GitHub login with access to it,
+    through `gh auth login` or an SSH key.
+
+    ```bash
+    git clone https://github.com/aidotse/deeper-research.git
+    cd deeper-research
+    git checkout feat/local
+    uv sync
+    uv run pre-commit install
+    ```
+
+3. Export `S2_API_KEY` in `~/.profile`, not `~/.bashrc`, so that non-interactive shells see it, then log in again.
+
+4. Run `uv run python -m deeper_research.preflight`. Its `Graph API` line should read `ok (key)`. A 429 there is the
+    throttling this brief works around, not a fault in the setup. Its `Asta key` line fails without an Asta key, and
+    the command then exits 1: this work does not need Asta, so that failure can be ignored here.
+
+5. Start Claude Code in the repo, and give it: "Read `design/s2-snapshot.md` and follow it."
+
 ## How to work
 
 - Work on the branch `feat/local`. Commit with Conventional Commits, messages given through `git commit -F <file>`.
