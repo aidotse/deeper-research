@@ -387,8 +387,9 @@ What is known to be outstanding, so that work survives a session ending mid-pass
 Keep it current as work proceeds. A subagent that leaves something outstanding must record it here before finishing, not
 only in its report to the main session: reports live in one session's context and are lost when it ends. An agent
 running in parallel with others returns its items under `Open work:` instead, and the main session writes them (as for
-the log). A heading is written with its first item, so the section is empty until there is one. An item is removed once
-it is done: a verified row leaves `Rows needing verification`, for example.
+the log). A heading is written with its first item, so the section is empty until there is one. A new item is appended
+after the heading's last. An item is removed once it is done: a verified row leaves `Rows needing verification`, for
+example.
 
 What goes under each heading:
 

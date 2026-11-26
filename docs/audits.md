@@ -417,9 +417,11 @@ Issues are tagged with the following:
 
 A segment converges when one run after the last fix has no `blocker`, `guess` or `silent` finding. A `guess` the runner
 reports stays a `guess`, even where the spec already answers it: an answer the runner could not find is not findable
-enough, and only a rerun shows that the fix made it so. A `minor` finding is a wording or findability problem the
-auditor finds that did not change what the runner did. It is fixed without another run. The catch: one clean run is weak
-evidence, because agents vary from run to run. The confirmation runs below are the second test.
+enough, and only a rerun shows that the fix made it so. The exception is a `guess` whose own report cites the rule that
+settles it, where the runner followed that rule: the answer was found, so the auditor retags it `minor` and records why
+(the user's decision, 2026-11-26). A `minor` finding is a wording or findability problem the auditor finds that did not
+change what the runner did. It is fixed without another run. The catch: one clean run is weak evidence, because agents
+vary from run to run. The confirmation runs below are the second test.
 
 Fixes simplify where they can. Each added rule can collide with the rules already there, which is how fix rounds fail to
 converge. So:
