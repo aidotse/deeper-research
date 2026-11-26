@@ -67,7 +67,13 @@ input for the rerun.
         (papers, abstracts, citations, embeddings) on the lab's servers, with the user keeping them current. A pass then
         runs on a named snapshot or on the live service. Open: the datasets' sizes and licence, the update cadence
         (diffs), a local phrase search and nearest-neighbour index in place of `search/bulk` and recommendations, and how
-        a snapshot's lag meets the recency window.
+        a snapshot's lag meets the recency window. Status, 2026-11-26: the user chose all six datasets of
+        `design/s2-snapshot.md`, the embeddings last, and a faithful service (the live API's caps) to start; where passes
+        run is open. `deeper_research/s2_download.py` downloads release `2026-11-17` (about 200 MB/s on 16 connections).
+        The server has 1 vCPU, 62 GB RAM and 91 GB local disk, and its 2 TB NFS share at `/mnt/mas_deeper_research` is not
+        yet writable (owned by uid 65534 on the server; an admin must fix it), so `papers` and `tldrs` download to
+        `~/s2-staging` meanwhile, to move once it is. The user is asking for more cores before the build step. The
+        Datasets API answers with 429s too, which `net.py`'s retries get through.
     - `Local embeddings` — run SPECTER2 locally (a `torch` dependency is acceptable), and later other models, as a step
         the harness controls and can tune. First check its vectors against Semantic Scholar's on an existing pool.
     - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
