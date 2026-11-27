@@ -54,9 +54,33 @@ def log(msg: str) -> None:
     print(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {msg}", flush=True)
 
 
-def complete(folder: Path) -> list[Path]:
-    """The dataset's files, if every file listed in `files.txt` is on disk at its manifest size; else raise."""
+def run_of(name: str) -> str:
+    """The export run a dataset file comes from: the first four parts of its name, `<date>_<time>_<n>_<tag>`."""
+    return "_".join(name.split("_")[:4])
+
+
+class MixedRunsError(ValueError):
+    """A dataset's files come from more than one export run, which may hold the same records twice."""
+
+
+def complete(folder: Path, runs: dict[str, str]) -> list[Path]:
+    """The dataset's files, if every file listed in `files.txt` is on disk at its manifest size; else raise.
+
+    The files of one dataset should come from one export run. Release 2026-11-17 listed two for `citations`, the second
+    repeating nine-tenths of the first's edges, so a dataset with more than one is refused unless `runs` names the one
+    to build from.
+    """
     listed = (folder / "files.txt").read_text().split()
+    found = sorted({run_of(n) for n in listed})
+    if len(found) > 1:
+        chosen = runs.get(folder.name)
+        if chosen not in found:
+            msg = (
+                f"{folder.name}: files from {len(found)} export runs ({', '.join(found)}), which may hold the same "
+                f"records twice; check them, then name the run to build from with --run {folder.name}=<run>"
+            )
+            raise MixedRunsError(msg)
+        listed = [n for n in listed if run_of(n) == chosen]
     sizes: dict[str, int] = json.loads((folder / "manifest.json").read_text())
     missing = [n for n in listed if not (folder / n).exists() or (folder / n).stat().st_size != sizes.get(n)]
     if missing or not listed:
@@ -194,8 +218,9 @@ TABLES: dict[str, Table] = {
 }
 
 
-def build(release_dir: Path, tables: list[str], threads: int) -> None:
-    """Build each of `tables` into the store of `release_dir`, in the order given."""
+def build(release_dir: Path, tables: list[str], threads: int, runs: dict[str, str] | None = None) -> None:
+    """Build each of `tables` into the store of `release_dir`, in the order given; `runs` as for `complete`."""
+    runs = runs or {}
     store = release_dir / "store"
     tmp = store / "tmp"
     tmp.mkdir(parents=True, exist_ok=True)
@@ -206,13 +231,20 @@ def build(release_dir: Path, tables: list[str], threads: int) -> None:
     con.execute("INSERT OR REPLACE INTO meta VALUES ('release', ?)", [release_dir.name])
     for table in tables:
         spec = TABLES[table]
-        files = complete(release_dir / spec.dataset)
+        files = complete(release_dir / spec.dataset, runs)
         began = time.monotonic()
         log(f"{table}: building from {len(files)} files of {spec.dataset}")
         src = stage(files, spec.columns, store / "stage" / table, threads) if spec.columns else ""
         con.execute(f"CREATE OR REPLACE TABLE {table} AS {spec.query(src)}")
         rows = con.execute("SELECT estimated_size FROM duckdb_tables() WHERE table_name = ?", [table]).fetchone()
-        built = json.dumps({"files": len(files), "rows": rows[0] if rows else 0, "at": time.strftime("%FT%T")})
+        built = json.dumps(
+            {
+                "files": len(files),
+                "runs": sorted({run_of(f.name) for f in files}),
+                "rows": rows[0] if rows else 0,
+                "at": time.strftime("%FT%T"),
+            }
+        )
         con.execute("INSERT OR REPLACE INTO meta VALUES (?, ?)", [f"built:{table}", built])
         log(f"{table}: {built} in {(time.monotonic() - began) / 60:.1f} min")
         con.execute("CHECKPOINT")
@@ -228,14 +260,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("release_dir", type=Path)
     parser.add_argument("--tables", default=",".join(TABLES), help="comma-separated, built in this order")
     parser.add_argument("--threads", type=int, default=12)
+    parser.add_argument(
+        "--run",
+        action="append",
+        default=[],
+        metavar="DATASET=RUN",
+        help="the export run to build a dataset from, when its files come from more than one",
+    )
     args = parser.parse_args(argv)
+    runs = dict(r.split("=", 1) for r in args.run)
     tables = args.tables.split(",")
     unknown = [t for t in tables if t not in TABLES]
     if unknown:
         parser.error(f"unknown tables: {', '.join(unknown)}; known: {', '.join(TABLES)}")
     try:
-        build(args.release_dir, tables, args.threads)
-    except FileNotFoundError as e:
+        build(args.release_dir, tables, args.threads, runs)
+    except (FileNotFoundError, MixedRunsError) as e:
         log(f"error: {e}")
         return 1
     return 0

@@ -13,10 +13,11 @@ many rows, so fetching a few hundred scattered papers decompresses nearly every 
                               corpusid, with the dataset's `primary` flag
     lookup/arxiv.sqlite       each arXiv ID to its corpusid
 
-A record drops the keys whose value is null, and `externalIds` its `CorpusId`, which is the key; empty strings and lists
-are kept, as the API tells them from a missing value. Each file is built by a process of its own and renamed into place
-once complete, so a stopped build resumes with the files not yet built. The files are opened read-only and immutable,
-which takes no lock, as SQLite on NFS needs.
+The tldrs dataset holds a few exact duplicates (three in the first 20M papers of 2026-11-17), so each paper takes one
+abstract row and one TLDR row at most. A record drops the keys whose value is null, and `externalIds` its `CorpusId`,
+which is the key; empty strings and lists are kept, as the API tells them from a missing value. Each file is built by a
+process of its own and renamed into place once complete, so a stopped build resumes with the files not yet built. The
+files are opened read-only and immutable, which takes no lock, as SQLite on NFS needs.
 """
 
 import argparse
@@ -33,6 +34,7 @@ from typing import Any
 PAPER_SHARDS = 12
 HEX = "0123456789abcdef"
 BATCH = 100_000
+STEP = 1_000_000
 DUCKDB_MEMORY = "3GB"
 RECORD = """
 SELECT p.corpusid, to_json(struct_pack(
@@ -43,8 +45,10 @@ SELECT p.corpusid, to_json(struct_pack(
         license := a.oa_license, disclaimer := a.oa_disclaimer) END,
     tldr := CASE WHEN t.corpusid IS NULL THEN NULL ELSE struct_pack(model := t.model, text := t.text) END))::VARCHAR
 FROM papers p
-LEFT JOIN abstracts a ON a.corpusid = p.corpusid AND a.corpusid BETWEEN $lo AND $hi
-LEFT JOIN tldrs t ON t.corpusid = p.corpusid AND t.corpusid BETWEEN $lo AND $hi
+LEFT JOIN (SELECT DISTINCT ON (corpusid) * FROM abstracts WHERE corpusid BETWEEN $lo AND $hi) a
+    ON a.corpusid = p.corpusid
+LEFT JOIN (SELECT DISTINCT ON (corpusid) * FROM tldrs WHERE corpusid BETWEEN $lo AND $hi) t
+    ON t.corpusid = p.corpusid
 WHERE p.corpusid BETWEEN $lo AND $hi ORDER BY p.corpusid"""
 
 
@@ -120,8 +124,14 @@ def build_papers(store: Path, out: Path, lo: int, hi: int) -> int:
     """Write the paper records with corpusid in [lo, hi] to `out`; how many."""
     tmp = out.with_suffix(".tmp")
     db = new_db(tmp, "CREATE TABLE paper (corpusid INTEGER PRIMARY KEY, rec BLOB NOT NULL);")
-    cur = duck(store).execute(RECORD, {"lo": lo, "hi": hi})
-    n = load(db, "INSERT INTO paper VALUES (?, ?)", ((c, pack(r)) for c, r in fetch(cur)))
+    con = duck(store)
+    n = 0
+    # In steps of STEP corpusids, so that the join with the abstracts holds a few hundred MB at most, whatever the
+    # range: a whole range's abstracts outgrow a worker's memory, and a read-only connection cannot spill.
+    top = con.execute("SELECT max(corpusid) FROM papers").fetchone()
+    for start in range(lo, min(hi, top[0] if top else 0) + 1, STEP):
+        cur = con.execute(RECORD, {"lo": start, "hi": min(start + STEP - 1, hi)})
+        n += load(db, "INSERT INTO paper VALUES (?, ?)", ((c, pack(r)) for c, r in fetch(cur)))
     db.close()
     tmp.replace(out)
     return n
@@ -162,12 +172,13 @@ def ranges(store: Path, shards: int) -> list[tuple[int, int]]:
     cuts = con.execute(
         "SELECT approx_quantile(corpusid, $q::FLOAT[]) FROM papers", {"q": [i / shards for i in range(1, shards)]}
     ).fetchone()
+    # The last range is open, so that papers a diff adds past today's highest corpusid still have a shard.
     bounds = [0, *sorted(int(c) for c in (cuts[0] if cuts else [])), 2**62]
     return [(bounds[i] + (i > 0), bounds[i + 1]) for i in range(shards)]
 
 
-def build(store: Path, workers: int) -> None:
-    """Build every lookup file not yet built, `workers` at a time, and write `lookup/meta.json`."""
+def build(store: Path, workers: int) -> bool:
+    """Build every lookup file not yet built, `workers` at a time, and write `lookup/meta.json`; whether all were."""
     folder = store / "lookup"
     folder.mkdir(exist_ok=True)
     meta_path = folder / "meta.json"
@@ -187,11 +198,21 @@ def build(store: Path, workers: int) -> None:
     log(f"building {len(todo)} of {len(jobs)} lookup files, {workers} at a time")
     with ProcessPoolExecutor(workers) as pool:
         running = {pool.submit(fn, *args): name for name, fn, args in todo}
+        failed = 0
         for job in as_completed(running):
-            log(f"{running[job]}: {job.result()} rows")
+            # Logged as each ends: the pool raises a job's error only once every other job has finished.
+            try:
+                log(f"{running[job]}: {job.result()} rows")
+            except Exception as e:  # noqa: BLE001
+                failed += 1
+                log(f"{running[job]}: FAILED: {type(e).__name__}: {e}")
+    if failed:
+        log(f"{failed} files failed; fix the cause and run again, which builds only the files missing")
+        return False
     meta["built"] = time.strftime("%FT%T")
     meta_path.write_text(json.dumps(meta, indent=1))
     log("done")
+    return True
 
 
 class Lookup:
@@ -253,8 +274,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("store", type=Path)
     b.add_argument("--workers", type=int, default=12)
     args = parser.parse_args(argv)
-    build(args.store, args.workers)
-    return 0
+    return 0 if build(args.store, args.workers) else 1
 
 
 if __name__ == "__main__":
