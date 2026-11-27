@@ -281,7 +281,7 @@ def download(dest: Path, release: str, datasets: list[str], workers: int) -> int
 
 def status(dest: Path, release: str) -> None:
     """Print each dataset's files and bytes on disk against its manifest."""
-    for folder in sorted(p for p in (dest / release).iterdir() if p.is_dir()):
+    for folder in sorted(p.parent for p in (dest / release).glob("*/files.txt")):
         sizes = Manifest(folder).sizes
         listed = folder / "files.txt"
         files = len(listed.read_text().split()) if listed.exists() else len(sizes)
