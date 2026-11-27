@@ -161,8 +161,12 @@ def total_size(response: http.client.HTTPResponse, offset: int) -> int:
     return int(response.headers["Content-Length"]) + (offset if response.status == 206 else 0)  # noqa: PLR2004
 
 
-def fetch_once(url: str, part: Path, meter: Meter) -> int:
-    """Append the rest of the file at `url` to `part`, from its current size, and return the file's full size."""
+def fetch_once(url: str, part: Path, meter: Meter, sized: Callable[[int], None] = lambda _: None) -> int:
+    """Append the rest of the file at `url` to `part`, from its current size, and return the file's full size.
+
+    `sized` is called with the full size as soon as the answer gives it, before the body is read, so that the size is
+    recorded while the file is still downloading.
+    """
     offset = part.stat().st_size if part.exists() else 0
     # The URL is a presigned https link from the Datasets API.
     req = urllib.request.Request(url, headers={"Range": f"bytes={offset}-"})  # noqa: S310
@@ -170,6 +174,7 @@ def fetch_once(url: str, part: Path, meter: Meter) -> int:
         # Plain urllib, not net.OPENER: the link is on S3, so it must carry no key, and net.py's retries are per call.
         with urllib.request.urlopen(req, timeout=120) as r:  # noqa: S310
             size = total_size(r, offset)
+            sized(size)
             if r.status == 200 and offset:  # noqa: PLR2004
                 # The server ignored the range: start over.
                 part.unlink()
@@ -201,7 +206,7 @@ def download_file(  # noqa: PLR0913
         return True
     for attempt in range(FILE_ATTEMPTS):
         try:
-            size = fetch_once(links.url(name), part, meter)
+            size = fetch_once(links.url(name), part, meter, lambda n: manifest.set(name, n))
             manifest.set(name, size)
             have = part.stat().st_size if part.exists() else 0
             if have == size:
