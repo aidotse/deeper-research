@@ -100,8 +100,14 @@ input for the rerun.
         top-10 neighbours (revisitable: about 9 GPU hours). A vector is never overwritten: each row records its source,
         model, input and the releases it holds for, so a pass reruns on its release with the same vectors. Proposal:
         abstracts from OpenAlex or PubMed for papers Semantic Scholar does not redistribute them for (coverage and licence
-        `UNVERIFIED`). `deeper_research/s2_vectors.py` converts the dump to float16 shards (`s2/vectors/`). Next: the
-        table of which papers lack a vector, then our vectors for those with an abstract, then the index.
+        `UNVERIFIED`). `deeper_research/s2_vectors.py` converts the dump to float16 shards (`s2/vectors/`): 84.7M vectors,
+        of which 81.7M are of papers in the release (34% of 241.2M). The dump is stale: the live API gave a vector for all
+        475 pool papers, the dump has 239, the others mostly from 2024 to 2026; of 3.2M arXiv papers, 55% have one in it.
+        23.1M papers have an abstract and no vector, 1.44M of them on arXiv; 136.4M have neither.
+        `deeper_research/s2_embed.py` embeds the 23.1M, arXiv and Computer Science first, newest first, at about 250
+        papers/s (the T4 runs at its 70 W power cap): started 2026-11-28, about 26 hours. On its first chunk, 20 pool
+        papers match the live API's vectors at a median cosine of 1.00000. Next: the neighbour index over both sets of
+        vectors, and the versioned table of which vector each paper holds in each release.
     - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
     - `arXiv` — reference parsing is viable for backward references only: no forward citations, citation counts or
         non-arXiv papers, and one-page-per-request throttling unless a batch route serves.
