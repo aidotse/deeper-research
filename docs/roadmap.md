@@ -67,22 +67,35 @@ input for the rerun.
         (papers, abstracts, citations, embeddings) on the lab's servers, with the user keeping them current. A pass then
         runs on a named snapshot or on the live service. Open: the datasets' sizes and licence, the update cadence
         (diffs), a local phrase search and nearest-neighbour index in place of `search/bulk` and recommendations, and how
-        a snapshot's lag meets the recency window. Status, 2026-11-27: the user chose all six datasets of
+        a snapshot's lag meets the recency window. Status, 2026-11-28: the user chose all six datasets of
         `design/s2-snapshot.md`, the embeddings last, and a faithful service (the live API's caps) to start; where passes
         run is open. The server: 12 vCPU, 62 GB RAM, a Tesla T4, 91 GB local disk, and the 2 TB NFS share at
-        `/mnt/mas_deeper_research`. Release `2026-11-17` is downloaded to `/mnt/mas_deeper_research/s2/` (1,112 GB, about
-        300 MB/s, `deeper_research/s2_download.py`), and `deeper_research/s2_build.py` builds its DuckDB store there.
-        `deeper_research/s2_capture.py` records the live API's answers to a varied set of calls, as the service's
-        reference. Measured: a week's diff is about 21 GB (`papers` 18 GB, `citations` 1.7 GB, `abstracts` 1.2 GB);
-        citation deletes name a `citationid`; diff chains reach back to at least `2026-10-13`; `abstracts` holds 51.6M
-        records, not 100M. Open, for the user: how updates keep releases (in place, or a new copy per update keeping the
-        last two or three, recommended), and whether to delete the raw files once the store is checked.
+        `/mnt/mas_deeper_research`. Release `2026-11-17` was downloaded to `/mnt/mas_deeper_research/s2/` (1,112 GB,
+        `deeper_research/s2_download.py`); `deeper_research/s2_build.py` built its DuckDB store (260 GB, record counts
+        equal to the raw line counts), and `deeper_research/s2_lookup.py` its SQLite lookup files (148 GB; 500 papers in
+        about 0.3 s cold, since DuckDB takes minutes for scattered point lookups). The raw files of the five datasets
+        other than the embeddings were then deleted, with the user's approval. The release's `citations` came from two
+        export runs, the second contained in the first, so the build refuses mixed runs unless one is named; built from one
+        run, references match the live `referenceCount` for 88 of 91 sampled papers. `deeper_research/s2_capture.py`
+        recorded 72 live calls as the service's reference (`s2/live/2026-11-27/`); the live API serves exactly the store's
+        abstracts (65 of 65), stopword-stripped ones included. Measured: a week's diff is about 21 GB (`papers` 18 GB,
+        `citations` 1.7 GB, `abstracts` 1.2 GB); citation deletes name a `citationid`; diff chains reach back to at least
+        `2026-10-13`; `abstracts` holds 51.6M records, not 100M. Next: the local HTTP service and the switch in
+        `deeper_research/net.py`. Open, for the user: how updates keep releases (in place, or a new copy per update
+        keeping the last two or three, recommended); a stand-in for recommendations. Open, to check: publishers' reference
+        lists elided by the live API (null for 14 to 33 of 91 papers) where the store has edges; which paper an arXiv ID
+        shared by several (305 IDs) resolves to live.
     - `Local embeddings` — run SPECTER2 locally (a `torch` dependency is acceptable), and later other models, as a step
-        the harness controls and can tune. First check its vectors against Semantic Scholar's on an existing pool. The
-        user, 2026-11-27: compute missing vectors ourselves, on the server's Tesla T4 (15 GB). Why: Semantic Scholar's
-        embeddings dump is re-exported weekly but its vectors barely change (2026-11-10 to 2026-11-17: 22 KB of 597.5 GB,
-        while `papers` changed by 18 GB), so new papers wait for a vector; about half of all papers have none (120M of
-        241M), and 18 of 91 papers sampled from the live API had none. Not urgent.
+        the harness controls and can tune. The user, 2026-11-27: compute vectors ourselves, on the server's Tesla T4 (15
+        GB), for all papers, with no field filter. Why: Semantic Scholar's embeddings dump barely changes week to week
+        (2026-11-10 to 2026-11-17: 22 KB of 597.5 GB), so new papers wait for a vector; 120M of 241M papers have none.
+        Measured, 2026-11-28, on 28,882 papers of the dump: where the store has the abstract (all 1,055 arXiv papers
+        sampled, 35% overall), our vector equals Semantic Scholar's (cosine 1.0000 at the 1st percentile). Where it has
+        none (65%), no title-only input reproduces theirs (median cosine 0.96), and the live API serves no abstract there
+        either, so their vectors use text the datasets do not carry (`UNVERIFIED` which). Throughput: about 290 papers/s
+        with abstracts, 3,500/s title-only. The index format tested on 1.4M vectors: `OPQ64,IVF4096,PQ64` in RAM, the top
+        1,000 candidates re-scored against a float16 master, recall@100 0.96 exact and 0.999 within 0.002. Open, for the
+        user: whether the production index keeps Semantic Scholar's vectors where they exist.
     - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
     - `arXiv` — reference parsing is viable for backward references only: no forward citations, citation counts or
         non-arXiv papers, and one-page-per-request throttling unless a batch route serves.
