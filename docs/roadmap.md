@@ -94,8 +94,14 @@ input for the rerun.
         none (65%), no title-only input reproduces theirs (median cosine 0.96), and the live API serves no abstract there
         either, so their vectors use text the datasets do not carry (`UNVERIFIED` which). Throughput: about 290 papers/s
         with abstracts, 3,500/s title-only. The index format tested on 1.4M vectors: `OPQ64,IVF4096,PQ64` in RAM, the top
-        1,000 candidates re-scored against a float16 master, recall@100 0.96 exact and 0.999 within 0.002. Open, for the
-        user: whether the production index keeps Semantic Scholar's vectors where they exist.
+        1,000 candidates re-scored against a float16 master, recall@100 0.96 exact and 0.999 within 0.002. Decided by the
+        user, 2026-11-28: the best vector wins. Semantic Scholar's where it has one; else ours from title and abstract; a
+        paper with neither gets no vector, as on the live API, since a title-only vector keeps about 30% of a paper's
+        top-10 neighbours (revisitable: about 9 GPU hours). A vector is never overwritten: each row records its source,
+        model, input and the releases it holds for, so a pass reruns on its release with the same vectors. Proposal:
+        abstracts from OpenAlex or PubMed for papers Semantic Scholar does not redistribute them for (coverage and licence
+        `UNVERIFIED`). `deeper_research/s2_vectors.py` converts the dump to float16 shards (`s2/vectors/`). Next: the
+        table of which papers lack a vector, then our vectors for those with an abstract, then the index.
     - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
     - `arXiv` — reference parsing is viable for backward references only: no forward citations, citation counts or
         non-arXiv papers, and one-page-per-request throttling unless a batch route serves.
