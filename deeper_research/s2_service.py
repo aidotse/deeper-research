@@ -9,6 +9,7 @@ deeper_research/s2_capture.py), under the same paths:
     POST /graph/v1/paper/batch?fields=...                 records of up to 500 papers, null for an unknown one
     GET  /graph/v1/paper/{id}/references?fields=paperId   a paper's references, by `offset` and `limit` (at most 1000)
     GET  /graph/v1/paper/{id}/citations?fields=paperId    the papers citing it, likewise
+    GET  /graph/v1/paper/search/bulk?query=...&sort=...   papers matching a phrase, 1000 a page, with a `token`
     POST /recommendations/v1/papers?fields=...&limit=N    recent papers like the positive seeds (see below)
 
 A paper is named as `CorpusId:<n>`, `ARXIV:<id>` or its 40-hex paperId. Every answer carries the header
@@ -40,6 +41,10 @@ How the answers differ from the live API's, so that a reader knows what to expec
   (deeper_research/s2_embed.py); none for a paper with neither, as the live API may have one.
 - `openAccessPdf` — the store's, with its disclaimer when the store has one; the live API writes its disclaimer anew
   for each call, naming the fields it elided. Only its `url` is read by the scripts.
+- `Search` — a stemmed phrase match in titles and abstracts, ordered by citation count (deeper_research/s2_search.py).
+  The live API also searches the abstracts Semantic Scholar holds but does not redistribute, about half of all
+  abstracts, so totals run lower here and its top papers can be missing; its token is its own. Only `query`, `fields`,
+  `sort` (by `citationCount`, else by corpusid) and `token` are served; other filters are refused with a 400.
 - `IDs` — only the three forms above; `DOI:` and the others the live API accepts are answered as unknown.
 """
 
@@ -59,6 +64,7 @@ from typing import Any
 import numpy as np
 
 from deeper_research.s2_lookup import Lookup
+from deeper_research.s2_search import Search
 from deeper_research.s2_versions import Versions
 
 PORT = 8282
@@ -69,6 +75,7 @@ OFFSET_CAP = 10_000
 CITATION_BUDGET = 9_999
 RECENT_DAYS = 60
 MAX_RECOMMENDATIONS = 500
+SEARCH_PARAMS = {"query", "fields", "sort", "token"}
 SHA = re.compile(r"[0-9a-f]{40}")
 # The live API's order of a record's keys, as captured.
 ORDER = [
@@ -154,6 +161,8 @@ class Snapshot:
         self.versions = Versions(vectors)
         self.all_references = all_references
         self.recent_ids, self.recent = self.recent_vectors()
+        built = (release_dir / "store" / "search" / "meta.json").exists()
+        self.phrases = Search(release_dir / "store") if built else None
 
     def cursor(self) -> Any:  # noqa: ANN401  # a DuckDB cursor; duckdb is an optional dependency
         """This thread's cursor on the store, as a DuckDB connection is not shared across threads."""
@@ -224,6 +233,10 @@ class Snapshot:
         """POST /graph/v1/paper/batch."""
         if len(ids) > MAX_BATCH:
             raise ApiError(400, f"-- Too many ids. {MAX_BATCH} maximum.")
+        return self.records(fields, ids)
+
+    def records(self, fields: str, ids: list[str]) -> list[dict[str, Any] | None]:
+        """Records of the papers named, with the fields asked, in the live API's form; null for an unknown paper."""
         own, nested = parse_fields(fields)
         asked = set(own) | set(nested)
         if asked & TRIGGERS:
@@ -310,6 +323,20 @@ class Snapshot:
         out["data"] = [{key: e} for e in self.entries(rows[:limit], set(fields))]
         return out
 
+    def search(self, query: dict[str, str]) -> dict[str, Any]:
+        """GET /graph/v1/paper/search/bulk."""
+        if self.phrases is None:
+            raise ApiError(
+                404, "search/bulk: the phrase index of this release is not built (deeper_research/s2_search.py)"
+            )
+        extra = set(query) - SEARCH_PARAMS
+        if extra:
+            raise ApiError(400, f"search/bulk: parameters not served by the local snapshot: {', '.join(sorted(extra))}")
+        total, page, token = self.phrases.search(query.get("query", ""), query.get("sort"), query.get("token"))
+        own = [f for f in parse_fields(query.get("fields", "paperId"))[0] if f != "paperId"]
+        recs = self.records(",".join(own) or "paperId", [f"CorpusId:{c}" for c in page])
+        return {"total": total, "token": token, "data": [r for r in recs if r is not None]}
+
     # --- recommendations
 
     def recent_vectors(self) -> tuple[np.ndarray, np.ndarray]:
@@ -344,7 +371,7 @@ class Snapshot:
         order = np.argsort(-sims)
         chosen = [int(self.recent_ids[i]) for i in order[: limit + len(seeds)] if int(self.recent_ids[i]) not in vecs]
         own = parse_fields(fields)[0] or ["paperId"]
-        recs = self.batch(
+        recs = self.records(
             ",".join(f for f in own if f != "paperId") or "paperId", [f"CorpusId:{c}" for c in chosen[:limit]]
         )
         return {"recommendedPapers": [r for r in recs if r is not None]}
@@ -357,6 +384,8 @@ def dispatch(snap: Snapshot, method: str, path: str, query: dict[str, str], body
     if method == "POST" and path == "/recommendations/v1/papers":
         limit = int(query.get("limit", DEFAULT_PAGE))
         return snap.recommend(query.get("fields", ""), limit, body.get("positivePaperIds") or [])
+    if method == "GET" and path == "/graph/v1/paper/search/bulk":
+        return snap.search(query)
     if method == "GET" and (m := re.fullmatch(r"/graph/v1/paper/([^/]+)/(references|citations)", path)):
         return snap.page(m.group(1), m.group(2), query)
     raise ApiError(404, f"Not served by the local snapshot: {method} {path}")

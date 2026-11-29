@@ -164,3 +164,6 @@ def test_recommendations_are_recent_neighbours_without_the_seeds(snap: svc.Snaps
     with pytest.raises(svc.ApiError) as e:
         svc.dispatch(snap, "GET", "/graph/v1/paper/search", {}, {})
     assert e.value.status == 404
+    with pytest.raises(svc.ApiError, match="not built") as e:  # this small release has no phrase index
+        svc.dispatch(snap, "GET", "/graph/v1/paper/search/bulk", {"query": '"x"'}, {})
+    assert e.value.status == 404

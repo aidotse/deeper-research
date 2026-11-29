@@ -128,8 +128,13 @@ input for the rerun.
         disambiguation since the release; open-access URLs differing for 30 of 910; one vector missing (a paper with
         neither an abstract nor a dump vector). Recommendations, a transparent stand-in chosen by the user (2026-11-29:
         Semantic Scholar's recommender is not published): the seeds' mean vector against the papers of the 60 days before
-        the release, exactly; they share 9 to 26 of 100 papers with the live answer, and 78 to 107 of 500. Next: the phrase
-        index for `search/bulk`, then the switch in `deeper_research/net.py`.
+        the release, exactly; they share 9 to 26 of 100 papers with the live answer, and 78 to 107 of 500.
+        `deeper_research/s2_search.py` builds the phrase index for `search/bulk` (52 GB, 48 minutes; SQLite FTS5,
+        Porter-stemmed). Replaying the 15 captured searches: 89% to 98% of the live top 1,000 found for 9 of the 13
+        phrases with matches, and the same answers for the stopword-only and nonsense phrases; "model collapse" 755 of
+        1,000, and "synthetic data" and "protein folding" about half, every paper missed being one whose abstract the
+        datasets do not carry, which the live API searches. About 1 to 2 s a search. Next: the switch in
+        `deeper_research/net.py`.
     - `A repo of its own for the snapshot` — the user, 2026-11-29, for later: move the snapshot's download, store, lookup
         files, vectors, index, service and updates (the `deeper_research/s2_*.py` modules) into a repository whose sole
         purpose is to own and maintain the dump, with its own `CLAUDE.md`. This project then needs only the spec of the
