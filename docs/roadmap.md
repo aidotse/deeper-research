@@ -80,11 +80,9 @@ input for the rerun.
         recorded 72 live calls as the service's reference (`s2/live/2026-11-27/`); the live API serves exactly the store's
         abstracts (65 of 65), stopword-stripped ones included. Measured: a week's diff is about 21 GB (`papers` 18 GB,
         `citations` 1.7 GB, `abstracts` 1.2 GB); citation deletes name a `citationid`; diff chains reach back to at least
-        `2026-10-13`; `abstracts` holds 51.6M records, not 100M. Next: the local HTTP service and the switch in
-        `deeper_research/net.py`. Open, for the user: how updates keep releases (in place, or a new copy per update
-        keeping the last two or three, recommended); a stand-in for recommendations. Open, to check: publishers' reference
-        lists elided by the live API (null for 14 to 33 of 91 papers) where the store has edges; which paper an arXiv ID
-        shared by several (305 IDs) resolves to live.
+        `2026-10-13`; `abstracts` holds 51.6M records, not 100M. Open, for the user: how updates keep releases; the vector
+        table's scheme of rows valid from one release to another, applied to the whole store, is the candidate
+        (`Local embeddings`). Open, to check: which paper an arXiv ID shared by several (305 IDs) resolves to live.
     - `Local embeddings` — run SPECTER2 locally (a `torch` dependency is acceptable), and later other models, as a step
         the harness controls and can tune. The user, 2026-11-27: compute vectors ourselves, on the server's Tesla T4 (15
         GB), for all papers, with no field filter. Why: Semantic Scholar's embeddings dump barely changes week to week
@@ -116,7 +114,22 @@ input for the rerun.
         about 90 minutes). Checked against an exact search of all 104.8M vectors, for 200 papers and 100 mixtures of five:
         recall@100 0.960 and 0.764 exact, 1.000 for both counting near-ties within a cosine of 0.002 (the true 90th and
         100th neighbours differ by a median 0.00049); 199 ms a query, most of it reading 1,000 candidates' vectors over
-        NFS. Next: the local HTTP service, then the switch in `deeper_research/net.py`.
+        NFS. Decided by the user, 2026-11-29: the index is judged by recall counting near-ties, as these vectors crowd too
+        close for an exact top 100 to mean more.
+    - `The local service and how it differs from the live API` — `deeper_research/s2_service.py` answers on
+        `127.0.0.1:8282`, under the live API's paths, the four calls the scripts make: `paper/batch`, each paper's
+        `references` and `citations` pages, and recommendations; `search/bulk` waits for its phrase index. Its docstring
+        lists every known difference, for users to read before trusting a comparison; it moves into
+        `docs/external_services.md` with the switch. The user, 2026-11-29: make the differences clear to users,
+        recommendations above all. Measured by replaying the 57 captured calls other than searches, 2026-11-29: key order,
+        nulls, titles, years, abstracts, venues and publication dates the same throughout; citation counts within 2% for
+        352 of 364 (the release's ten days of lag); references the same for 352 of 364 lists, 8 differing by one reference
+        and 4 the elision rule's one miss; authors differing in 168 of 637 records, by Semantic Scholar's author
+        disambiguation since the release; open-access URLs differing for 30 of 910; one vector missing (a paper with
+        neither an abstract nor a dump vector). Recommendations, a transparent stand-in chosen by the user (2026-11-29:
+        Semantic Scholar's recommender is not published): the seeds' mean vector against the papers of the 60 days before
+        the release, exactly; they share 9 to 26 of 100 papers with the live answer, and 78 to 107 of 500. Next: the phrase
+        index for `search/bulk`, then the switch in `deeper_research/net.py`.
     - `A repo of its own for the snapshot` — the user, 2026-11-29, for later: move the snapshot's download, store, lookup
         files, vectors, index, service and updates (the `deeper_research/s2_*.py` modules) into a repository whose sole
         purpose is to own and maintain the dump, with its own `CLAUDE.md`. This project then needs only the spec of the
