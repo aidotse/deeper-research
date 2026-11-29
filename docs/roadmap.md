@@ -109,6 +109,10 @@ input for the rerun.
         duplicated, none overlapping Semantic Scholar's, all finite. On its first chunk, 20 pool papers match the live
         API's vectors at a median cosine of 1.00000. Next: the neighbour index over both sets of vectors, and the
         versioned table of which vector each paper holds in each release.
+    - `A repo of its own for the snapshot` — the user, 2026-11-29, for later: move the snapshot's download, store, lookup
+        files, vectors, index, service and updates (the `deeper_research/s2_*.py` modules) into a repository whose sole
+        purpose is to own and maintain the dump, with its own `CLAUDE.md`. This project then needs only the spec of the
+        switch in `docs/external_services.md`. Not before the service runs.
     - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
     - `arXiv` — reference parsing is viable for backward references only: no forward citations, citation counts or
         non-arXiv papers, and one-page-per-request throttling unless a batch route serves.
