@@ -111,7 +111,12 @@ input for the rerun.
         paper holds in each release (`s2/vectors/versions.sqlite`, 107.8M rows, 2.5 GB; 500 papers' vectors in 5 ms warm,
         1.5 s cold while the shards are first opened). Read through it, the 464 pool papers with a vector match the live
         API's at a median cosine of 1.00000; of the 11 without, 7 entered Semantic Scholar after the release and 4 have
-        neither an abstract nor a vector in it. Next: the neighbour index.
+        neither an abstract nor a vector in it. `deeper_research/s2_index.py` builds the neighbour index
+        (`s2/vectors/index/2026-11-17/`, 104.8M vectors of papers in the release, 7.6 GB in memory plus 1.7 GB of rows;
+        about 90 minutes). Checked against an exact search of all 104.8M vectors, for 200 papers and 100 mixtures of five:
+        recall@100 0.960 and 0.764 exact, 1.000 for both counting near-ties within a cosine of 0.002 (the true 90th and
+        100th neighbours differ by a median 0.00049); 199 ms a query, most of it reading 1,000 candidates' vectors over
+        NFS. Next: the local HTTP service, then the switch in `deeper_research/net.py`.
     - `A repo of its own for the snapshot` — the user, 2026-11-29, for later: move the snapshot's download, store, lookup
         files, vectors, index, service and updates (the `deeper_research/s2_*.py` modules) into a repository whose sole
         purpose is to own and maintain the dump, with its own `CLAUDE.md`. This project then needs only the spec of the
