@@ -107,8 +107,11 @@ input for the rerun.
         `deeper_research/s2_embed.py` embeds the 23.1M, arXiv and Computer Science first, newest first, at about 250
         papers/s (the T4 runs at its 70 W power cap): done 2026-11-29 in about 27 hours, 23,100,099 vectors (34 GB), none
         duplicated, none overlapping Semantic Scholar's, all finite. On its first chunk, 20 pool papers match the live
-        API's vectors at a median cosine of 1.00000. Next: the neighbour index over both sets of vectors, and the
-        versioned table of which vector each paper holds in each release.
+        API's vectors at a median cosine of 1.00000. `deeper_research/s2_versions.py` keeps the table of which vector each
+        paper holds in each release (`s2/vectors/versions.sqlite`, 107.8M rows, 2.5 GB; 500 papers' vectors in 5 ms warm,
+        1.5 s cold while the shards are first opened). Read through it, the 464 pool papers with a vector match the live
+        API's at a median cosine of 1.00000; of the 11 without, 7 entered Semantic Scholar after the release and 4 have
+        neither an abstract nor a vector in it. Next: the neighbour index.
     - `A repo of its own for the snapshot` — the user, 2026-11-29, for later: move the snapshot's download, store, lookup
         files, vectors, index, service and updates (the `deeper_research/s2_*.py` modules) into a repository whose sole
         purpose is to own and maintain the dump, with its own `CLAUDE.md`. This project then needs only the spec of the
