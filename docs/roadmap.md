@@ -37,11 +37,11 @@ input for the rerun.
 - `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
     its `simulation.md` first. `plan` has converged, and `pool` too, on the harness's side: the user's decision of
     2026-11-25, after iteration 7 passed `G1` with only `minor` findings of the harness's own and `E66`, Semantic
-    Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot once one
-    exists. `clusters` converged in its iteration 3, after defects in `cluster.py` and `screen.py` (`E72`, `E76`) were
-    fixed (`segments/clusters.md`). `coreset` iteration 1 passed `G3` with 22 rows; its fixes are a lifted ceiling on
-    the headless runner's background agents (`E86`), one anchor per cluster, checked by script (`E87`), and a rule for a
-    dissent paper with no abstract (`E88`) (`segments/coreset.md`). Iteration 2 passed `G3` too, with six `guess`
+    Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot, now that
+    one exists. `clusters` converged in its iteration 3, after defects in `cluster.py` and `screen.py` (`E72`, `E76`)
+    were fixed (`segments/clusters.md`). `coreset` iteration 1 passed `G3` with 22 rows; its fixes are a lifted ceiling
+    on the headless runner's background agents (`E86`), one anchor per cluster, checked by script (`E87`), and a rule
+    for a dissent paper with no abstract (`E88`) (`segments/coreset.md`). Iteration 2 passed `G3` too, with six `guess`
     findings now built: agent grouping, `Demotions`, partial dissent, `n/a` in every dimension, and drafting from
     snippets. Iteration 3 passed `G3` too; its four narrower findings are built, among them a guard that a pass
     dispatches only the pipeline's agents. `coreset` converged in iteration 4 (`sim-checkpoint-model-collapse-coreset`).
@@ -62,83 +62,16 @@ input for the rerun.
     recommendations (`fringe.py`). Asta is built on Semantic Scholar, so it is no independent fallback. The user's
     direction, 2026-11-24:
 
-    - `Snapshot or live, the user's choice per pass` — made urgent by the user, 2026-11-25, and to be built on the lab's
-        server from the brief `design/s2-snapshot.md` on the branch `feat/local`. Host the Semantic Scholar bulk datasets
-        (papers, abstracts, citations, embeddings) on the lab's servers, with the user keeping them current. A pass then
-        runs on a named snapshot or on the live service. Open: the datasets' sizes and licence, the update cadence
-        (diffs), a local phrase search and nearest-neighbour index in place of `search/bulk` and recommendations, and how
-        a snapshot's lag meets the recency window. Status, 2026-11-28: the user chose all six datasets of
-        `design/s2-snapshot.md`, the embeddings last, and a faithful service (the live API's caps) to start; where passes
-        run is open. The server: 12 vCPU, 62 GB RAM, a Tesla T4, 91 GB local disk, and the 2 TB NFS share at
-        `/mnt/mas_deeper_research`. Release `2026-11-17` was downloaded to `/mnt/mas_deeper_research/s2/` (1,112 GB,
-        `deeper_research/s2_download.py`); `deeper_research/s2_build.py` built its DuckDB store (260 GB, record counts
-        equal to the raw line counts), and `deeper_research/s2_lookup.py` its SQLite lookup files (148 GB; 500 papers in
-        about 0.3 s cold, since DuckDB takes minutes for scattered point lookups). The raw files of the five datasets
-        other than the embeddings were then deleted, with the user's approval. The release's `citations` came from two
-        export runs, the second contained in the first, so the build refuses mixed runs unless one is named; built from one
-        run, references match the live `referenceCount` for 88 of 91 sampled papers. `deeper_research/s2_capture.py`
-        recorded 72 live calls as the service's reference (`s2/live/2026-11-27/`); the live API serves exactly the store's
-        abstracts (65 of 65), stopword-stripped ones included. Measured: a week's diff is about 21 GB (`papers` 18 GB,
-        `citations` 1.7 GB, `abstracts` 1.2 GB); citation deletes name a `citationid`; diff chains reach back to at least
-        `2026-10-13`; `abstracts` holds 51.6M records, not 100M. Open, for the user: how updates keep releases; the vector
-        table's scheme of rows valid from one release to another, applied to the whole store, is the candidate
-        (`Local embeddings`). Open, to check: which paper an arXiv ID shared by several (305 IDs) resolves to live.
-    - `Local embeddings` — run SPECTER2 locally (a `torch` dependency is acceptable), and later other models, as a step
-        the harness controls and can tune. The user, 2026-11-27: compute vectors ourselves, on the server's Tesla T4 (15
-        GB), for all papers, with no field filter. Why: Semantic Scholar's embeddings dump barely changes week to week
-        (2026-11-10 to 2026-11-17: 22 KB of 597.5 GB), so new papers wait for a vector; 120M of 241M papers have none.
-        Measured, 2026-11-28, on 28,882 papers of the dump: where the store has the abstract (all 1,055 arXiv papers
-        sampled, 35% overall), our vector equals Semantic Scholar's (cosine 1.0000 at the 1st percentile). Where it has
-        none (65%), no title-only input reproduces theirs (median cosine 0.96), and the live API serves no abstract there
-        either, so their vectors use text the datasets do not carry (`UNVERIFIED` which). Throughput: about 290 papers/s
-        with abstracts, 3,500/s title-only. The index format tested on 1.4M vectors: `OPQ64,IVF4096,PQ64` in RAM, the top
-        1,000 candidates re-scored against a float16 master, recall@100 0.96 exact and 0.999 within 0.002. Decided by the
-        user, 2026-11-28: the best vector wins. Semantic Scholar's where it has one; else ours from title and abstract; a
-        paper with neither gets no vector, as on the live API, since a title-only vector keeps about 30% of a paper's
-        top-10 neighbours (revisitable: about 9 GPU hours). A vector is never overwritten: each row records its source,
-        model, input and the releases it holds for, so a pass reruns on its release with the same vectors. Proposal:
-        abstracts from OpenAlex or PubMed for papers Semantic Scholar does not redistribute them for (coverage and licence
-        `UNVERIFIED`). `deeper_research/s2_vectors.py` converts the dump to float16 shards (`s2/vectors/`): 84.7M vectors,
-        of which 81.7M are of papers in the release (34% of 241.2M). The dump is stale: the live API gave a vector for all
-        475 pool papers, the dump has 239, the others mostly from 2024 to 2026; of 3.2M arXiv papers, 55% have one in it.
-        23.1M papers have an abstract and no vector, 1.44M of them on arXiv; 136.4M have neither.
-        `deeper_research/s2_embed.py` embeds the 23.1M, arXiv and Computer Science first, newest first, at about 250
-        papers/s (the T4 runs at its 70 W power cap): done 2026-11-29 in about 27 hours, 23,100,099 vectors (34 GB), none
-        duplicated, none overlapping Semantic Scholar's, all finite. On its first chunk, 20 pool papers match the live
-        API's vectors at a median cosine of 1.00000. `deeper_research/s2_versions.py` keeps the table of which vector each
-        paper holds in each release (`s2/vectors/versions.sqlite`, 107.8M rows, 2.5 GB; 500 papers' vectors in 5 ms warm,
-        1.5 s cold while the shards are first opened). Read through it, the 464 pool papers with a vector match the live
-        API's at a median cosine of 1.00000; of the 11 without, 7 entered Semantic Scholar after the release and 4 have
-        neither an abstract nor a vector in it. `deeper_research/s2_index.py` builds the neighbour index
-        (`s2/vectors/index/2026-11-17/`, 104.8M vectors of papers in the release, 7.6 GB in memory plus 1.7 GB of rows;
-        about 90 minutes). Checked against an exact search of all 104.8M vectors, for 200 papers and 100 mixtures of five:
-        recall@100 0.960 and 0.764 exact, 1.000 for both counting near-ties within a cosine of 0.002 (the true 90th and
-        100th neighbours differ by a median 0.00049); 199 ms a query, most of it reading 1,000 candidates' vectors over
-        NFS. Decided by the user, 2026-11-29: the index is judged by recall counting near-ties, as these vectors crowd too
-        close for an exact top 100 to mean more.
-    - `The local service and how it differs from the live API` — `deeper_research/s2_service.py` answers on
-        `127.0.0.1:8282`, under the live API's paths, the four calls the scripts make: `paper/batch`, each paper's
-        `references` and `citations` pages, and recommendations; `search/bulk` waits for its phrase index. Its docstring
-        lists every known difference, for users to read before trusting a comparison; it moves into
-        `docs/external_services.md` with the switch. The user, 2026-11-29: make the differences clear to users,
-        recommendations above all. Measured by replaying the 57 captured calls other than searches, 2026-11-29: key order,
-        nulls, titles, years, abstracts, venues and publication dates the same throughout; citation counts within 2% for
-        352 of 364 (the release's ten days of lag); references the same for 352 of 364 lists, 8 differing by one reference
-        and 4 the elision rule's one miss; authors differing in 168 of 637 records, by Semantic Scholar's author
-        disambiguation since the release; open-access URLs differing for 30 of 910; one vector missing (a paper with
-        neither an abstract nor a dump vector). Recommendations, a transparent stand-in chosen by the user (2026-11-29:
-        Semantic Scholar's recommender is not published): the seeds' mean vector against the papers of the 60 days before
-        the release, exactly; they share 9 to 26 of 100 papers with the live answer, and 78 to 107 of 500.
-        `deeper_research/s2_search.py` builds the phrase index for `search/bulk` (52 GB, 48 minutes; SQLite FTS5,
-        Porter-stemmed). Replaying the 15 captured searches: 89% to 98% of the live top 1,000 found for 9 of the 13
-        phrases with matches, and the same answers for the stopword-only and nonsense phrases; "model collapse" 755 of
-        1,000, and "synthetic data" and "protein folding" about half, every paper missed being one whose abstract the
-        datasets do not carry, which the live API searches. About 1 to 2 s a search. Next: the switch in
-        `deeper_research/net.py`.
-    - `A repo of its own for the snapshot` — the user, 2026-11-29, for later: move the snapshot's download, store, lookup
-        files, vectors, index, service and updates (the `deeper_research/s2_*.py` modules) into a repository whose sole
-        purpose is to own and maintain the dump, with its own `CLAUDE.md`. This project then needs only the spec of the
-        switch in `docs/external_services.md`. Not before the service runs.
+    - `Snapshot or live, the user's choice per pass` — built, 2026-11-30. A snapshot of Semantic Scholar's release
+        `2026-11-17` (all six datasets, with SPECTER2 vectors filled in on the lab's GPU) is served on the lab's server
+        under the live API's paths. It is built, served and updated by its own repo,
+        [s2-snapshot](https://github.com/aidotse/s2-snapshot), split out with its history on 2026-11-30 at the user's
+        request; it is local at `~/projects/s2-snapshot` until the user puts it on GitHub. Its decisions, measurements and
+        open items (how updates keep releases, the update mechanism) are in that repo's `CLAUDE.md` and `docs/roadmap.md`.
+        What this repo holds of it: the switch in `deeper_research/net.py` (`S2_LOCAL`), the preflight's release line, and
+        the spec in `docs/external_services.md`, "The local snapshot". Open here: run a pass on the snapshot, starting
+        with `model-collapse`'s `pool`; and when the snapshot's measured differences change, update that section's list,
+        with the user's approval of the wording.
     - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
     - `arXiv` — reference parsing is viable for backward references only: no forward citations, citation counts or
         non-arXiv papers, and one-page-per-request throttling unless a batch route serves.
