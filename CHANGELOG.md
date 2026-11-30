@@ -5,6 +5,35 @@ All notable changes to this project are documented in this file.
 This file is managed by [Commitizen](https://commitizen-tools.github.io/commitizen/) and is updated automatically on
 each `poe bump` (driven by [Conventional Commits](https://www.conventionalcommits.org/)). Do not edit it by hand.
 
+## v0.3.0 (2026-11-30)
+
+### BREAKING CHANGE
+
+- the scripts no longer run without S2_API_KEY.
+
+### Feat
+
+- **guard**: refuse what the spec forbids, by hooks that log every refusal
+- **screen**: reconcile a sheet's verdicts after screening (E25), and fix the docs of E28-E30, E33
+- **screen**: screen only from an abstract, by an agent with no lookups (E26)
+- **assign**: refuse to reject a second record of a pool paper (E27)
+- **screen**: match second records of a paper by title everywhere (E24)
+- **net**: require the Semantic Scholar key
+
+### Fix
+
+- **guard**: dispatch only the pipeline's agents in a pass
+- **check**: allow n/a in every dimension
+- **check**: allow one anchor per cluster
+- **screen**: count a stub abstract as none
+- **cluster**: count holdout cutoffs from real publication dates
+- **process**: restart a stopped Reconcile, and run recency queries through Asta
+- **net**: wait out a busy service within one Bash call, and fail in one line
+- **process**: stop orientation only once the Topic is covered, and mark a stopped dispatch in Tokens
+- **gates**: refuse a conditional Reconciliation decision, and accept an unreported dispatch
+- **collect**: treat a reference-list abstract as none, and account for every unrecorded no
+- **collect**: screen abstract-less papers from their arXiv record or a labelled tldr
+
 ## v0.2.0 (2026-11-08)
 
 ### Feat
