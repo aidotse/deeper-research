@@ -47,3 +47,135 @@ Watch (from `simulation.md`, "Inherited, by segment"): `Z2` and `R6`, tokens per
 step; `R4`'s replication; `M1`, the quote length; `C9` and `R2`, the PDF bibliography cut and heading detection; `S10`,
 evidence for every cell; the tabletop's guess on replacing an uncheckable row, a steered branch if no run meets it. Also
 the data-source switch above, at the confirmation run.
+
+## Iteration 1
+
+### Run
+
+- `Runner` — headless `claude -p`, session `399dba9e-216b-40cf-bcb1-d7223556a807`. Prompt:
+  `runs/verification-1.prompt.md`: step 5's rows up to "Bibliography, checks and sheets", for the subset only, without
+  `G4`. Steering: the seven rows, fetched by ID; the other 19 rows outside the run, not open work; `H10` counted over the
+  seven.
+- `From` — checkpoint `sim-checkpoint-model-collapse-coreset` (`fd5f778`); the code and docs at `4f76861`. Semantic
+  Scholar: the local snapshot, release 2026-11-17 (`runner.sh`'s first line).
+- `Outcome` — one leg, launched 19:58 UTC, exited 20:07: about 9 minutes, $5.78; the JSON reports only the last 5
+  turns. Fetch; two Verification agents in parallel, two clusters each; one agent resumed to fix a quote; `bib`,
+  `check`, `sheets`. No row uncheckable, so no Selection dispatch. Report: `runs/verification-1-report.md`.
+- `Rows` — all seven `full-text`, each with an evidence file. Cells the agents changed beyond adding detail: `modality`
+  `toy` → `multiple` for `2410.04840` and `2405.13977`; `2405.13977`'s `method name` to the paper's "Autophagy Penalized
+  Likelihood Estimation (PLE)"; `2506.08945`'s developer count (160,097, not in the text) replaced; `2503.02879`'s
+  `selected because` now says the RAG simulation uses Wikinews, not Wikipedia.
+- `Dispatches` — 3, as reported: Verification of `recursive-training-theory` + `image-self-consuming` (4 rows) 152164
+  tokens, 54 tool uses, 274 s; of `llm-self-consuming` + `ai-text-prevalence` (3 rows) 121967, 44, 224 s; the second
+  agent resumed for one quote, 126531, 4, 33 s.
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. In the repo, the plain check prints `OK`,
+  and `--status` shows `G4` open on `g4.h10` alone (19 of 26 rows still `abstract`), as the subset's steering implies:
+  an iteration on a subset never runs the gate ("Segments").
+- `Guards` — 2 refusals (`runs/verification-1-guard.jsonl`), both `own-program`: a `sed | awk` read of
+  `docs/process.md` by a Verification agent, and the runner's `sed -i` on `Open work`, redone with Edit. None blocking.
+
+### Findings
+
+- `E106` — `guess`, reported by the runner as a tool failure, and a code defect behind it. For `2405.13977`, fetched
+  from its PDF, `fulltext.py` printed "no bibliography heading found, nothing cut". The heading is there: L525 reads
+  `References` on its own line, and `REFS_HEAD` matches it. The cut also needs 8 reference markers (`REF_MARK`) in the
+  40 lines after the heading, and this paper's entries, in a style like "Mar. 2019, arXiv:1807.05960", give 7. So the
+  list (L526–753) stays in the text, where a search for a claim's terms can hit a reference title. Had the cut been made,
+  it would have taken the appendices too: they follow the list (L754–1460), and no appendix heading was detected, which
+  the runner also noticed, so the cut would run to the end of the text. The docs ask for the first PDF-sourced paper to
+  be checked by hand, but not what to do when the cut has failed. The runner improvised: it did not halt or edit the
+  file, and told the agent in its brief never to quote L525–753. This is the watch items `C9` and `R2`.
+- `E107` — `guess`. A non-verbatim evidence quote of `2503.02879` passed the plain check, which the "After every
+  dispatch" row runs, and showed only in `--status` (`g4.evidence`), since the plain check does not test `G4`'s
+  requirements before `G4` is declared. So the Verify row's `done when` cannot be confirmed by the check the order of
+  operations runs. The runner found it by running `--status` on its own, and resumed the agent that wrote the quote.
+- `E108` — `guess`. The resumed agent reported 126531 tokens, its first run 121967. The figure is the agent's final
+  context (`simulation.md`, "Tokens per dispatch"), so for a resumed agent it includes the first run's context. The
+  runner appended it as a second `Tokens` entry, so the line counts that context twice. The docs do not say how a resumed
+  agent's tokens are recorded.
+- `E109` — `guess`. "After every dispatch" runs the check after each agent returns, "while you still know which agent
+  caused any damage". With two parallel agents writing the same survey, the runner held the first agent's check until
+  the second had returned, so that it would not check a file still being written. The docs do not settle the order for
+  parallel dispatches.
+- `E110` — `guess`, reported by the runner as a judgement call. The same setting got two values in one run: a single
+  training run on a fixed human corpus with other models' text added is `regime` `accumulate` for `2609.40295`, and
+  `n/a` for `2410.04840` (a fixed real-synthetic mix). The input defines `regime` by how "each generation's training
+  data is built", and `docs/formats.md` forbids the nearest value where none fits, which points to `n/a` for both. The
+  agent kept the checkpoint's `accumulate` and called `n/a` defensible. The reference reading has `n/a` for both.
+- `E111` — `silent`, found by the spot check. `2503.02879`'s `result` cell says of the RAG accuracy "the text gives the
+  direction; the numbers are in figures". The numbers are in the text: Table 10, L644, gives for 2024 RAG accuracy
+  83.33% on the original Wikinews, 84.58% on GPT-4o-mini rewrites and 82.08% on Gemini-1.5-Flash rewrites. The agent
+  applied the rule for numbers shown only in figure images (`docs/verification.md`, "Four rules") to numbers in an
+  appendix table. The same row's `datasets / models` names GPT-3.5 and GPT-4o-mini as the queried models; L234 adds
+  DeepSeek-V3. The runner did not notice either.
+- `E112` — `minor`, reported as `guess` and retagged under the rule of 2026-11-26: the runner removed the seven rows
+  from `Rows needing verification` itself, from the agents' `Open work:` lines, and its report cites the rule that
+  settles it, that parallel agents return those lines for the main session to write (`docs/dispatch.md`).
+- `E113` — `minor`. Small things: about 149 KB of pypdf `fontTools` warnings from the PDF fetch, which the runner
+  filtered; a compound command refused by the permission layer, rerun alone; the guard's refusal of `sed -i`, redone with
+  Edit; the runner reporting `[abstract-only]` in survey cells as defined only for outputs, while `docs/verification.md`
+  ("Four rules") defines it for cells too, a file the runner did not read since its agents follow it; an agent's "none
+  of this block's rows is still `abstract`", true of its own rows only; the session-start hook's "no Asta MCP server is
+  configured", while the runner had Asta through `--mcp-config`; the Verification brief's "which rows" options, which
+  have no place for a steered subset.
+
+Not findings: the runner's `blocker` on `g4.h10` follows from the subset's steering, as above. That `2307.01850`'s
+text is arXiv v1 while the row says ICLR 2024, which the runner and the reference reading both raised: the arXiv API
+lists only v1 (2026-11-30), so the fetch took the only arXiv version; the draft's "appreciable MADness in a few
+generations", which is not in it, came with the checkpoint's abstract (`UNVERIFIED` from which source).
+
+Watch items, as met:
+
+- `Z2`, `R6` — tokens per row: 152164 over 4 rows and 121967 over 3, about 38k and 41k, against the spec's 26k. Each
+  figure is one agent's final context, about 18k of it the fixed cost of a dispatch.
+- `M1` — the quote rule (`docs/verification.md`, "Recording the evidence") held: every part between elisions has 6 words
+  or more. Some quotes run to two or three sentences.
+- `C9`, `R2` — met, `E106`.
+- `S10` — held: every cell not `n/a` has evidence, and both dissent rows have their `selected because` claim.
+- An uncheckable row — not met: all seven were fetched. A steered branch, later.
+
+Spot checks:
+
+- Every evidence quote against the fetched text, by script: 140 parts in 7 files, all verbatim as `G4` reads it. Three
+  parts of `2405.13977` join a word hyphenated across a line break, which `docs/verification.md` allows.
+- Every row of the subset against a whole reading of its full text (the reference reading, `R4`'s arm `C`). One
+  deviation from `docs/audits.md`, recorded here: the auditor delegated the reading to seven agents, one per paper, each
+  told to read the whole text, appendices included, and record its findings in `R4`'s form; they read only the full text
+  and the draft rows. Why: about 200k tokens of reading would force compactions in the auditor's session mid-audit.
+  Blindness held: the readings were written, and their hashes taken (20:03 UTC), before the auditor opened any evidence
+  file, and the agents could not see the runner's copy. Their 351 quotes were checked by a script of the auditor's
+  against the texts the runner fetched: all verbatim, the few flagged by the script's parsing checked by hand. The
+  readings and the scripts are in `/tmp/auditor-mc/`, outside the repo.
+- Scoring, as `R4`'s `compare.md` does, and not blind either: an item is one finding of the reference, a corrected cell
+  or another finding; the row and its evidence file score 1 if they state it, 0.5 for part, 0 if not. The reference's
+  limitations lists (242 items, 29–45 per paper) are not scored item by item, since a row has no place for them beyond
+  its `method summary`: unlike `R4`'s arms, the runner writes cells, not a findings file. So the figures are not
+  comparable with `R4`'s 90%.
+
+| row | role | corrected cells | other findings | all |
+| -- | -- | -- | -- | -- |
+| `2505.19046` | `dissent` | 4/4 | 2/5 | 6/9 |
+| `2410.04840` | `dissent` | 2/3 | 3/7 | 5/10 |
+| `2307.01850` | `anchor` | 3.5/4 | 1/7 | 4.5/11 |
+| `2405.13977` | `fringe` | 5/5 | 2.5/7 | 7.5/12 |
+| `2609.40295` | `frontier` | 3.5/5 | 2/7 | 5.5/12 |
+| `2503.02879` | `fringe` | 4/5 | 2/8 | 6/13 |
+| `2506.08945` | `fringe` | 2/2 | 3.5/6 | 5.5/8 |
+| total | | 24/28 (86%) | 16/47 (34%) | 40/75 (53%) |
+
+What the rows miss is mostly what a row has no column for: the papers' internal inconsistencies (5 papers), a
+conflict of interest (`2609.40295`), results beside the headline (`2609.40295`'s filters favouring AI text, and
+repetition beating added AI text), and set-up differences between experiments (`2307.01850`'s two augmentation loops).
+The cells' own misses: `E110`'s `regime`; `E111`; `2307.01850`'s `method summary` without "trained from scratch";
+`2609.40295`'s `result` without the absolute-loss ranking or the mixed and AI-text targets, where another law is best;
+and `2410.04840`'s `selected because`, which keeps from the coreset segment that the paper contradicts that real data
+"bounds or prevents" degradation, where the paper's error floor contradicts "prevents" but is itself bounded (half a
+point, a content call; the auditor accepted the wording at `coreset`).
+
+### Fixes
+
+Pending the user's decisions: `E106`–`E111` are rule, behaviour and harness calls, proposed with a recommendation each.
+
+### Result
+
+Not converged: five `guess` findings and one `silent`. Another iteration after the fixes.
