@@ -48,7 +48,10 @@ You need [uv](https://docs.astral.sh/uv/), [Claude Code](https://code.claude.com
 one for [Asta](https://allenai.org/asta), the Allen Institute's scientific-literature MCP server, and a
 [Semantic Scholar API key](https://www.semanticscholar.org/product/api), set as `S2_API_KEY`. The scripts refuse to call
 Semantic Scholar without it, since the shared anonymous rate limit can stall a pass. Export it in `~/.profile`, not
-`~/.bashrc`, so that non-interactive shells see it too.
+`~/.bashrc`, so that non-interactive shells see it too. On the lab's server, a pass can run instead on a local snapshot
+of Semantic Scholar, served by [s2-snapshot](https://github.com/aidotse/s2-snapshot), and then needs no key
+([`docs/external_services.md`](https://github.com/aidotse/deeper-research/blob/main/docs/external_services.md), "The
+local snapshot").
 
 ```bash
 uv sync                                        # create .venv with the package and its dev tools

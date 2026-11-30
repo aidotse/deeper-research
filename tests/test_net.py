@@ -41,6 +41,12 @@ class FakeResponse:
         return b"[]"
 
 
+@pytest.fixture(autouse=True)
+def live(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The live API, whatever the shell running the tests names in S2_LOCAL."""
+    monkeypatch.delenv(net.S2_LOCAL_ENV, raising=False)
+
+
 @pytest.fixture
 def sent(monkeypatch: pytest.MonkeyPatch) -> list[urllib.request.Request]:
     """The requests `net.request` sends, answered without the network; the pacing is recorded as a 0 per turn."""
@@ -232,3 +238,25 @@ def test_gave_up_ends_in_one_line(raised: str, one_line: bool) -> None:
         ]
     else:
         assert "Traceback" in r.stderr
+
+
+def test_local_snapshot_takes_semantic_scholar_requests(monkeypatch: pytest.MonkeyPatch, sent: list[Any]) -> None:
+    """With a local snapshot named, a Graph API request goes there at the same path, unpaced and without a key."""
+    monkeypatch.setenv(net.S2_LOCAL_ENV, "http://127.0.0.1:8282/")
+    monkeypatch.delenv(net.S2_KEY_ENV, raising=False)
+    net.get_json(S2, {"ids": ["ARXIV:2106.15928"]})
+    assert len(sent) == 1, "no turn is waited for"
+    assert sent[0].full_url == "http://127.0.0.1:8282/graph/v1/paper/batch?fields=title"
+    assert key_of(sent[0]) is None
+    sent.clear()
+    net.request(ARXIV)
+    assert sent[0].full_url == ARXIV, "other hosts are not moved"
+
+
+def test_local_snapshot_must_be_a_web_address(monkeypatch: pytest.MonkeyPatch) -> None:
+    """S2_LOCAL must be an http or https URL; blank means the live API."""
+    monkeypatch.setenv(net.S2_LOCAL_ENV, "127.0.0.1:8282")
+    with pytest.raises(ValueError, match="http or https"):
+        net.s2_route(S2)
+    monkeypatch.setenv(net.S2_LOCAL_ENV, " ")
+    assert net.s2_route(S2) == S2

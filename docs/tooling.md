@@ -481,7 +481,10 @@ a dropped connection or a timeout, and raises anything else. After its first two
 next request could end more than 9 minutes after the script started, and the script then ends with one line naming the
 host and the error, not a traceback. So run a fetching script in one `Bash` call with the tool's longest timeout, 10
 minutes (`timeout: 600000`), and it ends in time to say why. It also paces Graph API requests and adds the Semantic
-Scholar key to them (`docs/external_services.md`, "Semantic Scholar Graph API" and "Credentials and privacy").
+Scholar key to them (`docs/external_services.md`, "Semantic Scholar Graph API" and "Credentials and privacy"). With
+`S2_LOCAL` set, it sends them to the local snapshot instead, unpaced and without the key (`docs/external_services.md`,
+"The local snapshot"). The snapshot itself is built and served by its own repo,
+[s2-snapshot](https://github.com/aidotse/s2-snapshot); nothing of it runs during a pass.
 
 ## Tests
 

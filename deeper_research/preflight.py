@@ -56,24 +56,34 @@ def status(url: str, data: bytes | None = None, tries: int = 2) -> int | str:  #
                 return f"unreachable ({type(e).__name__}, {tries} tries)"
 
 
-def main() -> int:
-    """Run the checks, print one line each and the log's summary, and return 1 if any failed, else 0."""
-    checks = []
+def graph_check() -> tuple[str, bool, str]:
+    """The Graph API's check: the live API with the key, or the local snapshot and its release when one is named."""
+    body = f'{{"ids":["ARXIV:{PAPER}"]}}'.encode()
+    if (base := net.s2_local()) is not None:
+        # The user's own snapshot, named in S2_LOCAL, answers in the live API's place.
+        req = urllib.request.Request(net.s2_route(S2_URL), data=body, headers={"Content-Type": "application/json"})  # noqa: S310
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310
+                return ("Graph API", True, f"ok (local snapshot, release {r.headers.get('X-S2-Release', 'unknown')})")
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            return ("Graph API", False, f"failed (local snapshot at {base}: {type(e).__name__}; is it running?)")
     try:
         net.s2_key()
     except net.MissingKeyError:
-        checks.append(("Graph API", False, f"failed (no key: {net.S2_KEY_ENV} is not set; export it in ~/.profile)"))
-    else:
-        s2 = status(S2_URL, f'{{"ids":["ARXIV:{PAPER}"]}}'.encode())
-        if s2 == 200:
-            graph = "ok (key)"
-        elif s2 == 429:
-            graph = "ok (key; 429, busy)"
-        elif s2 in (401, 403):
-            graph = f"failed ({s2}: the {net.S2_KEY_ENV} key was refused)"
-        else:
-            graph = f"failed (key; {s2})"
-        checks.append(("Graph API", s2 in (200, 429), graph))
+        return ("Graph API", False, f"failed (no key: {net.S2_KEY_ENV} is not set; export it in ~/.profile)")
+    s2 = status(S2_URL, body)
+    if s2 == 200:
+        return ("Graph API", True, "ok (key)")
+    if s2 == 429:
+        return ("Graph API", True, "ok (key; 429, busy)")
+    if s2 in (401, 403):
+        return ("Graph API", False, f"failed ({s2}: the {net.S2_KEY_ENV} key was refused)")
+    return ("Graph API", False, f"failed (key; {s2})")
+
+
+def main() -> int:
+    """Run the checks, print one line each and the log's summary, and return 1 if any failed, else 0."""
+    checks = [graph_check()]
     api = status(f"https://export.arxiv.org/api/query?id_list={PAPER}")
     html = status(f"https://arxiv.org/html/{PAPER}")
     ok = api == 200 and html in (200, 404)  # 404: no HTML for this paper, but the site answers
