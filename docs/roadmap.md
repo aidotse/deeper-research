@@ -37,11 +37,11 @@ input for the rerun.
 - `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
     its `simulation.md` first. `plan` has converged, and `pool` too, on the harness's side: the user's decision of
     2026-11-25, after iteration 7 passed `G1` with only `minor` findings of the harness's own and `E66`, Semantic
-    Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot once one
-    exists. `clusters` converged in its iteration 3, after defects in `cluster.py` and `screen.py` (`E72`, `E76`) were
-    fixed (`segments/clusters.md`). `coreset` iteration 1 passed `G3` with 22 rows; its fixes are a lifted ceiling on
-    the headless runner's background agents (`E86`), one anchor per cluster, checked by script (`E87`), and a rule for a
-    dissent paper with no abstract (`E88`) (`segments/coreset.md`). Iteration 2 passed `G3` too, with six `guess`
+    Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot, now that
+    one exists. `clusters` converged in its iteration 3, after defects in `cluster.py` and `screen.py` (`E72`, `E76`)
+    were fixed (`segments/clusters.md`). `coreset` iteration 1 passed `G3` with 22 rows; its fixes are a lifted ceiling
+    on the headless runner's background agents (`E86`), one anchor per cluster, checked by script (`E87`), and a rule
+    for a dissent paper with no abstract (`E88`) (`segments/coreset.md`). Iteration 2 passed `G3` too, with six `guess`
     findings now built: agent grouping, `Demotions`, partial dissent, `n/a` in every dimension, and drafting from
     snippets. Iteration 3 passed `G3` too; its four narrower findings are built, among them a guard that a pass
     dispatches only the pipeline's agents. `coreset` converged in iteration 4 (`sim-checkpoint-model-collapse-coreset`).
@@ -62,14 +62,16 @@ input for the rerun.
     recommendations (`fringe.py`). Asta is built on Semantic Scholar, so it is no independent fallback. The user's
     direction, 2026-11-24:
 
-    - `Snapshot or live, the user's choice per pass` — made urgent by the user, 2026-11-25, and to be built on the lab's
-        server from the brief `design/s2-snapshot.md` on the branch `feat/local`. Host the Semantic Scholar bulk datasets
-        (papers, abstracts, citations, embeddings) on the lab's servers, with the user keeping them current. A pass then
-        runs on a named snapshot or on the live service. Open: the datasets' sizes and licence, the update cadence
-        (diffs), a local phrase search and nearest-neighbour index in place of `search/bulk` and recommendations, and how
-        a snapshot's lag meets the recency window.
-    - `Local embeddings` — run SPECTER2 locally (a `torch` dependency is acceptable), and later other models, as a step
-        the harness controls and can tune. First check its vectors against Semantic Scholar's on an existing pool.
+    - `Snapshot or live, the user's choice per pass` — built, 2026-11-30. A snapshot of Semantic Scholar's release
+        `2026-11-17` (all six datasets, with SPECTER2 vectors filled in on the lab's GPU) is served on the lab's server
+        under the live API's paths. It is built, served and updated by its own repo,
+        [s2-snapshot](https://github.com/aidotse/s2-snapshot), split out with its history on 2026-11-30 at the user's
+        request; it is local at `~/projects/s2-snapshot` until the user puts it on GitHub. Its decisions, measurements and
+        open items (how updates keep releases, the update mechanism) are in that repo's `CLAUDE.md` and `docs/roadmap.md`.
+        What this repo holds of it: the switch in `deeper_research/net.py` (`S2_LOCAL`), the preflight's release line, and
+        the spec in `docs/external_services.md`, "The local snapshot". Open here: run a pass on the snapshot, starting
+        with `model-collapse`'s `pool`; and when the snapshot's measured differences change, update that section's list,
+        with the user's approval of the wording.
     - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
     - `arXiv` — reference parsing is viable for backward references only: no forward citations, citation counts or
         non-arXiv papers, and one-page-per-request throttling unless a batch route serves.

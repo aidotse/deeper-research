@@ -8,11 +8,14 @@ timeout is 10 minutes, ends in time to say why. Then GaveUpError is raised: a UR
 network failure handles it too. Uncaught, it ends the script with one line, not a traceback (excepthook), and the pass
 reruns the step once or halts (docs/process.md, "When a pass ends", H3).
 
-A request to the Semantic Scholar API waits its turn first: requests from every process on the machine are spaced
-S2_INTERVAL apart, since the key's rate limit counts every endpoint together. It carries the key in S2_KEY_ENV, and
-only such a request does: the key is never sent to another host. The key is required: with none set, a Semantic
-Scholar request raises MissingKeyError before anything is sent, rather than running at the shared anonymous limit. No
-other key and no user identifier is sent from here (docs/external_services.md, "Credentials and privacy").
+When S2_LOCAL_ENV names a local snapshot of Semantic Scholar (https://github.com/aidotse/s2-snapshot), every request to
+the Semantic Scholar API goes there instead, at the same path, and nothing goes to Semantic Scholar: it neither waits
+its turn nor carries the key, and no key is needed. A request to the Semantic Scholar API waits its turn first: requests
+from every process on the machine are spaced S2_INTERVAL apart, since the key's rate limit counts every endpoint
+together. It carries the key in S2_KEY_ENV, and only such a request does: the key is never sent to another host. The key
+is required: with none set, a Semantic Scholar request raises MissingKeyError before anything is sent, rather than
+running at the shared anonymous limit. No other key and no user identifier is sent from here (docs/external_services.md,
+"Credentials and privacy").
 """
 
 import fcntl
@@ -74,6 +77,7 @@ sys.excepthook = excepthook
 
 S2_HOST = "api.semanticscholar.org"
 S2_KEY_ENV = "S2_API_KEY"
+S2_LOCAL_ENV = "S2_LOCAL"
 # The key's limit is 1 request per second; the margin keeps clock jitter from breaking it.
 S2_INTERVAL = 1.1
 # When the last Semantic Scholar request was sent, shared by every process of this user on the machine.
@@ -83,6 +87,23 @@ S2_CLOCK = Path(tempfile.gettempdir()) / f"deeper-research-s2-{os.getuid()}.cloc
 def is_s2(url: str) -> bool:
     """Whether the URL is on the Semantic Scholar API's host."""
     return urllib.parse.urlsplit(url).hostname == S2_HOST
+
+
+def s2_local() -> str | None:
+    """The local snapshot's base URL in S2_LOCAL_ENV, without a trailing slash, or None when the live API is used."""
+    base = os.environ.get(S2_LOCAL_ENV, "").strip().rstrip("/")
+    if base and urllib.parse.urlsplit(base).scheme not in ("http", "https"):
+        raise ValueError(f"{S2_LOCAL_ENV}={base!r}: expected an http or https URL, such as http://127.0.0.1:8282")
+    return base or None
+
+
+def s2_route(url: str) -> str:
+    """Where a request goes: a Semantic Scholar API URL moved to the local snapshot when one is named, else `url`."""
+    base = s2_local()
+    if base is None or not is_s2(url):
+        return url
+    parts = urllib.parse.urlsplit(url)
+    return base + parts.path + (f"?{parts.query}" if parts.query else "")
 
 
 class MissingKeyError(RuntimeError):
@@ -105,8 +126,11 @@ def s2_key() -> str:
 
 
 def s2_headers(url: str) -> dict[str, str]:
-    """The key header for a Semantic Scholar API URL, empty for any other URL; raises MissingKeyError with no key."""
-    return {"x-api-key": s2_key()} if is_s2(url) else {}
+    """The key header for a Semantic Scholar API URL, empty for any other URL or with a local snapshot named.
+
+    Raises MissingKeyError with no key, for a request that would go to Semantic Scholar.
+    """
+    return {"x-api-key": s2_key()} if is_s2(url) and s2_local() is None else {}
 
 
 class KeepKeyHome(urllib.request.HTTPRedirectHandler):
@@ -185,11 +209,12 @@ def request(  # type: ignore[return]
     hdrs = dict(headers or {}, **s2_headers(url))
     if data is not None:
         hdrs.setdefault("Content-Type", "application/json")
-    # Callers pass the fixed https URLs of the services they call.
-    req = urllib.request.Request(url, data=data, headers=hdrs)  # noqa: S310
+    target = s2_route(url)
+    # Callers pass the fixed https URLs of the services they call, or the user's local snapshot stands in for one.
+    req = urllib.request.Request(target, data=data, headers=hdrs)  # noqa: S310
     began = time.monotonic()
     for attempt in range(attempts):
-        if is_s2(url):
+        if is_s2(target):  # a request moved to the local snapshot has no turn to wait for
             s2_turn()
         try:
             # The request carries a caller's fixed https URL (see above).
@@ -206,7 +231,7 @@ def request(  # type: ignore[return]
         pause = wait(attempt)
         late = attempt >= MIN_RETRIES and time.monotonic() + pause + timeout > STARTED + DEADLINE
         if attempt == attempts - 1 or late:
-            host = urllib.parse.urlsplit(url).hostname
+            host = urllib.parse.urlsplit(target).hostname
             minutes = round((time.monotonic() - began) / 60)
             raise GaveUpError(
                 f"{host} still failed ({reason}) after {attempt + 1} attempts over {minutes} min"

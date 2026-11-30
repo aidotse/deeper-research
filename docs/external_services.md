@@ -174,6 +174,42 @@ rerun fetches only what is still missing. `deeper_research/expand.py collect` as
 after every batch and every search, so a busy spell costs a rerun, which resumes where it stopped, rather than the run.
 `deeper_research/fringe.py collect` keeps no cache: a failed run is rerun whole, which takes a few minutes.
 
+### The local snapshot
+
+The scripts can take their Semantic Scholar answers from a local snapshot instead of the live API: one weekly release of
+Semantic Scholar's bulk datasets, kept on the lab's server and served there under the live API's own paths. The snapshot
+is built, served and updated by its own repo, [s2-snapshot](https://github.com/aidotse/s2-snapshot), checked out beside
+this one; this section is all a pass needs of it. Which a pass uses is the user's choice, per pass. To use the snapshot,
+set `S2_LOCAL=http://127.0.0.1:8282` in the shell the pass runs in; unset, the scripts use the live API.
+
+With `S2_LOCAL` set, `deeper_research/net.py` sends every request for `api.semanticscholar.org` to the snapshot, at the
+same path, and nothing to Semantic Scholar: the requests are not paced, carry no key, and need none. The scripts are
+otherwise unchanged. The preflight check asks the snapshot and names its release, and the `Preflight` line records it
+(`docs/formats.md`), so a pass says which release it ran on. A snapshot that does not answer fails the check (`H1`).
+
+The snapshot answers in the live API's form and with its caps, but not always with the same papers. Read these before
+comparing a pass run on the snapshot with one run live. The s2-snapshot repo's `CLAUDE.md` keeps the full list, with the
+measurements behind each.
+
+- `Recommendations` — a stand-in, since Semantic Scholar has not published how its recommender ranks papers. The seeds'
+    vectors are averaged, and the papers of the 60 days before the release are ranked by cosine similarity to that
+    average. Expect a similar kind of list, not the same one: on 2026-11-29 the stand-in shared 9 to 26 of 100 papers
+    with the live answer, and 78 to 107 of 500.
+- `Search` — `search/bulk` matches the phrase in titles and abstracts, stemmed, and orders by citation count. The live
+    API also searches the abstracts Semantic Scholar holds but does not redistribute, so totals run lower and some of
+    its top papers are missing. Replaying 13 searches, the snapshot found 89% to 100% of the live first page for nine,
+    76% for "model collapse", 5 of 6 papers for "curse of recursion", and about half for two whose matches lie mostly in
+    such abstracts.
+- `The release's age` — answers are those of the release. Papers, citations and counts added since are missing until the
+    snapshot is updated; citation counts matched the live API's within 2% for 352 of 364 papers, ten days after.
+- `Vectors` — Semantic Scholar's own where its dataset has one; else the snapshot's, computed by the same model from
+    title and abstract, which equal the live API's where both exist; none for a paper with neither, where the live API
+    may have one.
+- `Reference lists elided by publishers` — the live API gives some papers' reference lists as null, by publishers'
+    terms. The snapshot does too, by a rule that matched 90 of 91 papers sampled.
+- `Order within lists` — references and citers come in corpusid order, so a list cut short by the API's caps holds a
+    different subset than live; paged in full, the same papers.
+
 ## arXiv
 
 Agents reach arXiv papers through Asta: Semantic Scholar indexes arXiv, and `snippet_search` returns passages from arXiv
@@ -222,7 +258,8 @@ are two). Each goes only to the service that issued it.
     a non-interactive shell, so the key would never reach a headless session or a script it starts. The scripts read it
     from the environment on every run. All of them send requests through `deeper_research/net.py`, which adds the key
     only to a request for `api.semanticscholar.org`, and drops it from a redirect to any other host.
-    `deeper_research/preflight.py` fails if the key is not set, or if Semantic Scholar refuses it.
+    `deeper_research/preflight.py` fails if the key is not set, or if Semantic Scholar refuses it. With `S2_LOCAL` set
+    ("The local snapshot"), no request goes to Semantic Scholar, the key is sent nowhere, and none is needed.
 - Never pass either key to any other service, never write one to a file in the repo, and never print one.
 - No user identifier is sent. The user's email address is for identification only. Never put it in a request, a URL, or
     a `User-Agent` header.
