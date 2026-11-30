@@ -61,12 +61,14 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 0 | Preflight: Asta and WebSearch | `survey-pass` "Preflight" | the script's printout | `Preflight`, both halves | the report has no `STOP:` |
 | 0 | Gate `G0` | main: `uv run python -m deeper_research.check <topic> --gate G0` | — | `Gates` | passes (`docs/gates.md`) |
 | 1 | Orient | `survey-pass` "Orient" | WebSearch results for the input's topic, context and questions, with and without the recency window | Pool rows, by `deeper_research/assign.py add`; rejections, by `deeper_research/assign.py reject`; `Orientation`, with the themes (among them every other name the input gives the topic), the input's seeds and the frontier candidates; `Recency window`; `Errored queries`; Open work: papers that could not enter the pool | every frontier candidate listed is in the pool, every seed the input names is in the pool or in Open work, every errored query was retried once (`H2` if it still fails), and orientation stopped by its rule ("Screening for scope") |
-| 2 | Collect expansion candidates | main: `uv run python -m deeper_research.expand collect <topic>` | the `Orientation` line | `expand.json`; the screening sheet `expand-screen.md`, its new rows appended; Open work: `Papers that could not enter the pool`, for a seed or frontier candidate it warns Semantic Scholar does not know | exit 0. If the Graph API stays busy past the script's retries, run the same command once more: it resumes where it stopped. A second failure halts the pass (`H3`). `STOP: H14` halts it too. A refusal for a line with no themes sends the pass back to Orient, re-dispatched to complete its line |
-| 2 | Screen expansion candidates | `survey-pass` "Screening", one per block of at most 100 unjudged rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/expand.py judge` | every row of this pass `yes` or `no`, with a reason; no `maybe` left |
-| 2 | Add expansion candidates | main: `uv run python -m deeper_research.assign add-expand <topic>` | — | Pool rows, for the `yes` rows; rejections, in `rejected.md`, for the `no` rows; `Expansion`, as it prints it; Open work: `Papers that could not enter the pool`, for the in-scope candidates it lists without an ID or an embedding | exit 0; it refuses while any row of this pass is unjudged. A `no` it reports for a pool paper is re-judged on the sheet, or halts the pass (`H12`) |
+| 2 | Collect expansion candidates | main: `uv run python -m deeper_research.expand collect <topic>` | the `Orientation` line | `expand.json`; the screening sheet `expand-screen.md`, its new rows appended; Open work: `Papers that could not enter the pool`, for a seed or frontier candidate it warns Semantic Scholar does not know | exit 0. `STOP: H14` halts the pass. A refusal for a line with no themes sends the pass back to Orient, re-dispatched to complete its line |
+| 2 | Screen expansion candidates | `survey-screen` "Screening", one per block of at most 100 unjudged rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/expand.py judge` | every row of this pass `yes` or `no`, with a reason; no `maybe` left |
+| 2 | Reconcile expansion verdicts | `survey-screen` "Reconciling", once, after every Screening agent of the round has returned | `deeper_research/expand.py verdicts`'s printout; the abstracts of the rows in a split group; the input's `Topic` and `Clustering` | the verdicts it changes, by `deeper_research/expand.py judge`; `Log:` `Reconciliation` | every split group decided once, and its rows in the range judged that way ("Reconciling the verdicts") |
+| 2 | Add expansion candidates | main: `uv run python -m deeper_research.assign add-expand <topic>` | — | Pool rows, for the `yes` rows; rejections, in `rejected.md`, for the `no` rows; `Expansion`, as it prints it; Open work: `Papers that could not enter the pool`, for the in-scope candidates it lists without an ID or an embedding | exit 0; it refuses while any row of this pass is unjudged. A `no` it reports for a pool paper is re-judged on the sheet by one `survey-screen` "Screening" agent, told which pool row the candidate is a record of; if it keeps the `no`, the pass halts (`H12`), since the paper would leave the pool |
 | 2 | Fetch pool data | main: `uv run python -m deeper_research.pool <topic>` | — | `pool.json`; the Pool's `year`, `citations` and `cites`; `Pool` | exit 0, and `deeper_research/check.py` notes no unfetched paper |
 | 2 | Collect fringe candidates | main: `uv run python -m deeper_research.fringe collect <topic>` | — | `fringe.json`; the blind screening sheet `fringe-screen.md` | exit 0 |
-| 2 | Screen fringe candidates | `survey-pass` "Screening", blind, one per block of at most 100 rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/fringe.py judge` | every row `yes` or `no`, with a reason; no `maybe` left |
+| 2 | Screen fringe candidates | `survey-screen` "Screening", blind, one per block of at most 100 rows, in parallel | the sheet's rows in the range handed over; the input's `Topic` and `Clustering` | those rows' `in scope` and `reason` columns, by `deeper_research/fringe.py judge` | every row `yes` or `no`, with a reason; no `maybe` left |
+| 2 | Reconcile fringe verdicts | `survey-screen` "Reconciling", blind, once, after every Screening agent has returned | `deeper_research/fringe.py verdicts`'s and `deeper_research/expand.py verdicts`'s printouts; the abstracts of the rows in a split group; the input's `Topic` and `Clustering` | the verdicts it changes, by `deeper_research/fringe.py judge`; `Log:` `Reconciliation` | as for expansion |
 | 2 | Add fringe candidates | main: `uv run python -m deeper_research.assign add-fringe <topic>` | — | Pool rows; `Fringe`; Open work: `Papers that could not enter the pool`, for the in-scope candidates it lists without an ID | exit 0; it refuses while any row is unjudged |
 | 2 | Fetch again | main: `uv run python -m deeper_research.pool <topic>` | — | as above; `Pool`, replacing the earlier one | as above |
 | 2 | Gate `G1` | main: `uv run python -m deeper_research.check <topic> --gate G1` | — | `Gates` | passes |
@@ -82,13 +84,13 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 3 | Cluster review, only on `H4`–`H8` or `H13` | main and user | the Clusters table; the `Clustering` line; the viewer | `Halts`; any manual override, in `Clustering` | the user has decided; see "Cluster review". The halt is recorded where it is found, and the rows up to the viewer still run, so that the user sees the named clusters; `G2` cannot pass until the user decides |
 | 3 | Gate `G2` | main: `uv run python -m deeper_research.check <topic> --gate G2` | — | `Gates` | passes |
 | 4 | Set up the coreset blocks | main; on a later pass or a return from step 7, `survey-edit` for the existing rows | the Clusters table; the dimensions, declared or proposed | one `###` block per cluster, in the Clusters table's order, each with the table's header row (`docs/formats.md`, "3. Coreset"); existing rows moved to the block of the cluster their paper was computed into, and a retired cluster's block removed once empty | the blocks match the Clusters table, and no row sits in another cluster's block |
-| 4 | Select per cluster: anchor, frontier, dissent | `survey-pass` "Selection", one per block of clusters, in parallel | each cluster's section of `naming-sheet.md`; `deeper_research/check.py`'s lines for those clusters; the frontier candidates in `Orientation`; abstracts and dissent searches through Asta | Coreset rows, every cell drafted from the abstract, `source` `abstract`; `Log:` `Dissent searches`, and `Demotions` on a later pass; `Open work:` empty roles, and the new rows under `Rows needing verification` | after `uv run python -m deeper_research.bib <topic>`, `deeper_research/check.py` passes |
+| 4 | Select per cluster: anchor, frontier, dissent | `survey-pass` "Selection", one per block of at most two clusters, in parallel | each cluster's section of `naming-sheet.md`; `deeper_research/check.py`'s lines for those clusters; the frontier candidates in `Orientation`; abstracts and dissent searches through Asta | Coreset rows, every cell drafted from the abstract, and from Asta snippets where the abstract does not settle it, `source` `abstract`; `Log:` `Dissent searches`, and `Demotions` on a later pass; `Open work:` empty roles, and the new rows under `Rows needing verification`; `For the pool:` dissent papers outside the pool, which the main session adds, or, with no abstract, records under Open work's `Papers that could not enter the pool` and `Empty roles` | after `uv run python -m deeper_research.bib <topic>`, `deeper_research/check.py` passes |
 | 4 | Bridges, only if `deeper_research/check.py` notes a trading pair without one | `survey-pass` "Bridges", once | the Clusters table; the trading pairs `deeper_research/check.py` notes; the coreset | `bridge:` rows; Open work: their `Rows needing verification`, and `Empty roles` for a pair left without a bridge | `deeper_research/check.py` notes no trading pair without a bridge |
 | 4 | Rewrite the sheets | main: `uv run python -m deeper_research.sheets <topic>` | — | `fringe-sheet.md`, with the coreset rows marked | exit 0 |
 | 4 | Fringe | `survey-pass` "Fringe selection", once | `fringe-sheet.md`; its papers' abstracts through Asta; the coreset rows | `fringe` rows; Open work: their `Rows needing verification` | `deeper_research/check.py` passes |
 | 4 | Gate `G3` | main: `uv run python -m deeper_research.check <topic> --gate G3` | — | `Gates` | passes |
 | 5 | Fetch the full texts | main: `uv run python -m deeper_research.fulltext <topic> --abstract` | — | `graphs/<topic>/fulltext/` | exit 0; the papers it could not fetch are listed, and their rows are uncheckable |
-| 5 | Characterise and verify | `survey-pass` "Verification", one per block of clusters, in parallel | the fetched full texts, through `deeper_research/fulltext.py show` and Grep; snippet search to find passages | every cell and `source`; `graphs/<topic>/evidence/<id>.md` per row; `Log:` `Corrections to existing rows`; `Open work:` the rows still needing verification, with why | every row verified, corrected, or uncheckable (`docs/verification.md`, "Outcomes") |
+| 5 | Characterise and verify | `survey-pass` "Verification", one per block of at most two clusters, in parallel | the fetched full texts, through `deeper_research/fulltext.py show` and Grep; snippet search to find passages | every cell and `source`; `graphs/<topic>/evidence/<id>.md` per row; `Log:` `Corrections to existing rows`; `Open work:` the rows still needing verification, with why | every row verified, corrected, or uncheckable (`docs/verification.md`, "Outcomes") |
 | 5 | Replace uncheckable rows, if any, except `fringe` | `survey-pass` "Selection", for the clusters that have one | the uncheckable rows and their roles | a verifiable paper in each role, the old row demoted (`Log:` `Demotions`); or `Open work:` that no verifiable paper fills it, and the row stays | the new rows have been through the fetch and verification rows again. Over 20% of rows still uncheckable halts the pass (`H10`) |
 | 5 | Bibliography, checks and sheets | main: `uv run python -m deeper_research.bib <topic>`, then `uv run python -m deeper_research.check <topic>`, then `uv run python -m deeper_research.sheets <topic>` | — | `bib/<topic>.bib`; `Coreset`, from the check's row count; the sheets, for step 7 | all exit 0 |
 | 5 | Gate `G4` | main: `uv run python -m deeper_research.check <topic> --gate G4` | — | `Gates` | passes |
@@ -115,9 +117,10 @@ step needs the user's permission. This list is the only definition of both. The 
 
 How a halt works:
 
-1. The agent that meets the condition stops its job and records what is outstanding in Open work (`docs/formats.md`). An
-    agent running in parallel with others returns those items under `Open work:` instead, since it never writes the
-    shared sections.
+1. The agent that meets the condition stops its job and says what it leaves undone. The rows or steps the halt leaves
+    undone go in the halt's sentence in the log's `Halts` line (`docs/formats.md`), not in Open work, whose headings
+    are for work a finished pass leaves. An agent stopped this way returns them in its report, and the main session
+    writes the line.
 2. A subagent cannot reach the user. It returns a report whose first line is `STOP: <id> — <the reason>`, with the
     measured numbers.
 3. The main session records the halt in the log's `Halts` line with the decision `pending`, tells the user, and waits.
@@ -138,10 +141,13 @@ A halt is not always a fault. `no structure`, for example, is a finding about th
 - `H1` — a preflight check fails (step 0). A Graph API 429 counts as reachable: it means busy, and the scripts retry.
 - `H2` — an Asta or WebSearch call still errors after the retry at the end of its step (`docs/external_services.md`,
     "Rate limits and errors").
-- `H3` — a script fails after its own retries: a service error, or a crash with a Python traceback. Not `H3`: a script's
-    printed `STOP: <id>`, which is that halt; a refusal that names the command to run first, such as
-    `deeper_research/assign.py clusters` before `remap`; and `deeper_research/assign.py late` printing `RECLUSTER:`
-    (exit 3). Failures of `deeper_research/check.py` are `H9`.
+- `H3` — a script or tool call fails, or writes what the spec forbids, and no allowed action repairs it: a service
+    error, a crash with a Python traceback, a call Claude Code's permission check denies, or a sheet row that may not be
+    judged. A script that fails on the network after its own retries is first run once more, which resumes it or redoes
+    it safely (`docs/external_services.md`, "Rate limits and errors"); a second failure is `H3`. Not `H3`: a guard's
+    refusal, which names what to do instead; a script's printed `STOP: <id>`, which is that halt; a refusal that names
+    the command to run first, such as `deeper_research/assign.py clusters` before `remap`; and
+    `deeper_research/assign.py late` printing `RECLUSTER:` (exit 3). Failures of `deeper_research/check.py` are `H9`.
 
 **Halt: clustering, at step 3.** The main session shows the user the Clusters table and the viewer, and the pass resumes
 from their decision (see "Cluster review").
@@ -206,7 +212,10 @@ Run WebSearch from the input's topic, its `Context`, and any research questions 
 `Coreset Spec`. Collect candidate frontier papers and the vocabulary the field uses, and resolve each candidate to its
 canonical ID (`docs/formats.md`, "Paper IDs"). Run orientation queries without a date restriction. In addition, run a
 set of recency queries limited to the period since the last pass, or the last six months on a first pass, so that recent
-work is not drowned out. Record that window in the log. It applies to the recency queries only: older work is in scope
+work is not drowned out. Run them through Asta `search_papers_by_relevance`, with its publication-date filter set to the
+window. The window ends on the day the recency queries run. A paper is inside it by the date of its first arXiv version,
+where it has one, and otherwise by Semantic Scholar's publication date: a venue's date can come months after the work
+appeared. Record the window in the log, with both dates. It applies to the recency queries only: older work is in scope
 throughout, and step 2's backward traversal is what reaches it.
 
 Screen each candidate for scope ("Screening for scope" below). Add the in-scope ones to the pool with
@@ -256,14 +265,15 @@ Traversal goes one step: the references of a seed or frontier candidate, not the
 does no work beyond this. The gaps it leaves are what the targeted expansions of step 3 and the coverage test of step 7
 exist to find.
 
-The script leaves out a candidate already in the pool, already rejected, already on the sheet, a second record of a
-paper it keeps, or one Semantic Scholar does not know. It records every result, and what it left out and why, in
-`graphs/<topic>/expand.json`, and appends the rest to the screening sheet `graphs/<topic>/expand-screen.md`, one
-numbered row each, with title and abstract. The main session hands the sheet's rows, in blocks of at most 100, to
-`survey-pass` "Screening" agents, which run in parallel. Each screens its rows for scope ("Screening for scope" below)
-and records each verdict with `deeper_research/expand.py judge`: `yes` or `no`, with a reason. A `maybe` parks a row to
-come back to; it counts as unjudged until it is resolved. Until the next step runs, a verdict can be replaced by judging
-the row again.
+The script does not put on the sheet a candidate already in the pool, already rejected, already on the sheet, a second
+record of a paper it keeps, one Semantic Scholar does not know, or one with no abstract. It records every result, and
+what it did not put on the sheet and why, in `graphs/<topic>/expand.json`, and appends the rest to the screening sheet
+`graphs/<topic>/expand-screen.md`, one numbered row each, with title and abstract. The main session hands the sheet's
+rows, in blocks of at most 100, to `survey-screen` "Screening" agents, which run in parallel. Each screens its rows for
+scope ("Screening for scope" below) and records each verdict with `deeper_research/expand.py judge`: `yes` or `no`, with
+a reason. A `maybe` parks a row to come back to; it counts as unjudged until it is resolved. Until the next step runs, a
+verdict can be replaced by judging the row again. Once every block has returned, one `survey-screen` "Reconciling" agent
+settles the scope questions the blocks answered differently ("Reconciling the verdicts" below).
 
 Then `deeper_research/assign.py add-expand` acts on the sheet. Each `yes` enters the Pool table through
 `deeper_research/assign.py add`, and each `no` enters `rejected.md` with its reason: a rejection is a judgement too, and
@@ -279,12 +289,12 @@ recorded with `uv run python -m deeper_research.assign reject <topic> <paper-id>
 
 Traversal from the frontier cannot reach papers the field has overlooked, so expansion ends with two fringe routes, run
 by `deeper_research/fringe.py collect` (see "Fringe routes" below). The script writes the candidates to a blind
-screening sheet, `graphs/<topic>/fringe-screen.md`, one row per candidate. `survey-pass` "Screening" agents screen them
-for scope as they would any other candidate, and record each verdict with `deeper_research/fringe.py judge`, by the same
-rules as expansion's sheet. Then `deeper_research/assign.py add-fringe` adds the in-scope ones to the pool, refusing
-while any row is unjudged, and `deeper_research/pool.py` runs again. This happens before clustering, because adding them
-changes the clusters. Both sheets stay in `graphs/<topic>/` as the record of the screening (`docs/formats.md`,
-"`graphs/<topic>/`").
+screening sheet, `graphs/<topic>/fringe-screen.md`, one row per candidate. `survey-screen` "Screening" agents screen
+them for scope as they would any other candidate, and record each verdict with `deeper_research/fringe.py judge`, by the
+same rules as expansion's sheet. Then `deeper_research/assign.py add-fringe` adds the in-scope ones to the pool,
+refusing while any row is unjudged, and `deeper_research/pool.py` runs again. This happens before clustering, because
+adding them changes the clusters. Both sheets stay in `graphs/<topic>/` as the record of the screening
+(`docs/formats.md`, "`graphs/<topic>/`").
 
 #### Screening for scope
 
@@ -299,17 +309,55 @@ Every candidate, from orientation, expansion, the fringe routes or a coverage te
 - `Borderline is in` — when the abstract leaves it unclear, the paper is in. A wrong inclusion is visible and cheap: it
     sits in the pool, and the clustering places it at an edge. A wrong rejection leaves no trace in the pool at all.
 
-A candidate with no abstract in Semantic Scholar shows `(no abstract)` on a screening sheet. About one in ten traversal
-candidates has none. Judge it from its title, and the rule "borderline is in" applies: a title that leaves the paper's
-subject unclear is in.
+A candidate with no abstract is not screened from its title, neither in nor out: a title alone too often misleads about
+where a paper goes (the user's decision, 2026-11-10). Often such a record is a thin second record of a paper whose other
+record has one, such as its arXiv record, and the collectors then take the abstract from it. Failing that, they put
+Semantic Scholar's `tldr` in the abstract cell, labelled as a model-written summary (the user's decision, 2026-11-12):
+judge from it as from an abstract. A candidate with neither is not put on a screening sheet: the `Expansion` line counts
+it under `no abstract`, and `fringe.json` lists it (`docs/tooling.md`, "Expansion candidates"). In orientation, record
+such a candidate in Open work's `Papers that could not enter the pool`, with `no abstract` as the reason, rather than
+judging it. It is not a rejection, so it never goes to `rejected.md`.
 
 The reason, for a rejection or for any verdict on a screening sheet, is one line of at least two words that ties the
 verdict to the `Topic`, such as "about image classification; the topic is language-model reasoning". Never "not
 relevant". The judging scripts refuse a `yes` or `no` with a shorter reason.
 
-When to stop. Orientation stops when two consecutive queries add no new frontier candidate. This number is a first
-guess, to be revisited on a real pool. Expansion has no stopping rule: its work is fixed by the `Orientation` line, and
-it ends when every row on its sheet is judged.
+When to stop. Orientation stops when two consecutive queries add no new frontier candidate, once every part of the
+input's `Topic` has had a query of its own. Why the second condition: on the model-collapse simulation of 2026-11-13,
+the two empty queries came at the eighth and ninth, before the `Topic`'s parts were all searched, and the queries after
+them found two more frontier candidates. The number two is a first guess, to be revisited on a real pool. Expansion has
+no stopping rule: its work is fixed by the `Orientation` line, and it ends when every row on its sheet is judged.
+
+#### Reconciling the verdicts
+
+Agents screening in parallel blocks each settle the same open scope question in their own way. On the model-collapse
+simulation of 2026-10-13, for example, one block rejected some 30 papers on performative prediction while another let
+one in, and the input's `Topic` decided neither way. Each agent was consistent within its block; nothing compared
+blocks. So after the blocks return, one `survey-screen` agent reconciles them, rather than several agents voting on
+every row: voting averages out a misreading, but these splits come from a boundary the input leaves open, which voters
+split as well, at several times the cost.
+
+The agent reads the sheet's verdicts without the abstracts, from `deeper_research/expand.py verdicts <topic>` (or
+`deeper_research/fringe.py verdicts <topic>`), and groups the rows that turn on the same scope question: the same kind
+of paper, such as "a loop over a corpus with no model retrained", not merely the same subject. A condition that splits a
+kind of paper, such as "one round of distillation, measuring narrowing" against "one round, measuring task gains", makes
+two groups, each with one decision; `--gate G1` refuses any decision but `in`, `out` or `undecided (in)`. It flags each
+group whose rows were judged both ways. For each flagged group it reads those rows' abstracts on the sheet, decides the
+question once against the input's `Topic` and `Clustering`, with "Borderline is in" breaking a tie, and re-judges the
+rows of its range that disagree, through the sheet's `judge`, with a reason that states the group's question. Its range
+is the rows of this round; earlier rows, already added or rejected, serve as precedent and are not changed. It does not
+re-judge a row that no group splits: a lone verdict is not a disagreement.
+
+Earlier rows include the other sheet's, once both exist: the fringe sheet's Reconcile, and every Reconcile of step 3,
+prints both sheets' verdicts, since the two sheets meet the same kinds of paper. A group judged both ways across the
+sheets is flagged, even when each sheet is uniform on its own, and a group that earlier rows decide is decided their
+way. On the model-collapse simulation of 2026-11-12, feedback loops of predictive models were out throughout the
+expansion sheet but reconciled in on the fringe sheet, and measurements of generated text the other way round: nothing
+compared the sheets. The other sheet's verdicts show no fringe row's route, so the fringe sheet stays blind.
+
+It returns the `Reconciliation` line: each flagged group, its question, the decision, and the rows it changed; `none` if
+no group was split. A group the `Topic` and `Clustering` do not decide is a gap in the input: its rows are judged in, by
+"Borderline is in", and the line marks the group `undecided`, so that the user can settle it in the input.
 
 #### Fringe routes
 
@@ -322,8 +370,8 @@ field's vocabulary, and traversal follows citations. A fringe paper is by defini
 it reliably. Two routes add overlooked papers to the pool at the end of step 2. Both run by script, at no model cost,
 and the candidates are then screened blind: titles and abstracts in shuffled order, without the route that found them,
 and without the year, which would give the route away, since `new` finds only recent work. A paper already rejected in
-`rejected.md` is not collected again, nor one whose title matches a pool paper's: that is most likely a second Semantic
-Scholar record of the same paper, such as its venue version.
+`rejected.md` is not collected again, by ID or by title, nor a second Semantic Scholar record of a pool paper, such as
+its venue version, found by ID or by a near-identical title.
 
 - `hidden` — papers cited by at least two pool papers, at least a year old, and the least cited overall for their age.
     The field's own work draws on them; the wider literature has not noticed them. This is where cross-field work turns
@@ -429,10 +477,12 @@ disturbing the data, each compared against the same reference:
 1. `Reference` — cluster the full pool once. The resolution found for the level is then held fixed for every rerun.
 2. `Disturb and recluster` — each test reclusters a changed version of the data:
     - `time holdout` — keep only the papers older than a cutoff, and recompute the similarity measure on them alone,
-        neighbour ranks included, as the pool would have been then. Three cutoffs, three, six and nine months back, each
-        run with three random seeds: nine reruns. A cutoff that would keep less than 30% of the pool is skipped. If every
-        cutoff is skipped, stability rests on resampling alone, and the report says so. It asks whether these clusters
-        would have been found months ago, which is the six-month criterion run backwards.
+        neighbour ranks included, as the pool would have been then. Three cutoffs, three, six and nine months back from
+        the newest publication date in the pool (a year alone does not count), each run with three random seeds: nine
+        reruns. A paper with a year but no date counts from the middle of its year. One with neither is left out of every
+        holdout, since nothing shows it existed then. A cutoff that would keep less than 30% of the pool is skipped. If
+        every cutoff is skipped, stability rests on resampling alone, and the report says so. It asks whether these
+        clusters would have been found months ago, which is the six-month criterion run backwards.
     - `resampling` — drop a random 20% of the papers. Twenty reruns by default (`--reps`). It asks whether the clusters
         depend on which particular papers retrieval happened to find.
     - `seeds` — cluster the full pool again, with five different random seeds. It asks whether the algorithm's own
@@ -632,17 +682,19 @@ from there for what changed. That reuses rows already written and checked, rathe
     computed into, then step 7's Revise.
 
 Until step 4 has run again, the plain check fails on what the return has yet to do: rows in another cluster's block, a
-`bridge:` naming a retired cluster, roles not yet filled in a new or changed cluster, a dissent search not yet run for
-it, rows not yet verified, and an `abstract` share over 20% until they are. That is the return's open work, not `H9`.
-Every other failure is `H9` as usual. The open work is done when `deeper_research/check.py` passes again.
+`bridge:` naming a retired cluster, a second anchor moved in by a merge, roles not yet filled in a new or changed
+cluster, a dissent search not yet run for it, rows not yet verified, and an `abstract` share over 20% until they are.
+That is the return's open work, not `H9`. Every other failure is `H9` as usual. The open work is done when
+`deeper_research/check.py` passes again.
 
 Skip the gate rows of steps 3 to 5 on a return, until Revise is done. The pass's `Coverage test` line already makes the
 plain check require every gate up to `G4`, so `--gate G2` cannot pass while the return's open work stands. The plain
 check does the gates' work meanwhile, and the `Gates` line keeps the dates of the first passes.
 
 A moved row keeps its role only if it still fills it: a moved dissent row must still contradict its new cluster's
-central claim, and a `bridge:` row must still join its block's cluster to another. A round has at most one return to
-step 3, since the expansion runs before the recluster.
+central claim, a `bridge:` row must still join its block's cluster to another, and of two anchors a merge brings into
+one block, only the paper most cited within the pool stays an anchor. A round has at most one return to step 3, since
+the expansion runs before the recluster.
 
 ## Stage 2: the coreset
 
@@ -653,24 +705,38 @@ Each coreset paper is selected to play one role in its cluster. Which roles a cl
 take a role: one added to the pool after step 3 is a late paper, and is assigned first (see "Late papers"). Why the
 roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How coverage is achieved").
 
-- `anchor` — what the cluster is built on. Anchors come from in-degree within the pool: usually the paper most cited by
-    the other pool papers.
+- `anchor` — what the cluster is built on. One per cluster: the paper most cited by the other pool papers, its in-degree
+    within the pool, unless step 5 finds it uncheckable and a verifiable paper takes its place. Where the cluster holds
+    both sides of a debate, the other side is not a second anchor (the user's decision, 2026-11-25). It may still fill
+    another role, such as `dissent`, on that role's own test; otherwise it stays a pool paper, for the coverage test to
+    weigh. `deeper_research/check.py` fails a cluster with two anchors.
 - `frontier` — where the cluster currently stands: its strongest recent result. `Recent` means published in the last 12
     months, or, in a cluster with nothing that recent, among its most recent papers. `Strongest` is judged in this
     order: a frontier candidate from the `Orientation` line, since WebSearch found the field discussing it; then impact,
     measured as citations per month since publication. The naming sheet lists each cluster's papers from the last 12
-    months, ranked that way. Say in `selected because` which of the two decided it.
+    months, ranked that way. Where two papers tie on both, the one listed first under the cluster's
+    `Last 12 months, by   citations per month` on the naming sheet takes the role, since that list breaks an exact tie
+    by paper ID (the user's decision, 2026-11-26). In a cluster with nothing that recent, the higher rate under
+    `Most recent` decides, and an exact tie goes to the lower paper ID. Say in `selected because` what decided it: the
+    frontier candidate, the rate, or the tie-break.
 - `dissent` — a paper that contradicts the cluster's central claim, the second sentence of its definition, breaks an
     assumption that claim depends on, or reports a negative result against it. Not dissent: a paper that names a
-    limitation and then fixes it, or one that disagrees on a detail the central claim does not depend on. Dissent needs
-    a dedicated search for each high-alignment cluster. Search the forward citations of the cluster's anchor and
-    frontier papers, and run relevance queries phrased as challenges: "fails to", "does not", "revisiting", "limits of",
-    "rethinking", etc. Quote, in `selected because`, the paper's claim that contradicts the cluster. Record each search
-    in the `Dissent searches` line, naming every dissent row it found. A dissent paper must be a pool paper computed
-    into that cluster. One found outside the pool is returned to the main session, which adds it, assigns it as a late
-    paper, and dispatches Selection again for its cluster; one computed into another cluster cannot be this cluster's
-    dissent, though it may make a `bridge`. If a search finds no dissent, record that the slot is empty and what was
-    searched. An empty dissent slot is information about the cluster, not a failure.
+    limitation and then fixes it, or one that disagrees on a detail the central claim does not depend on. A paper that
+    contradicts only part of the claim, or the claim in one setting, is dissent if its `selected because` says which
+    part it contradicts and what it leaves standing. A cluster may have more than one dissent row, each contradicting a
+    different part (the user's decision, 2026-11-25). Dissent needs a dedicated search for each high-alignment cluster.
+    Search the forward citations of the cluster's anchor and frontier papers, and run relevance queries phrased as
+    challenges: "fails to", "does not", "revisiting", "limits of", "rethinking", etc. Quote, in `selected because`, the
+    paper's claim that contradicts the cluster. Record each search in the `Dissent searches` line, naming every dissent
+    row it found. A dissent paper must be a pool paper computed into that cluster. One found outside the pool is
+    returned to the main session, which adds it, assigns it as a late paper, and dispatches Selection again for its
+    cluster; one computed into another cluster cannot be this cluster's dissent, though it may make a `bridge`. A paper
+    outside the pool with no abstract cannot be screened, as in orientation ("Screening for scope"): the main session
+    records it in Open work's `Papers that could not enter the pool`, with `no abstract` as the reason, and the slot
+    stays as searched. The `Dissent searches` entry names it by ID in what was searched, not after `found:`. If the
+    search found no other dissent, the entry ends `-> none found`, and the main session records the empty slot under
+    `Empty roles`. If a search finds no dissent, record that the slot is empty and what was searched. An empty dissent
+    slot is information about the cluster, not a failure.
 - `bridge` — a paper that connects two clusters, for example by applying one cluster's method to another's question.
     Written `bridge:<other-cluster-id>`, in the block of the cluster the paper was computed into, which must be one of
     the two. It is optional, but bridges are where the Landscape's structure becomes visible. Where the clustering
@@ -685,7 +751,8 @@ roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How
 
 #### Sizing
 
-A cluster gets more rows the more directly it bears on the input, not the more papers it has:
+A cluster gets one anchor, whatever its alignment. It gets more rows the more directly it bears on the input, not the
+more papers it has:
 
 - `high` — anchor, frontier and dissent at minimum. Add a second frontier paper or a bridge where the cluster is
     internally divided.
@@ -695,8 +762,9 @@ A cluster gets more rows the more directly it bears on the input, not the more p
 The number of clusters is not chosen; it is the stable level found in step 3. Where the level below it splits a
 high-alignment cluster into two or more sub-clusters with a clusterwise score of at least 0.6, the cluster counts as
 internally divided and gets the extra frontier or bridge. Expect roughly two to four rows per cluster, plus the topic's
-five to ten `fringe` rows. Past roughly 80 rows, check whether any role is filled twice. If none is, the size is
-legitimate, for example on a topic with many `high` clusters; report the count and the reason.
+five to ten `fringe` rows. Past roughly 80 rows, check whether any role is filled twice for the same job; two dissents
+on different parts of the claim are not. If none is, the size is legitimate, for example on a topic with many `high`
+clusters; report the count and the reason.
 
 ### Step 5: characterise and verify
 

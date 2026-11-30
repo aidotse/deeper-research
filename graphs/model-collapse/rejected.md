@@ -1,1182 +1,1709 @@
 # Rejected candidates: model-collapse
 
-Candidates screened out of scope, one row per judgement: in orientation, by `tools/assign.py reject`; in expansion and
-targeted expansions, copied from `expand-screen.md` by `tools/assign.py add-expand`. The fringe routes' judgements are in
+Candidates screened out of scope, one row per judgement: in orientation, by `deeper_research/assign.py reject`; in expansion and
+targeted expansions, copied from `expand-screen.md` by `deeper_research/assign.py add-expand`. The fringe routes' judgements are in
 `fringe-screen.md`. See docs/gates.md.
 
 | paper | date | reason |
 | -- | -- | -- |
-| [2503.19551](https://arxiv.org/abs/2503.19551) | 2026-10-13 | synthetic data used once in LM pre-training with no recursive loop; the topic is recursive training across generations |
-| [2510.01631](https://arxiv.org/abs/2510.01631) | 2026-10-13 | single-round synthetic data in LLM pre-training (n=1), no recursive loop; excluded by the input as synthetic data used once |
-| [2507.04219](https://arxiv.org/abs/2507.04219) | 2026-10-13 | machine unlearning method that uses deliberately triggered collapse as a tool; the topic is degradation under recursive training |
-| [2510.01171](https://arxiv.org/abs/2510.01171) | 2026-10-13 | mode collapse from preference alignment and a prompting remedy, no recursion over generations; the topic is recursive training |
-| [2510.08123](https://arxiv.org/abs/2510.08123) | 2026-10-13 | synthetic data selection for one-off classifier augmentation, no recursive loop; excluded by the input as synthetic data used once |
-| [2502.11266](https://arxiv.org/abs/2502.11266) | 2026-10-13 | LLM writing assistance homogenising human-written text, with no model trained on generated data; the topic is recursive training |
-| [CorpusId:284117431](https://api.semanticscholar.org/CorpusId:284117431) | 2026-10-13 | inference-time text-image generation loops with no retraining of any model; the topic is training generation after generation |
-| [2601.06586](https://arxiv.org/abs/2601.06586) | 2026-10-13 | machine-generated text detector motivated by misinformation and misconduct, not tested against degradation across generations or as training-data filtering |
-| [CorpusId:271448069](https://api.semanticscholar.org/CorpusId:271448069) | 2026-10-13 | not out of scope: Nature 2024 venue version of the seed 2305.17493, merged into the arXiv record (docs/formats.md, Paper IDs) so one paper is not listed twice |
-| [CorpusId:282047062](https://api.semanticscholar.org/CorpusId:282047062) | 2026-10-13 | not out of scope: ICMI 2025 venue version of 2505.08803 (same authors, near-identical title), merged into the arXiv record so one paper is not listed twice |
-| [2608.22118](https://arxiv.org/abs/2608.22118) | 2026-10-13 | collapse of LLM answers when retrieving self-authored documents at inference, with no retraining; the topic is training on generated data |
-| [2602.16136](https://arxiv.org/abs/2602.16136) | 2026-10-13 | retrieval and RAG pipelines consuming AI-generated web content, with no model retrained on it; the topic is recursive training |
-| [2607.07663](https://arxiv.org/abs/2607.07663) | 2026-10-13 | survey of recursive self-improvement for capability gains, collapse only as one failure mode; excluded by the input as self-training for capability |
-| [2510.08095](https://arxiv.org/abs/2510.08095) | 2026-10-13 | optimal synthetic-to-real ratio for a single training run, no recursive loop; excluded by the input as synthetic data used once |
-| [2310.02727](https://arxiv.org/abs/2310.02727) | 2026-10-13 | statistical testing for EU AI Act conformity; unrelated to recursive training |
-| [2407.06322](https://arxiv.org/abs/2407.06322) | 2026-10-13 | continual learning via model merging; not about recursive training on generated data |
-| [2309.12284](https://arxiv.org/abs/2309.12284) | 2026-10-13 | bootstrapped math questions for capability gains; synthetic data used once |
-| [2307.02192](https://arxiv.org/abs/2307.02192) | 2026-10-13 | dataset of AI-generated C programs for vulnerability study; not about recursive training |
-| [2302.01735](https://arxiv.org/abs/2302.01735) | 2026-10-13 | semi-supervised medical segmentation; collapse within one training run |
-| [2604.25203](https://arxiv.org/abs/2604.25203) | 2026-10-13 | synthetic data for training guardrail classifiers; used once, no recursive loop |
-| [CorpusId:276419881](https://api.semanticscholar.org/CorpusId:276419881) | 2026-10-13 | review of oncology chatbots and misinformation; not model collapse |
-| [CorpusId:206659415](https://api.semanticscholar.org/CorpusId:206659415) | 2026-10-13 | spermidine biology; unrelated to generative models |
-| [2304.05977](https://arxiv.org/abs/2304.05977) | 2026-10-13 | text-to-image reward model; not about recursive training |
-| [CorpusId:273146626](https://api.semanticscholar.org/CorpusId:273146626) | 2026-10-13 | about fairness for crowdworkers; not recursive training |
-| [CorpusId:272997644](https://api.semanticscholar.org/CorpusId:272997644) | 2026-10-13 | evaluation of one-shot synthetic text generation; no recursive loop |
-| [2205.13026](https://arxiv.org/abs/2205.13026) | 2026-10-13 | user preference dynamics under recommender systems; not generative models trained on generated data |
-| [CorpusId:118543265](https://api.semanticscholar.org/CorpusId:118543265) | 2026-10-13 | Banach fixed-point theorem paper, from title; unrelated to model collapse |
-| [CorpusId:250390701](https://api.semanticscholar.org/CorpusId:250390701) | 2026-10-13 | bias amplification in one-shot distillation; no recursion over generations |
-| [CorpusId:9671500](https://api.semanticscholar.org/CorpusId:9671500) | 2026-10-13 | human-participant language transmission experiments; not about generative models trained on generated data |
-| [2504.11369](https://arxiv.org/abs/2504.11369) | 2026-10-13 | benchmark for machine-generated text detection; not tested against collapse |
-| [2106.05931](https://arxiv.org/abs/2106.05931) | 2026-10-13 | latent score-based generative model method; no recursive training |
-| [CorpusId:123005604](https://api.semanticscholar.org/CorpusId:123005604) | 2026-10-13 | optimal transport convexity for gases, from title; unrelated to model collapse |
-| [CorpusId:55426484](https://api.semanticscholar.org/CorpusId:55426484) | 2026-10-13 | parabolic equation solutions, from title; unrelated to model collapse |
-| [2402.04333](https://arxiv.org/abs/2402.04333) | 2026-10-13 | instruction data selection for targeted tuning; not about generated-data recursion |
-| [2309.00770](https://arxiv.org/abs/2309.00770) | 2026-10-13 | survey of LLM bias and fairness; not about recursive training |
-| [2403.13187](https://arxiv.org/abs/2403.13187) | 2026-10-13 | evolutionary model merging recipes; not about training on generated data |
-| [CorpusId:271157792](https://api.semanticscholar.org/CorpusId:271157792) | 2026-10-13 | perspective on generative AI in neuroimaging; unrelated to model collapse |
-| [CorpusId:281715020](https://api.semanticscholar.org/CorpusId:281715020) | 2026-10-13 | psychology of human-GenAI relationships; not recursive model training |
-| [2212.10560](https://arxiv.org/abs/2212.10560) | 2026-10-13 | self-generated instructions for capability gains; excluded self-training theme, no degradation across generations |
-| [1710.07457](https://arxiv.org/abs/1710.07457) | 2026-10-13 | learning Wasserstein embeddings; unrelated to model collapse |
-| [2407.03129](https://arxiv.org/abs/2407.03129) | 2026-10-13 | prompt sensitivity of bias evaluation; no recursive training |
-| [CorpusId:221130142](https://api.semanticscholar.org/CorpusId:221130142) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [2607.02723](https://arxiv.org/abs/2607.02723) | 2026-10-13 | human repetitive AI information-seeking behaviour; the topic is recursive training of generative models |
-| [2403.08381](https://arxiv.org/abs/2403.08381) | 2026-10-13 | diffusion endpoint singularities; single-model generation quality, not collapse |
-| [CorpusId:38527911](https://api.semanticscholar.org/CorpusId:38527911) | 2026-10-13 | SVM pruning (title only); the topic is recursive training of generative models |
-| [1909.05858](https://arxiv.org/abs/1909.05858) | 2026-10-13 | controllable generation model release; not about training on generated data |
-| [CorpusId:263196333](https://api.semanticscholar.org/CorpusId:263196333) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [2401.17958](https://arxiv.org/abs/2401.17958) | 2026-10-13 | probability-flow ODE convergence theory for one diffusion model; no recursive training |
-| [2206.00364](https://arxiv.org/abs/2206.00364) | 2026-10-13 | diffusion design space and FID gains; unrelated to model collapse |
-| [2110.00800](https://arxiv.org/abs/2110.00800) | 2026-10-13 | state-dependent performative prediction via stochastic approximation; not generative recursive training |
-| [2502.02508](https://arxiv.org/abs/2502.02508) | 2026-10-13 | RL post-training for LLM reasoning search; excluded self-training for capability |
-| [2102.08921](https://arxiv.org/abs/2102.08921) | 2026-10-13 | sample-level fidelity metrics for generative models; not about recursive training |
-| [CorpusId:39050909](https://api.semanticscholar.org/CorpusId:39050909) | 2026-10-13 | climate change and disasters; unrelated to model collapse |
-| [CorpusId:9120526](https://api.semanticscholar.org/CorpusId:9120526) | 2026-10-13 | discourse markers linguistics; not about generative models |
-| [CorpusId:263893386](https://api.semanticscholar.org/CorpusId:263893386) | 2026-10-13 | active learning for social-network content classification; the topic is recursive training of generative models |
-| [2305.15047](https://arxiv.org/abs/2305.15047) | 2026-10-13 | AI-text detector not tested as collapse defence or data filter; excluded detection theme |
-| [2503.22006](https://arxiv.org/abs/2503.22006) | 2026-10-13 | LLM-generated data for encoder continual pretraining, used once; no recursion |
-| [2311.01193](https://arxiv.org/abs/2311.01193) | 2026-10-13 | position on contextual confidence in human communication; not about recursive model training |
-| [CorpusId:269943406](https://api.semanticscholar.org/CorpusId:269943406) | 2026-10-13 | about political economy of foundation models; not recursive training |
-| [CorpusId:282237002](https://api.semanticscholar.org/CorpusId:282237002) | 2026-10-13 | critical theory of LLM embeddings as capital; not about model collapse |
-| [CorpusId:238031096](https://api.semanticscholar.org/CorpusId:238031096) | 2026-10-13 | crowd behaviour and risk in a stadium incident; the topic is recursive training of generative models |
-| [2405.09673](https://arxiv.org/abs/2405.09673) | 2026-10-13 | LoRA versus full finetuning forgetting; not about generated training data |
-| [CorpusId:122218527](https://api.semanticscholar.org/CorpusId:122218527) | 2026-10-13 | Markov process theory, from title; unrelated to model collapse |
-| [CorpusId:269911671](https://api.semanticscholar.org/CorpusId:269911671) | 2026-10-13 | LLM use in parliaments; unrelated to model collapse |
-| [2601.00856](https://arxiv.org/abs/2601.00856) | 2026-10-13 | comment on human cognition study with ChatGPT; not model training |
-| [2309.06180](https://arxiv.org/abs/2309.06180) | 2026-10-13 | LLM serving memory system; unrelated to recursive training |
-| [CorpusId:247763982](https://api.semanticscholar.org/CorpusId:247763982) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [2601.09765](https://arxiv.org/abs/2601.09765) | 2026-10-13 | taxonomy of AI existential risk; not about model collapse |
-| [CorpusId:279920321](https://api.semanticscholar.org/CorpusId:279920321) | 2026-10-13 | predictive algorithms retrained on their own selected decisions; selection-bias feedback, not generative models |
-| [1806.03915](https://arxiv.org/abs/1806.03915) | 2026-10-13 | decentralized Wasserstein barycenter algorithm; unrelated to model collapse |
-| [2002.06673](https://arxiv.org/abs/2002.06673) | 2026-10-13 | founding performative prediction framework for predictive models; not generative recursive training |
-| [2310.00426](https://arxiv.org/abs/2310.00426) | 2026-10-13 | text-to-image diffusion model report; no recursive training on generated data |
-| [2607.18268](https://arxiv.org/abs/2607.18268) | 2026-10-13 | synthetic data used once to train guardrail SLMs; no recursion over generations |
-| [2512.19691](https://arxiv.org/abs/2512.19691) | 2026-10-13 | auditing LLM-assisted benchmark labels; no recursive training |
-| [CorpusId:218493891](https://api.semanticscholar.org/CorpusId:218493891) | 2026-10-13 | review of AI in education; unrelated to model collapse |
-| [2408.10718](https://arxiv.org/abs/2408.10718) | 2026-10-13 | benchmark of LLMs judging code; not about recursive training on generated data |
-| [CorpusId:232234454](https://api.semanticscholar.org/CorpusId:232234454) | 2026-10-13 | remote-sensing tree classification CNN; the topic is recursive training of generative models |
-| [2605.11666](https://arxiv.org/abs/2605.11666) | 2026-10-13 | data synthesis for reasoning capability gains via RLVR; excluded self-training theme |
-| [2402.03214](https://arxiv.org/abs/2402.03214) | 2026-10-13 | detection of AI art, citing model collapse only as motivation; excluded detection theme |
-| [2506.19882](https://arxiv.org/abs/2506.19882) | 2026-10-13 | position on a conference refutations track; model collapse cited only as one example debate |
-| [CorpusId:288714344](https://api.semanticscholar.org/CorpusId:288714344) | 2026-10-13 | systems-theory analysis of generative AI in art, by its title; not training on generated data |
-| [CorpusId:283673249](https://api.semanticscholar.org/CorpusId:283673249) | 2026-10-13 | self-play alignment for capability gain; excluded self-training theme |
-| [2509.06770](https://arxiv.org/abs/2509.06770) | 2026-10-13 | multi-turn prompting refinement quality; no training on generated data |
-| [CorpusId:276120174](https://api.semanticscholar.org/CorpusId:276120174) | 2026-10-13 | code-switched misinformation review; unrelated to model collapse |
-| [2406.00832](https://arxiv.org/abs/2406.00832) | 2026-10-13 | best-of-n alignment theory; no recursion over generations |
-| [2503.01155](https://arxiv.org/abs/2503.01155) | 2026-10-13 | population-based weight-space evolution of LLMs; not about recursive training on generated data |
-| [2401.06883](https://arxiv.org/abs/2401.06883) | 2026-10-13 | privacy-preserving synthetic tabular data used once; no recursive loop |
-| [2609.32902](https://arxiv.org/abs/2609.32902) | 2026-10-13 | knowledge capacity loss in low-bit quantized LMs; no training on generated data |
-| [1909.03935](https://arxiv.org/abs/1909.03935) | 2026-10-13 | membership inference against generative models; privacy, not collapse |
-| [CorpusId:4120195](https://api.semanticscholar.org/CorpusId:4120195) | 2026-10-13 | title: Fisher's population genetics book; biology, not generative models |
-| [CorpusId:275863356](https://api.semanticscholar.org/CorpusId:275863356) | 2026-10-13 | data justice and AI data governance; not model collapse |
-| [2605.01047](https://arxiv.org/abs/2605.01047) | 2026-10-13 | unlearning package hallucinations; not recursive training |
-| [CorpusId:118347220](https://api.semanticscholar.org/CorpusId:118347220) | 2026-10-13 | optimal transport monograph, from title; unrelated to model collapse |
-| [CorpusId:271099002](https://api.semanticscholar.org/CorpusId:271099002) | 2026-10-13 | software engineering challenges for FMware; unrelated to model collapse |
-| [2102.06701](https://arxiv.org/abs/2102.06701) | 2026-10-13 | theory of neural scaling laws; no recursive training on generated data |
-| [2603.18161](https://arxiv.org/abs/2603.18161) | 2026-10-13 | how LLM assistance changes human writing; no training on generated data |
-| [2404.14387](https://arxiv.org/abs/2404.14387) | 2026-10-13 | survey of LLM self-evolution for capability gains; excluded self-training theme |
-| [CorpusId:5959100](https://api.semanticscholar.org/CorpusId:5959100) | 2026-10-13 | fungal protein kinase biology; the topic is recursive training of generative models |
-| [2601.05574](https://arxiv.org/abs/2601.05574) | 2026-10-13 | research integrity and AI in academia; not about recursive model training |
-| [2312.02418](https://arxiv.org/abs/2312.02418) | 2026-10-13 | embedding-based pruning of low-quality code data; not about generated data across generations |
-| [CorpusId:22978068](https://api.semanticscholar.org/CorpusId:22978068) | 2026-10-13 | cellular autophagy in chemoresistance; not model autophagy of generative models |
-| [2503.08893](https://arxiv.org/abs/2503.08893) | 2026-10-13 | profiling LM weaknesses on benchmarks; not about recursive training |
-| [2410.02089](https://arxiv.org/abs/2410.02089) | 2026-10-13 | RL with execution feedback for code; unrelated to model collapse |
-| [CorpusId:268417271](https://api.semanticscholar.org/CorpusId:268417271) | 2026-10-13 | prompt-tuning for debiasing; not about recursive training |
-| [2405.10853](https://arxiv.org/abs/2405.10853) | 2026-10-13 | federated LLM pre-training; no generated-data recursion |
-| [2410.12613](https://arxiv.org/abs/2410.12613) | 2026-10-13 | model kinship for iterative weight merging; not about training on generated data |
-| [2209.11215](https://arxiv.org/abs/2209.11215) | 2026-10-13 | diffusion sampling theory; no recursive training on generated data |
-| [2305.07922](https://arxiv.org/abs/2305.07922) | 2026-10-13 | code model architecture and pretraining; not about model collapse |
-| [CorpusId:296321](https://api.semanticscholar.org/CorpusId:296321) | 2026-10-13 | linguistic complexity theory; not about generative models |
-| [2306.01693](https://arxiv.org/abs/2306.01693) | 2026-10-13 | fine-grained human feedback for RLHF; not about recursive training |
-| [1802.05957](https://arxiv.org/abs/1802.05957) | 2026-10-13 | GAN training stabilisation; no recursion over generations |
-| [CorpusId:238531423](https://api.semanticscholar.org/CorpusId:238531423) | 2026-10-13 | NTK generalization prediction (no abstract); not recursive generative training |
-| [2511.12863](https://arxiv.org/abs/2511.12863) | 2026-10-13 | data valuation with asymmetric Shapley; not model collapse |
-| [CorpusId:260211177](https://api.semanticscholar.org/CorpusId:260211177) | 2026-10-13 | AI content detection tools comparison (no abstract); not about recursive training |
-| [CorpusId:272633175](https://api.semanticscholar.org/CorpusId:272633175) | 2026-10-13 | essay on generative AI and memory; not about recursive training |
-| [2406.12397](https://arxiv.org/abs/2406.12397) | 2026-10-13 | flaws of one round of synthetic Q-A data; no recursion over generations |
-| [CorpusId:271576544](https://api.semanticscholar.org/CorpusId:271576544) | 2026-10-13 | title is about data generation in exploration geochemistry; unrelated to generative model retraining |
-| [2503.08223](https://arxiv.org/abs/2503.08223) | 2026-10-13 | position on edge-device data and compute for scaling; not recursive training |
-| [CorpusId:290172162](https://api.semanticscholar.org/CorpusId:290172162) | 2026-10-13 | framework for AI and web coevolution; no training on generated data |
-| [2502.17268](https://arxiv.org/abs/2502.17268) | 2026-10-13 | converting monologues into task-oriented dialogue data; no recursive generative training |
-| [2112.10752](https://arxiv.org/abs/2112.10752) | 2026-10-13 | latent diffusion method; not about training on generated data |
-| [CorpusId:286137751](https://api.semanticscholar.org/CorpusId:286137751) | 2026-10-13 | title: retrieval-augmented diffusion super-resolution; not about recursive training |
-| [1511.06068](https://arxiv.org/abs/1511.06068) | 2026-10-13 | overfitting regularizer; no generated-data recursion |
-| [2306.08568](https://arxiv.org/abs/2306.08568) | 2026-10-13 | code instruction tuning with Evol-Instruct; synthetic data used once, no recursion |
-| [CorpusId:280700683](https://api.semanticscholar.org/CorpusId:280700683) | 2026-10-13 | title is about observability of latent states; unrelated to recursive training |
-| [2510.03777](https://arxiv.org/abs/2510.03777) | 2026-10-13 | inference-time sampling diversity; no training on generated data |
-| [2606.22495](https://arxiv.org/abs/2606.22495) | 2026-10-13 | agentic AI and environment determinism; not recursive training |
-| [2512.15053](https://arxiv.org/abs/2512.15053) | 2026-10-13 | prompt orchestration framework; not about recursive training |
-| [CorpusId:24506384](https://api.semanticscholar.org/CorpusId:24506384) | 2026-10-13 | title: adaptive walks on fitness landscapes; biology, not generative models |
-| [2608.19230](https://arxiv.org/abs/2608.19230) | 2026-10-13 | citation selection monoculture across models; no training on generated data |
-| [2601.10926](https://arxiv.org/abs/2601.10926) | 2026-10-13 | guidance on choosing LLMs for social science; not about recursive training |
-| [2512.18748](https://arxiv.org/abs/2512.18748) | 2026-10-13 | curated code-doc dataset flagging AI text as one quality filter; not tested against collapse |
-| [2403.02990](https://arxiv.org/abs/2403.02990) | 2026-10-13 | survey of LLM data augmentation; collapse not its subject |
-| [2211.01916](https://arxiv.org/abs/2211.01916) | 2026-10-13 | score-based model convergence bounds; single model, not collapse |
-| [2405.17977](https://arxiv.org/abs/2405.17977) | 2026-10-13 | individualized alignment via system messages; not about recursive training |
-| [CorpusId:285804450](https://api.semanticscholar.org/CorpusId:285804450) | 2026-10-13 | prompt drift in deployed LLMs; not about training on generated data |
-| [CorpusId:291244936](https://api.semanticscholar.org/CorpusId:291244936) | 2026-10-13 | critique models for math reasoning gains; excluded capability theme |
-| [2411.04905](https://arxiv.org/abs/2411.04905) | 2026-10-13 | code LLM training cookbook; model report not about collapse |
-| [2604.03647](https://arxiv.org/abs/2604.03647) | 2026-10-13 | unsupervised self-evolution of MLLMs for reasoning gains; excluded self-training theme |
-| [CorpusId:269696779](https://api.semanticscholar.org/CorpusId:269696779) | 2026-10-13 | caregiving language model development; unrelated to model collapse |
-| [2508.02853](https://arxiv.org/abs/2508.02853) | 2026-10-13 | annotator disagreement modelling with synthetic annotations; no recursive loop |
-| [CorpusId:2832081](https://api.semanticscholar.org/CorpusId:2832081) | 2026-10-13 | title: complementary learning systems in brain; not about training on generated data |
-| [2412.06712](https://arxiv.org/abs/2412.06712) | 2026-10-13 | temporal merging of multimodal experts; not about recursive training on generated data |
-| [2203.15556](https://arxiv.org/abs/2203.15556) | 2026-10-13 | compute-optimal scaling of model size and tokens; not about training on generated data |
-| [CorpusId:274824037](https://api.semanticscholar.org/CorpusId:274824037) | 2026-10-13 | teacher-student pseudo labels for crop segmentation; not model collapse |
-| [CorpusId:15349458](https://api.semanticscholar.org/CorpusId:15349458) | 2026-10-13 | machine translation evaluation metric; not about model collapse |
-| [CorpusId:270272631](https://api.semanticscholar.org/CorpusId:270272631) | 2026-10-13 | GAN augmentation for pathology detection once; no recursive loop |
-| [CorpusId:286264506](https://api.semanticscholar.org/CorpusId:286264506) | 2026-10-13 | economic model of human knowledge collapse from AI reliance; no model trained on generated data |
-| [2312.05114](https://arxiv.org/abs/2312.05114) | 2026-10-13 | privacy metrics for synthetic data release; no recursive training on generated data |
-| [CorpusId:4056326](https://api.semanticscholar.org/CorpusId:4056326) | 2026-10-13 | cellular autophagy in memory erasure; not model autophagy of generative models |
-| [1705.08848](https://arxiv.org/abs/1705.08848) | 2026-10-13 | optimal transport domain adaptation; unrelated to model collapse |
-| [2402.11260](https://arxiv.org/abs/2402.11260) | 2026-10-13 | lifelong-learning adapter method for LLMs; not about recursive training on generated data |
-| [CorpusId:278787872](https://api.semanticscholar.org/CorpusId:278787872) | 2026-10-13 | self-improvement for length generalization gains; excluded capability self-training |
-| [CorpusId:281510374](https://api.semanticscholar.org/CorpusId:281510374) | 2026-10-13 | federated learning for edge resource allocation; not about model collapse |
-| [2609.17699](https://arxiv.org/abs/2609.17699) | 2026-10-13 | synthetic data generation framework; synthetic data used once, no recursive loop |
-| [2303.13592](https://arxiv.org/abs/2303.13592) | 2026-10-13 | prompting LLMs to generate code-mixed text; not about training on generated data across generations |
-| [1907.05600](https://arxiv.org/abs/1907.05600) | 2026-10-13 | introduces score-matching generative model; not about recursive training |
-| [2506.09643](https://arxiv.org/abs/2506.09643) | 2026-10-13 | sign language production as one-time data augmentation; no recursion |
-| [2301.10226](https://arxiv.org/abs/2301.10226) | 2026-10-13 | LLM output watermarking for misuse, not tested against recursive degradation; excluded watermarking theme |
-| [CorpusId:42933599](https://api.semanticscholar.org/CorpusId:42933599) | 2026-10-13 | statistics textbook on nonparametric estimation, by its title; general background, not recursive training |
-| [CorpusId:237934792](https://api.semanticscholar.org/CorpusId:237934792) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [CorpusId:158843618](https://api.semanticscholar.org/CorpusId:158843618) | 2026-10-13 | 2018 SSRN essay on the changing role of academics (per S2 tldr; title alone is uninformative); not about recursive training on generated data |
-| [CorpusId:403317](https://api.semanticscholar.org/CorpusId:403317) | 2026-10-13 | GPU inference for topic models; not about training on generated data |
-| [CorpusId:26687093](https://api.semanticscholar.org/CorpusId:26687093) | 2026-10-13 | philosophy of mind and objectivity; unrelated to generative models |
-| [2509.25004](https://arxiv.org/abs/2509.25004) | 2026-10-13 | RLVR curriculum for reasoning gains; excluded self-training for capability |
-| [2308.09067](https://arxiv.org/abs/2308.09067) | 2026-10-13 | linguistic comparison of human and LLM news text; no training on generated data |
-| [CorpusId:289691545](https://api.semanticscholar.org/CorpusId:289691545) | 2026-10-13 | about mathematics practice and AI; not recursive training |
-| [CorpusId:248247064](https://api.semanticscholar.org/CorpusId:248247064) | 2026-10-13 | active learning for social-network content classification; the topic is recursive training of generative models |
-| [2504.12427](https://arxiv.org/abs/2504.12427) | 2026-10-13 | position on compensating training data labour; not degradation across generations |
-| [2601.22146](https://arxiv.org/abs/2601.22146) | 2026-10-13 | synthetic instruction data used once for pretraining; no recursive loop |
-| [2006.05531](https://arxiv.org/abs/2006.05531) | 2026-10-13 | molecular conformer dataset; unrelated to recursive training |
-| [2609.37891](https://arxiv.org/abs/2609.37891) | 2026-10-13 | fully synthetic pretraining corpus for LLMs; synthetic data used once, no recursive loop |
-| [CorpusId:270668346](https://api.semanticscholar.org/CorpusId:270668346) | 2026-10-13 | title is about recommender systems and health; not recursive training |
-| [2412.04346](https://arxiv.org/abs/2412.04346) | 2026-10-13 | robust performative prediction for predictive models; not generative models trained on generated data |
-| [2507.13614](https://arxiv.org/abs/2507.13614) | 2026-10-13 | linguistic profiling of human versus LLM text; no training on generated data |
-| [CorpusId:280390782](https://api.semanticscholar.org/CorpusId:280390782) | 2026-10-13 | philosophical critique of output homogenization; no recursive training |
-| [2402.17801](https://arxiv.org/abs/2402.17801) | 2026-10-13 | economic model of copyright and AI development; no recursion on generated data |
-| [2608.20318](https://arxiv.org/abs/2608.20318) | 2026-10-13 | benchmark for agents designing training algorithms for self-improvement; not distribution degradation from generated data |
-| [2102.09672](https://arxiv.org/abs/2102.09672) | 2026-10-13 | improved diffusion model training; no recursive training |
-| [CorpusId:189874512](https://api.semanticscholar.org/CorpusId:189874512) | 2026-10-13 | 2016 medical-journal editorial (title only, venue checked); the topic is recursive training of generative models |
-| [2604.11546](https://arxiv.org/abs/2604.11546) | 2026-10-13 | evaluates LLM watermark spoofing robustness; not tested against model collapse |
-| [2406.19593](https://arxiv.org/abs/2406.19593) | 2026-10-13 | synthetic multimodal VQA dataset used once; no recursive loop |
-| [1904.08783](https://arxiv.org/abs/1904.08783) | 2026-10-13 | gender bias in contextual embeddings; not about recursive training |
-| [CorpusId:326772](https://api.semanticscholar.org/CorpusId:326772) | 2026-10-13 | GAN convergence of one training run; no recursion |
-| [CorpusId:292665458](https://api.semanticscholar.org/CorpusId:292665458) | 2026-10-13 | about AI misuse in scientific publishing; not recursive training |
-| [2604.25110](https://arxiv.org/abs/2604.25110) | 2026-10-13 | position on one-step knowledge distillation losses; no recursive generations |
-| [2506.08872](https://arxiv.org/abs/2506.08872) | 2026-10-13 | human EEG study of LLM-assisted writing; not model training |
-| [2405.11612](https://arxiv.org/abs/2405.11612) | 2026-10-13 | sociotechnical risks of generative AI for information access; collapse not its subject |
-| [2312.09241](https://arxiv.org/abs/2312.09241) | 2026-10-13 | synthetic math dataset used once for fine-tuning; no recursive loop |
-| [2106.05527](https://arxiv.org/abs/2106.05527) | 2026-10-13 | diffusion score training technique; unrelated to model collapse |
-| [2510.08236](https://arxiv.org/abs/2510.08236) | 2026-10-13 | political bias in LLMs; not about model collapse |
-| [2608.11348](https://arxiv.org/abs/2608.11348) | 2026-10-13 | inference-time self-feeding to detect backdoors; no training on generated data |
-| [2503.07660](https://arxiv.org/abs/2503.07660) | 2026-10-13 | position on superalignment research; unrelated to recursive training on generated data |
-| [CorpusId:270278744](https://api.semanticscholar.org/CorpusId:270278744) | 2026-10-13 | philosophical essay on AI-generated content; not recursive training |
-| [CorpusId:282687846](https://api.semanticscholar.org/CorpusId:282687846) | 2026-10-13 | Pl@ntNet human label aggregation (tldr); not training generative models on generated data |
-| [2503.08684](https://arxiv.org/abs/2503.08684) | 2026-10-13 | retriever source bias toward LLM text; retrieval, not training on generated data |
-| [2408.05842](https://arxiv.org/abs/2408.05842) | 2026-10-13 | role-playing game engine; unrelated to model collapse |
-| [CorpusId:196194557](https://api.semanticscholar.org/CorpusId:196194557) | 2026-10-13 | parallel corpus resource; unrelated to model collapse |
-| [2309.10105](https://arxiv.org/abs/2309.10105) | 2026-10-13 | catastrophic forgetting from fine-tuning; not about training on generated data |
-| [CorpusId:123265791](https://api.semanticscholar.org/CorpusId:123265791) | 2026-10-13 | finite element modelling of concrete beams; unrelated to generative models |
-| [2604.08553](https://arxiv.org/abs/2604.08553) | 2026-10-13 | pseudo-labels for LLM graph learning; not recursive generative training |
-| [astro-ph/9810321](https://arxiv.org/abs/astro-ph/9810321) | 2026-10-13 | magnetized cloud MHD simulations; unrelated to generative models |
-| [CorpusId:280593993](https://api.semanticscholar.org/CorpusId:280593993) | 2026-10-13 | title concerns how humans change working with GenAI; not model retraining |
-| [CorpusId:276783017](https://api.semanticscholar.org/CorpusId:276783017) | 2026-10-13 | targeted data synthesis for capability gains; synthetic data used once, no degradation question |
-| [CorpusId:17747353](https://api.semanticscholar.org/CorpusId:17747353) | 2026-10-13 | psychology of hope and suicidal ideation; unrelated to generative models |
-| [CorpusId:271273824](https://api.semanticscholar.org/CorpusId:271273824) | 2026-10-13 | about copyright and patent law for AI outputs; not recursive training |
-| [2410.18982](https://arxiv.org/abs/2410.18982) | 2026-10-13 | O1 replication progress report; not about recursive training degradation |
-| [2102.08570](https://arxiv.org/abs/2102.08570) | 2026-10-13 | optimising performative risk of predictive models; not generative models trained on generated data |
-| [CorpusId:283765823](https://api.semanticscholar.org/CorpusId:283765823) | 2026-10-13 | securing local LLM assistants for research; not about recursive training |
-| [2308.09911](https://arxiv.org/abs/2308.09911) | 2026-10-13 | noisy correspondence in person re-identification; unrelated to recursive training |
-| [2607.05694](https://arxiv.org/abs/2607.05694) | 2026-10-13 | calibrating LLM watermark hyperparameters for detection; not tested as a defence against degradation across generations |
-| [CorpusId:268261060](https://api.semanticscholar.org/CorpusId:268261060) | 2026-10-13 | title is about AI and scientific understanding; not recursive training |
-| [2503.06413](https://arxiv.org/abs/2503.06413) | 2026-10-13 | generative augmentation loop for anomaly detection capability; not degradation over generations |
-| [2408.04693](https://arxiv.org/abs/2408.04693) | 2026-10-13 | MoE fine-tuning cost characterisation; unrelated to model collapse |
-| [2505.18591](https://arxiv.org/abs/2505.18591) | 2026-10-13 | Bayesian meta-reinforcement learning; not generative recursion |
-| [2509.10147](https://arxiv.org/abs/2509.10147) | 2026-10-13 | AI agent economies framework; not about recursive training on generated data |
-| [2408.04237](https://arxiv.org/abs/2408.04237) | 2026-10-13 | AI-text detector motivated by disinformation; not tested against collapse |
-| [CorpusId:289810732](https://api.semanticscholar.org/CorpusId:289810732) | 2026-10-13 | watermarking under jailbreaks, not tested as a collapse defence; excluded theme |
-| [1908.04319](https://arxiv.org/abs/1908.04319) | 2026-10-13 | repetition from likelihood training in one model; no recursion over generations |
-| [2405.01820](https://arxiv.org/abs/2405.01820) | 2026-10-13 | ethical risks of synthetic data used once; no recursive loop |
-| [1610.04420](https://arxiv.org/abs/1610.04420) | 2026-10-13 | domain adaptation theory with optimal transport; unrelated to model collapse |
-| [2406.12655](https://arxiv.org/abs/2406.12655) | 2026-10-13 | review of code-generation benchmarks and metrics; not about model collapse |
-| [2308.03977](https://arxiv.org/abs/2308.03977) | 2026-10-13 | rendered synthetic images for representation learning used once; no recursive loop |
-| [2402.14658](https://arxiv.org/abs/2402.14658) | 2026-10-13 | code generation with execution feedback; not about recursive training degradation |
-| [CorpusId:280322222](https://api.semanticscholar.org/CorpusId:280322222) | 2026-10-13 | medical reasoning via verifiable problems; capability training, no degradation question |
-| [CorpusId:275692081](https://api.semanticscholar.org/CorpusId:275692081) | 2026-10-13 | projects exhaustion of human data stocks, by its title; motivation for synthetic data, not about training on generated data |
-| [2309.14225](https://arxiv.org/abs/2309.14225) | 2026-10-13 | adversarial imitation for humanoid locomotion; no recursive generative retraining |
-| [2104.07540](https://arxiv.org/abs/2104.07540) | 2026-10-13 | PLM-generated datasets used once for embeddings; no recursive loop |
-| [CorpusId:275584851](https://api.semanticscholar.org/CorpusId:275584851) | 2026-10-13 | detects mosaic augmentation in image datasets; not generated-data recursion |
-| [2203.13474](https://arxiv.org/abs/2203.13474) | 2026-10-13 | open code model for program synthesis; not about model collapse |
-| [2410.13850](https://arxiv.org/abs/2410.13850) | 2026-10-13 | influence functions for diffusion attribution; no recursive training |
-| [CorpusId:4797951](https://api.semanticscholar.org/CorpusId:4797951) | 2026-10-13 | title: Wright's population genetics; biology, not generative models |
-| [1911.11288](https://arxiv.org/abs/1911.11288) | 2026-10-13 | 3D autolabeling with shape priors; synthetic data used for perception, no recursive generative loop |
-| [2505.12453](https://arxiv.org/abs/2505.12453) | 2026-10-13 | federated recommender security; unrelated to model collapse |
-| [CorpusId:272202679](https://api.semanticscholar.org/CorpusId:272202679) | 2026-10-13 | argument about LLMs and human cognition; not recursive training |
-| [2403.07974](https://arxiv.org/abs/2403.07974) | 2026-10-13 | contamination-free code benchmark; not about recursive training on generated data |
-| [2407.03502](https://arxiv.org/abs/2407.03502) | 2026-10-13 | synthetic post-training data generated once; cites collapse only as motivation |
-| [CorpusId:1353923](https://api.semanticscholar.org/CorpusId:1353923) | 2026-10-13 | software quality and code review practices; not about model collapse |
-| [2410.04699](https://arxiv.org/abs/2410.04699) | 2026-10-13 | user study of human reliance on LLM suggestions; not model training |
-| [CorpusId:46865883](https://api.semanticscholar.org/CorpusId:46865883) | 2026-10-13 | historical Hungarian corpus creation (title only); the topic is recursive training of generative models |
-| [2401.13481](https://arxiv.org/abs/2401.13481) | 2026-10-13 | effect of AI ideas on human idea diversity; humans, not models trained on generated data |
-| [CorpusId:274060377](https://api.semanticscholar.org/CorpusId:274060377) | 2026-10-13 | about RLHF reward dropout; not training on generated data across generations |
-| [2312.02120](https://arxiv.org/abs/2312.02120) | 2026-10-13 | synthetic instruction data used once for code models; no recursive loop |
-| [CorpusId:129729693](https://api.semanticscholar.org/CorpusId:129729693) | 2026-10-13 | volcanic column simulation; unrelated to generative models |
-| [CorpusId:274927982](https://api.semanticscholar.org/CorpusId:274927982) | 2026-10-13 | AI text detection study; not tested against degradation across generations |
-| [CorpusId:221542306](https://api.semanticscholar.org/CorpusId:221542306) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [2510.05197](https://arxiv.org/abs/2510.05197) | 2026-10-13 | predicting pass@k scaling; not training on generated data |
-| [math/0111020](https://arxiv.org/abs/math/0111020) | 2026-10-13 | Fisher information in the central limit theorem; unrelated to model collapse |
-| [2402.18463](https://arxiv.org/abs/2402.18463) | 2026-10-13 | AI content effect on an art community platform; not training of models |
-| [2507.00054](https://arxiv.org/abs/2507.00054) | 2026-10-13 | reward-guided distillation for reasoning in small models; one-time synthetic data for capability |
-| [CorpusId:286946559](https://api.semanticscholar.org/CorpusId:286946559) | 2026-10-13 | AI in remanufacturing supply chains, by its title; unrelated to recursive training |
-| [CorpusId:292383792](https://api.semanticscholar.org/CorpusId:292383792) | 2026-10-13 | review of LLMs in patent work, by its title; not training on generated data |
-| [CorpusId:272567168](https://api.semanticscholar.org/CorpusId:272567168) | 2026-10-13 | ethical evaluation of ChatGPT; unrelated to model collapse |
-| [2405.01797](https://arxiv.org/abs/2405.01797) | 2026-10-13 | strategic classification with imitative agents; not generative models trained on generated data |
-| [CorpusId:220260639](https://api.semanticscholar.org/CorpusId:220260639) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [CorpusId:514983](https://api.semanticscholar.org/CorpusId:514983) | 2026-10-13 | title: complementary learning systems neuroscience theory; not about training on generated data |
-| [1812.03596](https://arxiv.org/abs/1812.03596) | 2026-10-13 | task-free continual learning method; forgetting, not training on generated data |
-| [CorpusId:2057420](https://api.semanticscholar.org/CorpusId:2057420) | 2026-10-13 | Wasserstein GAN training objective; within one run, no recursion |
-| [CorpusId:61806147](https://api.semanticscholar.org/CorpusId:61806147) | 2026-10-13 | GAN survey; collapse means GAN mode collapse, an excluded theme |
-| [CorpusId:285586641](https://api.semanticscholar.org/CorpusId:285586641) | 2026-10-13 | active learning loop for materials discovery gains; not degradation across generations |
-| [2605.30650](https://arxiv.org/abs/2605.30650) | 2026-10-13 | survey of trustworthy AI in fintech; not generative models trained on generated data |
-| [2209.00771](https://arxiv.org/abs/2209.00771) | 2026-10-13 | optimising performative risk under weak convexity; not generative models trained on generated data |
-| [2508.16168](https://arxiv.org/abs/2508.16168) | 2026-10-13 | tropical cyclone forecasting with diffusion; no recursive training |
-| [1912.10389](https://arxiv.org/abs/1912.10389) | 2026-10-13 | sociocultural data collection practices; not about synthetic-data recursion |
-| [2410.12766](https://arxiv.org/abs/2410.12766) | 2026-10-13 | variance collapse in non-local weight merging; different collapse, no generated data |
-| [CorpusId:285576591](https://api.semanticscholar.org/CorpusId:285576591) | 2026-10-13 | LLM adoption in parliaments; not about model collapse |
-| [CorpusId:272599308](https://api.semanticscholar.org/CorpusId:272599308) | 2026-10-13 | human-AI ensembling for idea generation; not training on generated data |
-| [CorpusId:122025212](https://api.semanticscholar.org/CorpusId:122025212) | 2026-10-13 | psychometric cognitive diagnosis model; not about generative-model recursion |
-| [CorpusId:288165952](https://api.semanticscholar.org/CorpusId:288165952) | 2026-10-13 | title: data augmentation failures in remote sensing detection; not recursive training of generative models |
-| [CorpusId:161234019](https://api.semanticscholar.org/CorpusId:161234019) | 2026-10-13 | title: review of Darwin's book; biology, not generative model training |
-| [CorpusId:14678361](https://api.semanticscholar.org/CorpusId:14678361) | 2026-10-13 | RL from human feedback shaping (no abstract); title not about model collapse |
-| [2402.05070](https://arxiv.org/abs/2402.05070) | 2026-10-13 | pluralistic alignment roadmap; not about recursive training |
-| [2609.12472](https://arxiv.org/abs/2609.12472) | 2026-10-13 | LLM text watermarking for identifying generated text; not tested as a defence against degradation across generations |
-| [CorpusId:285630214](https://api.semanticscholar.org/CorpusId:285630214) | 2026-10-13 | roles of generative AI in misinformation; not about recursive training |
-| [1611.01257](https://arxiv.org/abs/1611.01257) | 2026-10-13 | Wikipedia social movement study; not about generative models |
-| [2406.11073](https://arxiv.org/abs/2406.11073) | 2026-10-13 | limits of machine-text detectors; not tested against collapse across generations |
-| [2310.13595](https://arxiv.org/abs/2310.13595) | 2026-10-13 | history and risks of RLHF reward models; not about recursive training on generated data |
-| [CorpusId:270075908](https://api.semanticscholar.org/CorpusId:270075908) | 2026-10-13 | real-time image dehazing hardware; unrelated to model collapse |
-| [CorpusId:61156458](https://api.semanticscholar.org/CorpusId:61156458) | 2026-10-13 | cellular autophagy in pancreatic cancer; not model autophagy of generative models |
-| [2404.18353](https://arxiv.org/abs/2404.18353) | 2026-10-13 | security of LLM-generated C code; no recursive training |
-| [CorpusId:267774337](https://api.semanticscholar.org/CorpusId:267774337) | 2026-10-13 | title is about ethnography and AI language; not recursive training |
-| [1803.09010](https://arxiv.org/abs/1803.09010) | 2026-10-13 | dataset documentation practice; not about training on generated data |
-| [2607.00871](https://arxiv.org/abs/2607.00871) | 2026-10-13 | gated self-modification of coding agents for capability; not distribution degradation |
-| [CorpusId:5048884](https://api.semanticscholar.org/CorpusId:5048884) | 2026-10-13 | distributed computing on anonymous networks (title only); the topic is recursive training of generative models |
-| [2310.02527](https://arxiv.org/abs/2310.02527) | 2026-10-13 | teacher-LLM curriculum for instruction tuning, synthetic data used for capability; no degradation question |
-| [CorpusId:292289389](https://api.semanticscholar.org/CorpusId:292289389) | 2026-10-13 | resolved as Intellectual Property and Creative Machines, an economics paper; not recursive training |
-| [2305.00054](https://arxiv.org/abs/2305.00054) | 2026-10-13 | data valuation method; not about training on generated data across generations |
-| [2604.18649](https://arxiv.org/abs/2604.18649) | 2026-10-13 | legal position on copyright infringement in training; not about recursive training degradation |
-| [2507.00075](https://arxiv.org/abs/2507.00075) | 2026-10-13 | theory of self-improvement capability gains; excluded self-training theme |
-| [CorpusId:286245019](https://api.semanticscholar.org/CorpusId:286245019) | 2026-10-13 | explainability architecture for regulated ML; not about model collapse |
-| [CorpusId:35373864](https://api.semanticscholar.org/CorpusId:35373864) | 2026-10-13 | cellular autophagy in hepatocellular carcinoma; not model autophagy of generative models |
-| [2003.06228](https://arxiv.org/abs/2003.06228) | 2026-10-13 | RNN wavefunctions for quantum spin systems; iterative retraining here is not training on generated data |
-| [CorpusId:11080756](https://api.semanticscholar.org/CorpusId:11080756) | 2026-10-13 | machine translation evaluation metric; not about model collapse |
-| [2502.10510](https://arxiv.org/abs/2502.10510) | 2026-10-13 | data mixture optimisation; no recursion over generated data |
-| [2412.15115](https://arxiv.org/abs/2412.15115) | 2026-10-13 | LLM technical report; main finding not about model collapse |
-| [2507.00808](https://arxiv.org/abs/2507.00808) | 2026-10-13 | interactive TTS style refinement; not training on generated data |
-| [2501.02869](https://arxiv.org/abs/2501.02869) | 2026-10-13 | medical instruction dataset and DPO alignment; not recursive training |
-| [2210.11610](https://arxiv.org/abs/2210.11610) | 2026-10-13 | self-training on own outputs for reasoning gains; excluded capability self-improvement |
-| [2508.17465](https://arxiv.org/abs/2508.17465) | 2026-10-13 | bias in Stable Diffusion outputs; no recursive training loop |
-| [CorpusId:17817780](https://api.semanticscholar.org/CorpusId:17817780) | 2026-10-13 | physiological signal reconstruction (title only); the topic is recursive training of generative models |
-| [2502.04468](https://arxiv.org/abs/2502.04468) | 2026-10-13 | iterative diffusion fine-tuning for conditional sampling; capability method, not degradation over generations |
-| [1310.4375](https://arxiv.org/abs/1310.4375) | 2026-10-13 | Wasserstein barycenter algorithms; unrelated to model collapse |
-| [CorpusId:287031496](https://api.semanticscholar.org/CorpusId:287031496) | 2026-10-13 | synthetic health data with federated learning used once; no recursive loop |
-| [2609.34374](https://arxiv.org/abs/2609.34374) | 2026-10-13 | bias correction for AI-feedback preference labels in alignment; single-round synthetic labels, not recursive training |
-| [CorpusId:273547059](https://api.semanticscholar.org/CorpusId:273547059) | 2026-10-13 | production text watermarking for misuse, not tested against degradation; excluded watermarking theme |
-| [CorpusId:17595679](https://api.semanticscholar.org/CorpusId:17595679) | 2026-10-13 | cellular autophagy in neonatal enterocolitis; not model autophagy of generative models |
-| [2601.05414](https://arxiv.org/abs/2601.05414) | 2026-10-13 | audit of LLM sampling from specified distributions; no training on generated data |
-| [CorpusId:117973861](https://api.semanticscholar.org/CorpusId:117973861) | 2026-10-13 | Gaussian Hilbert space mathematics, from title; unrelated to collapse |
-| [2606.28343](https://arxiv.org/abs/2606.28343) | 2026-10-13 | crowding and marginalisation in retrieval-augmented agents; not training on generated data |
-| [CorpusId:9094329](https://api.semanticscholar.org/CorpusId:9094329) | 2026-10-13 | empirical software engineering study of code reviews; not about model collapse |
-| [CorpusId:286780793](https://api.semanticscholar.org/CorpusId:286780793) | 2026-10-13 | federated threat detection security; not about model collapse |
-| [CorpusId:275956059](https://api.semanticscholar.org/CorpusId:275956059) | 2026-10-13 | AI agents for cloud threat detection; not about model collapse |
-| [2105.05233](https://arxiv.org/abs/2105.05233) | 2026-10-13 | diffusion image synthesis quality; no recursive training |
-| [2603.26130](https://arxiv.org/abs/2603.26130) | 2026-10-13 | AI code review benchmark; unrelated to recursive generative training |
-| [CorpusId:18315359](https://api.semanticscholar.org/CorpusId:18315359) | 2026-10-13 | bacteriophage experimental evolution; unrelated to generative models |
-| [CorpusId:270286396](https://api.semanticscholar.org/CorpusId:270286396) | 2026-10-13 | cultural analysis of chatbots as animation; unrelated to model collapse |
-| [CorpusId:285189184](https://api.semanticscholar.org/CorpusId:285189184) | 2026-10-13 | game-theoretic welfare of AI-democratized content markets; no model training on generated data |
-| [2503.08741](https://arxiv.org/abs/2503.08741) | 2026-10-13 | multimodal synthetic instruction data used once; no recursive loop |
-| [2605.23278](https://arxiv.org/abs/2605.23278) | 2026-10-13 | theory of what next-token prediction learns from real text; not about training on generated data |
-| [2307.09288](https://arxiv.org/abs/2307.09288) | 2026-10-13 | Llama 2 model report; no finding about model collapse |
-| [1312.6114](https://arxiv.org/abs/1312.6114) | 2026-10-13 | VAE method paper; no recursive training on generated data |
-| [2505.19550](https://arxiv.org/abs/2505.19550) | 2026-10-13 | about testing for general intelligence; unrelated to recursive training on generated data |
-| [1204.2606](https://arxiv.org/abs/1204.2606) | 2026-10-13 | privacy via random projection; unrelated to model collapse |
-| [2510.07192](https://arxiv.org/abs/2510.07192) | 2026-10-13 | data poisoning attacks in pretraining; not about recursive training on model outputs |
-| [2410.22118](https://arxiv.org/abs/2410.22118) | 2026-10-13 | inference acceleration effect on bias; no recursive training |
-| [2011.07018](https://arxiv.org/abs/2011.07018) | 2026-10-13 | privacy of synthetic data publishing; no recursive training across generations |
-| [2311.03099](https://arxiv.org/abs/2311.03099) | 2026-10-13 | DARE delta-parameter merging; not about recursive training on generated data |
-| [CorpusId:275404638](https://api.semanticscholar.org/CorpusId:275404638) | 2026-10-13 | occupational bias in word embeddings; not training on generated data |
-| [2404.12691](https://arxiv.org/abs/2404.12691) | 2026-10-13 | data provenance and consent infrastructure; not recursive training on generated data |
-| [CorpusId:341628](https://api.semanticscholar.org/CorpusId:341628) | 2026-10-13 | title: evolution of recombination; biology, not generative models |
-| [2401.12970](https://arxiv.org/abs/2401.12970) | 2026-10-13 | AI-text detection method not tested against degradation; excluded detection theme |
-| [2410.07163](https://arxiv.org/abs/2410.07163) | 2026-10-13 | LLM unlearning optimization; collapse here is within one training run, no recursion |
-| [CorpusId:107948922](https://api.semanticscholar.org/CorpusId:107948922) | 2026-10-13 | seismic collapse risk of concrete buildings; unrelated to generative models |
-| [2211.15533](https://arxiv.org/abs/2211.15533) | 2026-10-13 | source code dataset release; not about model collapse |
-| [CorpusId:18319233](https://api.semanticscholar.org/CorpusId:18319233) | 2026-10-13 | cellular autophagy in ischemic stroke; not model autophagy of generative models |
-| [CorpusId:289810553](https://api.semanticscholar.org/CorpusId:289810553) | 2026-10-13 | uses 'collapse' for tokenizer fragmentation of domain terms with an attention adapter; no training on model-generated data across generations |
-| [2405.20469](https://arxiv.org/abs/2405.20469) | 2026-10-13 | robustness of models trained once on synthetic images; no recursive loop |
-| [CorpusId:267770019](https://api.semanticscholar.org/CorpusId:267770019) | 2026-10-13 | survey of LLMs annotating data; no recursive training over generations |
-| [CorpusId:278433924](https://api.semanticscholar.org/CorpusId:278433924) | 2026-10-13 | MLOps framework for radiology; not generative recursion |
-| [CorpusId:279075149](https://api.semanticscholar.org/CorpusId:279075149) | 2026-10-13 | position paper on expert orchestration of LLMs; not about training on generated data |
-| [2407.02030](https://arxiv.org/abs/2407.02030) | 2026-10-13 | debiasing LLMs via contact prompts; not model collapse |
-| [CorpusId:282266837](https://api.semanticscholar.org/CorpusId:282266837) | 2026-10-13 | LLM text detection in the wild for misinformation; excluded detection not tested against collapse |
-| [2510.09426](https://arxiv.org/abs/2510.09426) | 2026-10-13 | model report trained once on curated synthetic data; no recursive loop, excluded single-use synthetic theme |
-| [2506.16653](https://arxiv.org/abs/2506.16653) | 2026-10-13 | security and sycophancy risks of coding LLMs; not recursive training |
-| [2204.07683](https://arxiv.org/abs/2204.07683) | 2026-10-13 | self-refinement for unsupervised domain adaptation; no recursive generative retraining |
-| [CorpusId:241651379](https://api.semanticscholar.org/CorpusId:241651379) | 2026-10-13 | critical history of ImageNet; not about generated data |
-| [2404.18445](https://arxiv.org/abs/2404.18445) | 2026-10-13 | human creators' supply of training data on Unsplash; not training on model-generated data |
-| [2501.07886](https://arxiv.org/abs/2501.07886) | 2026-10-13 | post-training under unreliable supervision; label refinement for capability, not generational degradation |
-| [2606.03165](https://arxiv.org/abs/2606.03165) | 2026-10-13 | metrics for LLM lexical overuse from preference learning; not training on generated data |
-| [CorpusId:287891343](https://api.semanticscholar.org/CorpusId:287891343) | 2026-10-13 | philosophical critique of longtermism; not about model collapse |
-| [2604.20855](https://arxiv.org/abs/2604.20855) | 2026-10-13 | agentic web exploration for creative synthesis; not about model degradation |
-| [1810.04805](https://arxiv.org/abs/1810.04805) | 2026-10-13 | BERT model paper; no finding about recursive training |
-| [2403.14117](https://arxiv.org/abs/2403.14117) | 2026-10-13 | design space of writing assistants; unrelated to model collapse |
-| [2502.17144](https://arxiv.org/abs/2502.17144) | 2026-10-13 | RNN variational Monte Carlo for antiferromagnets; the topic is recursive training of generative models |
-| [CorpusId:284726680](https://api.semanticscholar.org/CorpusId:284726680) | 2026-10-13 | essay on data scale and interpretive depth; not about recursive training |
-| [2304.01373](https://arxiv.org/abs/2304.01373) | 2026-10-13 | LLM training-dynamics suite; no recursive training |
-| [CorpusId:6211281](https://api.semanticscholar.org/CorpusId:6211281) | 2026-10-13 | human sentence comprehension theory; not about generative model training |
-| [CorpusId:292270710](https://api.semanticscholar.org/CorpusId:292270710) | 2026-10-13 | title is about audio-visual semantics via language-guided synthesis; not recursive training |
-| [CorpusId:246025955](https://api.semanticscholar.org/CorpusId:246025955) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [2402.04376](https://arxiv.org/abs/2402.04376) | 2026-10-13 | weighted mixing of real and surrogate data in one training round; excluded one-shot synthetic use |
-| [2206.07271](https://arxiv.org/abs/2206.07271) | 2026-10-13 | about human detection of AI-written self-presentations; no training on generated data, the topic's subject |
-| [1906.02243](https://arxiv.org/abs/1906.02243) | 2026-10-13 | energy cost of NLP training; not about model collapse |
-| [2006.03463](https://arxiv.org/abs/2006.03463) | 2026-10-13 | energy-latency adversarial attacks; unrelated to recursive generative training |
-| [CorpusId:281834832](https://api.semanticscholar.org/CorpusId:281834832) | 2026-10-13 | breast cancer risk prediction network; no recursive training on generated data |
-| [CorpusId:272759754](https://api.semanticscholar.org/CorpusId:272759754) | 2026-10-13 | AIoT and blockchain data trust; unrelated to model collapse |
-| [2106.05095](https://arxiv.org/abs/2106.05095) | 2026-10-13 | pseudo-label self-training for segmentation gains; excluded self-training theme, no generational degradation |
-| [CorpusId:263824644](https://api.semanticscholar.org/CorpusId:263824644) | 2026-10-13 | title on authorship and producers; no indication of training on generated data |
-| [2502.15916](https://arxiv.org/abs/2502.15916) | 2026-10-13 | speech dataset governance framework; not model collapse |
-| [2207.01780](https://arxiv.org/abs/2207.01780) | 2026-10-13 | code generation via reinforcement learning; not about model collapse |
-| [CorpusId:281499946](https://api.semanticscholar.org/CorpusId:281499946) | 2026-10-13 | secure multi-cloud LLM data pipelines; not about recursive training |
-| [2410.14208](https://arxiv.org/abs/2410.14208) | 2026-10-13 | teacher synthesizes data for student once; no recursive degradation studied |
-| [2308.03549](https://arxiv.org/abs/2308.03549) | 2026-10-13 | Chinese medical LLM training pipeline; not about training on generated data |
-| [2405.19266](https://arxiv.org/abs/2405.19266) | 2026-10-13 | pediatric medical LLM; unrelated to model collapse |
-| [2402.15602](https://arxiv.org/abs/2402.15602) | 2026-10-13 | minimax rates for diffusion score estimation; no recursive training |
-| [CorpusId:289420478](https://api.semanticscholar.org/CorpusId:289420478) | 2026-10-13 | multimodal LLM for industrial fault diagnosis; unrelated to recursive training |
-| [CorpusId:268910228](https://api.semanticscholar.org/CorpusId:268910228) | 2026-10-13 | media analysis of AI hype; unrelated to model collapse |
-| [CorpusId:195064188](https://api.semanticscholar.org/CorpusId:195064188) | 2026-10-13 | approximate multiplier hardware design; the topic is recursive training of generative models |
-| [2106.09667](https://arxiv.org/abs/2106.09667) | 2026-10-13 | backdoor poisoning attacks on CLIP; not model collapse across generations |
-| [CorpusId:151675170](https://api.semanticscholar.org/CorpusId:151675170) | 2026-10-13 | 2004 humanities book chapter (title only, venue checked); the topic is recursive training of generative models |
-| [1910.03771](https://arxiv.org/abs/1910.03771) | 2026-10-13 | NLP software library; not about model collapse |
-| [CorpusId:277227974](https://api.semanticscholar.org/CorpusId:277227974) | 2026-10-13 | error propagation in biological databases from synthetic data; database curation, not model degradation over generations |
-| [2405.00254](https://arxiv.org/abs/2405.00254) | 2026-10-13 | heterogeneous RLHF feedback; not about recursive training |
-| [2607.10803](https://arxiv.org/abs/2607.10803) | 2026-10-13 | parameter importance and weight-perturbation failure in LLMs; collapse here is not recursive training |
-| [CorpusId:275315009](https://api.semanticscholar.org/CorpusId:275315009) | 2026-10-13 | about malicious npm package detection; unrelated to recursive training |
-| [CorpusId:285177805](https://api.semanticscholar.org/CorpusId:285177805) | 2026-10-13 | LLM detection of malicious npm updates; unrelated to generated-data training |
-| [CorpusId:290436620](https://api.semanticscholar.org/CorpusId:290436620) | 2026-10-13 | diffusion data augmentation for few-shot classification; synthetic data used once, an excluded theme |
-| [CorpusId:22643337](https://api.semanticscholar.org/CorpusId:22643337) | 2026-10-13 | biomedical autophagy in cancer therapy (title only); the topic is recursive training of generative models |
-| [2306.02707](https://arxiv.org/abs/2306.02707) | 2026-10-13 | imitation learning from GPT-4 traces for capability; synthetic data used once, an excluded theme |
-| [CorpusId:272771240](https://api.semanticscholar.org/CorpusId:272771240) | 2026-10-13 | software studies book on programming culture (tldr); unrelated to model collapse |
-| [2311.10741](https://arxiv.org/abs/2311.10741) | 2026-10-13 | data equity briefing for generative AI; not about degradation from recursive training |
-| [CorpusId:267213265](https://api.semanticscholar.org/CorpusId:267213265) | 2026-10-13 | medical LLM model report; not about recursive training |
-| [CorpusId:288112148](https://api.semanticscholar.org/CorpusId:288112148) | 2026-10-13 | resolved via OpenReview as Multilingual Arbitrage: one-shot synthetic data routing, cites collapse as motivation only |
-| [CorpusId:249951086](https://api.semanticscholar.org/CorpusId:249951086) | 2026-10-13 | data-free black-box adversarial attack with GANs; GAN mode collapse, an excluded theme |
-| [2306.04634](https://arxiv.org/abs/2306.04634) | 2026-10-13 | robustness of LLM watermarks to rewriting, not tested as a collapse defence; excluded theme |
-| [CorpusId:171958512](https://api.semanticscholar.org/CorpusId:171958512) | 2026-10-13 | Buddhist philosophy of two truths (title only); the topic is recursive training of generative models |
-| [1411.7766](https://arxiv.org/abs/1411.7766) | 2026-10-13 | face attribute prediction and CelebA dataset; not model collapse |
-| [CorpusId:273650692](https://api.semanticscholar.org/CorpusId:273650692) | 2026-10-13 | AI literacy framework for translators; unrelated to model collapse |
-| [1904.09751](https://arxiv.org/abs/1904.09751) | 2026-10-13 | decoding-induced text degeneration in one model; no recursion over generations |
-| [CorpusId:308212](https://api.semanticscholar.org/CorpusId:308212) | 2026-10-13 | unsupervised feature learning analysis, from title; unrelated to model collapse |
-| [2411.04956](https://arxiv.org/abs/2411.04956) | 2026-10-13 | privacy and re-identification in video diffusion; no recursive training loop |
-| [CorpusId:31993898](https://api.semanticscholar.org/CorpusId:31993898) | 2026-10-13 | machine learning textbook; not about recursive training |
-| [2501.09368](https://arxiv.org/abs/2501.09368) | 2026-10-13 | rewriting pretraining data into instruction pairs, used once; no recursion |
-| [2501.05559](https://arxiv.org/abs/2501.05559) | 2026-10-13 | continual learning forgetting via model averaging; not about recursive training on generated data |
-| [2602.03541](https://arxiv.org/abs/2602.03541) | 2026-10-13 | agent-based model of human cultural collapse from AI use; cites model collapse only as motivation |
-| [2001.09768](https://arxiv.org/abs/2001.09768) | 2026-10-13 | philosophy of AI alignment; not about recursive training |
-| [2312.07000](https://arxiv.org/abs/2312.07000) | 2026-10-13 | alignment of LLMs for honesty; not about training on generated data |
-| [2308.13565](https://arxiv.org/abs/2308.13565) | 2026-10-13 | domain-specific LLMs for natural science; not about training on generated data |
-| [CorpusId:84848284](https://api.semanticscholar.org/CorpusId:84848284) | 2026-10-13 | title: conservation genetics migration rule; not about generative models |
-| [CorpusId:237470387](https://api.semanticscholar.org/CorpusId:237470387) | 2026-10-13 | cancer grade prediction from gene expression; the topic is recursive training of generative models |
-| [2412.03824](https://arxiv.org/abs/2412.03824) | 2026-10-13 | about data governance capacities for frontier AI; not recursive training on generated data |
-| [2508.16692](https://arxiv.org/abs/2508.16692) | 2026-10-13 | history and philosophy of AGI forecasting; not model collapse |
-| [2011.03885](https://arxiv.org/abs/2011.03885) | 2026-10-13 | stateful performative prediction with strategic manipulation; not generative recursive training |
-| [2502.04194](https://arxiv.org/abs/2502.04194) | 2026-10-13 | selecting in-distribution SFT responses from other LLMs; one-time synthetic data, no recursion |
-| [CorpusId:2691726](https://api.semanticscholar.org/CorpusId:2691726) | 2026-10-13 | title: catastrophic forgetting in connectionist nets; not about training on generated data |
-| [CorpusId:274684521](https://api.semanticscholar.org/CorpusId:274684521) | 2026-10-13 | legal analysis of AI-content labelling in China; cites degradation as motivation, tests no defence |
-| [2405.13267](https://arxiv.org/abs/2405.13267) | 2026-10-13 | diffusion augmentation for astronomy images once; no recursive loop |
-| [2511.04666](https://arxiv.org/abs/2511.04666) | 2026-10-13 | general theory of forgetting in learners; not about training on generated data |
-| [CorpusId:239690879](https://api.semanticscholar.org/CorpusId:239690879) | 2026-10-13 | seismic horizon semi-supervised learning; the topic is recursive training of generative models |
-| [CorpusId:140630797](https://api.semanticscholar.org/CorpusId:140630797) | 2026-10-13 | stratovolcano flank collapse analogue models; unrelated to generative models |
-| [CorpusId:9742008](https://api.semanticscholar.org/CorpusId:9742008) | 2026-10-13 | cellular autophagy in oncogenic signalling; not model autophagy of generative models |
-| [2305.14718](https://arxiv.org/abs/2305.14718) | 2026-10-13 | offline RL algorithm for LM alignment; not about recursive training degradation |
-| [CorpusId:845669](https://api.semanticscholar.org/CorpusId:845669) | 2026-10-13 | information-theoretic inequalities, from title; unrelated to model collapse |
-| [2509.23963](https://arxiv.org/abs/2509.23963) | 2026-10-13 | robustness of Chinchilla scaling laws; not model collapse |
-| [CorpusId:280599973](https://api.semanticscholar.org/CorpusId:280599973) | 2026-10-13 | AI in 6G networks; unrelated to model collapse |
-| [CorpusId:289584273](https://api.semanticscholar.org/CorpusId:289584273) | 2026-10-13 | review of continual learning for deployed LLMs; not about training on generated data |
-| [1910.10683](https://arxiv.org/abs/1910.10683) | 2026-10-13 | T5 transfer learning study; no training on generated data |
-| [CorpusId:12129661](https://api.semanticscholar.org/CorpusId:12129661) | 2026-10-13 | title: novelty search in evolutionary computation; not about training on generated data |
-| [2406.11704](https://arxiv.org/abs/2406.11704) | 2026-10-13 | model report promoting synthetic data generation; no recursive degradation studied |
-| [2411.02460](https://arxiv.org/abs/2411.02460) | 2026-10-13 | code-switching curriculum for multilingual LLMs; not model collapse |
-| [2203.14465](https://arxiv.org/abs/2203.14465) | 2026-10-13 | iterative self-training for reasoning gains; excluded capability self-improvement |
-| [CorpusId:277320679](https://api.semanticscholar.org/CorpusId:277320679) | 2026-10-13 | deepfake image detection with VLMs; detection not tested against collapse |
-| [2402.19450](https://arxiv.org/abs/2402.19450) | 2026-10-13 | functional reasoning benchmarks and contamination gap; not model collapse |
-| [CorpusId:289388143](https://api.semanticscholar.org/CorpusId:289388143) | 2026-10-13 | position on differential privacy in generative AI; not about training on generated data |
-| [2510.25817](https://arxiv.org/abs/2510.25817) | 2026-10-13 | survey of data-efficient LLM post-training; synthetic data not studied recursively |
-| [CorpusId:57246310](https://api.semanticscholar.org/CorpusId:57246310) | 2026-10-13 | ImageNet dataset paper; unrelated to recursive training on generated data |
-| [2505.00661](https://arxiv.org/abs/2505.00661) | 2026-10-13 | generalization from in-context learning versus finetuning; no training on generated data across generations |
-| [2408.16673](https://arxiv.org/abs/2408.16673) | 2026-10-13 | diversity loss from cross-entropy in one SFT run; no recursion over generations |
-| [2401.08092](https://arxiv.org/abs/2401.08092) | 2026-10-13 | resource-efficient foundation model survey; not model collapse |
-| [1905.10044](https://arxiv.org/abs/1905.10044) | 2026-10-13 | yes/no QA benchmark; not about training on generated data |
-| [2107.03374](https://arxiv.org/abs/2107.03374) | 2026-10-13 | Codex code model evaluation; not about recursive training on generated data |
-| [CorpusId:263802405](https://api.semanticscholar.org/CorpusId:263802405) | 2026-10-13 | synthetic healthcare data applications and privacy; no recursive training |
-| [1711.09601](https://arxiv.org/abs/1711.09601) | 2026-10-13 | continual learning regulariser for forgetting; not model collapse from generated data |
-| [CorpusId:211088712](https://api.semanticscholar.org/CorpusId:211088712) | 2026-10-13 | cellular autophagy in liver disease; not model autophagy of generative models |
-| [2602.22519](https://arxiv.org/abs/2602.22519) | 2026-10-13 | information-theoretic theory of agency; not about recursive generative training |
-| [2501.01834](https://arxiv.org/abs/2501.01834) | 2026-10-13 | agent collaboration for image captioning; not training on generated data loops |
-| [2501.02059](https://arxiv.org/abs/2501.02059) | 2026-10-13 | closed-loop molecule generation retrained on new simulation data for capability gains; not degradation over generations |
-| [2211.05414](https://arxiv.org/abs/2211.05414) | 2026-10-13 | prompt-based debiasing of language models; no recursion |
-| [CorpusId:2352990](https://api.semanticscholar.org/CorpusId:2352990) | 2026-10-13 | score matching extensions, from title; estimation method, not collapse |
-| [2601.20687](https://arxiv.org/abs/2601.20687) | 2026-10-13 | RL distillation for small on-premise models; not about recursive degradation |
-| [CorpusId:283559176](https://api.semanticscholar.org/CorpusId:283559176) | 2026-10-13 | position on counterfactual world models (tldr); not recursive training |
-| [2206.14486](https://arxiv.org/abs/2206.14486) | 2026-10-13 | data pruning and scaling laws on real data; not recursive training on generated data |
-| [CorpusId:83340584](https://api.semanticscholar.org/CorpusId:83340584) | 2026-10-13 | title: outbreeding depression in biology; not about generative models |
-| [CorpusId:62233163](https://api.semanticscholar.org/CorpusId:62233163) | 2026-10-13 | Turkish linguistics; not about generative models |
-| [2408.03560](https://arxiv.org/abs/2408.03560) | 2026-10-13 | coreset selection for instruction finetuning; no generated-data recursion |
-| [1906.07029](https://arxiv.org/abs/1906.07029) | 2026-10-13 | robot semantic mapping by label propagation; the topic is recursive training of generative models |
-| [2602.03417](https://arxiv.org/abs/2602.03417) | 2026-10-13 | knowledge graph resource for factual grounding; not about recursive training |
-| [2503.16444](https://arxiv.org/abs/2503.16444) | 2026-10-13 | filtered synthetic dialogue data for XAI explanations, used once; no recursion |
-| [2511.21909](https://arxiv.org/abs/2511.21909) | 2026-10-13 | Wizard-of-Oz emotion dialogue corpus; not about generated-data training |
-| [2304.14885](https://arxiv.org/abs/2304.14885) | 2026-10-13 | survey of Fisher-Rao distance formulas; not about recursive training |
-| [CorpusId:124656337](https://api.semanticscholar.org/CorpusId:124656337) | 2026-10-13 | Wasserstein metric formula (no abstract); mathematical tool, not model collapse |
-| [CorpusId:278373736](https://api.semanticscholar.org/CorpusId:278373736) | 2026-10-13 | GenAI and platform market power; economics, not model collapse |
-| [2402.00530](https://arxiv.org/abs/2402.00530) | 2026-10-13 | instruction-tuning data filtering for efficiency; not about filtering generated data against collapse |
-| [CorpusId:283923576](https://api.semanticscholar.org/CorpusId:283923576) | 2026-10-13 | AI text detection for social media; not tested as defence against degradation |
-| [2310.11158](https://arxiv.org/abs/2310.11158) | 2026-10-13 | measures LLM creativity via divergent association; not about recursive training |
-| [CorpusId:289768722](https://api.semanticscholar.org/CorpusId:289768722) | 2026-10-13 | instruction generation to boost reasoning; synthetic data for capability, no degradation question |
-| [2001.08361](https://arxiv.org/abs/2001.08361) | 2026-10-13 | language model scaling laws; no recursion over generated data |
-| [CorpusId:46915842](https://api.semanticscholar.org/CorpusId:46915842) | 2026-10-13 | biography of Stefan Banach; unrelated to recursive training of generative models |
-| [2310.07849](https://arxiv.org/abs/2310.07849) | 2026-10-13 | LLM synthetic data used once for text classification; no recursive loop |
-| [1911.02150](https://arxiv.org/abs/1911.02150) | 2026-10-13 | multi-query attention for fast decoding; not about model collapse |
-| [1001.4456](https://arxiv.org/abs/1001.4456) | 2026-10-13 | astrophysical gas cloud collapse simulation; unrelated to generative models |
-| [CorpusId:5560643](https://api.semanticscholar.org/CorpusId:5560643) | 2026-10-13 | score matching and denoising autoencoders, from title; not about collapse |
-| [2606.23607](https://arxiv.org/abs/2606.23607) | 2026-10-13 | linear mode connectivity model merging; not about recursive training on generated data |
-| [CorpusId:1648083](https://api.semanticscholar.org/CorpusId:1648083) | 2026-10-13 | distance metrics in high dimensions for indexing; unrelated to recursive training of generative models |
-| [CorpusId:207063850](https://api.semanticscholar.org/CorpusId:207063850) | 2026-10-13 | regularized least squares rates; generic learning theory, not collapse |
-| [CorpusId:284790390](https://api.semanticscholar.org/CorpusId:284790390) | 2026-10-13 | one-shot linguistic comparison of synthetic and human Spanish corpora; no recursive training loop |
-| [1812.05159](https://arxiv.org/abs/1812.05159) | 2026-10-13 | example forgetting within one training run; not about generated training data |
-| [CorpusId:2342929](https://api.semanticscholar.org/CorpusId:2342929) | 2026-10-13 | remanufacturing planning ML (title only); the topic is recursive training of generative models |
-| [CorpusId:290490787](https://api.semanticscholar.org/CorpusId:290490787) | 2026-10-13 | philosophical reading of Turing 1950; not about generative model training |
-| [2110.14168](https://arxiv.org/abs/2110.14168) | 2026-10-13 | math word problem dataset and verifiers; not about model collapse |
-| [CorpusId:24451062](https://api.semanticscholar.org/CorpusId:24451062) | 2026-10-13 | title: speciation genetics; not about generative model training |
-| [2402.01680](https://arxiv.org/abs/2402.01680) | 2026-10-13 | survey of LLM multi-agent systems; not about recursive training on generated data |
-| [2405.15815](https://arxiv.org/abs/2405.15815) | 2026-10-13 | social route to human-like AI via novel data generation; not about models degrading on generated data |
-| [CorpusId:209388289](https://api.semanticscholar.org/CorpusId:209388289) | 2026-10-13 | cellular autophagy in liver fibrosis; not model autophagy of generative models |
-| [2303.18223](https://arxiv.org/abs/2303.18223) | 2026-10-13 | general LLM survey; model collapse at most in passing |
-| [CorpusId:263774758](https://api.semanticscholar.org/CorpusId:263774758) | 2026-10-13 | bioethics commentary on personalized LLMs; cites self-consuming models only in passing |
-| [CorpusId:269648877](https://api.semanticscholar.org/CorpusId:269648877) | 2026-10-13 | about evaluating generative models on synthetic distributions; no recursive training loop |
-| [2404.08555](https://arxiv.org/abs/2404.08555) | 2026-10-13 | critical analysis of RLHF reward models; not model collapse |
-| [1909.04499](https://arxiv.org/abs/1909.04499) | 2026-10-13 | language drift under task reward within one fine-tuning run; no recursion over generations |
-| [2203.02923](https://arxiv.org/abs/2203.02923) | 2026-10-13 | molecular diffusion model; no recursion over generated data |
-| [2505.20313](https://arxiv.org/abs/2505.20313) | 2026-10-13 | neurosymbolic reasoning chapter; not training on generated data |
-| [CorpusId:18622530](https://api.semanticscholar.org/CorpusId:18622530) | 2026-10-13 | unsupervised sentiment classification (title only); the topic is recursive training of generative models |
-| [2403.03852](https://arxiv.org/abs/2403.03852) | 2026-10-13 | diffusion sampler acceleration theory; unrelated to model collapse |
-| [CorpusId:272803517](https://api.semanticscholar.org/CorpusId:272803517) | 2026-10-13 | title is about crowdworker fairness; not recursive training |
-| [CorpusId:2397530](https://api.semanticscholar.org/CorpusId:2397530) | 2026-10-13 | title: population genetics of recombination; not about generative models |
-| [2604.26653](https://arxiv.org/abs/2604.26653) | 2026-10-13 | platform for generating agent-trace training data; synthetic data used once, no recursion |
-| [2407.08583](https://arxiv.org/abs/2407.08583) | 2026-10-13 | survey of data and multimodal LLM co-development; collapse not its subject |
-| [2308.03686](https://arxiv.org/abs/2308.03686) | 2026-10-13 | diffusion convergence bounds; no recursive training on generated data |
-| [2404.08788](https://arxiv.org/abs/2404.08788) | 2026-10-13 | CLIP detector for AI images; not tested as defence against collapse |
-| [CorpusId:145487058](https://api.semanticscholar.org/CorpusId:145487058) | 2026-10-13 | sociology of family patterns; unrelated to generative models |
-| [2408.09849](https://arxiv.org/abs/2408.09849) | 2026-10-13 | filtering for LLM self-improvement gains; excluded capability self-training |
-| [CorpusId:276399437](https://api.semanticscholar.org/CorpusId:276399437) | 2026-10-13 | AI history and interior design industry; not model collapse |
-| [CorpusId:278311895](https://api.semanticscholar.org/CorpusId:278311895) | 2026-10-13 | synthetic question-decomposition data used once; no recursive loop |
-| [2102.07698](https://arxiv.org/abs/2102.07698) | 2026-10-13 | performative gradient descent for predictive models; not generative recursive training |
-| [2504.13143](https://arxiv.org/abs/2504.13143) | 2026-10-13 | image editing benchmark built with GPT-4o instructions; no recursive training loop |
-| [CorpusId:267809175](https://api.semanticscholar.org/CorpusId:267809175) | 2026-10-13 | ethics of synthetic data for data sharing; no recursive training over generations |
-| [2212.09660](https://arxiv.org/abs/2212.09660) | 2026-10-13 | code-switching NLP survey; unrelated to model collapse |
-| [CorpusId:231194222](https://api.semanticscholar.org/CorpusId:231194222) | 2026-10-13 | biomedical autophagy in pancreatitis (title only); the topic is recursive training of generative models |
-| [CorpusId:269516240](https://api.semanticscholar.org/CorpusId:269516240) | 2026-10-13 | typology of synthetic data in social science; not recursive training |
-| [CorpusId:262580630](https://api.semanticscholar.org/CorpusId:262580630) | 2026-10-13 | position on risks of large LMs generally; recursion on generated data not its subject |
-| [CorpusId:290809333](https://api.semanticscholar.org/CorpusId:290809333) | 2026-10-13 | learner cognitive dependency on generative AI in education; not models trained on generated data |
-| [2603.20116](https://arxiv.org/abs/2603.20116) | 2026-10-13 | RL adaptation of surgical vision-language models; not about generated-data training |
-| [CorpusId:279508460](https://api.semanticscholar.org/CorpusId:279508460) | 2026-10-13 | private data selection and quantization for LLM fine-tuning; no recursive generated-data training |
-| [2508.16204](https://arxiv.org/abs/2508.16204) | 2026-10-13 | evolutionary model merging method; not about recursive training on generated data |
-| [CorpusId:286685797](https://api.semanticscholar.org/CorpusId:286685797) | 2026-10-13 | data warehouse root cause analysis; not about model collapse |
-| [2412.11385](https://arxiv.org/abs/2412.11385) | 2026-10-13 | sources of LLM lexical overrepresentation; not training on generated data |
-| [2302.00560](https://arxiv.org/abs/2302.00560) | 2026-10-13 | opinionated writing assistants shifting users' views; no training on generated data |
-| [2311.12793](https://arxiv.org/abs/2311.12793) | 2026-10-13 | synthetic caption dataset used once for training; no recursive loop |
-| [2502.17578](https://arxiv.org/abs/2502.17578) | 2026-10-13 | power-law scaling of repeated-sampling success; not about training on generated data |
-| [2504.12563](https://arxiv.org/abs/2504.12563) | 2026-10-13 | diverse synthetic data generation for domain adaptation; one-time use, no recursion |
-| [2010.12643](https://arxiv.org/abs/2010.12643) | 2026-10-13 | synthetic QA augmentation used once; no recursive retraining |
-| [1412.1897](https://arxiv.org/abs/1412.1897) | 2026-10-13 | fooling image classifiers; adversarial examples, not model collapse |
-| [CorpusId:278776996](https://api.semanticscholar.org/CorpusId:278776996) | 2026-10-13 | hardware fuzzing with reinforcement learning; not generative recursion |
-| [CorpusId:272962036](https://api.semanticscholar.org/CorpusId:272962036) | 2026-10-13 | AI as theoretical tool for cognitive science; not recursive training |
-| [CorpusId:1063711](https://api.semanticscholar.org/CorpusId:1063711) | 2026-10-13 | generic statistical model reference (no abstract); title not about recursive training |
-| [2509.22872](https://arxiv.org/abs/2509.22872) | 2026-10-13 | AI safety as regulatory avoidance; policy, not recursive training |
-| [2405.14061](https://arxiv.org/abs/2405.14061) | 2026-10-13 | observability of LLM latent states; unrelated to recursive training |
-| [CorpusId:14651832](https://api.semanticscholar.org/CorpusId:14651832) | 2026-10-13 | statistics of rare events (no abstract); general statistics, not generative recursion |
-| [1810.03993](https://arxiv.org/abs/1810.03993) | 2026-10-13 | model documentation framework; not about recursive training on generated data |
-| [2602.14286](https://arxiv.org/abs/2602.14286) | 2026-10-13 | statistical watermark detection method; not tested against model collapse |
-| [2602.04895](https://arxiv.org/abs/2602.04895) | 2026-10-13 | privacy amplification by synthetic data release; not recursive training |
-| [2007.11865](https://arxiv.org/abs/2007.11865) | 2026-10-13 | African language dataset challenge; no recursive training on generated data |
-| [CorpusId:147204347](https://api.semanticscholar.org/CorpusId:147204347) | 2026-10-13 | interpreting in conversation; not about generative models |
-| [CorpusId:156269421](https://api.semanticscholar.org/CorpusId:156269421) | 2026-10-13 | philosophy of reference; not about generative models |
-| [CorpusId:286312989](https://api.semanticscholar.org/CorpusId:286312989) | 2026-10-13 | diffusion augmentation for EEG classification; synthetic data used once, no recursive loop |
-| [CorpusId:10619940](https://api.semanticscholar.org/CorpusId:10619940) | 2026-10-13 | biomedical autophagy in osteoarthritis (title only); the topic is recursive training of generative models |
-| [CorpusId:17869271](https://api.semanticscholar.org/CorpusId:17869271) | 2026-10-13 | SVM classifiers with PCNNs (title only); the topic is recursive training of generative models |
-| [2306.15546](https://arxiv.org/abs/2306.15546) | 2026-10-13 | foundation models and federated learning overview; not about recursive training on generated data |
-| [2108.07258](https://arxiv.org/abs/2108.07258) | 2026-10-13 | broad foundation-model report; not focused on recursive training on generated data |
-| [CorpusId:4799072](https://api.semanticscholar.org/CorpusId:4799072) | 2026-10-13 | cellular autophagy in T cell memory; not model autophagy of generative models |
-| [CorpusId:268531336](https://api.semanticscholar.org/CorpusId:268531336) | 2026-10-13 | about malware detection in npm with LLMs; unrelated to recursive training |
-| [CorpusId:7436244](https://api.semanticscholar.org/CorpusId:7436244) | 2026-10-13 | semi-supervised POS tagging (title only); self-training for task gains, not generational degradation |
-| [2406.10710](https://arxiv.org/abs/2406.10710) | 2026-10-13 | synthetic data used once for Text2Cypher fine-tuning; no recursive loop |
-| [2312.10057](https://arxiv.org/abs/2312.10057) | 2026-10-13 | bias from generative AI in writing research papers; not about model training on generated data |
-| [CorpusId:124328950](https://api.semanticscholar.org/CorpusId:124328950) | 2026-10-13 | Markov diffusion operator mathematics, from title; unrelated to model collapse |
-| [CorpusId:268585539](https://api.semanticscholar.org/CorpusId:268585539) | 2026-10-13 | title is about AI trajectories for managers; not recursive training |
-| [2603.18361](https://arxiv.org/abs/2603.18361) | 2026-10-13 | synthetic commonsense data generation used once for diversity; no recursion |
-| [2303.09556](https://arxiv.org/abs/2303.09556) | 2026-10-13 | diffusion training loss weighting; unrelated to model collapse |
-| [CorpusId:290752396](https://api.semanticscholar.org/CorpusId:290752396) | 2026-10-13 | book on Locke's theory of perception; unrelated to recursive training |
-| [2311.02294](https://arxiv.org/abs/2311.02294) | 2026-10-13 | philosophy of meaning in LLMs; not about training on generated data |
-| [2605.13807](https://arxiv.org/abs/2605.13807) | 2026-10-13 | recurrent neural quantum states for Monte Carlo; the topic is recursive training of generative models |
-| [2311.05304](https://arxiv.org/abs/2311.05304) | 2026-10-13 | data valuation in federated learning; not about recursive training on generated data |
-| [2308.08638](https://arxiv.org/abs/2308.08638) | 2026-10-13 | GAN debiasing by training once on rebalanced generated data; no recursive loop over generations |
-| [CorpusId:276520314](https://api.semanticscholar.org/CorpusId:276520314) | 2026-10-13 | dataset for AI-versus-human text detection; excluded detection not tested against collapse |
-| [1206.6389](https://arxiv.org/abs/1206.6389) | 2026-10-13 | poisoning attacks on SVMs; adversarial, not recursive generative training |
-| [CorpusId:41282673](https://api.semanticscholar.org/CorpusId:41282673) | 2026-10-13 | quantum optics collapse and revival; unrelated to generative models |
-| [2403.13257](https://arxiv.org/abs/2403.13257) | 2026-10-13 | toolkit for merging LLM checkpoints; not about recursive training on generated data |
-| [2603.14372](https://arxiv.org/abs/2603.14372) | 2026-10-13 | game-theoretic incentives for content creators with LLM spillovers; not about training on generated data |
-| [CorpusId:280959733](https://api.semanticscholar.org/CorpusId:280959733) | 2026-10-13 | review of ophthalmology AI agents; unrelated to model collapse |
-| [CorpusId:39200055](https://api.semanticscholar.org/CorpusId:39200055) | 2026-10-13 | cellular autophagy in dendrimer hepatotoxicity; not model autophagy of generative models |
-| [CorpusId:6107490](https://api.semanticscholar.org/CorpusId:6107490) | 2026-10-13 | submodular maximization survey, from title; unrelated to model collapse |
-| [2311.09402](https://arxiv.org/abs/2311.09402) | 2026-10-13 | diffusion-generated chest X-rays used once to supplement training; no recursive loop |
-| [2504.15432](https://arxiv.org/abs/2504.15432) | 2026-10-13 | single-step training of classifiers on LLM labels; synthetic data used once, no recursive loop |
-| [CorpusId:47161883](https://api.semanticscholar.org/CorpusId:47161883) | 2026-10-13 | cellular autophagy in cardiac injury; not model autophagy of generative models |
-| [CorpusId:120070817](https://api.semanticscholar.org/CorpusId:120070817) | 2026-10-13 | cosmological structure formation; unrelated to generative models |
-| [2403.08763](https://arxiv.org/abs/2403.08763) | 2026-10-13 | continual pretraining with replay under distribution shift; data is not model-generated |
-| [CorpusId:268329310](https://api.semanticscholar.org/CorpusId:268329310) | 2026-10-13 | Marxist theory of AI and knowledge; not recursive training |
-| [CorpusId:291424904](https://api.semanticscholar.org/CorpusId:291424904) | 2026-10-13 | theory of knowledge storage in LLMs; not about recursive training on generated data |
-| [1904.07734](https://arxiv.org/abs/1904.07734) | 2026-10-13 | continual learning evaluation scenarios; catastrophic forgetting, not recursive generated data |
-| [2407.02446](https://arxiv.org/abs/2407.02446) | 2026-10-13 | RLHF trade-off with next-token prediction; no recursion over generations |
-| [2309.08589](https://arxiv.org/abs/2309.08589) | 2026-10-13 | self-education via chain-of-thought for skill gains; excluded self-training-for-capability theme |
-| [CorpusId:285115161](https://api.semanticscholar.org/CorpusId:285115161) | 2026-10-13 | LLM-generated text detector; not tested against collapse or as data filtering |
-| [2502.01612](https://arxiv.org/abs/2502.01612) | 2026-10-13 | self-improvement for length generalization gains; excluded self-training for capability |
-| [CorpusId:225140128](https://api.semanticscholar.org/CorpusId:225140128) | 2026-10-13 | tunnel excavation collapse model test; unrelated to generative models |
-| [2409.00764](https://arxiv.org/abs/2409.00764) | 2026-10-13 | position on AI and software engineering; not model collapse |
-| [2410.02707](https://arxiv.org/abs/2410.02707) | 2026-10-13 | hallucination representations inside LLMs; not recursive training |
-| [1912.00844](https://arxiv.org/abs/1912.00844) | 2026-10-13 | solar elemental abundances in astronomy; unrelated to generative models |
-| [CorpusId:84301227](https://api.semanticscholar.org/CorpusId:84301227) | 2026-10-13 | title: genetics of sex; biology, not generative models |
-| [2303.08774](https://arxiv.org/abs/2303.08774) | 2026-10-13 | GPT-4 technical report; not about model collapse |
-| [2602.06610](https://arxiv.org/abs/2602.06610) | 2026-10-13 | energy-aware surrogate-assisted metaheuristics; the topic is recursive training of generative models |
-| [2606.11583](https://arxiv.org/abs/2606.11583) | 2026-10-13 | LLM-GNN co-teaching for few-shot graph learning; not recursive generative training |
-| [CorpusId:271827670](https://api.semanticscholar.org/CorpusId:271827670) | 2026-10-13 | medical AI for gastric lesion detection; unrelated to model collapse |
-| [2212.08073](https://arxiv.org/abs/2212.08073) | 2026-10-13 | self-improvement for harmlessness, a capability gain, not degradation over generations |
-| [1512.03385](https://arxiv.org/abs/1512.03385) | 2026-10-13 | residual networks for image recognition; unrelated to recursive training on generated data |
-| [CorpusId:263742917](https://api.semanticscholar.org/CorpusId:263742917) | 2026-10-13 | blockchain for medical data collection; unrelated to model collapse |
-| [2604.06268](https://arxiv.org/abs/2604.06268) | 2026-10-13 | template collapse within one RL training run; no recursion over generations |
-| [2308.14840](https://arxiv.org/abs/2308.14840) | 2026-10-13 | security risks of generative AI workshop report; not about recursive training |
-| [1805.06370](https://arxiv.org/abs/1805.06370) | 2026-10-13 | continual learning framework; not about recursive training on generated data |
-| [2307.15217](https://arxiv.org/abs/2307.15217) | 2026-10-13 | survey of RLHF limitations; not about recursive training |
-| [1805.11233](https://arxiv.org/abs/1805.11233) | 2026-10-13 | iterative weight quantization for compression; the topic is recursive training of generative models |
-| [2607.11997](https://arxiv.org/abs/2607.11997) | 2026-10-13 | model merging and expert training duration; not about recursive training on generated data |
-| [CorpusId:263775936](https://api.semanticscholar.org/CorpusId:263775936) | 2026-10-13 | clinical predictive models altering their own retraining data; predictive not generative, data not model-generated |
-| [2603.22213](https://arxiv.org/abs/2603.22213) | 2026-10-13 | synthetic data for knowledge injection used once; no recursive training loop |
-| [CorpusId:272724558](https://api.semanticscholar.org/CorpusId:272724558) | 2026-10-13 | title is a captioned dataset of generated images; no recursive training |
-| [CorpusId:244758187](https://api.semanticscholar.org/CorpusId:244758187) | 2026-10-13 | ARIMA load forecasting noise robustness; unrelated to generative model retraining |
-| [2509.02072](https://arxiv.org/abs/2509.02072) | 2026-10-13 | one-time LLM data augmentation for accident report classification; no recursion |
-| [2402.19173](https://arxiv.org/abs/2402.19173) | 2026-10-13 | code model and dataset report; not about model collapse |
-| [CorpusId:233325478](https://api.semanticscholar.org/CorpusId:233325478) | 2026-10-13 | cancer cell macropinocytosis biology; the topic is recursive training of generative models |
-| [2310.01973](https://arxiv.org/abs/2310.01973) | 2026-10-13 | federated Wasserstein distance computation; not about model collapse |
-| [CorpusId:291935241](https://api.semanticscholar.org/CorpusId:291935241) | 2026-10-13 | synthetic persona corpus used once for fine-tuning; no recursive loop |
-| [CorpusId:288704874](https://api.semanticscholar.org/CorpusId:288704874) | 2026-10-13 | discourse-level text watermarking for attribution; not tested against model collapse |
-| [CorpusId:206800425](https://api.semanticscholar.org/CorpusId:206800425) | 2026-10-13 | submodular maximization approximations, from title; unrelated to model collapse |
-| [2302.13007](https://arxiv.org/abs/2302.13007) | 2026-10-13 | ChatGPT text augmentation used once; no recursive retraining loop |
-| [2402.15943](https://arxiv.org/abs/2402.15943) | 2026-10-13 | software-engineering challenges of building on foundation models; the topic is recursive training on generated data |
-| [2210.02747](https://arxiv.org/abs/2210.02747) | 2026-10-13 | flow matching generative modeling; no recursive training |
-| [2405.17767](https://arxiv.org/abs/2405.17767) | 2026-10-13 | neural collapse in language models; excluded topic |
-| [2402.09656](https://arxiv.org/abs/2402.09656) | 2026-10-13 | LLM collapse from model editing; degradation from edits, not training on generated data |
-| [2406.01574](https://arxiv.org/abs/2406.01574) | 2026-10-13 | language understanding benchmark; not about model collapse |
-| [CorpusId:274510208](https://api.semanticscholar.org/CorpusId:274510208) | 2026-10-13 | title is about trust and embodiment in generative AI; not recursive training |
-| [2410.04760](https://arxiv.org/abs/2410.04760) | 2026-10-13 | diffusion sampler acceleration; unrelated to model collapse |
-| [2402.09668](https://arxiv.org/abs/2402.09668) | 2026-10-13 | data selection for efficient pretraining; not about training on generated data across generations |
-| [2311.16302](https://arxiv.org/abs/2311.16302) | 2026-10-13 | benchmarking data-selection scores on weakly labelled data; not about generated data loops |
-| [2211.08411](https://arxiv.org/abs/2211.08411) | 2026-10-13 | long-tail knowledge vs pretraining document counts; data is not model-generated |
-| [1803.05457](https://arxiv.org/abs/1803.05457) | 2026-10-13 | science QA benchmark; not about training on generated data |
-| [2308.12240](https://arxiv.org/abs/2308.12240) | 2026-10-13 | KL convergence of diffusion models; single model, not collapse |
-| [CorpusId:258665195](https://api.semanticscholar.org/CorpusId:258665195) | 2026-10-13 | acoustic indoor localization signal identification; the topic is recursive training of generative models |
-| [2407.01344](https://arxiv.org/abs/2407.01344) | 2026-10-13 | robust performative stochastic optimisation; not generative models trained on generated data |
-| [2305.03610](https://arxiv.org/abs/2305.03610) | 2026-10-13 | data curation for image captioning with one-off generated replacements; no recursive loop |
-| [CorpusId:276614536](https://api.semanticscholar.org/CorpusId:276614536) | 2026-10-13 | review of medical imaging foundation models; not recursive training |
-| [CorpusId:23035729](https://api.semanticscholar.org/CorpusId:23035729) | 2026-10-13 | cell-biology autophagy (title only); the topic is recursive training of generative models |
-| [2211.01095](https://arxiv.org/abs/2211.01095) | 2026-10-13 | fast diffusion sampler; unrelated to model collapse |
-| [CorpusId:269305916](https://api.semanticscholar.org/CorpusId:269305916) | 2026-10-13 | about data governance policy for generative AI, not training on generated data (judged from title; no abstract or tldr) |
-| [CorpusId:10798313](https://api.semanticscholar.org/CorpusId:10798313) | 2026-10-13 | title: recombination and mutation genetics; not about generative models |
-| [CorpusId:784813](https://api.semanticscholar.org/CorpusId:784813) | 2026-10-13 | SVM pruning methods (title only); the topic is recursive training of generative models |
-| [CorpusId:198324334](https://api.semanticscholar.org/CorpusId:198324334) | 2026-10-13 | differentially private optimal transport for domain adaptation; unrelated to collapse |
-| [2502.04390](https://arxiv.org/abs/2502.04390) | 2026-10-13 | knowledge updates with contradictory facts; not about training on generated data |
-| [2406.01757](https://arxiv.org/abs/2406.01757) | 2026-10-13 | position on foundation-model disparities; not about training on generated data |
-| [CorpusId:263621147](https://api.semanticscholar.org/CorpusId:263621147) | 2026-10-13 | review of LLMs in radiology; not about training on generated data |
-| [2403.12196](https://arxiv.org/abs/2403.12196) | 2026-10-13 | LLM malware detection for npm; unrelated to model collapse |
-| [2105.15004](https://arxiv.org/abs/2105.15004) | 2026-10-13 | kernel regression error rates; generic theory tool, not model collapse |
-| [2506.14126](https://arxiv.org/abs/2506.14126) | 2026-10-13 | overtraining experts harms model merging; not about recursive training on generated data |
-| [2510.13537](https://arxiv.org/abs/2510.13537) | 2026-10-13 | continual merging of LoRA adapters on device; not about training on generated data |
-| [CorpusId:5490143](https://api.semanticscholar.org/CorpusId:5490143) | 2026-10-13 | psycholinguistic parsing model; not about recursive training |
-| [CorpusId:277494969](https://api.semanticscholar.org/CorpusId:277494969) | 2026-10-13 | commentary on LLMs and literacy education; not model collapse |
-| [2608.01522](https://arxiv.org/abs/2608.01522) | 2026-10-13 | self-evolving curriculum for math reinforcement fine-tuning gains; excluded self-training theme |
-| [2208.05314](https://arxiv.org/abs/2208.05314) | 2026-10-13 | diffusion convergence under manifold hypothesis; single model, not collapse |
-| [CorpusId:18268744](https://api.semanticscholar.org/CorpusId:18268744) | 2026-10-13 | CIFAR image dataset report; not about generated data |
-| [1708.06733](https://arxiv.org/abs/1708.06733) | 2026-10-13 | backdoored networks in supply chain; security, not model collapse |
-| [2407.09502](https://arxiv.org/abs/2407.09502) | 2026-10-13 | synergies between artificial life and LLMs; not about training on generated data |
-| [2005.14165](https://arxiv.org/abs/2005.14165) | 2026-10-13 | GPT-3 model report; main finding is few-shot scaling, not collapse |
-| [2501.00274](https://arxiv.org/abs/2501.00274) | 2026-10-13 | LLM text evaluation rubric; unrelated to model collapse |
-| [2505.00022](https://arxiv.org/abs/2505.00022) | 2026-10-13 | German pretraining dataset with one-shot synthetic data; excluded synthetic-data-used-once theme |
-| [2311.11388](https://arxiv.org/abs/2311.11388) | 2026-10-13 | perspective on machine-mediated cultural evolution; recursive model training at most in passing |
-| [2210.00266](https://arxiv.org/abs/2210.00266) | 2026-10-13 | long-tailed class-incremental learning; not about training on generated data |
-| [2605.19483](https://arxiv.org/abs/2605.19483) | 2026-10-13 | explains memorization within one SGD training run; builds on collapse theory but studies no recursive training on generated data |
-| [CorpusId:273263196](https://api.semanticscholar.org/CorpusId:273263196) | 2026-10-13 | overview of trustworthy AI topics; not model collapse |
-| [CorpusId:160025533](https://api.semanticscholar.org/CorpusId:160025533) | 2026-10-13 | GPT-2 model paper (no abstract); not about model collapse |
-| [2311.12022](https://arxiv.org/abs/2311.12022) | 2026-10-13 | question-answering benchmark; not about recursive training on generated data |
-| [2309.05196](https://arxiv.org/abs/2309.05196) | 2026-10-13 | human co-writing diversity study; no model trained on generated data |
-| [2407.09241](https://arxiv.org/abs/2407.09241) | 2026-10-13 | sociolinguistic perspective on language modeling; not recursive training |
-| [2006.11239](https://arxiv.org/abs/2006.11239) | 2026-10-13 | introduces diffusion models; not about recursive training on generated data |
-| [CorpusId:267514952](https://api.semanticscholar.org/CorpusId:267514952) | 2026-10-13 | panel on computing paradigms for LLMs; not about recursive training |
-| [2607.24717](https://arxiv.org/abs/2607.24717) | 2026-10-13 | per-example pretraining data curation; not a defence against recursive degradation |
-| [2303.13221](https://arxiv.org/abs/2303.13221) | 2026-10-13 | synthetic images used once for few-shot detection; excluded one-shot synthetic data use |
-| [CorpusId:62824717](https://api.semanticscholar.org/CorpusId:62824717) | 2026-10-13 | gradient flows in probability space, from title; general mathematics, not collapse |
-| [CorpusId:19763068](https://api.semanticscholar.org/CorpusId:19763068) | 2026-10-13 | Fisher and Shannon information inequalities, from title; unrelated to collapse |
-| [2601.01966](https://arxiv.org/abs/2601.01966) | 2026-10-13 | provenance audit of LLM-refined training prompts for governance; not tested against collapse |
-| [2410.07672](https://arxiv.org/abs/2410.07672) | 2026-10-13 | weak-to-strong alignment via multi-agent preference optimization; not recursive degradation |
-| [CorpusId:122547084](https://api.semanticscholar.org/CorpusId:122547084) | 2026-10-13 | classical distribution theory of quadratic forms (no abstract); not model collapse |
-| [2208.08227](https://arxiv.org/abs/2208.08227) | 2026-10-13 | multilingual code benchmark; not about model collapse |
-| [CorpusId:52255687](https://api.semanticscholar.org/CorpusId:52255687) | 2026-10-13 | NLP dataset documentation practice; not about training on generated data |
-| [2006.09011](https://arxiv.org/abs/2006.09011) | 2026-10-13 | training techniques for score models; unrelated to model collapse |
-| [2305.09235](https://arxiv.org/abs/2305.09235) | 2026-10-13 | downstream errors from one-off synthetic data use; no recursive generations |
-| [CorpusId:62722358](https://api.semanticscholar.org/CorpusId:62722358) | 2026-10-13 | 1978 problem-solving book per Asta metadata; predates generative-model recursion |
-| [CorpusId:275588103](https://api.semanticscholar.org/CorpusId:275588103) | 2026-10-13 | DPO on curated data to reduce sycophancy; not recursive training |
-| [CorpusId:287040877](https://api.semanticscholar.org/CorpusId:287040877) | 2026-10-13 | autoethnography of generative AI art; not about models trained on generated data |
-| [CorpusId:229292566](https://api.semanticscholar.org/CorpusId:229292566) | 2026-10-13 | second-language collocation testing; the topic is recursive training of generative models |
-| [2010.02502](https://arxiv.org/abs/2010.02502) | 2026-10-13 | diffusion sampling method; a model the topic studies used, not collapse itself |
-| [2301.01928](https://arxiv.org/abs/2301.01928) | 2026-10-13 | self-supervised pretraining on event camera data; no recursive generative training |
-| [1906.02659](https://arxiv.org/abs/1906.02659) | 2026-10-13 | object recognition geographic bias; unrelated to model collapse |
-| [2302.06590](https://arxiv.org/abs/2302.06590) | 2026-10-13 | developer productivity experiment with Copilot; not about model collapse |
-| [CorpusId:250360850](https://api.semanticscholar.org/CorpusId:250360850) | 2026-10-13 | fairness and strategic manipulation in classification, by its title; not generative recursive training |
-| [CorpusId:189824904](https://api.semanticscholar.org/CorpusId:189824904) | 2026-10-13 | hyperdimensional computing hardware; the topic is recursive training of generative models |
-| [2404.01712](https://arxiv.org/abs/2404.01712) | 2026-10-13 | certified machine unlearning; not about recursive training |
-| [CorpusId:12243515](https://api.semanticscholar.org/CorpusId:12243515) | 2026-10-13 | stochastic calculus textbook, from title; unrelated to model collapse |
-| [2510.10681](https://arxiv.org/abs/2510.10681) | 2026-10-13 | rephrasing web data for pretraining once; no recursive loop |
-| [2501.18962](https://arxiv.org/abs/2501.18962) | 2026-10-13 | budget allocation for verifier-filtered iterative bootstrapping to maximize gains; excluded self-training for capability |
-| [1812.06224](https://arxiv.org/abs/1812.06224) | 2026-10-13 | CNN architecture compression via PCA; the topic is recursive training of generative models |
-| [2609.31688](https://arxiv.org/abs/2609.31688) | 2026-10-13 | post-training for output diversity; no recursive training over generations |
-| [2010.11300](https://arxiv.org/abs/2010.11300) | 2026-10-13 | long-term effect of fairness constraints on qualification; not generative recursive training |
-| [2412.16468](https://arxiv.org/abs/2412.16468) | 2026-10-13 | survey of superalignment; not model collapse |
-| [2408.07666](https://arxiv.org/abs/2408.07666) | 2026-10-13 | survey of model merging methods; not about recursive training on generated data |
-| [CorpusId:14276605](https://api.semanticscholar.org/CorpusId:14276605) | 2026-10-13 | title: modifier gene evolution theory; biology, not generative models |
-| [2512.13316](https://arxiv.org/abs/2512.13316) | 2026-10-13 | federated learning with synthetic samples; no recursive generations |
-| [2407.12999](https://arxiv.org/abs/2407.12999) | 2026-10-13 | GenAI policy workshop report; not about recursive training |
-| [CorpusId:272927932](https://api.semanticscholar.org/CorpusId:272927932) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [CorpusId:5935426](https://api.semanticscholar.org/CorpusId:5935426) | 2026-10-13 | image label collection (title only); the topic is recursive training of generative models |
-| [CorpusId:270863179](https://api.semanticscholar.org/CorpusId:270863179) | 2026-10-13 | histopathology image synthesis method; no recursive training loop |
-| [2605.16245](https://arxiv.org/abs/2605.16245) | 2026-10-13 | AI-mediated communication shifting human opinion; no model training on generated data |
-| [1704.00028](https://arxiv.org/abs/1704.00028) | 2026-10-13 | WGAN gradient penalty, one training run; no recursion |
-| [2607.20446](https://arxiv.org/abs/2607.20446) | 2026-10-13 | LLM detection of AI-written student work; not tested as defence against collapse or as training-data filtering |
-| [CorpusId:284415493](https://api.semanticscholar.org/CorpusId:284415493) | 2026-10-13 | philosophy of learning with generative AI; not about model collapse |
-| [CorpusId:2153364](https://api.semanticscholar.org/CorpusId:2153364) | 2026-10-13 | optimal transport tutorial; unrelated to recursive generative training |
-| [2205.12393](https://arxiv.org/abs/2205.12393) | 2026-10-13 | continual instruction tuning of LMs; not about recursive training on generated data |
-| [1908.09203](https://arxiv.org/abs/1908.09203) | 2026-10-13 | GPT-2 release policy report; not about model collapse |
-| [2605.26711](https://arxiv.org/abs/2605.26711) | 2026-10-13 | theory of mixture identifiability and grounding in sequence models; not recursive training |
-| [CorpusId:763574](https://api.semanticscholar.org/CorpusId:763574) | 2026-10-13 | cellular autophagy in tumor fibroblasts; not model autophagy of generative models |
-| [2603.16900](https://arxiv.org/abs/2603.16900) | 2026-10-13 | research agenda for human-AI social dynamics; not about model collapse |
-| [2011.13456](https://arxiv.org/abs/2011.13456) | 2026-10-13 | score-based SDE generative modeling; a model studied, not collapse itself |
-| [2308.08998](https://arxiv.org/abs/2308.08998) | 2026-10-13 | self-training on own samples for alignment gains; excluded capability self-improvement |
-| [2505.23121](https://arxiv.org/abs/2505.23121) | 2026-10-13 | multi-turn multimodal context modelling; not training on generated data |
-| [2304.10819](https://arxiv.org/abs/2304.10819) | 2026-10-13 | auditing synthetic datasets for bias and privacy; no recursive training |
-| [2507.21053](https://arxiv.org/abs/2507.21053) | 2026-10-13 | flow-matching policy gradient RL algorithm; not recursive generative training |
-| [1509.01626](https://arxiv.org/abs/1509.01626) | 2026-10-13 | character-level CNNs for text classification; unrelated to recursive training |
-| [2408.10666](https://arxiv.org/abs/2408.10666) | 2026-10-13 | poisoning attacks on recommender systems; the topic is recursive training of generative models |
-| [2406.20094](https://arxiv.org/abs/2406.20094) | 2026-10-13 | persona-driven synthetic data creation, used once; no recursion studied |
-| [2603.09463](https://arxiv.org/abs/2603.09463) | 2026-10-13 | merging collapse of task-specialist models; different collapse, no training on generated data |
-| [CorpusId:8592977](https://api.semanticscholar.org/CorpusId:8592977) | 2026-10-13 | Wasserstein barycenter mathematics, from title; unrelated to model collapse |
-| [2403.06098](https://arxiv.org/abs/2403.06098) | 2026-10-13 | text-to-video prompt dataset; no recursive training studied |
-| [2510.22107](https://arxiv.org/abs/2510.22107) | 2026-10-13 | diverse conditional image generation method; no recursive training |
-| [2602.16201](https://arxiv.org/abs/2602.16201) | 2026-10-13 | survey of long-tail knowledge failures in LLMs; not about recursive training on generated data |
-| [CorpusId:268290394](https://api.semanticscholar.org/CorpusId:268290394) | 2026-10-13 | about poisoning attacks on text-to-image models; not recursive training |
-| [2211.08403](https://arxiv.org/abs/2211.08403) | 2026-10-13 | variance collapse in weight interpolation; different collapse, no generated data |
-| [CorpusId:282900844](https://api.semanticscholar.org/CorpusId:282900844) | 2026-10-13 | human-centric counselling dialogue dataset; dataset report, not about recursive training |
-| [2306.01708](https://arxiv.org/abs/2306.01708) | 2026-10-13 | weight-merging interference method; not about recursive training on generated data |
-| [2405.01470](https://arxiv.org/abs/2405.01470) | 2026-10-13 | dataset of chatbot interaction logs; not about recursive training degradation |
-| [CorpusId:283611328](https://api.semanticscholar.org/CorpusId:283611328) | 2026-10-13 | market competition in generative AI; not about model collapse |
-| [2310.05792](https://arxiv.org/abs/2310.05792) | 2026-10-13 | derivative-free optimisation for performative prediction; not generative recursive training |
-| [CorpusId:221115870](https://api.semanticscholar.org/CorpusId:221115870) | 2026-10-13 | GAN review for computer vision; GAN mode collapse, an excluded theme |
-| [2310.13828](https://arxiv.org/abs/2310.13828) | 2026-10-13 | prompt-specific data poisoning of text-to-image models; adversarial, not recursive generated data |
-| [2510.06108](https://arxiv.org/abs/2510.06108) | 2026-10-13 | data selection for reasoning fine-tuning; no generated-data recursion |
-| [2410.18851](https://arxiv.org/abs/2410.18851) | 2026-10-13 | essay on generative AI homogenising human intention in programming; no model retraining loop |
-| [CorpusId:278803459](https://api.semanticscholar.org/CorpusId:278803459) | 2026-10-13 | editorial on IS research methods and GenAI; not model collapse |
-| [1906.04043](https://arxiv.org/abs/1906.04043) | 2026-10-13 | human-aided generated-text detection tool; excluded detection theme, no training-data filtering |
-| [2604.09022](https://arxiv.org/abs/2604.09022) | 2026-10-13 | renders 3D-scene image dataset; cites model autophagy only as motivation, tests no recursive loop |
-| [CorpusId:208704414](https://api.semanticscholar.org/CorpusId:208704414) | 2026-10-13 | protein folding summary; unrelated to generative models |
-| [CorpusId:285552937](https://api.semanticscholar.org/CorpusId:285552937) | 2026-10-13 | zero-knowledge private ML inference; not about model collapse |
-| [2311.11003](https://arxiv.org/abs/2311.11003) | 2026-10-13 | score-model convergence guarantees; no recursion over generations |
-| [2402.13446](https://arxiv.org/abs/2402.13446) | 2026-10-13 | survey of LLM data annotation and synthesis; no recursive training |
-| [CorpusId:14459742](https://api.semanticscholar.org/CorpusId:14459742) | 2026-10-13 | nonlinear programming textbook, from title; unrelated to model collapse |
-| [CorpusId:14674248](https://api.semanticscholar.org/CorpusId:14674248) | 2026-10-13 | word-embedding document distance, from title; unrelated to recursive generative training |
-| [2509.16551](https://arxiv.org/abs/2509.16551) | 2026-10-13 | pretraining on LLM-simplified text once; synthetic data with no recursive loop |
-| [CorpusId:283565604](https://api.semanticscholar.org/CorpusId:283565604) | 2026-10-13 | graph attention for cognitive diagnosis; unrelated to generated-data training |
-| [2302.00482](https://arxiv.org/abs/2302.00482) | 2026-10-13 | flow matching method; no generated-data recursion |
-| [2305.16960](https://arxiv.org/abs/2305.16960) | 2026-10-13 | alignment via simulated social interactions for capability; no degradation over generations |
-| [2512.10435](https://arxiv.org/abs/2512.10435) | 2026-10-13 | detecting paraphrased plagiarism in science; not about model collapse |
-| [2402.10379](https://arxiv.org/abs/2402.10379) | 2026-10-13 | software library for synthetic data workflows; not about recursive training or degradation |
-| [2502.04849](https://arxiv.org/abs/2502.04849) | 2026-10-13 | diffusion sampler convergence analysis; no recursion over generations |
-| [CorpusId:272778340](https://api.semanticscholar.org/CorpusId:272778340) | 2026-10-13 | policy obligations for AI content detection; not tested as defence against collapse |
-| [1906.07337](https://arxiv.org/abs/1906.07337) | 2026-10-13 | bias measurement in BERT; not about recursive training |
-| [2304.03442](https://arxiv.org/abs/2304.03442) | 2026-10-13 | LLM agents simulating human behaviour; not about training on generated data |
-| [2405.18432](https://arxiv.org/abs/2405.18432) | 2026-10-13 | recovering fine-tuning model trees; not about training on generated data |
-| [CorpusId:274033467](https://api.semanticscholar.org/CorpusId:274033467) | 2026-10-13 | legal and economic data circulation in China; unrelated to training on generated data |
-| [CorpusId:86616140](https://api.semanticscholar.org/CorpusId:86616140) | 2026-10-13 | adversarial evasion hardening of classifiers (title only); the topic is recursive training of generative models |
-| [CorpusId:280666861](https://api.semanticscholar.org/CorpusId:280666861) | 2026-10-13 | federated learning data engineering pipelines; title gives no generated-data recursion |
-| [2406.08464](https://arxiv.org/abs/2406.08464) | 2026-10-13 | alignment data synthesis used once; no recursive retraining |
-| [2408.14960](https://arxiv.org/abs/2408.14960) | 2026-10-13 | routes synthetic data through multiple teachers once; cites collapse only as motivation |
-| [2406.14532](https://arxiv.org/abs/2406.14532) | 2026-10-13 | self-generated math data for reasoning gains; excluded self-training theme, not degradation over generations |
-| [CorpusId:268784030](https://api.semanticscholar.org/CorpusId:268784030) | 2026-10-13 | AI in breast imaging review; unrelated to model collapse |
-| [2509.26442](https://arxiv.org/abs/2509.26442) | 2026-10-13 | stochastic approximation convergence for RL; not about generative recursion |
-| [2101.09258](https://arxiv.org/abs/2101.09258) | 2026-10-13 | maximum-likelihood diffusion training; unrelated to model collapse |
-| [CorpusId:268042493](https://api.semanticscholar.org/CorpusId:268042493) | 2026-10-13 | Nash equilibria in decision-dependent games; not generative models trained on generated data |
-| [2410.18639](https://arxiv.org/abs/2410.18639) | 2026-10-13 | training data attribution in diffusion; no recursive training |
-| [CorpusId:261398391](https://api.semanticscholar.org/CorpusId:261398391) | 2026-10-13 | evaluating AI text detectors for academic integrity; not collapse defence |
-| [2402.11176](https://arxiv.org/abs/2402.11176) | 2026-10-13 | knowledge-aware fine-tuning method; not about training on generated data |
-| [2305.01210](https://arxiv.org/abs/2305.01210) | 2026-10-13 | code generation evaluation framework; not about model collapse |
-| [CorpusId:284847457](https://api.semanticscholar.org/CorpusId:284847457) | 2026-10-13 | position on synthetic health data for digital twins; no recursive training loop |
-| [CorpusId:273901618](https://api.semanticscholar.org/CorpusId:273901618) | 2026-10-13 | single-step distillation: inheritance of properties from synthetic data, no recursive generations |
-| [2302.07194](https://arxiv.org/abs/2302.07194) | 2026-10-13 | diffusion score estimation on low-dimensional data; no recursion over generations |
-| [2009.10297](https://arxiv.org/abs/2009.10297) | 2026-10-13 | code synthesis evaluation metric; not about model collapse |
-| [2407.18421](https://arxiv.org/abs/2407.18421) | 2026-10-13 | releases a synthetic dialogue dataset used once; no recursive loop |
-| [CorpusId:292566742](https://api.semanticscholar.org/CorpusId:292566742) | 2026-10-13 | synthetic augmentation for few-shot text classification; synthetic data used once, an excluded theme |
-| [2601.06373](https://arxiv.org/abs/2601.06373) | 2026-10-13 | dementia patient simulation agent; not about training on generated data |
-| [2010.10013](https://arxiv.org/abs/2010.10013) | 2026-10-13 | GAN training algorithm within one run; no recursion over generations |
-| [2309.13192](https://arxiv.org/abs/2309.13192) | 2026-10-13 | efficient fine-tuning for energy; no recursive generative training |
-| [1301.3781](https://arxiv.org/abs/1301.3781) | 2026-10-13 | word2vec word representations; unrelated to model collapse |
-| [2002.08155](https://arxiv.org/abs/2002.08155) | 2026-10-13 | pretrained code representation model; not about model collapse |
-| [CorpusId:280040441](https://api.semanticscholar.org/CorpusId:280040441) | 2026-10-13 | federated fine-tuning energy study; not model collapse |
-| [CorpusId:276783897](https://api.semanticscholar.org/CorpusId:276783897) | 2026-10-13 | self-training for reasoning gains via offline RL; question is the gain, excluded theme |
-| [2406.16756](https://arxiv.org/abs/2406.16756) | 2026-10-13 | fairness in performative prediction for predictive models; not generative recursive training |
-| [2310.05130](https://arxiv.org/abs/2310.05130) | 2026-10-13 | zero-shot machine-text detector not tested as collapse defence; excluded detection theme |
-| [2606.05408](https://arxiv.org/abs/2606.05408) | 2026-10-13 | convergence of inference-time LLM program mutation chains; no model training on generated data |
-| [CorpusId:124181096](https://api.semanticscholar.org/CorpusId:124181096) | 2026-10-13 | optimal transport textbook, from title; unrelated to model collapse |
-| [2509.14786](https://arxiv.org/abs/2509.14786) | 2026-10-13 | data-constrained pretraining recipes; no recursive training on generated data |
-| [2406.15481](https://arxiv.org/abs/2406.15481) | 2026-10-13 | code-switching red-teaming for safety; not model collapse |
-| [2310.05442](https://arxiv.org/abs/2310.05442) | 2026-10-13 | rethinking NLP task evaluation; not about recursive training on generated data |
-| [CorpusId:205262313](https://api.semanticscholar.org/CorpusId:205262313) | 2026-10-13 | human perceptual categorization experiments; the topic is recursive training of generative models |
-| [2203.05482](https://arxiv.org/abs/2203.05482) | 2026-10-13 | averaging fine-tuned weights; not about recursive training on generated data |
-| [2301.11305](https://arxiv.org/abs/2301.11305) | 2026-10-13 | generated-text detection method not tested as a defence against recursive degradation |
-| [2406.01860](https://arxiv.org/abs/2406.01860) | 2026-10-13 | iterated in-context learning to elicit priors; no retraining on generated data |
-| [CorpusId:37645299](https://api.semanticscholar.org/CorpusId:37645299) | 2026-10-13 | 2003 Health Service Journal article per Asta metadata; predates generative-model recursion, likely a misresolved citation |
-| [2406.14517](https://arxiv.org/abs/2406.14517) | 2026-10-13 | LLM watermarking for detection; not tested as defence against collapse |
-| [1703.04730](https://arxiv.org/abs/1703.04730) | 2026-10-13 | influence functions for interpretability; unrelated to model collapse |
-| [CorpusId:123113460](https://api.semanticscholar.org/CorpusId:123113460) | 2026-10-13 | time reversal of diffusion processes, from title; probability theory, not collapse |
-| [2405.17922](https://arxiv.org/abs/2405.17922) | 2026-10-13 | SGD for performative prediction with nonconvex loss; not generative models trained on generated data |
-| [CorpusId:276318376](https://api.semanticscholar.org/CorpusId:276318376) | 2026-10-13 | about co-teaching optimization with SAM; not generative recursive training |
-| [2304.05613](https://arxiv.org/abs/2304.05613) | 2026-10-13 | multilingual evaluation of ChatGPT; not model collapse |
-| [1409.1556](https://arxiv.org/abs/1409.1556) | 2026-10-13 | image classification architecture; unrelated to model collapse |
-| [2609.01597](https://arxiv.org/abs/2609.01597) | 2026-10-13 | survey of verbal feedback for language agents; not about training on generated data degrading models |
-| [2307.08189](https://arxiv.org/abs/2307.08189) | 2026-10-13 | position on small open-source language models; not about recursive training |
-| [2308.12488](https://arxiv.org/abs/2308.12488) | 2026-10-13 | survey of ChatGPT evaluations; not about recursive training |
-| [2401.12070](https://arxiv.org/abs/2401.12070) | 2026-10-13 | machine-text detector not tested against degradation or for training-data filtering; excluded detection theme |
-| [CorpusId:208036281](https://api.semanticscholar.org/CorpusId:208036281) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [CorpusId:271926161](https://api.semanticscholar.org/CorpusId:271926161) | 2026-10-13 | survey of LLM data augmentation; synthetic data used once, no recursive loop |
-| [CorpusId:22882861](https://api.semanticscholar.org/CorpusId:22882861) | 2026-10-13 | title: rehearsal against catastrophic forgetting; continual learning, not degradation across model generations |
-| [CorpusId:289686779](https://api.semanticscholar.org/CorpusId:289686779) | 2026-10-13 | healthcare AI equity perspective; recursive retraining is one listed bias source in passing, not its subject |
-| [CorpusId:199370376](https://api.semanticscholar.org/CorpusId:199370376) | 2026-10-13 | title: commonsense benchmark; not about training on generated data |
-| [CorpusId:122004897](https://api.semanticscholar.org/CorpusId:122004897) | 2026-10-13 | eigenvalue perturbation bounds, from title; unrelated to model collapse |
-| [2510.26707](https://arxiv.org/abs/2510.26707) | 2026-10-13 | value alignment dynamics during post-training; no recursive generations |
-| [2203.07814](https://arxiv.org/abs/2203.07814) | 2026-10-13 | competitive programming code generation system; not about model collapse |
-| [CorpusId:285608224](https://api.semanticscholar.org/CorpusId:285608224) | 2026-10-13 | alignment trilemma among value holders (tldr); not training on generated data |
-| [2401.16454](https://arxiv.org/abs/2401.16454) | 2026-10-13 | user simulator for generating training dialogues once; no recursive degradation question |
-| [2605.24743](https://arxiv.org/abs/2605.24743) | 2026-10-13 | reweights synthetic trajectories for one-off offline RL fine-tuning; no recursive training loop |
-| [2411.18810](https://arxiv.org/abs/2411.18810) | 2026-10-13 | improves compositional text-to-image generation via seeds; no degradation over generations |
-| [CorpusId:284550241](https://api.semanticscholar.org/CorpusId:284550241) | 2026-10-13 | LLM jailbreak defence; not about recursive training |
-| [2310.01377](https://arxiv.org/abs/2310.01377) | 2026-10-13 | AI feedback dataset used once; no recursion over generations |
-| [CorpusId:61019113](https://api.semanticscholar.org/CorpusId:61019113) | 2026-10-13 | title: catastrophic interference in sequential learning; not about generated training data |
-| [2310.03003](https://arxiv.org/abs/2310.03003) | 2026-10-13 | LLM inference energy benchmark; not model collapse |
-| [2410.18194](https://arxiv.org/abs/2410.18194) | 2026-10-13 | compression-based training data selection for target tasks; not about generated data or collapse |
-| [CorpusId:53730186](https://api.semanticscholar.org/CorpusId:53730186) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [CorpusId:144678254](https://api.semanticscholar.org/CorpusId:144678254) | 2026-10-13 | psycholinguistics of dialogue; not about generative models |
-| [CorpusId:121987403](https://api.semanticscholar.org/CorpusId:121987403) | 2026-10-13 | paired comparison statistics; not about recursive training |
-| [2412.18219](https://arxiv.org/abs/2412.18219) | 2026-10-13 | class-incremental learning with adapter merging; not about generated training data |
-| [2405.04219](https://arxiv.org/abs/2405.04219) | 2026-10-13 | experience refinement for software agents; no retraining degradation studied |
-| [2208.07331](https://arxiv.org/abs/2208.07331) | 2026-10-13 | causal effect of predictions on outcomes; not generative recursive training |
-| [CorpusId:123624130](https://api.semanticscholar.org/CorpusId:123624130) | 2026-10-13 | stochastic differential equations textbook, from title; unrelated to collapse |
-| [2404.10995](https://arxiv.org/abs/2404.10995) | 2026-10-13 | clipped SGD under performative data shift; not generative models trained on generated data |
-| [2411.04637](https://arxiv.org/abs/2411.04637) | 2026-10-13 | tutorial on LLM-assisted labeling; synthetic data used once, no recursion |
-| [1606.05250](https://arxiv.org/abs/1606.05250) | 2026-10-13 | reading comprehension dataset; not about training on generated data |
-| [CorpusId:231829607](https://api.semanticscholar.org/CorpusId:231829607) | 2026-10-13 | interview study of data quality practices; not about generated data loops |
-| [2504.18116](https://arxiv.org/abs/2504.18116) | 2026-10-13 | self-training on own filtered reasoning traces for capability gain; excluded self-training theme |
-| [CorpusId:283328592](https://api.semanticscholar.org/CorpusId:283328592) | 2026-10-13 | AI in artistic practice; not about recursive training |
-| [2305.03053](https://arxiv.org/abs/2305.03053) | 2026-10-13 | merging vision models across tasks; not about recursive training on generated data |
-| [CorpusId:279238118](https://api.semanticscholar.org/CorpusId:279238118) | 2026-10-13 | watermarking method by speculative sampling; no test against degradation across generations |
-| [2410.18075](https://arxiv.org/abs/2410.18075) | 2026-10-13 | performative prediction in federated learning; not generative models trained on generated data |
-| [2404.13076](https://arxiv.org/abs/2404.13076) | 2026-10-13 | LLM evaluator self-preference bias; not about recursive training across generations |
-| [CorpusId:290450940](https://api.semanticscholar.org/CorpusId:290450940) | 2026-10-13 | review of AI-generated text detection framed by misuse; not tested against degradation across generations |
-| [CorpusId:281219659](https://api.semanticscholar.org/CorpusId:281219659) | 2026-10-13 | general LLM survey; touches recursive training at most in passing |
-| [CorpusId:291117487](https://api.semanticscholar.org/CorpusId:291117487) | 2026-10-13 | membership inference on models trained once on LLM-generated data; no recursive loop |
-| [CorpusId:24553488](https://api.semanticscholar.org/CorpusId:24553488) | 2026-10-13 | deep model compression (title only); the topic is recursive training of generative models |
-| [CorpusId:289980375](https://api.semanticscholar.org/CorpusId:289980375) | 2026-10-13 | semi-automated QA extraction for fine-tuning data; no recursive training on generated data |
-| [2608.09490](https://arxiv.org/abs/2608.09490) | 2026-10-13 | task-vector weight-space composition; not about training on generated data |
-| [2406.17324](https://arxiv.org/abs/2406.17324) | 2026-10-13 | measures ChatGPT word use in astronomy papers; no training on generated data |
-| [CorpusId:282149666](https://api.semanticscholar.org/CorpusId:282149666) | 2026-10-13 | multi-LLM evaluator assessment method; not about recursive training |
-| [1905.00076](https://arxiv.org/abs/1905.00076) | 2026-10-13 | distilling ensemble uncertainty into one model; single distillation, no recursive loop |
-| [2207.14255](https://arxiv.org/abs/2207.14255) | 2026-10-13 | fill-in-the-middle training transformation; not about generated-data recursion |
-| [2006.06887](https://arxiv.org/abs/2006.06887) | 2026-10-13 | stochastic optimisation for performative prediction; not generative models trained on generated data |
-| [1612.00796](https://arxiv.org/abs/1612.00796) | 2026-10-13 | elastic weight consolidation for forgetting; not recursive training on generated data |
-| [CorpusId:55716626](https://api.semanticscholar.org/CorpusId:55716626) | 2026-10-13 | historical linguistics of English; not about generative models |
-| [1706.03762](https://arxiv.org/abs/1706.03762) | 2026-10-13 | Transformer architecture paper; not about recursive training |
-| [2502.05923](https://arxiv.org/abs/2502.05923) | 2026-10-13 | iterative rule induction and synthetic data for classification gains; not degradation over generations |
-| [2304.06879](https://arxiv.org/abs/2304.06879) | 2026-10-13 | performatively stable classifiers with neural networks; not generative models trained on generated data |
-| [2302.10149](https://arxiv.org/abs/2302.10149) | 2026-10-13 | adversarial poisoning of web datasets; not degradation from training on generated data |
-| [1907.11692](https://arxiv.org/abs/1907.11692) | 2026-10-13 | BERT pretraining replication study; no recursive generative training |
-| [CorpusId:113611201](https://api.semanticscholar.org/CorpusId:113611201) | 2026-10-13 | latent class model of pedestrian injuries; unrelated to generative model retraining |
-| [2601.22285](https://arxiv.org/abs/2601.22285) | 2026-10-13 | predicting model merging success; not about recursive training on generated data |
-| [2301.02241](https://arxiv.org/abs/2301.02241) | 2026-10-13 | curation of web image-text data for efficiency; not generated data or recursion |
-| [CorpusId:270765512](https://api.semanticscholar.org/CorpusId:270765512) | 2026-10-13 | compares keyword usage of human and AI writing (tldr); no training on generated data |
-| [CorpusId:80628558](https://api.semanticscholar.org/CorpusId:80628558) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [2306.13384](https://arxiv.org/abs/2306.13384) | 2026-10-13 | diffusion synthesis of histology images; no recursive training |
-| [2502.00012](https://arxiv.org/abs/2502.00012) | 2026-10-13 | complexity theory for AI governance; synthetic-data feedback loops mentioned only in passing |
-| [2302.12580](https://arxiv.org/abs/2302.12580) | 2026-10-13 | membership inference against synthetic data; privacy, not model collapse |
-| [2401.00974](https://arxiv.org/abs/2401.00974) | 2026-10-13 | generative model selection for one-off synthetic fraud training data; no recursive loop |
-| [CorpusId:15068](https://api.semanticscholar.org/CorpusId:15068) | 2026-10-13 | atmospheric longwave irradiance; unrelated to generative models |
-| [2601.16863](https://arxiv.org/abs/2601.16863) | 2026-10-13 | runtime mixture-of-models deliberation protocol; not about training on generated data |
-| [2204.05999](https://arxiv.org/abs/2204.05999) | 2026-10-13 | code infilling model; not about model collapse |
-| [CorpusId:23284154](https://api.semanticscholar.org/CorpusId:23284154) | 2026-10-13 | empirical Bayes selection bias; unrelated to generative model collapse |
-| [2602.23446](https://arxiv.org/abs/2602.23446) | 2026-10-13 | error floors from human supervision channel; not about training on generated data |
-| [CorpusId:268418167](https://api.semanticscholar.org/CorpusId:268418167) | 2026-10-13 | prompt engineering to debias image generation; not about recursive training |
-| [2410.21526](https://arxiv.org/abs/2410.21526) | 2026-10-13 | weights LLM-generated data for one-shot augmentation; no recursive loop |
-| [2412.18925](https://arxiv.org/abs/2412.18925) | 2026-10-13 | verifier-guided medical reasoning training; excluded self-training for capability |
-| [CorpusId:17905356](https://api.semanticscholar.org/CorpusId:17905356) | 2026-10-13 | cellular autophagy in tumor metabolism; not model autophagy of generative models |
-| [CorpusId:15485387](https://api.semanticscholar.org/CorpusId:15485387) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [2303.05615](https://arxiv.org/abs/2303.05615) | 2026-10-13 | review of a statistical distribution family; no recursive training of generative models |
-| [CorpusId:270330320](https://api.semanticscholar.org/CorpusId:270330320) | 2026-10-13 | defense department risks of fielding LLMs; not model collapse |
-| [2508.18771](https://arxiv.org/abs/2508.18771) | 2026-10-13 | empirical study of AI code review tools; unrelated to model collapse |
-| [2103.03874](https://arxiv.org/abs/2103.03874) | 2026-10-13 | math problem-solving dataset; not about model collapse |
-| [CorpusId:266741058](https://api.semanticscholar.org/CorpusId:266741058) | 2026-10-13 | editorial for a special issue on algorithms in society; title names no generated-data training subject |
-| [2602.19021](https://arxiv.org/abs/2602.19021) | 2026-10-13 | security risk index for agentic AI pipelines; not about model collapse |
-| [CorpusId:281013651](https://api.semanticscholar.org/CorpusId:281013651) | 2026-10-13 | translation quality standards; not generative model recursion |
-| [1906.09531](https://arxiv.org/abs/1906.09531) | 2026-10-13 | importance-weighting bias correction of one generative model; no recursion over generations |
-| [2504.05831](https://arxiv.org/abs/2504.05831) | 2026-10-13 | robust preference alignment under synthetic-data shift; one-time synthetic data, no recursion |
-| [2403.06857](https://arxiv.org/abs/2403.06857) | 2026-10-13 | caregiving RAG language model; unrelated to model collapse |
-| [2402.06957](https://arxiv.org/abs/2402.06957) | 2026-10-13 | architectural backdoors in neural networks; unrelated to recursive training |
-| [1609.07843](https://arxiv.org/abs/1609.07843) | 2026-10-13 | language model architecture; no training on generated data |
-| [CorpusId:280697392](https://api.semanticscholar.org/CorpusId:280697392) | 2026-10-13 | detecting AI-written news for integrity; excluded detection not tested against collapse |
-| [CorpusId:16895865](https://api.semanticscholar.org/CorpusId:16895865) | 2026-10-13 | variational inference method for generative models (no abstract); not recursion |
-| [2403.19754](https://arxiv.org/abs/2403.19754) | 2026-10-13 | one-round distillation data generation guarding tails; no recursive generational loop |
-| [CorpusId:291188683](https://api.semanticscholar.org/CorpusId:291188683) | 2026-10-13 | human cognitive-commons knowledge collapse per S2 TLDR, no abstract; not models trained on generated data |
-| [CorpusId:283924298](https://api.semanticscholar.org/CorpusId:283924298) | 2026-10-13 | federated feature store architecture; not about model collapse |
-| [2507.01643](https://arxiv.org/abs/2507.01643) | 2026-10-13 | vision backbone for multimodal LLMs; not recursive generative training |
-| [2608.14652](https://arxiv.org/abs/2608.14652) | 2026-10-13 | weather forecasting data scaling via super-resolution; no recursive generative loop |
-| [CorpusId:282016009](https://api.semanticscholar.org/CorpusId:282016009) | 2026-10-13 | audio-text contrastive learning method; no recursive generated-data training |
-| [CorpusId:286695553](https://api.semanticscholar.org/CorpusId:286695553) | 2026-10-13 | machine unlearning for fairness; not about recursive training |
-| [CorpusId:273789709](https://api.semanticscholar.org/CorpusId:273789709) | 2026-10-13 | environmental impact of LLMs versus human labour; not model collapse |
-| [CorpusId:287241101](https://api.semanticscholar.org/CorpusId:287241101) | 2026-10-13 | error accumulation in AI interactions generally; no training on generated data studied |
-| [2108.07732](https://arxiv.org/abs/2108.07732) | 2026-10-13 | program synthesis benchmarks; not about recursive training on generated data |
-| [2503.07315](https://arxiv.org/abs/2503.07315) | 2026-10-13 | group-robust reweighting for subpopulation shift; the topic is recursive training of generative models |
-| [1704.05426](https://arxiv.org/abs/1704.05426) | 2026-10-13 | NLI dataset; not about training on generated data |
-| [CorpusId:268523514](https://api.semanticscholar.org/CorpusId:268523514) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [2510.05136](https://arxiv.org/abs/2510.05136) | 2026-10-13 | survey of linguistic features of AI text; not about training on it |
-| [1903.07759](https://arxiv.org/abs/1903.07759) | 2026-10-13 | ML surrogate models for accelerator design; the topic is recursive training of generative models |
-| [CorpusId:31405423](https://api.semanticscholar.org/CorpusId:31405423) | 2026-10-13 | parabolic PDE fundamental solution bounds; unrelated to model collapse |
-| [CorpusId:141164509](https://api.semanticscholar.org/CorpusId:141164509) | 2026-10-13 | code-switching syntax; not about generative models |
-| [2506.09681](https://arxiv.org/abs/2506.09681) | 2026-10-13 | diffusion model Wasserstein error bounds for one model; no recursion over generations |
-| [2402.12847](https://arxiv.org/abs/2402.12847) | 2026-10-13 | instruction tuning for knowledge learning; no recursion on generated data |
-| [2211.04325](https://arxiv.org/abs/2211.04325) | 2026-10-13 | forecasts human text data stock; mentions synthetic data only as a way forward |
-| [CorpusId:221404528](https://api.semanticscholar.org/CorpusId:221404528) | 2026-10-13 | Parkinson's protein clearance biology; the topic is recursive training of generative models |
-| [CorpusId:290289424](https://api.semanticscholar.org/CorpusId:290289424) | 2026-10-13 | survey of physicians' generative AI use as search engine; the topic is recursive training of generative models |
-| [CorpusId:275938171](https://api.semanticscholar.org/CorpusId:275938171) | 2026-10-13 | software supply chain security directions; not generative recursion |
-| [CorpusId:280976807](https://api.semanticscholar.org/CorpusId:280976807) | 2026-10-13 | semiconductor defect prediction with GNNs; the topic is recursive training of generative models |
-| [2508.11933](https://arxiv.org/abs/2508.11933) | 2026-10-13 | machine-generated text detection for disinformation; excluded detection not tested against collapse |
-| [2401.14196](https://arxiv.org/abs/2401.14196) | 2026-10-13 | code model report; not about model collapse |
-| [CorpusId:123178801](https://api.semanticscholar.org/CorpusId:123178801) | 2026-10-13 | Luce's choice theory book, by its title; unrelated to recursive training of generative models |
-| [2601.09966](https://arxiv.org/abs/2601.09966) | 2026-10-13 | economics of data deals for creators; cites the data feedback loop only as motivation |
-| [CorpusId:286105580](https://api.semanticscholar.org/CorpusId:286105580) | 2026-10-13 | book on cliches in culture; not about generative models trained on generated data |
-| [CorpusId:288131977](https://api.semanticscholar.org/CorpusId:288131977) | 2026-10-13 | semi-supervised audio-text contrastive learning with pseudo-text; not recursive generative training |
-| [CorpusId:283015940](https://api.semanticscholar.org/CorpusId:283015940) | 2026-10-13 | synthetic training data for speaker attribution, used once; no recursion |
-| [2509.13047](https://arxiv.org/abs/2509.13047) | 2026-10-13 | one-time synthetic QA for domain fine-tuning; no recursive loop |
-| [2410.13098](https://arxiv.org/abs/2410.13098) | 2026-10-13 | replaces human with synthetic data in one training round; no recursive loop |
-| [2306.05685](https://arxiv.org/abs/2306.05685) | 2026-10-13 | LLM-as-a-judge evaluation benchmarks; not about recursive training on generated data |
-| [CorpusId:4979494](https://api.semanticscholar.org/CorpusId:4979494) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [2402.13866](https://arxiv.org/abs/2402.13866) | 2026-10-13 | domain-specific accounting LLM fine-tuning; not about training on generated data |
-| [2310.16608](https://arxiv.org/abs/2310.16608) | 2026-10-13 | review of performative prediction for predictive models; no generative models retrained on own outputs |
-| [2403.07175](https://arxiv.org/abs/2403.07175) | 2026-10-13 | collapse during sequential ROME model editing; not training on generated data |
-| [2402.06049](https://arxiv.org/abs/2402.06049) | 2026-10-13 | LLM agents debating humans; not about training on generated data |
-| [2602.17787](https://arxiv.org/abs/2602.17787) | 2026-10-13 | market equilibria among generative model platforms; no training on generated data |
-| [1901.08680](https://arxiv.org/abs/1901.08680) | 2026-10-13 | GAN training with multiple discriminators, one run; no recursion |
-| [CorpusId:73457468](https://api.semanticscholar.org/CorpusId:73457468) | 2026-10-13 | biomedical autophagy in myeloma (title only); the topic is recursive training of generative models |
-| [CorpusId:224931474](https://api.semanticscholar.org/CorpusId:224931474) | 2026-10-13 | epistemic logic of argumentation and Gettier; the topic is recursive training of generative models |
-| [1606.04671](https://arxiv.org/abs/1606.04671) | 2026-10-13 | progressive networks for transfer without forgetting; not about generated training data |
-| [2512.18412](https://arxiv.org/abs/2512.18412) | 2026-10-13 | few-shot graph classifier without backpropagation; unrelated to generated-data training |
-| [2411.06624](https://arxiv.org/abs/2411.06624) | 2026-10-13 | about fairness metrics selection; not recursive training |
-| [2409.12314](https://arxiv.org/abs/2409.12314) | 2026-10-13 | poisoning-induced implosion in one model; no recursion over generations |
-| [CorpusId:291266844](https://api.semanticscholar.org/CorpusId:291266844) | 2026-10-13 | style and stance in Reddit discourse using LLM annotation; not training on generated data |
-| [CorpusId:284965919](https://api.semanticscholar.org/CorpusId:284965919) | 2026-10-13 | self-healing ML retraining under concept drift; not training on generated data |
-| [CorpusId:23181630](https://api.semanticscholar.org/CorpusId:23181630) | 2026-10-13 | cellular autophagy in liver metabolism; not model autophagy of generative models |
-| [CorpusId:55996241](https://api.semanticscholar.org/CorpusId:55996241) | 2026-10-13 | Greenland ice-sheet modelling; unrelated to generative models |
-| [2411.02207](https://arxiv.org/abs/2411.02207) | 2026-10-13 | representational divergence limits model merging; not about generated training data |
-| [CorpusId:117043182](https://api.semanticscholar.org/CorpusId:117043182) | 2026-10-13 | supermartingale convergence theorem, from title; general probability, not collapse |
-| [2205.01068](https://arxiv.org/abs/2205.01068) | 2026-10-13 | language model release report; no finding about recursive training or collapse |
-| [2305.02806](https://arxiv.org/abs/2305.02806) | 2026-10-13 | submodular recommendation under bias; not about recursive generative training |
-| [CorpusId:269742384](https://api.semanticscholar.org/CorpusId:269742384) | 2026-10-13 | semi-synthetic dataset for hardware debugging LLMs; one-time synthetic data |
-| [CorpusId:235097394](https://api.semanticscholar.org/CorpusId:235097394) | 2026-10-13 | bias evaluation of pretrained transformers; no recursive training |
-| [2403.13372](https://arxiv.org/abs/2403.13372) | 2026-10-13 | fine-tuning framework software; not about model collapse |
-| [2310.11501](https://arxiv.org/abs/2310.11501) | 2026-10-13 | caricature in LLM persona simulations; not about training on generated data |
-| [CorpusId:282667830](https://api.semanticscholar.org/CorpusId:282667830) | 2026-10-13 | critical study of synthetic data quality notions; no recursive training loop |
-| [2602.12172](https://arxiv.org/abs/2602.12172) | 2026-10-13 | one-off distillation data synthesis method; no recursive loop |
-| [2505.01484](https://arxiv.org/abs/2505.01484) | 2026-10-13 | watermarking scheme for LLM text provenance; not tested against collapse |
-| [2312.00506](https://arxiv.org/abs/2312.00506) | 2026-10-13 | human writers using LLM ideas lose collective diversity; no model trained on generated data |
-| [2607.19292](https://arxiv.org/abs/2607.19292) | 2026-10-13 | safety perspective on hidden failures; touches the topic at most in passing |
-| [2606.15078](https://arxiv.org/abs/2606.15078) | 2026-10-13 | economic theory of human cognitive debt from AI use; not model training on generated data |
-| [2412.17417](https://arxiv.org/abs/2412.17417) | 2026-10-13 | synthetic preference data for VLM hallucination alignment, used once; no recursion |
-| [2203.00526](https://arxiv.org/abs/2203.00526) | 2026-10-13 | iterative weighted retraining for molecule optimization, a capability gain, not degradation |
-| [2305.07759](https://arxiv.org/abs/2305.07759) | 2026-10-13 | synthetic dataset used once to train small LMs; no recursive loop |
-| [CorpusId:270286471](https://api.semanticscholar.org/CorpusId:270286471) | 2026-10-13 | history of open source and Copilot; not recursive training |
-| [CorpusId:278788950](https://api.semanticscholar.org/CorpusId:278788950) | 2026-10-13 | self-learning to raise response diversity as a capability gain; no degradation over generations per title and tldr |
-| [2402.08250](https://arxiv.org/abs/2402.08250) | 2026-10-13 | survey of AI fairness in biomedicine; unrelated to model collapse |
-| [2405.20003](https://arxiv.org/abs/2405.20003) | 2026-10-13 | uncertainty quantification for LLM hallucination; not about model collapse |
-| [CorpusId:280475882](https://api.semanticscholar.org/CorpusId:280475882) | 2026-10-13 | complex systems lessons for AI governance; synthetic-data feedback loops mentioned only in passing |
-| [CorpusId:282541047](https://api.semanticscholar.org/CorpusId:282541047) | 2026-10-13 | title is about quantitative text analysis methods; not recursive training |
-| [2405.13708](https://arxiv.org/abs/2405.13708) | 2026-10-13 | vision for end-user software engineering; not model collapse |
-| [CorpusId:1152227](https://api.semanticscholar.org/CorpusId:1152227) | 2026-10-13 | score matching estimation, from title; not about recursive training |
-| [CorpusId:58941274](https://api.semanticscholar.org/CorpusId:58941274) | 2026-10-13 | solar cell impedance modelling; unrelated to generative models |
-| [CorpusId:6421230](https://api.semanticscholar.org/CorpusId:6421230) | 2026-10-13 | title: speciation population genetics; not about generative models |
-| [2204.08281](https://arxiv.org/abs/2204.08281) | 2026-10-13 | decision-dependent risk minimisation in dynamic environments; not generative recursive training |
-| [1810.08575](https://arxiv.org/abs/1810.08575) | 2026-10-13 | iterated amplification for capability gains; not degradation over generations |
-| [CorpusId:281450285](https://api.semanticscholar.org/CorpusId:281450285) | 2026-10-13 | industrial policy on data and compute control; not recursive training |
-| [2402.06627](https://arxiv.org/abs/2402.06627) | 2026-10-13 | test-time in-context feedback loops and reward hacking; no training on generated data |
-| [CorpusId:24175064](https://api.semanticscholar.org/CorpusId:24175064) | 2026-10-13 | cellular autophagy in fish ovary; not model autophagy of generative models |
-| [CorpusId:4487024](https://api.semanticscholar.org/CorpusId:4487024) | 2026-10-13 | customer lifetime Pareto/NBD model; unrelated to generative models |
-| [2103.00020](https://arxiv.org/abs/2103.00020) | 2026-10-13 | CLIP pretraining method; no recursive training on generated data |
-| [2509.17304](https://arxiv.org/abs/2509.17304) | 2026-10-13 | optimisation algorithm for performative prediction of predictive models; not generative models trained on generated data |
-| [2404.04566](https://arxiv.org/abs/2404.04566) | 2026-10-13 | green LLMs for software engineering review; not model collapse |
-| [1503.03585](https://arxiv.org/abs/1503.03585) | 2026-10-13 | introduces diffusion probabilistic models; not about recursive training |
-| [2406.11931](https://arxiv.org/abs/2406.11931) | 2026-10-13 | code model report; no recursive training on generated data |
-| [2106.13822](https://arxiv.org/abs/2106.13822) | 2026-10-13 | multilingual summarization dataset; unrelated to model collapse |
-| [CorpusId:143438619](https://api.semanticscholar.org/CorpusId:143438619) | 2026-10-13 | sociology of the corporate elite; unrelated to generative models |
-| [CorpusId:271369338](https://api.semanticscholar.org/CorpusId:271369338) | 2026-10-13 | title is about intellectual property law; not recursive training |
-| [CorpusId:29848296](https://api.semanticscholar.org/CorpusId:29848296) | 2026-10-13 | pharyngeal airway collapse model; unrelated to generative models |
-| [2601.02871](https://arxiv.org/abs/2601.02871) | 2026-10-13 | simulator-generated dialogue data used once for agent training; no recursion |
-| [1705.08690](https://arxiv.org/abs/1705.08690) | 2026-10-13 | generative replay as a continual learning tool against forgetting; does not study degradation across generations |
-| [CorpusId:278114149](https://api.semanticscholar.org/CorpusId:278114149) | 2026-10-13 | LLM performance on medical board exams; not recursive training |
-| [CorpusId:10319744](https://api.semanticscholar.org/CorpusId:10319744) | 2026-10-13 | original GAN paper; one training run, no recursion |
-| [1904.06991](https://arxiv.org/abs/1904.06991) | 2026-10-13 | evaluation metric for generative models; a tool, not about recursive training |
-| [2203.06176](https://arxiv.org/abs/2203.06176) | 2026-10-13 | random matrix theory of generalization; not recursive generative training |
-| [CorpusId:291056064](https://api.semanticscholar.org/CorpusId:291056064) | 2026-10-13 | review of human-AI complementarity in organisations; unrelated to recursive training |
-| [2610.01674](https://arxiv.org/abs/2610.01674) | 2026-10-13 | system to generate post-training datasets; synthetic data used once, an excluded theme |
-| [2506.14012](https://arxiv.org/abs/2506.14012) | 2026-10-13 | LLM code-switching evaluation; not model collapse |
-| [CorpusId:279839105](https://api.semanticscholar.org/CorpusId:279839105) | 2026-10-13 | morphing airfoil aerodynamic optimization; the topic is recursive training of generative models |
-| [2601.06160](https://arxiv.org/abs/2601.06160) | 2026-10-13 | inference-time exploration against reasoning collapse; no training on generated data |
-| [CorpusId:272330241](https://api.semanticscholar.org/CorpusId:272330241) | 2026-10-13 | title: projecting exhaustion of human text data for scaling; synthetic data recursion at most motivation |
-| [2502.11466](https://arxiv.org/abs/2502.11466) | 2026-10-13 | Gibbs self-training for code generation gains; excluded self-training for capability |
-| [2302.00138](https://arxiv.org/abs/2302.00138) | 2026-10-13 | selects synthetic samples for one-time augmentation; no recursive loop, excluded |
-| [CorpusId:226096901](https://api.semanticscholar.org/CorpusId:226096901) | 2026-10-13 | Japanese summary of the BERT paper; not about recursive training |
-| [2401.01335](https://arxiv.org/abs/2401.01335) | 2026-10-13 | self-play fine-tuning for capability gains; excluded self-training theme, no degradation question |
-| [CorpusId:289811444](https://api.semanticscholar.org/CorpusId:289811444) | 2026-10-13 | tokenizer metrics for Hindi and Marathi; unrelated to model collapse |
-| [CorpusId:277996148](https://api.semanticscholar.org/CorpusId:277996148) | 2026-10-13 | LLM agents debating humans; not training on generated data |
-| [2204.06125](https://arxiv.org/abs/2204.06125) | 2026-10-13 | text-to-image generation method; not model collapse |
-| [CorpusId:278825051](https://api.semanticscholar.org/CorpusId:278825051) | 2026-10-13 | generative hardware fuzzer; unrelated to model collapse |
-| [2208.03306](https://arxiv.org/abs/2208.03306) | 2026-10-13 | parallel training of expert LMs; not about training on generated data |
-| [1505.04597](https://arxiv.org/abs/1505.04597) | 2026-10-13 | U-Net segmentation architecture; unrelated to model collapse |
-| [CorpusId:271770633](https://api.semanticscholar.org/CorpusId:271770633) | 2026-10-13 | history and risks of RLHF; not recursive training on generated data |
-| [1905.07830](https://arxiv.org/abs/1905.07830) | 2026-10-13 | commonsense inference benchmark; not about recursive training on generated data |
-| [2607.24300](https://arxiv.org/abs/2607.24300) | 2026-10-13 | agents rewriting heuristic policies with self-authored tests; not generative models retrained on generated data |
-| [2308.12950](https://arxiv.org/abs/2308.12950) | 2026-10-13 | code model release; not about model collapse |
-| [CorpusId:244639533](https://api.semanticscholar.org/CorpusId:244639533) | 2026-10-13 | GAN for time series anomaly detection; GAN mode collapse, an excluded theme |
-| [1604.06651](https://arxiv.org/abs/1604.06651) | 2026-10-13 | utility measures for statistical disclosure synthetic data; no recursive loop |
-| [CorpusId:237195013](https://api.semanticscholar.org/CorpusId:237195013) | 2026-10-13 | medical X-ray detection with augmentation (title only); the topic is recursive training of generative models |
-| [CorpusId:260447696](https://api.semanticscholar.org/CorpusId:260447696) | 2026-10-13 | book on crowd labour; not about generative models trained on generated data |
-| [CorpusId:220663293](https://api.semanticscholar.org/CorpusId:220663293) | 2026-10-13 | software engineering study of code review; not about model collapse |
-| [2409.12186](https://arxiv.org/abs/2409.12186) | 2026-10-13 | code model technical report; synthetic data used once, no recursive retraining |
-| [CorpusId:285216092](https://api.semanticscholar.org/CorpusId:285216092) | 2026-10-13 | MLOps CI/CD reference architecture; title gives no generated-data recursion |
-| [CorpusId:280016965](https://api.semanticscholar.org/CorpusId:280016965) | 2026-10-13 | human-validated code-switched dataset; not about recursive training |
-| [CorpusId:286779234](https://api.semanticscholar.org/CorpusId:286779234) | 2026-10-13 | review of privacy-preserving synthetic data generation; no recursive training |
-| [2402.00699](https://arxiv.org/abs/2402.00699) | 2026-10-13 | dataset of pre-trained model reuse in software; not about generated training data |
-| [2306.11393](https://arxiv.org/abs/2306.11393) | 2026-10-13 | creative practices of text-to-image communities; not about training on generated data |
-| [2407.01492](https://arxiv.org/abs/2407.01492) | 2026-10-13 | pretraining data mixture regression; no generated-data recursion |
-| [CorpusId:964287](https://api.semanticscholar.org/CorpusId:964287) | 2026-10-13 | summarization evaluation metric ROUGE, from title; unrelated to model collapse |
-| [CorpusId:214047809](https://api.semanticscholar.org/CorpusId:214047809) | 2026-10-13 | BCI model compression in hyperdimensional space; the topic is recursive training of generative models |
-| [2312.07853](https://arxiv.org/abs/2312.07853) | 2026-10-13 | visible-infrared person re-identification; unrelated to recursive training |
-| [2201.03299](https://arxiv.org/abs/2201.03299) | 2026-10-13 | CNN regularisation survey; not model collapse |
-| [2504.12229](https://arxiv.org/abs/2504.12229) | 2026-10-13 | watermark reliability under human mimicry; detection not tested against collapse |
-| [2512.14624](https://arxiv.org/abs/2512.14624) | 2026-10-13 | minimax score estimation theory; not about recursive training on generated data |
-| [2310.07251](https://arxiv.org/abs/2310.07251) | 2026-10-13 | position on ethical reasoning in LLMs; unrelated to recursive training |
-| [CorpusId:275041601](https://api.semanticscholar.org/CorpusId:275041601) | 2026-10-13 | survey of synthetic content detection; not tested as a defence against collapse |
-| [2407.08699](https://arxiv.org/abs/2407.08699) | 2026-10-13 | forgetting in language transfer via merging; not about generated training data |
-| [1411.1784](https://arxiv.org/abs/1411.1784) | 2026-10-13 | conditional GAN architecture; no recursive training |
-| [CorpusId:234596271](https://api.semanticscholar.org/CorpusId:234596271) | 2026-10-13 | cellular autophagy in ovarian dysfunction; not model autophagy of generative models |
-| [CorpusId:280653623](https://api.semanticscholar.org/CorpusId:280653623) | 2026-10-13 | self-training on own filtered reasoning traces for capability gain; excluded self-training theme |
-| [CorpusId:3897405](https://api.semanticscholar.org/CorpusId:3897405) | 2026-10-13 | reverse-time diffusion equations, from title; probability theory, not collapse |
-| [CorpusId:51612601](https://api.semanticscholar.org/CorpusId:51612601) | 2026-10-13 | conditional GAN for cartoon colouring; GAN mode collapse, an excluded theme |
-| [2311.04378](https://arxiv.org/abs/2311.04378) | 2026-10-13 | impossibility of strong watermarking, not tested as a collapse defence; excluded theme |
-| [CorpusId:13502795](https://api.semanticscholar.org/CorpusId:13502795) | 2026-10-13 | title: evolutionary biology of sex and recombination; not generative models |
-| [2503.05683](https://arxiv.org/abs/2503.05683) | 2026-10-13 | lifelong knowledge editing benchmark; not about training on generated data |
-| [CorpusId:278775641](https://api.semanticscholar.org/CorpusId:278775641) | 2026-10-13 | categorizing LM inputs for performance analysis; not about model collapse |
-| [2309.08133](https://arxiv.org/abs/2309.08133) | 2026-10-13 | copyright law and the generative-AI supply chain; not about model degradation |
-| [CorpusId:280668719](https://api.semanticscholar.org/CorpusId:280668719) | 2026-10-13 | viewpoint on synthetic medical images used for training; no recursive loop |
-| [2607.21673](https://arxiv.org/abs/2607.21673) | 2026-10-13 | self-poisoning feedback in an OOD detector memory bank; not generative models trained on generated data |
-| [2209.04836](https://arxiv.org/abs/2209.04836) | 2026-10-13 | permutation alignment for weight merging; not about recursive training on generated data |
-| [2604.11188](https://arxiv.org/abs/2604.11188) | 2026-10-13 | math reasoning data synthesis for capability gains; mode collapse of the synthesizer, not generational degradation |
-| [CorpusId:263775366](https://api.semanticscholar.org/CorpusId:263775366) | 2026-10-13 | bioethics commentary on responsible AI as a moat; cites self-consuming models only in passing |
-| [2510.13928](https://arxiv.org/abs/2510.13928) | 2026-10-13 | continual pretraining on low-quality human tweets; junk is not model-generated, no recursion |
-| [CorpusId:123564748](https://api.semanticscholar.org/CorpusId:123564748) | 2026-10-13 | infinite-dimensional stochastic equations, from title; unrelated to collapse |
-| [CorpusId:290051941](https://api.semanticscholar.org/CorpusId:290051941) | 2026-10-13 | survey of transformers by input modality, by its title; not training on generated data |
-| [CorpusId:286836412](https://api.semanticscholar.org/CorpusId:286836412) | 2026-10-13 | compact models for health dialogue summarisation; no recursive training |
-| [CorpusId:47019332](https://api.semanticscholar.org/CorpusId:47019332) | 2026-10-13 | adversarial evasion-robust classification; the topic is recursive training of generative models |
-| [2508.00238](https://arxiv.org/abs/2508.00238) | 2026-10-13 | LLM-associated words in human speech; linguistics, not model training on generated data |
-| [2310.15296](https://arxiv.org/abs/2310.15296) | 2026-10-13 | diffusion-enhanced topic modelling; not about training on generated data |
-| [2601.17096](https://arxiv.org/abs/2601.17096) | 2026-10-13 | cultural behaviour of LLMs across languages; not about model collapse |
-| [2506.00051](https://arxiv.org/abs/2506.00051) | 2026-10-13 | position on orchestrating expert models; not recursive training |
-| [2404.06787](https://arxiv.org/abs/2404.06787) | 2026-10-13 | private Wasserstein distance computation; unrelated to model collapse |
-| [CorpusId:19665636](https://api.semanticscholar.org/CorpusId:19665636) | 2026-10-13 | biomedical autophagy in liver cells (title only); the topic is recursive training of generative models |
-| [2309.16777](https://arxiv.org/abs/2309.16777) | 2026-10-13 | test system for ChatGPT word knowledge; not about recursive training |
-| [2006.16923](https://arxiv.org/abs/2006.16923) | 2026-10-13 | ethics audit of vision datasets; not about training on generated data |
-| [2406.12845](https://arxiv.org/abs/2406.12845) | 2026-10-13 | reward modeling for RLHF; no recursive training on generated data |
-| [CorpusId:290651823](https://api.semanticscholar.org/CorpusId:290651823) | 2026-10-13 | cloud infrastructure observability with foundation models; not about model collapse |
-| [2204.14198](https://arxiv.org/abs/2204.14198) | 2026-10-13 | visual language model report; not about training on generated data |
-| [2506.04689](https://arxiv.org/abs/2506.04689) | 2026-10-13 | rewriting discarded web text for pretraining; synthetic data used once, no recursion |
-| [CorpusId:220586099](https://api.semanticscholar.org/CorpusId:220586099) | 2026-10-13 | cellular autophagy in Parkinson's disease; not model autophagy of generative models |
-| [CorpusId:137257926](https://api.semanticscholar.org/CorpusId:137257926) | 2026-10-13 | finite element modelling of timber beams; unrelated to generative models |
-| [CorpusId:1430482](https://api.semanticscholar.org/CorpusId:1430482) | 2026-10-13 | cellular autophagy in ischemic astrocytes; not model autophagy of generative models |
-| [astro-ph/0412243](https://arxiv.org/abs/astro-ph/0412243) | 2026-10-13 | stellar core collapse simulations; unrelated to generative models |
-| [2412.15652](https://arxiv.org/abs/2412.15652) | 2026-10-13 | teacher-guided data-efficient LMM tuning; one-time synthetic data |
-| [2205.11487](https://arxiv.org/abs/2205.11487) | 2026-10-13 | text-to-image model report; no recursive training on generated data |
-| [2410.20796](https://arxiv.org/abs/2410.20796) | 2026-10-13 | rephrased synthetic text for pretraining, used once; excluded synthetic-data-used-once theme |
-| [2312.14751](https://arxiv.org/abs/2312.14751) | 2026-10-13 | hazards of accessible fine-tuning of open models; not about training on generated data |
-| [2404.01268](https://arxiv.org/abs/2404.01268) | 2026-10-13 | measures LLM-modified text prevalence in papers; no training on generated data studied |
-| [CorpusId:264403242](https://api.semanticscholar.org/CorpusId:264403242) | 2026-10-13 | synthetic captions to improve image generation, by its title; synthetic data used once, an excluded theme |
-| [2510.15317](https://arxiv.org/abs/2510.15317) | 2026-10-13 | improving multimodal SFT data quality once; no recursive loop |
-| [2505.09598](https://arxiv.org/abs/2505.09598) | 2026-10-13 | energy footprint of LLM inference; unrelated to recursive training |
-| [CorpusId:291149383](https://api.semanticscholar.org/CorpusId:291149383) | 2026-10-13 | review of data synthesis for LLM reasoning gains; self-training for capability, an excluded theme |
-| [CorpusId:53592270](https://api.semanticscholar.org/CorpusId:53592270) | 2026-10-13 | AdamW optimizer weight decay, from title; unrelated to model collapse |
-| [2401.06829](https://arxiv.org/abs/2401.06829) | 2026-10-13 | LLM watermarking method, not tested as a defence against collapse; excluded theme |
-| [2310.05178](https://arxiv.org/abs/2310.05178) | 2026-10-13 | LLM tuned to generate smart-contract code; not about training on generated data |
-| [CorpusId:281308354](https://api.semanticscholar.org/CorpusId:281308354) | 2026-10-13 | literary reflections on AI-generated literature; not recursive training |
-| [2512.17592](https://arxiv.org/abs/2512.17592) | 2026-10-13 | stitching disjointly trained models; not about training on generated data |
-| [1606.03498](https://arxiv.org/abs/1606.03498) | 2026-10-13 | GAN training techniques within one run; no recursion |
-| [CorpusId:286738516](https://api.semanticscholar.org/CorpusId:286738516) | 2026-10-13 | information literacy framework for human-AI conversation; not about recursive training |
-| [CorpusId:269826337](https://api.semanticscholar.org/CorpusId:269826337) | 2026-10-13 | hyperdimensional computing image classification; the topic is recursive training of generative models |
-| [2605.30529](https://arxiv.org/abs/2605.30529) | 2026-10-13 | synthetic data for clinical coding retrieval; synthetic data used once, an excluded theme |
-| [2105.00717](https://arxiv.org/abs/2105.00717) | 2026-10-13 | synthetic data for model selection, used once; no recursive generative loop |
-| [2301.03988](https://arxiv.org/abs/2301.03988) | 2026-10-13 | code model tech report on data filtering; not about recursive training |
-| [2607.09202](https://arxiv.org/abs/2607.09202) | 2026-10-13 | continual learning forgetting as task interference; not about generated training data |
-| [2007.10022](https://arxiv.org/abs/2007.10022) | 2026-10-13 | sparse CNN filter regularization; the topic is recursive training of generative models |
-| [2406.03356](https://arxiv.org/abs/2406.03356) | 2026-10-13 | crowdsourced label aggregation for plant identification; not generated-data recursion |
-| [2406.04064](https://arxiv.org/abs/2406.04064) | 2026-10-13 | measuring social bias in LLMs; no recursive training |
-| [CorpusId:286019891](https://api.semanticscholar.org/CorpusId:286019891) | 2026-10-13 | essay on ChatGPT and human imagination; not about training on generated data |
-| [2401.17435](https://arxiv.org/abs/2401.17435) | 2026-10-13 | LLM-generated data used once for choice prediction; no recursive loop |
-| [CorpusId:286647069](https://api.semanticscholar.org/CorpusId:286647069) | 2026-10-13 | reasoning collapse within one RL training run of agents; no recursion over generations |
-| [CorpusId:264752010](https://api.semanticscholar.org/CorpusId:264752010) | 2026-10-13 | Gaussian measure theory, from truncated title; unrelated to model collapse |
-| [CorpusId:285832240](https://api.semanticscholar.org/CorpusId:285832240) | 2026-10-13 | title: hallucination detection for vision-language models; unrelated to recursive training |
-| [2603.03140](https://arxiv.org/abs/2603.03140) | 2026-10-13 | persona analysis of AI agent posts on a social platform; not about training on generated data |
-| [2310.17944](https://arxiv.org/abs/2310.17944) | 2026-10-13 | survey of trustworthy edge intelligence; unrelated to model collapse |
-| [2510.04226](https://arxiv.org/abs/2510.04226) | 2026-10-13 | measures LLM output epistemic diversity across models; no recursive training on generated data |
-| [2312.09390](https://arxiv.org/abs/2312.09390) | 2026-10-13 | weak-to-strong supervision for alignment; not recursive training on generated data |
-| [2605.28664](https://arxiv.org/abs/2605.28664) | 2026-10-13 | activation steering to generate safety-classifier data; synthetic data used once, an excluded theme |
-| [2202.05830](https://arxiv.org/abs/2202.05830) | 2026-10-13 | fast diffusion samplers; no recursive training |
-| [2507.17578](https://arxiv.org/abs/2507.17578) | 2026-10-13 | one-time synthetic voice data for ASR fine-tuning; no recursive loop |
-| [CorpusId:291221498](https://api.semanticscholar.org/CorpusId:291221498) | 2026-10-13 | apology sincerity detection with multilingual transformers; unrelated to recursive training |
-| [CorpusId:49217999](https://api.semanticscholar.org/CorpusId:49217999) | 2026-10-13 | software engineering case study of code review; not about model collapse |
-| [2410.02184](https://arxiv.org/abs/2410.02184) | 2026-10-13 | LLM-based code evaluation; unrelated to model collapse |
-| [1906.12340](https://arxiv.org/abs/1906.12340) | 2026-10-13 | self-supervision for robustness; no generated-data loop |
-| [2304.11771](https://arxiv.org/abs/2304.11771) | 2026-10-13 | economics of AI assistance for workers; not model training |
-| [1610.03256](https://arxiv.org/abs/1610.03256) | 2026-10-13 | flat-start HMM/DNN speech training; the topic is recursive training of generative models |
-| [CorpusId:59832877](https://api.semanticscholar.org/CorpusId:59832877) | 2026-10-13 | title: spatial evolutionary algorithms book; not about generative model training |
-| [CorpusId:280243570](https://api.semanticscholar.org/CorpusId:280243570) | 2026-10-13 | negative labeling for mineral prospectivity mapping; not generative models |
-| [CorpusId:266232277](https://api.semanticscholar.org/CorpusId:266232277) | 2026-10-13 | eating detection from wrist motion; the topic is recursive training of generative models |
-| [CorpusId:43188859](https://api.semanticscholar.org/CorpusId:43188859) | 2026-10-13 | linear algebra textbook; not about recursive training of generative models |
-| [2508.00965](https://arxiv.org/abs/2508.00965) | 2026-10-13 | LLM-generated adversarial NLI data used to fortify a classifier; synthetic augmentation, no recursive generative loop |
-| [2307.02599](https://arxiv.org/abs/2307.02599) | 2026-10-13 | evading AI-text detectors; detection not tested as a collapse defence |
-| [2412.08905](https://arxiv.org/abs/2412.08905) | 2026-10-13 | model report using synthetic data once for training; no recursive loop studied |
-| [CorpusId:291086866](https://api.semanticscholar.org/CorpusId:291086866) | 2026-10-13 | generative stylistic completion of music; no recursive training loop |
-| [2602.01227](https://arxiv.org/abs/2602.01227) | 2026-10-13 | position on token priority in SFT; not about generated-data degradation |
-| [CorpusId:284401216](https://api.semanticscholar.org/CorpusId:284401216) | 2026-10-13 | review of prompt engineering; not about training on generated data |
-| [CorpusId:281508763](https://api.semanticscholar.org/CorpusId:281508763) | 2026-10-13 | federated data modeling for LLM deployment; not about model collapse |
-| [2306.06626](https://arxiv.org/abs/2306.06626) | 2026-10-13 | diffusion probability paths; no training on generated data |
-| [2403.15475](https://arxiv.org/abs/2403.15475) | 2026-10-13 | perspective on LLMs in agriculture; unrelated to model collapse |
-| [CorpusId:122007719](https://api.semanticscholar.org/CorpusId:122007719) | 2026-10-13 | mathematical note on Wasserstein distances, by its title; background tool, not the topic |
-| [2412.11145](https://arxiv.org/abs/2412.11145) | 2026-10-13 | position on superalignment learning paradigm; not model collapse |
-| [2403.07750](https://arxiv.org/abs/2403.07750) | 2026-10-13 | synthetic captions and embeddings used once for VLM training; no recursion |
-| [2608.20290](https://arxiv.org/abs/2608.20290) | 2026-10-13 | measurement audit of self-improvement capability gains; excluded self-training theme |
-| [2501.03941](https://arxiv.org/abs/2501.03941) | 2026-10-13 | privacy metrics for synthetic data; no recursive training |
-| [1111.6453](https://arxiv.org/abs/1111.6453) | 2026-10-13 | submodular optimization monograph; unrelated to model collapse |
-| [2509.04479](https://arxiv.org/abs/2509.04479) | 2026-10-13 | interpretability of rare-token neurons; not training on generated data |
-| [CorpusId:278762359](https://api.semanticscholar.org/CorpusId:278762359) | 2026-10-13 | LLMs in advertising research overview; not recursive training |
-| [2503.14023](https://arxiv.org/abs/2503.14023) | 2026-10-13 | survey of LLM synthetic data generation for tasks; synthetic data used once, no recursion studied |
-| [CorpusId:4410317](https://api.semanticscholar.org/CorpusId:4410317) | 2026-10-13 | cellular autophagy in muscle biology; not model autophagy of generative models |
-| [CorpusId:199089871](https://api.semanticscholar.org/CorpusId:199089871) | 2026-10-13 | composite shell optimization with surrogate networks; the topic is recursive training of generative models |
-| [CorpusId:17380852](https://api.semanticscholar.org/CorpusId:17380852) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [1905.00569](https://arxiv.org/abs/1905.00569) | 2026-10-13 | group retention and fairness in sequential decisions; not generative models trained on generated data |
-| [2603.23848](https://arxiv.org/abs/2603.23848) | 2026-10-13 | benchmark of belief drift in conversational agents; not about recursive training |
-| [1806.00035](https://arxiv.org/abs/1806.00035) | 2026-10-13 | precision/recall evaluation metric for generative models; not about recursive training |
-| [2505.16245](https://arxiv.org/abs/2505.16245) | 2026-10-13 | length-controlled preference data selection for diversity; single training round, no recursion |
-| [1808.06226](https://arxiv.org/abs/1808.06226) | 2026-10-13 | subword tokenizer tool; unrelated to model collapse |
-| [CorpusId:282576026](https://api.semanticscholar.org/CorpusId:282576026) | 2026-10-13 | standard for labelling machine-generated content; not tested as collapse defence |
-| [2508.06811](https://arxiv.org/abs/2508.06811) | 2026-10-13 | fine-tuning lineages on Hugging Face; model family trees, not training on generated data |
-| [2602.08344](https://arxiv.org/abs/2602.08344) | 2026-10-13 | RL for parallel thinking in reasoning models; not about training on generated data |
-| [1606.09282](https://arxiv.org/abs/1606.09282) | 2026-10-13 | continual learning without old data; not generative recursion |
-| [1806.07268](https://arxiv.org/abs/1806.07268) | 2026-10-13 | GAN equilibrium training within one run; no recursion |
-| [2608.00003](https://arxiv.org/abs/2608.00003) | 2026-10-13 | self-refining LLM agent for CFD simulation; not about model degradation from generated data |
-| [2304.08466](https://arxiv.org/abs/2304.08466) | 2026-10-13 | diffusion samples used once to augment ImageNet; no recursive loop |
-| [1306.0895](https://arxiv.org/abs/1306.0895) | 2026-10-13 | Sinkhorn optimal transport computation; unrelated to model collapse |
-| [2003.02800](https://arxiv.org/abs/2003.02800) | 2026-10-13 | filter pruning during training; the topic is recursive training of generative models |
-| [CorpusId:264360120](https://api.semanticscholar.org/CorpusId:264360120) | 2026-10-13 | wearable physiological signals across menstrual cycle; the topic is recursive training of generative models |
-| [2212.10522](https://arxiv.org/abs/2212.10522) | 2026-10-13 | generating humorous paper titles; unrelated to model collapse |
-| [2508.10975](https://arxiv.org/abs/2508.10975) | 2026-10-13 | synthetic pretraining data generation at scale; synthetic data used once, no recursion |
-| [2412.01948](https://arxiv.org/abs/2412.01948) | 2026-10-13 | general review of AI-generated content history; not about recursive training degradation |
-| [2408.10437](https://arxiv.org/abs/2408.10437) | 2026-10-13 | embedding analysis of generative AI content; no recursive training studied |
-| [2506.05101](https://arxiv.org/abs/2506.05101) | 2026-10-13 | privacy amplification of synthetic data in linear regression; no recursive training over generations |
-| [2305.01569](https://arxiv.org/abs/2305.01569) | 2026-10-13 | text-to-image preference dataset; not about recursive training |
-| [2505.16339](https://arxiv.org/abs/2505.16339) | 2026-10-13 | LLM-assisted code review field study; unrelated to model collapse |
-| [2502.14948](https://arxiv.org/abs/2502.14948) | 2026-10-13 | solver-verifier self-play for coding gains; excluded self-training for capability |
-| [CorpusId:291373414](https://api.semanticscholar.org/CorpusId:291373414) | 2026-10-13 | curator agent for diverse single-round synthetic fine-tuning data; synthetic data used once, no recursive loop |
-| [2407.01490](https://arxiv.org/abs/2407.01490) | 2026-10-13 | property inheritance through one round of distilled synthetic data; no recursive loop |
-| [2002.09797](https://arxiv.org/abs/2002.09797) | 2026-10-13 | generic fidelity/diversity metrics for generative models; not about recursive training |
-| [CorpusId:279728007](https://api.semanticscholar.org/CorpusId:279728007) | 2026-10-13 | personalized federated graph learning for recommendation; the topic is recursive training of generative models |
-| [2410.24198](https://arxiv.org/abs/2410.24198) | 2026-10-13 | self-generated verified instruction data for code skill gains; excluded self-training |
-| [2412.01477](https://arxiv.org/abs/2412.01477) | 2026-10-13 | synthetic images used once for object detection; no recursive loop |
-| [2511.04478](https://arxiv.org/abs/2511.04478) | 2026-10-13 | synthetic test cases for refining LLM judges; no recursive training |
-| [CorpusId:250446558](https://api.semanticscholar.org/CorpusId:250446558) | 2026-10-13 | incentive mechanisms for strategic classification; not generative recursive training |
-| [CorpusId:273575751](https://api.semanticscholar.org/CorpusId:273575751) | 2026-10-13 | editorial on AI in psychological therapy; unrelated to recursive training |
-| [CorpusId:284923358](https://api.semanticscholar.org/CorpusId:284923358) | 2026-10-13 | dual-agent news verification; not about model collapse |
-| [CorpusId:164982547](https://api.semanticscholar.org/CorpusId:164982547) | 2026-10-13 | economics of intellectual property and depression; the topic is recursive training of generative models |
-| [CorpusId:8870132](https://api.semanticscholar.org/CorpusId:8870132) | 2026-10-13 | weakly supervised Mandarin parsing (title only); the topic is recursive training of generative models |
-| [CorpusId:231850887](https://api.semanticscholar.org/CorpusId:231850887) | 2026-10-13 | quantization retraining for object detectors; the topic is recursive training of generative models |
-| [2505.19145](https://arxiv.org/abs/2505.19145) | 2026-10-13 | position on statistics for LLMs; its listed areas do not include recursive training or collapse |
-| [2601.13572](https://arxiv.org/abs/2601.13572) | 2026-10-13 | merging RL-trained agentic models; not about recursive training on generated data |
-| [CorpusId:25205506](https://api.semanticscholar.org/CorpusId:25205506) | 2026-10-13 | cellular autophagy inhibitor in cancer; not model autophagy of generative models |
-| [2412.06843](https://arxiv.org/abs/2412.06843) | 2026-10-13 | safety fine-tuning with semantic loss; not training over generations of generated data |
-| [CorpusId:279918633](https://api.semanticscholar.org/CorpusId:279918633) | 2026-10-13 | title: prompt-based medical relation extraction; unrelated to model collapse |
-| [CorpusId:255595257](https://api.semanticscholar.org/CorpusId:255595257) | 2026-10-13 | cell-biology autophagy study; the topic is recursive training of generative models |
-| [2210.01745](https://arxiv.org/abs/2210.01745) | 2026-10-13 | decision-making under outcome performativity; not generative recursive training |
-| [2503.04569](https://arxiv.org/abs/2503.04569) | 2026-10-13 | value-driven decision-making on generated scenarios; synthetic data used once |
-| [2310.08618](https://arxiv.org/abs/2310.08618) | 2026-10-13 | opinion on deep learning in nanophotonics; unrelated to model collapse |
-| [CorpusId:146609382](https://api.semanticscholar.org/CorpusId:146609382) | 2026-10-13 | title: history of Darwinian natural selection argument; biology, not generative models |
-| [2405.01810](https://arxiv.org/abs/2405.01810) | 2026-10-13 | welfare-aware strategic learning for decision policies; not generative recursive training |
-| [CorpusId:260610225](https://api.semanticscholar.org/CorpusId:260610225) | 2026-10-13 | biomedical autophagy in Parkinson's (title only); the topic is recursive training of generative models |
-| [2509.02896](https://arxiv.org/abs/2509.02896) | 2026-10-13 | LLM cascades for data processing cost; unrelated to recursive training |
-| [2411.16345](https://arxiv.org/abs/2411.16345) | 2026-10-13 | self-training for reasoning gains with pseudo feedback; excluded capability self-training |
-| [CorpusId:13658192](https://api.semanticscholar.org/CorpusId:13658192) | 2026-10-13 | cellular autophagy in osteoarthritis; not model autophagy of generative models |
-| [CorpusId:4656023](https://api.semanticscholar.org/CorpusId:4656023) | 2026-10-13 | sinusoidal parameter quantization (title only); the topic is recursive training of generative models |
-| [CorpusId:271173425](https://api.semanticscholar.org/CorpusId:271173425) | 2026-10-13 | critical discourse studies view of LLMs; not recursive training |
-| [CorpusId:145644958](https://api.semanticscholar.org/CorpusId:145644958) | 2026-10-13 | university audit culture; not about generative models |
-| [CorpusId:290671235](https://api.semanticscholar.org/CorpusId:290671235) | 2026-10-13 | book on policymakers learning from the public; unrelated to recursive training |
+| [The Original Sins of Algorithmic Authenticity Verification: Provenance Neglect and Model Collapse in AI-Mediated News and Information](https://api.semanticscholar.org/CorpusId:290079851) | 2026-11-24 | journalism verification framework citing model collapse in passing; the topic is recursive training of generative models on generated data |
+| [Entropy Minimization without Model Collapse: Mitigating Prediction Bias in Medical Imaging](https://arxiv.org/abs/2606.02339) | 2026-11-24 | collapse of test-time entropy minimization in medical image classifiers; no generative model trained on generated data across generations |
+| [Explainability guided model collapse mitigation for synthetic data driven wireless decision systems](https://api.semanticscholar.org/CorpusId:290010541) | 2026-11-24 | wireless decision controllers trained once on mixed real and simulated traces; no recursive generative training loop |
+| [World-Model Collapse as a Phase Transition](https://arxiv.org/abs/2606.31399) | 2026-11-24 | long-horizon agent world-state tracking failure; not about training generative models on generated data |
+| [CreativityNeuro: Steering Language Model Weights to Improve Divergent Thinking and Reduce Mode Collapse](https://arxiv.org/abs/2607.01433) | 2026-11-24 | single-model mode collapse in LLM creativity via weight steering; no recursion over generations |
+| [Analytical Model of Capacitive Voltage Transformers for the Calculation of Voltage Collapse Transients](https://api.semanticscholar.org/CorpusId:285844620) | 2026-11-24 | electrical engineering voltage collapse transients; unrelated to generative models |
+| [An analytic model for a total process of gravitational collapse: from star to Schwarzschild black hole](https://arxiv.org/abs/2607.08088) | 2026-11-24 | astrophysics gravitational collapse; unrelated to generative models |
+| [Cortical neuron classes and recursive curvature collapse: a neurobiological model of conscious dynamics](https://api.semanticscholar.org/CorpusId:289443318) | 2026-11-24 | neuroscience model of conscious dynamics; unrelated to generative model training |
+| [Revealing quality formation in turmeric (Curcuma longa L.) during pulse-spouted microwave vacuum drying: Insights from a shrinkage-collapse model.](https://api.semanticscholar.org/CorpusId:289365931) | 2026-11-24 | food drying shrinkage-collapse model; unrelated to generative models |
+| [Decaying Dark Matter Halo Abundance from a Revised Spherical Collapse Model](https://arxiv.org/abs/2607.19244) | 2026-11-24 | cosmology spherical collapse model; unrelated to generative models |
+| [Schr\"odinger's unpublished hidden-variable model in the 1944-45 debate over the"Collapse of Determinism"](https://arxiv.org/abs/2610.20752) | 2026-11-24 | history of physics debate on collapse of determinism; unrelated to generative models |
+| [Empowering Women Healthcare by Leveraging Mendix and Generative AI Adoption](https://api.semanticscholar.org/CorpusId:288763582) | 2026-11-24 | women's healthcare low-code and generative AI adoption; not about training generative models on generated data |
+| [Diffuse2Seg: Diffusion Models Can Segment Anything Without Supervision](https://arxiv.org/abs/2609.06491) | 2026-11-24 | unsupervised segmentation with diffusion models; no recursive training on generated data |
+| [PANEL: An Open-Source, Self-Hosted Web Platform for Human Evaluation of Generative Models](https://arxiv.org/abs/2609.31392) | 2026-11-24 | human evaluation platform for generative models; not about recursive training on generated data |
+| [Self Reflective and Trust Aware Generative Models for Human Aligned AI](https://api.semanticscholar.org/CorpusId:290873805) | 2026-11-24 | trust-aware self-reflective generative models for alignment; not about training on generated data across generations |
+| [Efficient and valid large molecule generation via self-supervised generative models](https://api.semanticscholar.org/CorpusId:289751128) | 2026-11-24 | molecule generation with self-supervised generative models; no recursive training on generated data |
+| [Approximating High Dimensional Self-Motion Manifolds via Deep Generative Models](https://arxiv.org/abs/2609.18169) | 2026-11-24 | robot self-motion manifolds with generative models; unrelated to model collapse |
+| [Scalable Generative Foundation Models for Brain MRI via Volumetric Self-Supervised Diffusion Pretraining](https://api.semanticscholar.org/CorpusId:290848347) | 2026-11-24 | brain MRI diffusion pretraining; no recursive training on generated data |
+| [Geometric Time Score Estimators: Bridging Self-Predictive Representations and Generative Occupancy Models For Reinforcement Learning](https://arxiv.org/abs/2610.38901) | 2026-11-24 | reinforcement learning occupancy models; unrelated to model collapse |
+| [Self-Reflective Large Language Models for Reducing AI Hallucinations: A Novel Framework for Reliable Generative AI](https://api.semanticscholar.org/CorpusId:291510521) | 2026-11-24 | hallucination reduction via self-reflection in LLMs; not about recursive training on generated data |
+| [Pressure, Context, and Machine Self-Control: A Criminological Test of Reward Hacking in Generative AI Models](https://arxiv.org/abs/2610.04793) | 2026-11-24 | criminological test of reward hacking; unrelated to model collapse |
+| [Bernoulli Flow Models: Self-Consistent Generative Modeling for Binary Data](https://arxiv.org/abs/2610.11362) | 2026-11-24 | flow models for binary data; no recursive training on generated data |
+| [Video Generative Models as Geometry Learner](https://arxiv.org/abs/2608.28549) | 2026-11-24 | video generative models learning geometry; unrelated to model collapse |
+| [Renormalising Generative Models for Active Inference: Foundations, Derivations, and Verification](https://arxiv.org/abs/2608.09512) | 2026-11-24 | renormalising generative models for active inference; unrelated to model collapse |
+| [Auditing Patient Privacy in Medical Generative Models: Scalable Memorization Detection with DeepSSIM++](https://arxiv.org/abs/2609.03615) | 2026-11-24 | memorization auditing in medical generative models; no recursive training on generated data |
+| [Generative models in traditional Chinese medicine: Advances and applications](https://api.semanticscholar.org/CorpusId:291412082) | 2026-11-24 | review of generative models in traditional Chinese medicine; unrelated to model collapse |
+| [Residual-Space Evolutionary Optimization via Flow-based Generative Models](https://arxiv.org/abs/2606.20084) | 2026-11-24 | evolutionary optimisation with flow models; unrelated to model collapse |
+| [Simulating Stress Laws under Extremal Dependence: Characterizing What Generative Models Must Preserve](https://arxiv.org/abs/2608.13056) | 2026-11-24 | stress-law simulation with generative models; unrelated to model collapse |
+| [Research on Historical Image Restoration and Temporal Dynamic Generation Algorithm Based on Deep Generative Models](https://api.semanticscholar.org/CorpusId:296000899) | 2026-11-24 | historical image restoration with generative models; unrelated to model collapse |
+| [Generative models for automated visual effects in film post-production](https://api.semanticscholar.org/CorpusId:292271532) | 2026-11-24 | generative models for film visual effects; unrelated to model collapse |
+| [Supporting Self-Regulated Learning in the Age of Artificial Intelligence: A Comparative Systematic Review of Earlier AI and Generative AI](https://api.semanticscholar.org/CorpusId:289023692) | 2026-11-24 | self-regulated learning review in education; unrelated to model collapse |
+| [A Generative AI Framework for Self-Learning and Autonomous Optimization in Cloud Infrastructure Management](https://api.semanticscholar.org/CorpusId:295960109) | 2026-11-24 | generative AI for cloud infrastructure management; unrelated to model collapse |
+| [Reversible suppression of autophagy in a mouse model reveals neuronal resilience.](https://api.semanticscholar.org/CorpusId:289583226) | 2026-11-24 | cell-biology autophagy in mouse neurons; unrelated to training generative models on generated data |
+| [A PARK9 iPSC‐Derived Dopaminergic Neuron Model Enables Drug Screening Targeting Autophagy‐Lysosome Pathway Dysfunction in Parkinson's Disease](https://api.semanticscholar.org/CorpusId:289848746) | 2026-11-24 | Parkinson's disease autophagy-lysosome biology; unrelated to model collapse of generative models |
+| [JP1 peptide modulates oxidative stress and autophagy via Keap1-Nrf2-ARE in ALS model mice](https://api.semanticscholar.org/CorpusId:291333330) | 2026-11-24 | ALS biology oxidative stress and autophagy; unrelated to model collapse of generative models |
+| [A High-Throughput/High-Content Screening Model for Nanotoxicity Assessment Using Autophagy as a Mechanistic Indicator within an AOP in Zebrafish Embryos.](https://api.semanticscholar.org/CorpusId:291431194) | 2026-11-24 | zebrafish nanotoxicity autophagy screening; unrelated to model collapse of generative models |
+| [The effect of platelet-rich plasma extracellular vesicles (PRP-EVs) on the expression of BECN1, CYP19a1, and BMP6 as critical genes related to autophagy and steroidogenesis in ovarian granulosa cells of polycystic ovarian syndrome (PCOS) mouse model.](https://api.semanticscholar.org/CorpusId:289638951) | 2026-11-24 | ovarian cell autophagy biology; unrelated to model collapse of generative models |
+| [Analysis of Immune Response Mechanism of a Malaria-Autophagy & Immune Response Model](https://api.semanticscholar.org/CorpusId:289801973) | 2026-11-24 | malaria immune and autophagy model; unrelated to model collapse of generative models |
+| [Evaluation of autophagy in neonatal rat glial cells in an in vitro model of hypoxic–ischemic injury](https://api.semanticscholar.org/CorpusId:289907263) | 2026-11-24 | glial cell autophagy in hypoxic injury; unrelated to model collapse of generative models |
+| [Model-Dependent Autophagy–Apoptosis Gene Expression in Glioblastoma: Integration of U87-MG, Stem-like, and Spheroid Models with TCGA-GBM](https://api.semanticscholar.org/CorpusId:293982023) | 2026-11-24 | glioblastoma autophagy gene expression; unrelated to model collapse of generative models |
+| [Colchicine Modulates Cardiac Autophagy and Attenuates Pathophysiology in a Heart Failure Murine Model with Preserved Ejection Fraction.](https://api.semanticscholar.org/CorpusId:290866914) | 2026-11-24 | cardiac autophagy pharmacology; unrelated to model collapse of generative models |
+| [Pharmacological Activation of Autophagy Ameliorates Neuromuscular-Associated Defects and Extends Lifespan in a Caenorhabditis elegans Model of Spinal Muscular Atrophy](https://api.semanticscholar.org/CorpusId:291809468) | 2026-11-24 | autophagy in a C. elegans disease model; unrelated to model collapse of generative models |
+| [Metabolically induced intestinal inflammation: the role of ER stress and autophagy in a porcine model of diabetes](https://api.semanticscholar.org/CorpusId:290445138) | 2026-11-24 | intestinal autophagy in a porcine diabetes model; unrelated to model collapse of generative models |
+| [Pramipexole alleviates non-motor symptoms and autophagy-related protein abnormalities in a dual neurotoxin Parkinson's disease model.](https://api.semanticscholar.org/CorpusId:290855841) | 2026-11-24 | autophagy proteins in a Parkinson's model; unrelated to model collapse of generative models |
+| [Characterization of the frameshift c.515dupC knock-in mouse model of HSPB8-associated myopathy (MFM13) and evaluation of Trehalose as autophagy-modulating therapy](https://api.semanticscholar.org/CorpusId:291024797) | 2026-11-24 | autophagy therapy in a myopathy mouse model; unrelated to model collapse of generative models |
+| [Pharmacological evidence suggesting the involvement of autophagy-related signaling in the cognitive effects of neuropeptide Y in an amyloid-β-induced model of Alzheimer's disease.](https://api.semanticscholar.org/CorpusId:291253840) | 2026-11-24 | autophagy signalling in an Alzheimer's model; unrelated to model collapse of generative models |
+| [Differential Regulation of Mitochondrial and Autophagy Markers in a Mouse Model of Cardioskeletal Myopathy](https://api.semanticscholar.org/CorpusId:290759587) | 2026-11-24 | mitochondrial and autophagy markers in myopathy; unrelated to model collapse of generative models |
+| [Autophagy induction mitigates FUS aggregate formation and early synaptic dysfunction at the NMJ in a FUS-ALS model](https://api.semanticscholar.org/CorpusId:291154782) | 2026-11-24 | autophagy induction in a FUS-ALS model; unrelated to model collapse of generative models |
+| [Effects of Regulating SPRY2 and miR-590-5p Expression on Autophagy in Human Osteoarthritis Model Chondrocytes.](https://api.semanticscholar.org/CorpusId:290818453) | 2026-11-24 | autophagy in osteoarthritis chondrocytes; unrelated to model collapse of generative models |
+| [Prognostic and immunotherapeutic efficacy predictive model for gastric cancer based on ferroptosis- and autophagy-related genes.](https://api.semanticscholar.org/CorpusId:292479810) | 2026-11-24 | gastric cancer prognostic model from autophagy genes; unrelated to model collapse of generative models |
+| [Astragalin ameliorates cognitive dysfunction in Alzheimer's disease model mice: Role of the iron metabolism-autophagy axis.](https://api.semanticscholar.org/CorpusId:295630150) | 2026-11-24 | iron-autophagy axis in Alzheimer's mice; unrelated to model collapse of generative models |
+| [Schwann Cell‐Specific ATG7‐Dependent Autophagy Protects Myelin in a Mouse Model of Krabbe Disease](https://api.semanticscholar.org/CorpusId:292840252) | 2026-11-24 | Schwann-cell autophagy in Krabbe disease; unrelated to model collapse of generative models |
+| [Abstract Wed138: Role of autophagy and lysosomal dysfunction in the pathogenesis of lethal arrhythmias in a mouse model for metabolic syndrome and diastolic hart failure.](https://api.semanticscholar.org/CorpusId:292780587) | 2026-11-24 | autophagy in arrhythmia pathogenesis; unrelated to model collapse of generative models |
+| [Selective autophagy inhibition alleviates oxidative stress-associated neurodegeneration in an AD+CCH model](https://api.semanticscholar.org/CorpusId:292548014) | 2026-11-24 | autophagy inhibition in neurodegeneration; unrelated to model collapse of generative models |
+| [Bacteria‐Derived 1‐Allylpiperazine Alleviates Symptoms of Parkinson's Disease Model by Promoting Autophagy](https://api.semanticscholar.org/CorpusId:292771532) | 2026-11-24 | autophagy promotion in a Parkinson's model; unrelated to model collapse of generative models |
+| [Bacteria-derived glutarate mitigates Alzheimer’s disease model pathology through autophagy-lysosomal pathway](https://api.semanticscholar.org/CorpusId:289442336) | 2026-11-24 | autophagy-lysosomal pathway in Alzheimer's pathology; unrelated to model collapse of generative models |
+| [Experimental models for breast cancer bone metastasis: Comparative insights into model selection, autophagy competency, and platform limitations](https://api.semanticscholar.org/CorpusId:290598437) | 2026-11-24 | breast cancer metastasis models and autophagy; unrelated to model collapse of generative models |
+| [Synthetic Transit Trip-Record Generation Using Deep Generative Models for Travel Demand Modeling](https://api.semanticscholar.org/CorpusId:293883166) | 2026-11-24 | synthetic transit trip records generated once for travel demand; no recursive training on generated data |
+| [AI-based feedback-driven framework for quality assurance of synthetic data generated for use in mobile advertising software testing](https://api.semanticscholar.org/CorpusId:288734395) | 2026-11-24 | quality assurance of synthetic test data for mobile advertising software; no recursive generative training |
+| [How2Sign-Synth3D: Markerless Holistic Sign Language Performance Capture and Synthetic Data for Dense Landmark Tracking](https://api.semanticscholar.org/CorpusId:292772930) | 2026-11-24 | synthetic sign-language capture data for landmark tracking; no recursive training on generated data |
+| [TDGT: A Tabular Data Generation Toolkit supporting adaptive GPU-accelerated Bayesian mixture models, diffusion-based models, and latent-space generative modeling](https://arxiv.org/abs/2606.31268) | 2026-11-24 | tabular data generation toolkit; no recursive training on generated data |
+| [A Novel AI-Driven Approach for Synthetic Data Generation in Camouflaged Insect and Pest Detection](https://api.semanticscholar.org/CorpusId:290612508) | 2026-11-24 | synthetic data for insect pest detection, used once; no recursive training loop |
+| [Privacy-Preserving Synthetic Data Generation Using Diffusion Models for Sensitive Applications](https://api.semanticscholar.org/CorpusId:296097714) | 2026-11-24 | privacy-preserving synthetic data with diffusion models; no recursive training on generated data |
+| [Generative-model-based null-space iterative reconstruction for atomic electron tomography with sparse data](https://api.semanticscholar.org/CorpusId:289328279) | 2026-11-24 | generative-model tomography reconstruction; unrelated to model collapse |
+| [Creating Synthetic Road Networks Using Large Language Models: An Iterative Calibration Framework](https://api.semanticscholar.org/CorpusId:290233879) | 2026-11-24 | LLM-generated synthetic road networks with calibration; no generative model retrained on generated data |
+| [A Generative Framework for the Creation of Multi-Attribute Geographically-Explicit Synthetic Population](https://arxiv.org/abs/2608.12768) | 2026-11-24 | synthetic population generation for geography; no recursive training on generated data |
+| [Tricking Synthetic Image Detectors with Amortized Generative Attacks](https://arxiv.org/abs/2610.25554) | 2026-11-24 | adversarial attacks on synthetic image detectors; detection not tested as a defence against collapse |
+| [A Systematic Review on Synthetic Medical Images Generation—Recent Trends and Future Opportunities](https://api.semanticscholar.org/CorpusId:290111279) | 2026-11-24 | review of synthetic medical image generation; not about recursive training on generated data |
+| [Hierarchical Synthetic Tabular Data Generation: A Hybrid Top-Down and Bottom-Up Framework](https://arxiv.org/abs/2605.28198) | 2026-11-24 | hierarchical synthetic tabular data generation; no recursive training on generated data |
+| [SpectCount: Spectrotemporal Counting via Synthetic Signals Improves Large Audio Language Models](https://arxiv.org/abs/2606.06907) | 2026-11-24 | synthetic audio signals for audio language models, used once; no recursive loop or narrowing studied |
+| [Flow-based generative models for amortized Bayesian inference in regression and inverse PDE problems](https://arxiv.org/abs/2606.10370) | 2026-11-24 | flow models for Bayesian inference; unrelated to model collapse |
+| [Deep Generative Models for Phylogenetic Inference with Complex Evolutionary Processes](https://arxiv.org/abs/2610.19053) | 2026-11-24 | generative models for phylogenetic inference; unrelated to model collapse |
+| [Bayesian Data Augmentation for DNN Retraining with Binomial Outcomes in Vision-Based UAV Landing](https://arxiv.org/abs/2610.05674) | 2026-11-24 | Bayesian data augmentation for UAV landing classifiers; no generative recursive loop |
+| [Coarse to Fine: Iterative Adversarial Neural Cellular Automata for Medical Image Synthesis](https://arxiv.org/abs/2608.28909) | 2026-11-24 | neural cellular automata for medical image synthesis; no recursive training on generated data |
+| [LyapuFlow: Controlling Generative Flows with Lyapunov Feedback for Inverse Problems](https://arxiv.org/abs/2610.04326) | 2026-11-24 | Lyapunov-controlled generative flows for inverse problems; unrelated to model collapse |
+| [A Generative AI Framework for Gas Turbine Component Design – Industrial Perspective](https://api.semanticscholar.org/CorpusId:293828330) | 2026-11-24 | generative AI for gas turbine design; unrelated to model collapse |
+| [SSGNet++: Stage-Aware Generative Augmentation and Ensemble-Guided Pseudo-Labelling for Medical Imaging](https://api.semanticscholar.org/CorpusId:295567520) | 2026-11-24 | generative augmentation and pseudo-labelling for medical imaging; no recursive generative retraining studied |
+| [Microwave dielectric property reconstruction of healthy and tumor rat breast tissues from in vivo measurements using generative AI](https://api.semanticscholar.org/CorpusId:295549118) | 2026-11-24 | generative AI for tissue property reconstruction; unrelated to model collapse |
+| [Generative data-augmented surrogate modelling framework for field quality improvement in ReBCO bulk undulators under limited data constraints](https://api.semanticscholar.org/CorpusId:292709644) | 2026-11-24 | generative surrogate modelling for undulators; unrelated to model collapse |
+| [Unmasking AI-generated Content in Retracted Publications Involving Indian Authors](https://api.semanticscholar.org/CorpusId:290541644) | 2026-11-24 | retraction patterns of papers tagged computer-generated, a misconduct study; not a measure of how much trainable text is AI-generated |
+| [Beyond Human-Made Beats: Measurement and Analysis of AI-Generated Music on SoundCloud](https://api.semanticscholar.org/CorpusId:295596858) | 2026-11-24 | AI-generated music on SoundCloud; the topic's measurements are of AI-generated text a model might train on |
+| [Evaluating the Diversity of AI-Generated Content with Diversity Profiles](https://arxiv.org/abs/2608.17731) | 2026-11-24 | diversity metrics for generated content in general; no recursive training or training-data contamination studied |
+| [Influence of Virtual Influencer Credibility, AI-Generated Content Quality, Parasocial Interaction and Digital Trust on Purchase Intention](https://api.semanticscholar.org/CorpusId:289990834) | 2026-11-24 | consumer purchase intention and AI content; unrelated to model collapse |
+| [Cognitive determinants and technological adoption: examining behavioral intention mechanisms in Chinese artisanal design practices mediated by AI-generated content](https://api.semanticscholar.org/CorpusId:290991993) | 2026-11-24 | technology adoption in artisanal design; unrelated to model collapse |
+| [Eye Tracking and AI-Generated Content: A Systematic Literature Review of Visual Attention, Cognitive Processing, and User Engagement](https://api.semanticscholar.org/CorpusId:291790885) | 2026-11-24 | eye-tracking review of AI content perception; unrelated to model collapse |
+| [Intellectual Property Safeguards and the Role of Fairness in Acceptance of AI Generated Content](https://api.semanticscholar.org/CorpusId:296077503) | 2026-11-24 | intellectual property and acceptance of AI content; unrelated to model collapse |
+| [Audience Discernment of AI-Generated Media Content: A Systematic Review](https://api.semanticscholar.org/CorpusId:295609549) | 2026-11-24 | audience discernment of AI media review; not a prevalence measurement or model collapse study |
+| [Seeing is deceiving: A content analysis of AI-generated political misinformation and its influence on trust in government officials](https://api.semanticscholar.org/CorpusId:289417273) | 2026-11-24 | AI political misinformation and trust; not a prevalence measurement of trainable text or model collapse |
+| [Cross-Domain AI-Generated Image Quality Assessment via Content-Distortion Awareness](https://api.semanticscholar.org/CorpusId:291190309) | 2026-11-24 | AI-generated image quality assessment; unrelated to model collapse |
+| [The Impact of AI-Generated Marketing Content on Consumer Behavior](https://api.semanticscholar.org/CorpusId:289635548) | 2026-11-24 | AI marketing content and consumer behaviour; unrelated to model collapse |
+| [PRISM: Prior-Robust Operating Points for Cross-Generator AI-Generated Image Detection](https://api.semanticscholar.org/CorpusId:292567132) | 2026-11-24 | AI-generated image detection operating points; detection not tested against collapse or for training-data filtering |
+| [Beyond Guessing: Task-Level Predictors of Non-Native English-Speaking Students’ Ability to Identify AI-Generated Scientific Texts](https://api.semanticscholar.org/CorpusId:291937776) | 2026-11-24 | students identifying AI-generated scientific text; not a prevalence measurement or model collapse study |
+| [ASAP: Visual Analytics for Identifying and Analyzing Image Patterns in AI-generated Images](https://arxiv.org/abs/2609.27371) | 2026-11-24 | visual analytics of AI-generated image patterns; unrelated to model collapse |
+| [Measuring Preferred Representation in AI-generated Images with Community Scorers](https://arxiv.org/abs/2611.16093) | 2026-11-24 | preferred representation in AI images; unrelated to model collapse |
+| [Measuring Quality in Regulatory Medical Writing: A Multi-Layered Evaluation Framework for Artificial Intelligence–Generated Content](https://api.semanticscholar.org/CorpusId:289376267) | 2026-11-24 | quality evaluation of AI medical writing; unrelated to model collapse |
+| [From AI labels to trust: cognitive pathways linking authenticity judgments, risk perception, and trust in AI-generated videos](https://api.semanticscholar.org/CorpusId:293887698) | 2026-11-24 | trust in AI-generated videos; unrelated to model collapse |
+| [Caution about AI Generated News Editorial Accountability and Support for Proportionate Regulation in Bangladesh](https://api.semanticscholar.org/CorpusId:296120676) | 2026-11-24 | AI news editorial accountability in Bangladesh; not a prevalence measurement or model collapse study |
+| [DIGITAL VISUALITIES AND MEDIA PRACTICES: EXPLORING AI-GENERATED NARRATIVES FOR LEARNER ENGAGEMENT IN ESL CLASSROOMS](https://api.semanticscholar.org/CorpusId:288754965) | 2026-11-24 | AI narratives in ESL classrooms; unrelated to model collapse |
+| [A Scoping Review of Artificial Intelligence-Generated Image-Based Sexual Abuse: Terminology, Nature, Prevalence, Attitudes, and Harms.](https://api.semanticscholar.org/CorpusId:292858614) | 2026-11-24 | AI image-based sexual abuse scoping review; unrelated to model collapse |
+| [Perceived AIGC saturation and AI content fatigue on short-video platforms: An appraisal-based structural equation modeling study](https://api.semanticscholar.org/CorpusId:293358697) | 2026-11-24 | AIGC fatigue on short-video platforms; unrelated to model collapse |
+| [Measurement and Structural Modelling of Epistemic Regulation Under Algorithmic Ambiguity in AI-Mediated Science Learning](https://api.semanticscholar.org/CorpusId:288737313) | 2026-11-24 | epistemic regulation in AI-mediated science learning; unrelated to model collapse |
+| [The Impact of AI-Generated Advertising on Consumer Trust and Brand Credibility](https://api.semanticscholar.org/CorpusId:294654072) | 2026-11-24 | AI advertising and consumer trust; unrelated to model collapse |
+| [LLM-assisted writing and citation advantage: evidence from scientific publications before and after ChatGPT release](https://api.semanticscholar.org/CorpusId:291985678) | 2026-11-24 | main finding is a citation advantage of LLM-assisted papers; prevalence of AI text is a means, not the result the topic asks for |
+| [Tool Use Enables Undetectable Steganography in Multi-Agent LLM Systems](https://arxiv.org/abs/2606.28425) | 2026-11-24 | steganography in multi-agent LLM systems; unrelated to model collapse |
+| [MixRAG: a Low-cost alternative to a Graph RAG for scientific papers](https://api.semanticscholar.org/CorpusId:293033064) | 2026-11-24 | retrieval augmentation for scientific papers; unrelated to model collapse |
+| [What Does a Skill Actually Do? Estimands and Evaluation Validity for Tool and Skill Use in LLM Agents: A Critical Review](https://arxiv.org/abs/2609.33153) | 2026-11-24 | evaluation validity of LLM agent skills; unrelated to model collapse |
+| [CHQR: A Context-Aware Hybrid Query Routing Framework for Energy-and Latency-Optimized Academic Question Answering](https://api.semanticscholar.org/CorpusId:292568978) | 2026-11-24 | query routing for academic question answering; unrelated to model collapse |
+| [AI for Monitoring and Classifying Data Used in Research Literature](https://arxiv.org/abs/2605.30582) | 2026-11-24 | classifying datasets used in research literature; unrelated to model collapse |
+| [Assessed academic writing outcomes in an AI-permitted research methodology course: evidence from EFL university students in Palestine](https://api.semanticscholar.org/CorpusId:289633964) | 2026-11-24 | student writing outcomes in an AI-permitted course; not a prevalence measurement of trainable text |
+| [Generative AI in Mobile Application Development: A Systematic Literature Review](https://api.semanticscholar.org/CorpusId:288934330) | 2026-11-24 | generative AI in mobile development review; unrelated to model collapse |
+| [Foreword](https://api.semanticscholar.org/CorpusId:290750470) | 2026-11-24 | journal foreword; unrelated to model collapse |
+| [ViCo: Visual-oriented Coding with Self-Reflection for Chart Replication](https://arxiv.org/abs/2609.16014) | 2026-11-24 | chart replication coding with self-reflection; unrelated to model collapse |
+| [From causal blueprints to algorithmic monocultures: the trajectory of epistemic collapse in human-AI ecosystems](https://api.semanticscholar.org/CorpusId:291980588) | 2026-11-24 | essay on human cognitive offloading and epistemic decline, naming model collapse as an endpoint; no study of generative models trained on generated data |
+| [Is it RL or Data? A Controlled Comparison of GRPO and Rejection-Sampling Fine-Tuning](https://arxiv.org/abs/2610.25812) | 2026-11-24 | GRPO versus rejection-sampling fine-tuning for capability gains; self-training for skill, not degradation over generations |
+| [INTEGRATED SPACEBORNE C-BAND SAR AND EDGE-COMPUTED PIEZOELECTRIC CUSUM ARCHITECTURE FOR HIGH-PRESSURE WELLHEAD STRUCTURAL HEALTH MONITORING](https://api.semanticscholar.org/CorpusId:292334038) | 2026-11-24 | structural health monitoring of wellheads; unrelated to model collapse |
+| [Which India Survives Translation? Narrative Homogenisation Across Indian Oral Traditions in LLMs](https://arxiv.org/abs/2608.26123) | 2026-11-24 | cultural homogenisation of single-pass LLM outputs; no training on generated data |
+| [AI4Optics: private, locally hosted AI chatbot for optical metrology that leverages AI advantages while protecting company know-how](https://api.semanticscholar.org/CorpusId:292889296) | 2026-11-24 | locally hosted chatbot for optical metrology; unrelated to model collapse |
+| [Quadratic Estimation for 2-D Non-Gaussian Systems With Network-Based Deception Attacks and Quantization Effects](https://api.semanticscholar.org/CorpusId:286739623) | 2026-11-24 | estimation for non-Gaussian networked systems; unrelated to model collapse |
+| [Estimation and Inference for Latent Markov Models by Fourier Recursions](https://arxiv.org/abs/2609.07392) | 2026-11-24 | latent Markov model estimation; unrelated to model collapse |
+| [Mens: Nonlinear shrinkage estimation in nonparanormal models for financial applications](https://arxiv.org/abs/2607.19825) | 2026-11-24 | shrinkage estimation for finance; unrelated to model collapse |
+| [Revisit Kalman Filter Through the Lens of Dynamic Programming](https://api.semanticscholar.org/CorpusId:290846470) | 2026-11-24 | Kalman filter and dynamic programming; unrelated to model collapse |
+| [On Optimality and Robustness in Linear Dynamic System Identification](https://api.semanticscholar.org/CorpusId:290520900) | 2026-11-24 | linear system identification; unrelated to model collapse |
+| [Generalized Kalman filter based temporal difference reinforcement learning](https://arxiv.org/abs/2607.20010) | 2026-11-24 | Kalman-filter temporal difference learning; unrelated to model collapse |
+| [Compactly supported radial basis functions as probability density functions](https://arxiv.org/abs/2607.26759) | 2026-11-24 | radial basis functions as densities; unrelated to model collapse |
+| [Parameter Recovery in Noisy Tri-Periodic Horadam Sequences: A Fourier-Embedded Recurrence-Regularized Neural Estimator (RRNE)](https://api.semanticscholar.org/CorpusId:290412290) | 2026-11-24 | parameter recovery in recurrence sequences; unrelated to model collapse |
+| [Brownian Kernel Ladders](https://arxiv.org/abs/2606.15812) | 2026-11-24 | Brownian kernel ladders; unrelated to model collapse |
+| [MSF-DiffDet: A U-Shaped Spatial-Frequency Interactive Network for Diffusion-Generated Handwriting Deepfake Detection](https://api.semanticscholar.org/CorpusId:293949193) | 2026-11-24 | deepfake handwriting detection; detection not tested against collapse or for training-data filtering |
+| [Guided Diffusion Models for Seismic Data Reconstruction via Deep Image Priors and Restoration Operators](https://api.semanticscholar.org/CorpusId:292547805) | 2026-11-24 | seismic data reconstruction with diffusion; unrelated to model collapse |
+| [Latents-Inv: Robust Semantic Watermark via Dual-Path Mutual Information Redundancy for Diffusion Models](https://api.semanticscholar.org/CorpusId:291223429) | 2026-11-24 | diffusion watermarking robustness; not tested as a defence against collapse or training-data filtering |
+| [Safe Image Generation via Lightweight Concept Erasure in Diffusion Models](https://api.semanticscholar.org/CorpusId:290398350) | 2026-11-24 | concept erasure for safe diffusion generation; unrelated to model collapse |
+| [Do Diffusion Models Learn to Generalize Basic Visual Skills?](https://arxiv.org/abs/2611.22427) | 2026-11-24 | generalisation of visual skills in diffusion models; no training on generated data across generations |
+| [Towards human-centered and efficient video synthesis: a survey of multimodal diffusion models](https://api.semanticscholar.org/CorpusId:292023850) | 2026-11-24 | survey of multimodal video diffusion; unrelated to model collapse |
+| [Efficient, Robust, and Anti-Collusion Fingerprinting of Image Diffusion Models](https://arxiv.org/abs/2606.12977) | 2026-11-24 | fingerprinting diffusion models; not tested as a defence against collapse or training-data filtering |
+| [Manifold-Constrained Noise Optimization for Diverse Diffusion Sampling](https://arxiv.org/abs/2607.23937) | 2026-11-24 | diverse diffusion sampling by noise optimisation; single model, no recursive training |
+| [Pulling The REINS: Training-Free Safety Alignment of Video Diffusion Models via Representation Steering](https://arxiv.org/abs/2606.17257) | 2026-11-24 | safety steering of video diffusion; unrelated to model collapse |
+| [Do CNNs Internally Represent Real and Fake Images Differently? A Hidden-Layer Analysis](https://arxiv.org/abs/2608.14729) | 2026-11-24 | CNN representations of real and fake images; detection analysis, not tied to collapse or data filtering |
+| [UPhy-Diff: A Text-Guided Multimodal Physical Diffusion Model for Underwater Image Enhancement](https://api.semanticscholar.org/CorpusId:289017922) | 2026-11-24 | underwater image enhancement; unrelated to model collapse |
+| [Frequency-guided Diffusion Model and Adaptive Weighting Loss for Medical Image Translation](https://api.semanticscholar.org/CorpusId:292003336) | 2026-11-24 | medical image translation with diffusion; unrelated to model collapse |
+| [CoDC: Unified Diffusion and Classification for Enhanced Class-Incremental Learning](https://api.semanticscholar.org/CorpusId:289351869) | 2026-11-24 | class-incremental learning with diffusion; no recursive generative retraining on generated data studied |
+| [Towards Black-Box Model Inversion Attacks via Lightweight Latent Diffusion Fine-tuning](https://api.semanticscholar.org/CorpusId:295420325) | 2026-11-24 | model inversion attacks via diffusion; unrelated to model collapse |
+| [Statistical Signal Amplification for Watermark Verification in Low-Rank Diffusion Adaptations](https://api.semanticscholar.org/CorpusId:291332588) | 2026-11-24 | watermark verification in diffusion adapters; not tested as a defence against collapse |
+| [MetaDB: Metadata-Guided Diffusion Bridge Model for High-Fidelity Medical Image Synthesis](https://api.semanticscholar.org/CorpusId:288613138) | 2026-11-24 | medical image synthesis with diffusion bridges; unrelated to model collapse |
+| [Restoring Semantic Fidelity for Training-Free High-Resolution Image Generation in Diffusion Transformers](https://arxiv.org/abs/2611.01696) | 2026-11-24 | high-resolution diffusion generation; unrelated to model collapse |
+| [TextBind: Your Vision-Language Models are Naturally Unified Multimodal Models](https://api.semanticscholar.org/CorpusId:292773721) | 2026-11-24 | unified multimodal vision-language models; unrelated to model collapse |
+| [Controllable Diverse Sampling through Pullback Directions](https://arxiv.org/abs/2610.14294) | 2026-11-24 | diverse sampling directions in generative models; single model, no recursive training |
+| [CLeaR: A Unified Framework for Resolving the Leakage-Degradation Dilemma in Style Transfer](https://arxiv.org/abs/2609.38136) | 2026-11-24 | style transfer leakage; unrelated to model collapse |
+| [VMamba-ADD: A Dual-Branch Adversarial Diffusion Distillation Network for Efficient Blind Super-Resolution](https://api.semanticscholar.org/CorpusId:295805708) | 2026-11-24 | blind super-resolution distillation; unrelated to model collapse |
+| [DroneDiffusion: Uncertainty-Guided Diffusion Path Planner for UAV Navigation](https://arxiv.org/abs/2611.15277) | 2026-11-24 | diffusion path planning for drones; unrelated to model collapse |
+| [DNA: Dual-stage Native Attribution for Generated Image Source Tracing](https://arxiv.org/abs/2607.13685) | 2026-11-24 | generated image source attribution; not tested as a defence against collapse or for training-data filtering |
+| [One Image is All You Need: Agentic One-Shot Image Generation via Text-Based World Models for Long-Tail Spatial Perception](https://arxiv.org/abs/2606.20764) | 2026-11-24 | one-shot image generation for spatial perception; unrelated to model collapse |
+| [Classification and Calibration: Dual-Guidance Diffusion Model for Mitigating Reconstruction Hallucinations in Multi-Class Anomaly Detection](https://api.semanticscholar.org/CorpusId:290848392) | 2026-11-24 | diffusion anomaly detection; unrelated to model collapse |
+| [Conditional derivative GANs for parameter-conditioned synthesis of gravitational waves from core-collapse supernovae](https://api.semanticscholar.org/CorpusId:293706664) | 2026-11-24 | GAN synthesis of gravitational waves; no recursive training on generated data |
+| [CatBoost+Variational Autoencoder for Synthetic Data in IoT Occupancy Detection with Robust Deployment](https://api.semanticscholar.org/CorpusId:290454305) | 2026-11-24 | synthetic IoT data for occupancy detection, used once; no recursive generative loop |
+| [ACGAN-GP-Based synthetic data generation to handle imbalanced data in intrusion detection systems](https://api.semanticscholar.org/CorpusId:296125990) | 2026-11-24 | GAN synthetic data for intrusion detection, used once; no recursive generative loop |
+| [Training with synthetic data for drone detection in thermal imagery](https://arxiv.org/abs/2608.17799) | 2026-11-24 | synthetic thermal data for drone detection, used once; no recursive generative loop |
+| [Object Detection for Autonomous Driving in Chinese Rural Scenes: An Experimental Study on Real-Synthetic Data Mixing and Model Evaluation](https://arxiv.org/abs/2607.27058) | 2026-11-24 | real-synthetic mixing for object detection, one round; no generative model retrained on generated data |
+| [Large Language Model–Generated Synthetic Data for Parole and Probation Detection in Clinical Notes: Development and Evaluation Study](https://api.semanticscholar.org/CorpusId:293810035) | 2026-11-24 | LLM synthetic clinical notes for one classifier; no recursive loop or narrowing studied |
+| [Synthetic Data for Training & Evaluation in Financial Fraud Detection: An Oversampling-Powered KAN-XGBoost Framework with SHAP Interpretability](https://api.semanticscholar.org/CorpusId:290454221) | 2026-11-24 | oversampled synthetic data for fraud detection; no recursive generative loop |
+| [Tuning domain randomization for 3D-rendered synthetic training data for defect detection in aircraft engine borescope inspection](https://api.semanticscholar.org/CorpusId:290230634) | 2026-11-24 | rendered synthetic data for defect detection; no recursive generative loop |
+| [Explainable and Trust-Oriented Evaluation for Determining Suitable Augmented and Synthetic Data Proportions in IoT Intrusion Detection.](https://api.semanticscholar.org/CorpusId:293926078) | 2026-11-24 | synthetic data proportions for IoT intrusion detection; no recursive generative loop |
+| [Synthetic Data Generation for the Prototyping of Bridge Damage Detection Algorithms](https://api.semanticscholar.org/CorpusId:291352199) | 2026-11-24 | synthetic data for bridge damage detection; no recursive generative loop |
+| [Concentration, Not Uncertainty: Why Targeted Synthetic Data Doesn't Help Camouflaged Object Detection](https://arxiv.org/abs/2610.09807) | 2026-11-24 | targeted synthetic data for camouflaged object detection; one-round use, no recursive generative loop |
+| [Enhancing Face Similarity Detection with GAN-Generated Synthetic Data](https://api.semanticscholar.org/CorpusId:295707756) | 2026-11-24 | GAN synthetic faces for similarity detection; no recursive generative loop |
+| [FedSynFraud Federated Learning with GAN-Generated Synthetic Data for Cross-Institutional Fraud Detection](https://api.semanticscholar.org/CorpusId:290651102) | 2026-11-24 | federated GAN synthetic data for fraud detection; no recursive generative loop |
+| [Flood Detection from Sentinel-2 Imagery Using Diffusion-Based Synthetic Data Augmentation](https://api.semanticscholar.org/CorpusId:293862810) | 2026-11-24 | diffusion augmentation for flood detection; no recursive generative loop |
+| [Is Real-World Training Data Necessary for Generalist Graph Anomaly Detection?](https://arxiv.org/abs/2610.12167) | 2026-11-24 | synthetic training data for graph anomaly detection; no recursive generative loop |
+| [HotRGB: Temperature Aware RGB-to-Thermal Training Data for Drive-by Urban People Detection](https://api.semanticscholar.org/CorpusId:292482703) | 2026-11-24 | synthetic thermal training data for people detection; no recursive generative loop |
+| [High-dimensional Analysis of Synthetic Data Selection](https://arxiv.org/abs/2510.08123) | 2026-11-24 | synthetic data selection for one round of classifier training; no recursive loop or distribution narrowing studied |
+| [Anchored or Drifting: What Recursive Self-Generation Reveals About Training Data](https://arxiv.org/abs/2606.31991) | 2026-11-24 | recursive self-generation at inference used for membership inference; no model trained on generated data |
+| [SlopShape: Identifying AI-Generated Commercial Web Content](https://arxiv.org/abs/2609.15369) | 2026-11-24 | structural detector of AI commercial web text; not tied to collapse, training-data filtering or prevalence measurement |
+| [The Limits of Simulated Societies: How Post-Training and Survey Fine-Tuning Erase Cross-Cultural Variance](https://arxiv.org/abs/2609.25760) | 2026-11-24 | consensus collapse from alignment post-training of one model; no training on generated data across generations |
+| [Towards Automated Discovery: A Review of Generative Models, Multimodal Learning and Closed-Loop Workflows in Inverse Materials Design](https://arxiv.org/abs/2606.02507) | 2026-11-24 | review of generative models in materials design; unrelated to model collapse |
+| [MineVLA: Vision-Language-Action Model for Autonomous Mining](https://api.semanticscholar.org/CorpusId:290314234) | 2026-11-24 | vision-language-action model for mining; unrelated to model collapse |
+| [Class-Imbalance Learning Through the Lens of Class Priors and Data Distributions: A Structured Review of Intervention Points, Failure Mechanisms, and Method Selection](https://api.semanticscholar.org/CorpusId:293826098) | 2026-11-24 | class-imbalance learning review; unrelated to model collapse |
+| [Dialect Gloss](https://api.semanticscholar.org/CorpusId:291277172) | 2026-11-24 | LLM-assisted dialect glossing for content analysis; not a measurement of AI-generated text or model collapse |
+| [Evaluating the Evaluation of Diversity in Natural Language Generation](https://arxiv.org/abs/2004.02990) | 2026-11-24 | evaluating NLG diversity metrics; no training on generated data |
+| [Optimizing the Performative Risk under Weak Convexity Assumptions](https://arxiv.org/abs/2209.00771) | 2026-11-24 | performative risk optimisation; excluded, no generative model trained on generated data |
+| [Organic or Diffused: Can We Distinguish Human Art from AI-generated Images?](https://arxiv.org/abs/2402.03214) | 2026-11-24 | AI-art detection benchmark citing model collapse only as motivation; excluded detection theme |
+| [Market Games for Generative Models: Equilibria, Welfare, and Strategic Entry](https://arxiv.org/abs/2602.17787) | 2026-11-24 | market game among generative model platforms; no training on generated data |
+| [Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet](https://arxiv.org/abs/2605.29358) | 2026-11-24 | interpretability features via sparse autoencoders; not about model collapse |
+| [Generalistic or Specific Embeddings, Which is Better? An Empirical Study on Search for Clinical Coding in Non-English Languages](https://arxiv.org/abs/2605.30529) | 2026-11-24 | LLM-generated data used once to train clinical retrievers, measuring task gains; no recursive loop |
+| [Leveraging Synthetic Multimodal Health Data and Federated Learning to Develop Explainable ML Models for Population-Level Precision Medicine](https://api.semanticscholar.org/CorpusId:287031496) | 2026-11-24 | synthetic health data used once with federated learning; no recursive loop |
+| [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685) | 2026-11-24 | parameter-efficient finetuning method; not about model collapse |
+| [Learning from Simulated and Unsupervised Images through Adversarial Training](https://arxiv.org/abs/1612.07828) | 2026-11-24 | refining simulator images adversarially for one training; no recursion |
+| [A Survey on Trustworthy Edge Intelligence: From Security and Reliability to Transparency and Sustainability](https://arxiv.org/abs/2310.17944) | 2026-11-24 | survey of trustworthy edge intelligence; unrelated to training on generated data |
+| [Cooperative learning of Pl@ntNet's Artificial Intelligence algorithm: How does it work and how can we improve it?](https://arxiv.org/abs/2406.03356) | 2026-11-24 | label aggregation for plant identification; not generative models on generated data |
+| [NVP-BEZ235-induced autophagy as a potential therapeutic approach for multiple myeloma.](https://api.semanticscholar.org/CorpusId:73457468) | 2026-11-24 | about drug-induced autophagy in multiple myeloma; the topic is generative models trained on generated data |
+| [Sparse Feature Circuits: Discovering and Editing Interpretable Causal Graphs in Language Models](https://arxiv.org/abs/2403.19647) | 2026-11-24 | sparse feature circuits interpretability; not model collapse |
+| [RoBERTa: A Robustly Optimized BERT Pretraining Approach](https://arxiv.org/abs/1907.11692) | 2026-11-24 | BERT pretraining replication; not about recursive training |
+| [Large Language Models Are Bad Dice Players: LLMs Struggle to Generate Random Numbers from Statistical Distributions](https://arxiv.org/abs/2601.05414) | 2026-11-24 | LLM sampling from distributions audit; no recursive training |
+| [Pushing the Limits of High-Resolution Weather Forecasting through Data Scaling](https://arxiv.org/abs/2608.14652) | 2026-11-24 | weather forecasting with super-resolved synthetic data once; no recursion or degradation |
+| [The autophagy-senescence axis as a threshold model of aging and therapeutic targeting](https://api.semanticscholar.org/CorpusId:285512864) | 2026-11-24 | biological autophagy and senescence review; the topic is recursive training of generative models |
+| [Beyond Instrumental and Substitutive Paradigms: Introducing Machine Culture as an Emergent Phenomenon in Large Language Models](https://arxiv.org/abs/2601.17096) | 2026-11-24 | machine culture and RLHF mode collapse; no recursive training on generated data |
+| [DeepSeek-Coder: When the Large Language Model Meets Programming - The Rise of Code Intelligence](https://arxiv.org/abs/2401.14196) | 2026-11-24 | code model report; main finding not about model collapse |
+| [GLTR: Statistical Detection and Visualization of Generated Text](https://arxiv.org/abs/1906.04043) | 2026-11-24 | tool for humans to detect generated text; not tested against collapse |
+| [Physics of Language Models: Part 3.1, Knowledge Storage and Extraction](https://arxiv.org/abs/2309.14316) | 2026-11-24 | knowledge storage and extraction in pretraining; not about recursive training on generated data |
+| [Wasserstein Convergence Guarantees for a General Class of Score-Based Generative Models](https://arxiv.org/abs/2311.11003) | 2026-11-24 | score-based model convergence guarantees; no recursive training |
+| [Iterative Experience Refinement of Software-Developing Agents](https://arxiv.org/abs/2405.04219) | 2026-11-24 | experience refinement for software agents; not generative training on generated data |
+| [A Survey of Large Language Models](https://arxiv.org/abs/2303.18223) | 2026-11-24 | general LLM survey; touches no recursive training on generated data |
+| [Zero-Centered Fixed-Point Quantization With Iterative Retraining for Deep Convolutional Neural Network-Based Object Detectors](https://api.semanticscholar.org/CorpusId:231850887) | 2026-11-24 | quantization of object detectors; unrelated to model collapse |
+| [Score-Based Generative Modeling through Stochastic Differential Equations](https://arxiv.org/abs/2011.13456) | 2026-11-24 | score-based SDE generative framework; not about recursive training |
+| [An Empirical Study of Output-to-Input Loops for Black-Box Backdoor Detection in Fine-Tuned Open-Weight LLMs](https://arxiv.org/abs/2608.11348) | 2026-11-24 | inference-time output-to-input loop for backdoor detection; no training on generated data |
+| [A New Generation of Perspective API: Efficient Multilingual Character-level Transformers](https://arxiv.org/abs/2202.11176) | 2026-11-24 | toxicity classifier system; not model collapse |
+| [Improved Precision and Recall Metric for Assessing Generative Models](https://arxiv.org/abs/1904.06991) | 2026-11-24 | generative model evaluation metric; not about recursive training |
+| [Thyroid hormone stimulates hepatic lipid catabolism via activation of autophagy.](https://api.semanticscholar.org/CorpusId:23181630) | 2026-11-24 | thyroid hormone and hepatic autophagy; biology, not model collapse |
+| [The web centipede: understanding how web communities influence each other through the lens of mainstream and alternative news sources](https://arxiv.org/abs/1705.06947) | 2026-11-24 | news flow between web communities; no AI-generated content or collapse |
+| [A partial Drp1 knockout improves autophagy flux independent of mitochondrial function](https://api.semanticscholar.org/CorpusId:268523514) | 2026-11-24 | neuronal autophagy biology; the topic is recursive training of generative models |
+| [SURPRISES IN HIGH-DIMENSIONAL RIDGELESS LEAST SQUARES INTERPOLATION](https://arxiv.org/abs/1903.08560) | 2026-11-24 | ridgeless interpolation and double descent; no recursive training |
+| [Stochastic Optimization for Performative Prediction](https://arxiv.org/abs/2006.06887) | 2026-11-24 | stochastic optimisation for performative prediction; excluded, no generative recursive training |
+| [An Empirical Study of Synthetic Data Augmentation for Few-Shot Text Classification Using Parameter-Efficient Fine-Tuning of Ultra-Lightweight Language Model](https://api.semanticscholar.org/CorpusId:292566742) | 2026-11-24 | augmentation for few-shot classification once; no recursive loop |
+| [Efficient Tensor Completion for Internet Traffic Data Recovery](https://api.semanticscholar.org/CorpusId:75135438) | 2026-11-24 | tensor completion for traffic data; unrelated to model collapse |
+| [On the Performance Analysis of Momentum Method: A Frequency Domain Perspective](https://arxiv.org/abs/2411.19671) | 2026-11-24 | momentum optimiser analysis; not about model collapse |
+| [Synthetically enhanced: unveiling synthetic data's potential in medical imaging research](https://arxiv.org/abs/2311.09402) | 2026-11-24 | one-off synthetic X-ray supplementation for classifiers; no recursion or narrowing finding |
+| [Compression Represents Intelligence Linearly](https://arxiv.org/abs/2404.09937) | 2026-11-24 | compression vs LLM capability; not about model collapse |
+| [Integration of Large Language Models in Personal Statements for Neurosurgical Residency Applications: Insights from a Student Survey](https://api.semanticscholar.org/CorpusId:284088581) | 2026-11-24 | survey of LLM use in private residency statements; not a measure of text models train on |
+| [Regularizing Neural Networks by Penalizing Confident Output Distributions](https://arxiv.org/abs/1701.06548) | 2026-11-24 | confidence penalty regularization; not about model collapse |
+| [Detecting hallucinations in large language models using semantic entropy](https://api.semanticscholar.org/CorpusId:270615909) | 2026-11-24 | hallucination detection by semantic entropy; not about training on generated data |
+| [Affinitive Diversity-Aware Task Allocation in Spatial Crowdsourcing](https://api.semanticscholar.org/CorpusId:229375230) | 2026-11-24 | spatial crowdsourcing task allocation; unrelated to model collapse |
+| [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) | 2026-11-24 | LLM serving memory management; unrelated to model collapse |
+| [Fast Computation of Wasserstein Barycenters](https://arxiv.org/abs/1310.4375) | 2026-11-24 | Wasserstein barycenter computation; unrelated to model collapse |
+| [On Computing Paradigms - Where Will Large Language Models Be Going](https://api.semanticscholar.org/CorpusId:267514952) | 2026-11-24 | panel on LLM computing paradigms; unrelated to model collapse |
+| [A Cross-Scenario Survey and Analysis of Self-Evolving Multimodal Agents](https://arxiv.org/abs/2611.14256) | 2026-11-24 | survey of self-improving agents for capability transfer; not degradation across generations |
+| [Testing the limits of large language models in debating humans](https://api.semanticscholar.org/CorpusId:277996148) | 2026-11-24 | LLM agents debating humans; unrelated to model collapse |
+| [Privacy Amplification Persists under Unlimited Synthetic Data Release](https://arxiv.org/abs/2602.04895) | 2026-11-24 | differential privacy of synthetic data release; no recursive training |
+| [HFL: Hardware Fuzzing Loop with Reinforcement Learning](https://api.semanticscholar.org/CorpusId:278776996) | 2026-11-24 | hardware fuzzing with reinforcement learning; unrelated to model collapse |
+| [How AI Literacy Shapes Students’ Engagement Goals in LLM-Assisted Writing](https://api.semanticscholar.org/CorpusId:291616756) | 2026-11-24 | student AI literacy and prompting goals; not about model collapse |
+| [Decentralize and Randomize: Faster Algorithm for Wasserstein Barycenters](https://arxiv.org/abs/1806.03915) | 2026-11-24 | Wasserstein barycenter algorithm; unrelated to model collapse |
+| [Research Integrity and Academic Authority in the Age of Artificial Intelligence: From Discovery to Curation?](https://arxiv.org/abs/2601.05574) | 2026-11-24 | research integrity and academic authority; not training on generated data |
+| [KL Convergence Guarantees for Score Diffusion Models under Minimal Data Assumptions](https://arxiv.org/abs/2308.12240) | 2026-11-24 | KL convergence of diffusion models; no training on generated data |
+| [Data Without Depth](https://api.semanticscholar.org/CorpusId:284726680) | 2026-11-24 | critique of scale in business analytics; not about training on generated data |
+| [Sparse Autoencoders Find Highly Interpretable Features in Language Models](https://arxiv.org/abs/2309.08600) | 2026-11-24 | SAEs for interpretable features; not model collapse |
+| [MetaSynth: Meta-Prompting-Driven Agentic Scaffolds for Diverse Synthetic Data Generation](https://arxiv.org/abs/2504.12563) | 2026-11-24 | diverse synthetic data generation used once for domain adaptation; no recursive loop |
+| [Reasoning in Neurosymbolic AI](https://arxiv.org/abs/2505.20313) | 2026-11-24 | neurosymbolic reasoning chapter; unrelated to model collapse |
+| [DataDreamer: A Tool for Synthetic Data Generation and Reproducible LLM Workflows](https://arxiv.org/abs/2402.10379) | 2026-11-24 | software library for synthetic data workflows; not about model collapse |
+| [Synthetic Data - Anonymisation Groundhog Day](https://arxiv.org/abs/2011.07018) | 2026-11-24 | privacy of synthetic data publishing; not about recursive training of generative models |
+| [ELEPHANT: Measuring and understanding social sycophancy in LLMs](https://arxiv.org/abs/2505.13995) | 2026-11-24 | sycophancy in LLMs and its effect on users; not model collapse |
+| [Multi-manifold clustering: A graph-constrained deep nonparametric method](https://api.semanticscholar.org/CorpusId:149481377) | 2026-11-24 | multi-manifold clustering with a VAE; no recursive training on generated data |
+| [The Digital Divide in Generative AI: Evidence from Large Language Model Use in College Admissions Essays](https://arxiv.org/abs/2602.17791) | 2026-11-24 | equity of LLM use in private admissions essays; not a measure of text models train on |
+| [Information flow estimation: a study of news on Twitter](https://arxiv.org/abs/2205.06029) | 2026-11-24 | information flow among news accounts on Twitter; not about model collapse |
+| [Simplicity Prevails: Rethinking Negative Preference Optimization for LLM Unlearning](https://arxiv.org/abs/2410.07163) | 2026-11-24 | LLM unlearning optimization; collapse here is over-forgetting in one run, not recursive training |
+| [Towards Continual Knowledge Learning of Language Models](https://arxiv.org/abs/2110.03215) | 2026-11-24 | continual knowledge learning and forgetting; not about training on generated data |
+| [Pattern Recognition and Machine Learning](https://api.semanticscholar.org/CorpusId:31993898) | 2026-11-24 | machine learning textbook; not about model collapse |
+| [Policy Shaping: Integrating Human Feedback with Reinforcement Learning](https://api.semanticscholar.org/CorpusId:14678361) | 2026-11-24 | human feedback in reinforcement learning; unrelated to model collapse |
+| [Maximizing Submodular Functions for Recommendation in the Presence of Biases](https://arxiv.org/abs/2305.02806) | 2026-11-24 | submodular recommendation under bias; no generative recursive training |
+| [Active learning approach for inappropriate information classification in social networks](https://api.semanticscholar.org/CorpusId:263893386) | 2026-11-24 | active learning classifier for social media posts; not recursive training on generated data |
+| [The Homogenizing Effect of Large Language Models on Human Expression and Thought](https://arxiv.org/abs/2508.01491) | 2026-11-24 | homogenization of human expression by LLM use; no generative model trained on generated data |
+| [Value Over Language Model: Detecting Original Contribution in Writing](https://arxiv.org/abs/2609.00700) | 2026-11-24 | measuring human contribution in LLM-assisted writing; detection not tied to collapse or data filtering |
+| [GENERATIVE ADVERSARIAL NETS](https://api.semanticscholar.org/CorpusId:10319744) | 2026-11-24 | GAN-based treatment effect estimation; not about recursive training |
+| [Towards Principled Evaluations of Sparse Autoencoders for Interpretability and Control](https://arxiv.org/abs/2405.08366) | 2026-11-24 | evaluation framework for SAE interpretability; not model collapse |
+| [Software Framework for Topic Modelling with Large Corpora](https://api.semanticscholar.org/CorpusId:18593743) | 2026-11-24 | topic modelling software framework; not model collapse |
+| [DataComp-LM: In search of the next generation of training sets for language models](https://arxiv.org/abs/2406.11794) | 2026-11-24 | pretraining dataset curation testbed; not about generated content or collapse |
+| [Measuring gender and racial biases in large language models: Intersectional evidence from automated resume evaluation](https://api.semanticscholar.org/CorpusId:276984223) | 2026-11-24 | LLM hiring bias measurement; not about model collapse |
+| [Jointly Measuring Diversity and Quality in Text Generation Models](https://arxiv.org/abs/1904.03971) | 2026-11-24 | quality-diversity metrics for text generation; no recursive training |
+| [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752) | 2026-11-24 | latent diffusion method; not about training on generated data |
+| [DANV: A Dual-Agent Framework for Retrieval-Augmented News Verification](https://api.semanticscholar.org/CorpusId:284923358) | 2026-11-24 | LLM agents for news fact-checking; not about training on generated data |
+| [Three-dimensional simulations of stellar core collapse in full general relativity: Nonaxisymmetric dynamical instabilities](https://arxiv.org/abs/astro-ph/0412243) | 2026-11-24 | stellar core collapse simulations; not generative model training |
+| [AI models as consciousness attributors: how LLMs ascribe consciousness to other agents](https://api.semanticscholar.org/CorpusId:291814528) | 2026-11-24 | how LLMs attribute consciousness; not training on generated data |
+| [Minimax Optimality of Score-based Diffusion Models: Beyond the Density Lower Bound Assumptions](https://arxiv.org/abs/2402.15602) | 2026-11-24 | minimax optimality of diffusion models; no recursive training |
+| [Auto-association by multilayer perceptrons and singular value decomposition](https://api.semanticscholar.org/CorpusId:206775335) | 2026-11-24 | auto-association networks and SVD; not model collapse |
+| [GeoCrowd: enabling query answering with spatial crowdsourcing](https://api.semanticscholar.org/CorpusId:14283752) | 2026-11-24 | spatial crowdsourcing task assignment; unrelated to model collapse |
+| [Testing of detection tools for AI-generated text](https://arxiv.org/abs/2306.15666) | 2026-11-24 | tests AI text detectors for academic integrity; not tested against collapse or as data filtering |
+| [Image Edge-Based CNN Architecture for Detecting Mosaic Augmentation in Datasets: A Novel Approach for Assuring Data Quality](https://api.semanticscholar.org/CorpusId:275584851) | 2026-11-24 | detecting mosaic augmentation in image datasets; not generated content or recursion |
+| [Eliciting the Priors of Large Language Models using Iterated In-Context Learning](https://arxiv.org/abs/2406.01860) | 2026-11-24 | eliciting LLM priors via iterated in-context learning; not training on generated data |
+| [Gradient Episodic Memory for Continual Learning](https://arxiv.org/abs/1706.08840) | 2026-11-24 | continual learning forgetting; not about training on generated data |
+| [A survey of transformers based on their input modalities](https://api.semanticscholar.org/CorpusId:290051941) | 2026-11-24 | survey of transformers by modality; not model collapse |
+| [Synthetic Data from Diffusion Models Improves ImageNet Classification](https://arxiv.org/abs/2304.08466) | 2026-11-24 | diffusion samples used once to augment ImageNet classification; no recursive loop |
+| [The Variance-Gamma Distribution: A Review](https://arxiv.org/abs/2303.05615) | 2026-11-24 | review of a probability distribution; no generative models trained on generated data |
+| [ABC-Align: Prediction-Powered Alignment with Adaptive Bias Control](https://arxiv.org/abs/2609.34374) | 2026-11-24 | bias correction of AI-feedback labels for alignment; not recursive generative training |
+| [Federated Wasserstein Distance](https://arxiv.org/abs/2310.01973) | 2026-11-24 | federated Wasserstein distance; unrelated to model collapse |
+| [Training Verifiers to Solve Math Word Problems](https://arxiv.org/abs/2110.14168) | 2026-11-24 | math benchmark and verifiers for reasoning; not about model collapse |
+| [Extreme learning machine: Theory and applications](https://api.semanticscholar.org/CorpusId:116858) | 2026-11-24 | extreme learning machine algorithm; unrelated to model collapse |
+| [RLHF Deciphered: A Critical Analysis of Reinforcement Learning from Human Feedback for LLMs](https://arxiv.org/abs/2404.08555) | 2026-11-24 | critical analysis of RLHF reward models; unrelated to model collapse |
+| [Cosine capital: Large language models and the embedding of all things](https://api.semanticscholar.org/CorpusId:282237002) | 2026-11-24 | political economy of embeddings; not about training on generated data |
+| [When AI Writes, Who Gets Cited? Evidence of Citation Monoculture Across Language Models](https://arxiv.org/abs/2608.19230) | 2026-11-24 | LLM citation selection monoculture; no model trained on generated data |
+| [LLM Evaluators Recognize and Favor Their Own Generations](https://arxiv.org/abs/2404.13076) | 2026-11-24 | LLM self-preference in evaluation; not about training on generated data |
+| [On closed-form expressions for the Fisher–Rao distance](https://arxiv.org/abs/2304.14885) | 2026-11-24 | survey of Fisher-Rao distance formulas; not about training on generated data |
+| [Retraining-Based Iterative Weight Quantization for Deep Neural Networks](https://arxiv.org/abs/1805.11233) | 2026-11-24 | iterative weight quantization; unrelated to model collapse |
+| [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993) | 2026-11-24 | model documentation framework; not about training on generated data |
+| [tl;dr: Chill, y’all: AI Will Not Devour SE](https://arxiv.org/abs/2409.00764) | 2026-11-24 | opinion on AI and software engineering; unrelated to model collapse |
+| [Inference-Time Intervention: Eliciting Truthful Answers from a Language Model](https://arxiv.org/abs/2306.03341) | 2026-11-24 | inference-time truthfulness intervention; not recursive training |
+| [Does Writing with Language Models Reduce Content Diversity?](https://arxiv.org/abs/2309.05196) | 2026-11-24 | diversity of human co-written essays; no model trained on generated data or corpus share measured |
+| [How Do Fair Decisions Fare in Long-term Qualification?](https://arxiv.org/abs/2010.11300) | 2026-11-24 | long-term fairness dynamics of decisions; no generative model trained on generated data |
+| [Reliable Fidelity and Diversity Metrics for Generative Models](https://arxiv.org/abs/2002.09797) | 2026-11-24 | fidelity and diversity metrics for image generators; no recursive training |
+| [Pedagogically-Inspired Data Synthesis for Language Model Knowledge Distillation](https://arxiv.org/abs/2602.12172) | 2026-11-24 | curriculum knowledge distillation via synthetic data once for capability |
+| [Finding Neurons in a Haystack: Case Studies with Sparse Probing](https://arxiv.org/abs/2305.01610) | 2026-11-24 | sparse probing of neuron representations; not model collapse |
+| [Leveraging Large Language Models to Detect NPM Malicious Packages](https://arxiv.org/abs/2403.12196) | 2026-11-24 | LLMs for malware detection; not about training on generated data |
+| [Are LLMs becoming similarly creative? Evidence from three years of models](https://arxiv.org/abs/2608.19437) | 2026-11-24 | reconciled: diversity of LLM output measured with no training on it and no prevalence measured; collapse is only motivation, out |
+| [HuatuoGPT-o1, Towards Medical Complex Reasoning with LLMs](https://arxiv.org/abs/2412.18925) | 2026-11-24 | medical reasoning via verifier-guided fine-tuning and RL; self-training for capability gains, not degradation |
+| [Satori: Reinforcement Learning with Chain-of-Action-Thought Enhances LLM Reasoning via Autoregressive Search](https://arxiv.org/abs/2502.02508) | 2026-11-24 | reinforcement-learning self-improvement for reasoning gains; excluded self-training |
+| [Error-driven Data-efficient Large Multimodal Model Tuning](https://arxiv.org/abs/2412.15652) | 2026-11-24 | error-driven data selection to tune multimodal models; capability gains, no recursive generated-data loop |
+| [Language models scale reliably with over-training and on downstream tasks](https://arxiv.org/abs/2403.08540) | 2026-11-24 | scaling laws for over-training; not about model collapse |
+| [Caesar: Deep Agentic Web Exploration for Creative Answer Synthesis](https://arxiv.org/abs/2604.20855) | 2026-11-24 | agentic web exploration for creative synthesis; not model collapse |
+| [Retrieving Top Relaxed Tightest Fragments for XML Keyword Search](https://api.semanticscholar.org/CorpusId:1318537) | 2026-11-24 | XML keyword search algorithm; unrelated to model collapse |
+| [HuatuoGPT, Towards Taming Language Models To Be a Doctor](https://api.semanticscholar.org/CorpusId:267213265) | 2026-11-24 | medical LLM model report trained with ChatGPT and doctor data; main finding is task performance, not collapse |
+| [Problems of Information Noise in the Context of Modern Cinema](https://api.semanticscholar.org/CorpusId:272983921) | 2026-11-24 | information noise in cinema; unrelated to generative model training |
+| [Impact, art, and ennui: Toward a (neural)phenomenology of generative AI art](https://api.semanticscholar.org/CorpusId:287040877) | 2026-11-24 | phenomenology of AI art; mentions model collapse extending to culture only in passing |
+| [Weak-to-Strong Generalization: Eliciting Strong Capabilities With Weak Supervision](https://arxiv.org/abs/2312.09390) | 2026-11-24 | weak-to-strong supervision for alignment; not generative recursion or degradation |
+| [Requirements Are All You Need: The Final Frontier for End-User Software Engineering](https://arxiv.org/abs/2405.13708) | 2026-11-24 | vision of requirements-driven software engineering; unrelated to model collapse |
+| [ARIMA Models in Electrical Load Forecasting and Their Robustness to Noise](https://api.semanticscholar.org/CorpusId:244758187) | 2026-11-24 | noise robustness of ARIMA load forecasting; not generative models trained on generated data |
+| [Territorial Control of Data and Compute in Generative AI: A New Paradigm of Competitive Advantage](https://api.semanticscholar.org/CorpusId:281450285) | 2026-11-24 | about market concentration of data and compute; the topic is recursive training on generated data |
+| [Recursive Stock Price Prediction With Machine Learning And Web Scrapping For Specified Time Period](https://api.semanticscholar.org/CorpusId:211210907) | 2026-11-24 | autoregressive stock forecasting; not generative models retrained on generated data |
+| [Enhancing Low-Resource LLMs Classification with PEFT and Synthetic Data](https://arxiv.org/abs/2404.02422) | 2026-11-24 | synthetic data for few-shot classification; used once, no recursion |
+| [Some Inequalities Satisfied by the Quantities of Information of Fisher and Shannon](https://api.semanticscholar.org/CorpusId:19763068) | 2026-11-24 | Fisher and Shannon information inequalities; unrelated to model collapse |
+| [Rethinking the Role of Text Complexity in Language Model Pretraining](https://arxiv.org/abs/2509.16551) | 2026-11-24 | pretraining once on LLM-simplified text to study text complexity; no recursion or distribution narrowing finding |
+| [AI and the Dynamic Supply of Training Data](https://arxiv.org/abs/2404.18445) | 2026-11-24 | human creators' response to their work becoming training data; not generated data in training |
+| [ReviewGrounder: Improving Review Substantiveness with Rubric-Guided, Tool-Integrated Agents](https://arxiv.org/abs/2604.14261) | 2026-11-24 | LLM peer review agent and benchmark; unrelated to model collapse |
+| [Recursive learning algorithms for training fuzzy recurrent models](https://api.semanticscholar.org/CorpusId:25797858) | 2026-11-24 | fuzzy recurrent model training algorithm; unrelated to model collapse |
+| [Pruning Filters while Training for Efficiently Optimizing Deep Learning Networks](https://arxiv.org/abs/2003.02800) | 2026-11-24 | network pruning during training; unrelated to model collapse |
+| [Creativity, Artificial Intelligence, and the Requirement of Human Authors and Inventors in Copyright and Patent Law](https://api.semanticscholar.org/CorpusId:271273824) | 2026-11-24 | copyright and patent law on AI creativity; not about training on generated data |
+| [Evaluating LLM-Based Detection of Malicious Package Updates in npm](https://api.semanticscholar.org/CorpusId:285177805) | 2026-11-24 | LLM detection of npm malware; not about training on generated data |
+| [Sparse Autoencoders Trained on the Same Data Learn Different Features](https://arxiv.org/abs/2501.16615) | 2026-11-24 | SAE seed variability in interpretability; not model collapse |
+| [Why Copy Others? Insights from the Social Learning Strategies Tournament](https://api.semanticscholar.org/CorpusId:154871331) | 2026-11-24 | social learning strategy tournament; no generative models trained on generated data |
+| [GPTs and digital superintermediaries: dynamics, dilemmas, dangers of generative AI – a conceptual framework](https://api.semanticscholar.org/CorpusId:278373736) | 2026-11-24 | market power of AI platforms; unrelated to recursive training |
+| [Secure LLM-Oriented Data Engineering Pipelines for Scalable AI Workflows in Multi-Cloud Environments](https://api.semanticscholar.org/CorpusId:281499946) | 2026-11-24 | multi-cloud LLM data engineering pipelines; unrelated to model collapse |
+| [Measuring Watermarking under Jailbreaking: ASR Inflation and Goal-Compliance Mismatch](https://api.semanticscholar.org/CorpusId:289810732) | 2026-11-24 | watermarking under jailbreak prompts; unrelated to training on generated data |
+| [HumanMimic: Learning Natural Locomotion and Transitions for Humanoid Robot via Wasserstein Adversarial Imitation](https://arxiv.org/abs/2309.14225) | 2026-11-24 | adversarial imitation learning for humanoid locomotion; training instability within one run |
+| [Scaling Laws for Multilingual Language Models](https://arxiv.org/abs/2410.12883) | 2026-11-24 | multilingual scaling laws; not about model collapse |
+| [Linguistic and Embedding-Based Profiling of Texts generated by Humans and Large Language Models](https://arxiv.org/abs/2507.13614) | 2026-11-24 | linguistic profiling of human vs LLM text; no recursive training studied |
+| [Distort-and-Recover: Color Enhancement Using Deep Reinforcement Learning](https://arxiv.org/abs/1804.04450) | 2026-11-24 | colour enhancement by reinforcement learning; not about model collapse |
+| [Probing the Creativity of Large Language Models: Can models produce divergent semantic association?](https://arxiv.org/abs/2310.11158) | 2026-11-24 | measures LLM creativity via divergent association; no training on generated data |
+| [Performative Prediction in a Stateful World](https://arxiv.org/abs/2011.03885) | 2026-11-24 | stateful performative prediction for classifiers; excluded, no generative recursive training |
+| [The Epistemic Downside of Using LLM-Based Generative AI in Academic Writing](https://api.semanticscholar.org/CorpusId:283626923) | 2026-11-24 | essay on epistemic harms of AI in writing; no measurement of generated text or recursive training |
+| [Swift Hydra: Self-Reinforcing Generative Framework for Anomaly Detection with Multiple Mamba Models](https://arxiv.org/abs/2503.06413) | 2026-11-24 | generated anomalies augment a detector; capability method, no recursive degradation |
+| [Autophagy is activated, but is not required for the G0 function of BCL-2 or BCL-xL](https://api.semanticscholar.org/CorpusId:23035729) | 2026-11-24 | about autophagy and BCL-2 in cell quiescence; the topic is generative models trained on generated data |
+| [Linc-ROR confers gemcitabine resistance to pancreatic cancer cells via inducing autophagy and modulating the miR-124/PTBP1/PKM2 axis](https://api.semanticscholar.org/CorpusId:22978068) | 2026-11-24 | linc-ROR autophagy and gemcitabine resistance; biology, not model collapse |
+| [Influence Functions in Deep Learning Are Fragile](https://arxiv.org/abs/2006.14651) | 2026-11-24 | fragility of influence functions; not about model collapse |
+| [Orca: Progressive Learning from Complex Explanation Traces of GPT-4](https://arxiv.org/abs/2306.02707) | 2026-11-24 | distillation from GPT-4 outputs for capability once; no recursion or degradation study |
+| [Multi-Media Authentication Through Application of Generative Adversarial Networks and Blockchain Technology](https://api.semanticscholar.org/CorpusId:279454225) | 2026-11-24 | deepfake detection with blockchain; detection not tested as a defence against collapse or as training-data filtering |
+| [Overcoming catastrophic forgetting in neural networks](https://arxiv.org/abs/1612.00796) | 2026-11-24 | elastic weight consolidation for forgetting; not training on generated data |
+| [A 2.5D Self-Training Strategy for Carotid Artery Segmentation in T1-Weighted Brain Magnetic Resonance Images](https://api.semanticscholar.org/CorpusId:271021285) | 2026-11-24 | medical segmentation self-training; not generative recursive training |
+| [GPT-4 Technical Report](https://arxiv.org/abs/2303.08774) | 2026-11-24 | GPT-4 model report; not about training on generated data |
+| [Mind the Gap: Examining the Self-Improvement Capabilities of Large Language Models](https://arxiv.org/abs/2412.02674) | 2026-11-24 | self-improvement via generation-verification gap studied for capability gain; excluded self-training theme |
+| [Multi-Parameter True-Amplitude Generalized Radon Transform Inversion for Acoustic Transversely Isotropic Media With a Vertical Symmetry Axis](https://api.semanticscholar.org/CorpusId:238893942) | 2026-11-24 | seismic inversion in geophysics; unrelated to recursive training of generative models |
+| [Some General Identification Results for Linear Latent Hierarchical Causal Structure](https://api.semanticscholar.org/CorpusId:260854716) | 2026-11-24 | latent causal structure identification; no generative model trained on generated data |
+| [Hardening LLM Fine-Tuning: From Differentially Private Data Selection to Trustworthy Model Quantization](https://api.semanticscholar.org/CorpusId:279508460) | 2026-11-24 | private data selection and quantisation for fine-tuning; no recursive generated data |
+| [Hessian-Free Online Certified Unlearning](https://arxiv.org/abs/2404.01712) | 2026-11-24 | machine unlearning method; unrelated to model collapse |
+| [Transfer Learning with Adaptive Online TrAdaBoost for Data Streams](https://api.semanticscholar.org/CorpusId:245355533) | 2026-11-24 | transfer learning boosting for data streams; no generative recursion or collapse |
+| [Transformers Go for the LOLs: Generating (Humourous) Titles from Scientific Abstracts End-to-End](https://arxiv.org/abs/2212.10522) | 2026-11-24 | generating humorous paper titles; unrelated to model collapse |
+| [Quantitative text analysis](https://api.semanticscholar.org/CorpusId:282541047) | 2026-11-24 | primer on quantitative text analysis; unrelated to model collapse |
+| [Prompt-Language Leakage from LLM-Generated Data via Membership Inference on Downstream LSTMs](https://api.semanticscholar.org/CorpusId:291117487) | 2026-11-24 | membership inference recovers prompt-language signatures from one round of synthetic training; not narrowing or drift across generations |
+| [An Overview of Trustworthy AI: Advances in IP Protection, Privacy-Preserving Federated Learning, Security Verification, and GAI Safety Alignment](https://api.semanticscholar.org/CorpusId:273263196) | 2026-11-24 | overview of trustworthy AI topics such as IP and federated learning; not about model collapse |
+| [Contrasting Linguistic Patterns in Human and LLM-Generated News Text](https://arxiv.org/abs/2308.09067) | 2026-11-24 | contrasts human and LLM news text linguistically; no training on generated data |
+| [From Word Embeddings To Document Distances](https://api.semanticscholar.org/CorpusId:14674248) | 2026-11-24 | document distance metric; unrelated to model collapse |
+| [Noisy-Correspondence Learning for Text-to-Image Person Re-Identification](https://arxiv.org/abs/2308.09911) | 2026-11-24 | noisy correspondence in person re-identification; collapse within one training run |
+| [Predicting vs. Acting: A Trade-off Between World Modeling & Agent Modeling](https://arxiv.org/abs/2407.02446) | 2026-11-24 | RLHF trade-off with next-token prediction; no training on generated data |
+| [A Design Space for Intelligent and Interactive Writing Assistants](https://arxiv.org/abs/2403.14117) | 2026-11-24 | design space of writing assistants; not about training on generated data |
+| [RSIMed: Scaling Medical Foundation Models beyond Limited Clinical Data via Retrieval-Grounded Self-Evolution](https://arxiv.org/abs/2611.18646) | 2026-11-24 | self-evolving task generation for diagnostic gains; excluded capability self-training |
+| [Diagnosing and Enhancing VAE Models](https://arxiv.org/abs/1903.05789) | 2026-11-24 | VAE objective analysis within one training run; no recursion |
+| [Performative Prediction](https://arxiv.org/abs/2002.06673) | 2026-11-24 | performative prediction framework for predictive models; excluded by the input |
+| [Style and Stance Alignment in Reddit Discourse](https://api.semanticscholar.org/CorpusId:291266844) | 2026-11-24 | style and stance on Reddit; synthetic diversity only an aside |
+| [Wild Patterns Reloaded: A Survey of Machine Learning Security against Training Data Poisoning](https://arxiv.org/abs/2205.01992) | 2026-11-24 | data poisoning survey; not about training on generated data |
+| [Leading preprint server clamps down on 'AI slop'.](https://api.semanticscholar.org/CorpusId:285174241) | 2026-11-24 | news on arXiv endorsement policy; no measurement of generated text or collapse |
+| [Parathyroid hormone-(1-34) ameliorated knee osteoarthritis in rats via autophagy.](https://api.semanticscholar.org/CorpusId:13658192) | 2026-11-24 | about parathyroid hormone and autophagy in osteoarthritis; the topic is generative models trained on generated data |
+| [GeneSegNet: a deep learning framework for cell segmentation by integrating gene expression and imaging](https://api.semanticscholar.org/CorpusId:254785676) | 2026-11-24 | cell segmentation with label-noise recursive training; not generative recursive training |
+| [FuXi-TC: a generative framework integrating deep learning and physics-based models for improved tropical cyclone forecasts](https://arxiv.org/abs/2508.16168) | 2026-11-24 | diffusion model for tropical cyclone forecasts; no recursive training |
+| [LLM or Human? Perceptions of Trust and Information Quality in Research Summaries](https://arxiv.org/abs/2601.15556) | 2026-11-24 | reader perceptions of LLM-written abstracts; not about training on generated data |
+| [Creative Together: Human-AI Ensembling for Idea Generation](https://api.semanticscholar.org/CorpusId:272599308) | 2026-11-24 | human-AI collaboration in idea generation; not about training on generated data |
+| [Invisible to humans, visible to machines: a preregistered audit of Unicode fidelity across four biomedical bibliographic APIs](https://arxiv.org/abs/2606.24897) | 2026-11-24 | audit of Unicode fidelity in bibliographic APIs; mentions LLM writing indicators only in passing |
+| [Improved Analysis of Score-based Generative Modeling: User-Friendly Bounds under Minimal Smoothness Assumptions](https://arxiv.org/abs/2211.01916) | 2026-11-24 | score-based model convergence bounds; not about model collapse |
+| [Decomposing The Dark Matter of Sparse Autoencoders](https://arxiv.org/abs/2410.14670) | 2026-11-24 | SAE reconstruction error analysis; not model collapse |
+| [Incentive Mechanisms for Strategic Classification and Regression Problems](https://api.semanticscholar.org/CorpusId:250446558) | 2026-11-24 | incentive mechanisms in strategic classification; no generative model trained on generated data |
+| [Scaling Synthetic Data Creation with 1,000,000,000 Personas](https://arxiv.org/abs/2406.20094) | 2026-11-24 | persona-driven synthetic data creation method; no recursive degradation |
+| [Character-level Convolutional Networks for Text Classification](https://arxiv.org/abs/1509.01626) | 2026-11-24 | text classification architecture; not about model collapse |
+| [Generating Complex Question Decompositions in the Face of Distribution Shifts](https://api.semanticscholar.org/CorpusId:278311895) | 2026-11-24 | synthetic question-decomposition data for capability; no recursive loop |
+| [The strain on scientific publishing](https://arxiv.org/abs/2309.15884) | 2026-11-24 | growth of scientific publishing volume; not about generative models |
+| [Data Augmentation using Large Language Models: Data Perspectives, Learning Paradigms and Challenges](https://arxiv.org/abs/2403.02990) | 2026-11-24 | survey of LLM data augmentation, synthetic data used once for task gains; no recursive degradation |
+| [From PDF to Dataset: Semi-Automated Extraction of Fine-Tuning Data](https://api.semanticscholar.org/CorpusId:289980375) | 2026-11-24 | tool for building fine-tuning QA data from PDFs; synthetic data used once, no recursion or degradation studied |
+| [Consistency Flow Matching: Defining Straight Flows with Velocity Consistency](https://arxiv.org/abs/2407.02398) | 2026-11-24 | flow matching training method; not about training on generated data |
+| [Beyond Monoliths: Expert Orchestration for More Capable, Democratic, and Safe Language Models](https://arxiv.org/abs/2506.00051) | 2026-11-24 | position paper on model orchestration; unrelated to model collapse |
+| [LLM or Human? Perceptions of Trust and Quality in Research Summaries](https://api.semanticscholar.org/CorpusId:287444685) | 2026-11-24 | reader perceptions of LLM-written abstracts; not about training on generated data |
+| [Getting real about synthetic data ethics](https://api.semanticscholar.org/CorpusId:267809175) | 2026-11-24 | ethics of synthetic data as substitute for real data; no recursive loop or degradation |
+| [Downstream Task-Oriented Generative Model Selections on Synthetic Data Training for Fraud Detection Models](https://arxiv.org/abs/2401.00974) | 2026-11-24 | one-time synthetic training data for fraud detection; no recursive loop |
+| [From Text to Life: On the Reciprocal Relationship between Artificial Life and Large Language Models](https://arxiv.org/abs/2407.09502) | 2026-11-24 | synergies of artificial life and LLMs; not about recursive training |
+| [Improving Dictionary Learning with Gated Sparse Autoencoders](https://arxiv.org/abs/2404.16014) | 2026-11-24 | gated SAE interpretability method; not model collapse |
+| [Exploring the potential of generative artificial intelligence in medical image synthesis: opportunities, challenges, and future directions](https://api.semanticscholar.org/CorpusId:280668719) | 2026-11-24 | viewpoint on synthetic medical images used once; no recursive loop |
+| [Aligning Instruction Tuning with Pre-training](https://arxiv.org/abs/2501.09368) | 2026-11-24 | rewrites pre-training data into instruction pairs once for task gains; synthetic data used once, no recursive loop or narrowing finding |
+| [Online LLM watermark detection via e-processes](https://arxiv.org/abs/2602.14286) | 2026-11-24 | watermark detection statistics; not tested as defence against collapse or training-data filtering |
+| [Peroxisome proliferator-activated receptor α activation attenuates the inflammatory response to protect the liver from acute failure by promoting the autophagy pathway](https://api.semanticscholar.org/CorpusId:294129357) | 2026-11-24 | about PPARα and autophagy in acute liver failure; the topic is generative models trained on generated data |
+| [Not All LLM-Generated Data Are Equal: Rethinking Data Weighting in Text Classification](https://arxiv.org/abs/2410.21526) | 2026-11-24 | weighting one-shot LLM synthetic data for classifiers; no recursive loop or distribution-narrowing finding |
+| [Machine learning for orders of magnitude speedup in multiobjective optimization of particle accelerator systems](https://arxiv.org/abs/1903.07759) | 2026-11-24 | surrogate models for accelerator design; unrelated to model collapse |
+| [Model-Free Feature Screening for Ultrahigh Dimensional Discriminant Analysis](https://api.semanticscholar.org/CorpusId:8526422) | 2026-11-24 | feature screening for discriminant analysis; unrelated to generative models |
+| [TinyGSM: achieving >80% on GSM8k with small language models](https://arxiv.org/abs/2312.09241) | 2026-11-24 | one-off synthetic math data for capability gain; excluded theme |
+| [Zero-Knowledge AI: Privacy-First ML Inference in Distributed Ecosystems](https://api.semanticscholar.org/CorpusId:285552937) | 2026-11-24 | zero-knowledge privacy for ML inference; unrelated to model collapse |
+| [Poisoning Attacks against Support Vector Machines](https://arxiv.org/abs/1206.6389) | 2026-11-24 | poisoning attacks on SVMs; not recursive training on generated data |
+| [The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale](https://arxiv.org/abs/2406.17557) | 2026-11-24 | web pretraining dataset curation; not about generated data or collapse |
+| [Steering Language Models With Activation Engineering](https://arxiv.org/abs/2308.10248) | 2026-11-24 | activation addition steering; unrelated to model collapse |
+| [Modeling the Coevolution of Human Skills and AI Adoption](https://arxiv.org/abs/2610.24794) | 2026-11-24 | human skill erosion under AI adoption; no model trained on generated data |
+| [Position: Contextual Confidence and Generative AI](https://arxiv.org/abs/2311.01193) | 2026-11-24 | position on communication context and generative AI; not about training on generated data |
+| [Kernel Language Entropy: Fine-grained Uncertainty Quantification for LLMs from Semantic Similarities](https://arxiv.org/abs/2405.20003) | 2026-11-24 | uncertainty quantification for LLM outputs; not about training on generated data |
+| [Detecting AI-Generated Images via CLIP](https://arxiv.org/abs/2404.08788) | 2026-11-24 | CLIP detector of AI images; not tested against training-data degradation |
+| [Session Summary Podcast: Session 132: LLM-Assisted Writing and Authoring](https://api.semanticscholar.org/CorpusId:287450063) | 2026-11-24 | conference session podcast companion; no contribution on model collapse |
+| [The rise of large language models: challenges for Critical Discourse Studies](https://api.semanticscholar.org/CorpusId:271173425) | 2026-11-24 | critical discourse perspective on LLM use; not about training on generated data |
+| [Synthetic Data Generation Using Large Language Models: Advances in Text and Code](https://arxiv.org/abs/2503.14023) | 2026-11-24 | survey of LLM synthetic data generation for one-time training; no recursive degradation focus |
+| [Learning to Rewrite: Generalized LLM-Generated Text Detection](https://arxiv.org/abs/2408.04237) | 2026-11-24 | AI-text detector for disinformation; not tested as defence against recursive degradation |
+| [Hard Way, The Only Way: Provable Merits of Training on Hardest Examples](https://arxiv.org/abs/2610.21201) | 2026-11-24 | theory of data pruning; not training on generated data |
+| [Quantum-Federated Threat Detection in Multi-Cloud Data Lakes: A Zero-Trust Security Approach](https://api.semanticscholar.org/CorpusId:286780793) | 2026-11-24 | federated threat detection in cloud security; unrelated to model collapse |
+| [CodeFill: Multi-token Code Completion by Jointly learning from Structure and Naming Sequences](https://arxiv.org/abs/2202.06689) | 2026-11-24 | code completion model; unrelated to model collapse |
+| [Self-Directed Synthetic Dialogues and Revisions Technical Report](https://arxiv.org/abs/2407.18421) | 2026-11-24 | releases a synthetic dialogue dataset; no recursive degradation study |
+| [Evaluating the Suitability of Inception Score and Fréchet Inception Distance as Metrics for Quality and Diversity in Image Generation](https://api.semanticscholar.org/CorpusId:276226379) | 2026-11-24 | evaluation metrics for VAE images; no recursive training |
+| [The dynamics of correlated novelties](https://arxiv.org/abs/1310.1953) | 2026-11-24 | urn model of novelty in human activity; no generative model trained on generated data |
+| [The impact of anatomic manipulations on pharyngeal collapse: results from a computational model of the normal human upper airway.](https://api.semanticscholar.org/CorpusId:29848296) | 2026-11-24 | computational model of pharyngeal airway collapse; not machine learning model collapse |
+| [Detecting LLM-assisted writing in scientific communication: Are we there yet?](https://arxiv.org/abs/2401.16807) | 2026-11-24 | evaluates detectors of LLM-assisted writing for acknowledgment; not tested against collapse or as data filtering |
+| [Autophagy Promotes the Survival of Adipose Mesenchymal Stem/Stromal Cells and Enhances Their Therapeutic Effects in Cisplatin-Induced Liver Injury via Modulating TGF-β1/Smad and PI3K/AKT Signaling Pathways](https://api.semanticscholar.org/CorpusId:237934792) | 2026-11-24 | about autophagy in stem cell therapy for liver injury; the topic is generative models trained on generated data |
+| [Reconciling Kaplan and Chinchilla Scaling Laws](https://arxiv.org/abs/2406.12907) | 2026-11-24 | reconciling LM scaling laws; not about model collapse |
+| [Language Models are Unsupervised Multitask Learners](https://api.semanticscholar.org/CorpusId:160025533) | 2026-11-24 | GPT-2 trained on web text; not about generated data |
+| [Determining the currency of dynamic data](https://api.semanticscholar.org/CorpusId:23766651) | 2026-11-24 | data currency in databases; unrelated to generative model degradation |
+| [EditLens: Quantifying the Extent of AI Editing in Text](https://arxiv.org/abs/2510.03154) | 2026-11-24 | detecting AI-edited text; not tested as training-data filtering or prevalence measurement |
+| [Influence Functions for Scalable Data Attribution in Diffusion Models](https://arxiv.org/abs/2410.13850) | 2026-11-24 | influence functions for diffusion attribution; not about recursive training |
+| [AI content detection in the emerging information ecosystem: new obligations for media and tech companies](https://api.semanticscholar.org/CorpusId:272778340) | 2026-11-24 | policy on AI-content detection obligations; not tied to training-data degradation |
+| [Accelerating the Surrogate Retraining for Poisoning Attacks against Recommender Systems](https://arxiv.org/abs/2408.10666) | 2026-11-24 | poisoning attacks on recommenders; not generative models trained on generated data |
+| [DARWIN Series: Domain Specific Large Language Models for Natural Science](https://arxiv.org/abs/2308.13565) | 2026-11-24 | domain LLMs for natural science with generated instructions for capability; no recursion |
+| [Ischemia induces autophagy of endothelial cells and stimulates angiogenic effects in a hindlimb ischemia mouse model](https://api.semanticscholar.org/CorpusId:221130142) | 2026-11-24 | about endothelial autophagy in hindlimb ischemia; the topic is generative models trained on generated data |
+| [AugGPT: Leveraging ChatGPT for Text Data Augmentation](https://arxiv.org/abs/2302.13007) | 2026-11-24 | ChatGPT data augmentation used once for classifiers; no recursive loop |
+| [Mind the Gap: Assessing Temporal Generalization in Neural Language Models](https://arxiv.org/abs/2102.01951) | 2026-11-24 | temporal generalization of LMs on human text; not about recursive training on generated data |
+| [QLoRA: Efficient Finetuning of Quantized LLMs](https://arxiv.org/abs/2305.14314) | 2026-11-24 | efficient finetuning method; not about training on generated data |
+| [Evolving Alignment via Asymmetric Self-Play](https://arxiv.org/abs/2411.00062) | 2026-11-24 | self-play prompt evolution for RL post-training capability gains; excluded self-training for capability |
+| [A Generalize Hardware Debugging Approach for Large Language Models Semi-Synthetic, Datasets](https://api.semanticscholar.org/CorpusId:269742384) | 2026-11-24 | semi-synthetic dataset for hardware debugging; no recursive loop |
+| [Extensions of Robbins-Siegmund Theorem with Applications in Reinforcement Learning](https://arxiv.org/abs/2509.26442) | 2026-11-24 | stochastic approximation convergence theory; unrelated to model collapse |
+| [A Bitter Lesson for Data Filtering](https://arxiv.org/abs/2605.19407) | 2026-11-24 | quality filtering of pretraining data at scale; not about generated content or collapse |
+| [AI capabilities can be significantly improved without expensive retraining](https://arxiv.org/abs/2312.07413) | 2026-11-24 | review of post-training enhancements; not recursive training on generated data |
+| [A Reliable and Accessible Caregiving Language Model (CaLM) to Support Tools for Caregivers: Development and Evaluation Study](https://api.semanticscholar.org/CorpusId:269696779) | 2026-11-24 | caregiving RAG language model; unrelated to model collapse |
+| [Self-Improving Transformers Overcome Easy-to-Hard and Length Generalization Challenges](https://arxiv.org/abs/2502.01612) | 2026-11-24 | self-improvement for length generalization gains; excluded self-training |
+| [Theoretical Modeling of Large Language Model Self-Improvement Training Dynamics Through Solver-Verifier Gap](https://arxiv.org/abs/2507.00075) | 2026-11-24 | models capability gains of LLM self-improvement; excluded self-training for capability, not degradation |
+| [Englishization and the Politics of Knowledge Production in Management Studies](https://api.semanticscholar.org/CorpusId:150474304) | 2026-11-24 | Englishization of management scholarship; unrelated to generative models |
+| [Triangulation, one's own mind and objectivity.](https://api.semanticscholar.org/CorpusId:26687093) | 2026-11-24 | philosophy of mind and intersubjectivity; not machine learning |
+| [Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context](https://arxiv.org/abs/2403.05530) | 2026-11-24 | model technical report on long context; not about model collapse |
+| [High-Dimensional Programmable Personas: A Comprehensive Framework for Synthesizing Customizable Role-Playing Agents](https://api.semanticscholar.org/CorpusId:291935241) | 2026-11-24 | one-off synthetic persona dialogue corpus for role-play fine-tuning; no recursion |
+| [IEEE 3152: A Standard for Human and Machine Agency Identification](https://api.semanticscholar.org/CorpusId:282576026) | 2026-11-24 | standard for labelling machine-generated content; not tested against degradation across generations |
+| [The limits of declarative authorship: the structural vulnerability of intellectual property in the age of generative AI](https://api.semanticscholar.org/CorpusId:296071740) | 2026-11-24 | intellectual property law and AI authorship; not about models trained on generated data |
+| [Restructuring Scientific Papers for Human and AI Readers](https://api.semanticscholar.org/CorpusId:293725834) | 2026-11-24 | proposal to restructure scientific papers; not about model collapse or AI-text prevalence |
+| [Linguistic Collapse: Neural Collapse in (Large) Language Models](https://arxiv.org/abs/2405.17767) | 2026-11-24 | neural collapse in language models; excluded last-layer geometry topic |
+| [Welfare Implications of Democratization in Content Creation: Generative AI and Beyond](https://api.semanticscholar.org/CorpusId:285189184) | 2026-11-24 | welfare game of content democratization; not training on generated data |
+| [Ultrahigh dimensional feature selection: beyond the linear model](https://api.semanticscholar.org/CorpusId:9251990) | 2026-11-24 | high-dimensional feature selection; unrelated to model collapse |
+| [Optimizing Training Data Diversity with DataSpinner: An LLM-driven Curator-Agent Approach](https://api.semanticscholar.org/CorpusId:291373414) | 2026-11-24 | single-iteration diversity curation of synthetic data; collapse only motivation, no generations |
+| [Beyond Heuristic Tuning: Power-Calibrated LLM Watermarking](https://arxiv.org/abs/2607.05694) | 2026-11-24 | watermark hyperparameter calibration; not tested against collapse or as data filter |
+| [Similarity of Neural Network Representations Revisited](https://arxiv.org/abs/1905.00414) | 2026-11-24 | representation similarity metric; not training on generated data |
+| [MODELING COLLAPSE AND ACCRETION IN TURBULENT GAS CLOUDS: IMPLEMENTATION AND COMPARISON OF SINK PARTICLES IN AMR AND SPH](https://arxiv.org/abs/1001.4456) | 2026-11-24 | gravitational collapse of gas clouds in astrophysics; not generative models trained on generated data |
+| [Knowledge Distillation Must Account for What It Loses](https://arxiv.org/abs/2604.25110) | 2026-11-24 | position on knowledge distillation losses; single teacher-student step, no recursion |
+| [Hallucinate This! Authors Mark Marino and Chatty G (ChatGPT) talk with Rob Wittig](https://api.semanticscholar.org/CorpusId:286418871) | 2026-11-24 | interview about an AI-assisted book; not about model collapse |
+| [From visual question answering to intelligent AI agents in ophthalmology](https://api.semanticscholar.org/CorpusId:280959733) | 2026-11-24 | review of ophthalmic conversational AI; unrelated to model collapse |
+| [Cross-Attention watermarking of Large Language Models](https://arxiv.org/abs/2401.06829) | 2026-11-24 | LLM watermarking method; not tested against collapse or training-data filtering |
+| [Tagged Back-Translation](https://arxiv.org/abs/1906.06442) | 2026-11-24 | one-round back-translation tagging for translation gains; synthetic data used once, no recursion |
+| [Biomedical Reference Generation Remains Unreliable across 26 Large Language Models](https://arxiv.org/abs/2609.14988) | 2026-11-24 | reference fabrication by LLMs in biomedical writing; not recursive training or prevalence of generated training text |
+| [Autolabeling 3D Objects With Differentiable Rendering of SDF Shape Priors](https://arxiv.org/abs/1911.11288) | 2026-11-24 | 3D autolabelling with self-improving rounds for detection; not generative model collapse |
+| [Comparative Analysis of the Intrinsic Metrics for Tokenizers and their effect on Downstream Tasks for Hindi and Marathi](https://api.semanticscholar.org/CorpusId:289811444) | 2026-11-24 | tokenizers for Hindi and Marathi; unrelated to model collapse |
+| [Arabic Fake News Detection Using Deep Learning](https://api.semanticscholar.org/CorpusId:245113625) | 2026-11-24 | Arabic fake news classification; recursive training here is a split mode, not generational retraining |
+| [Explainability-as-a-Service: Modular XAI Layers for Regulated ML Pipelines](https://api.semanticscholar.org/CorpusId:286245019) | 2026-11-24 | modular explainability services for ML pipelines; unrelated to model collapse |
+| [Null It Out: Guarding Protected Attributes by Iterative Nullspace Projection](https://arxiv.org/abs/2004.07667) | 2026-11-24 | nullspace projection debiasing; not about model collapse |
+| [SyntheT2C: Generating Synthetic Data for Fine-Tuning Large Language Models on the Text2Cypher Task](https://arxiv.org/abs/2406.10710) | 2026-11-24 | synthetic Text2Cypher data used once for fine-tuning; no recursive loop |
+| [When Clinical Prediction Is Steering the Ship, Beware the Drift of Its Wake](https://api.semanticscholar.org/CorpusId:263775936) | 2026-11-24 | editorial on performative drift of clinical predictive models; LLM collapse only one passing paragraph |
+| [SK-VQA: Synthetic Knowledge Generation at Scale for Training Context-Augmented Multimodal LLMs](https://arxiv.org/abs/2406.19593) | 2026-11-24 | synthetic VQA dataset for training; no recursion or degradation finding |
+| [Elucidating the Design Space of Diffusion-Based Generative Models](https://arxiv.org/abs/2206.00364) | 2026-11-24 | diffusion model design space; not about training on generated data |
+| [Time-Aware Language Models as Temporal Knowledge Bases](https://arxiv.org/abs/2106.15110) | 2026-11-24 | temporal knowledge in LMs; not about training on generated data |
+| [How to Train Data-Efficient LLMs](https://arxiv.org/abs/2402.09668) | 2026-11-24 | data selection for efficient pretraining; no generated-data recursion |
+| [S ¨ussmayr’s Heirs: A Composition-Invariant View of Generative Stylistic Completion](https://api.semanticscholar.org/CorpusId:291086866) | 2026-11-24 | theory of musical stylistic completion; no recursive training on generated data |
+| [Next-generation IS research methods – towards a better understanding of complex and dynamic phenomena … and generative AI as the elephant in the room](https://api.semanticscholar.org/CorpusId:278803459) | 2026-11-24 | editorial on IS research methods; unrelated to model collapse |
+| [Support Vector Machines Under Adversarial Label Noise](https://api.semanticscholar.org/CorpusId:2649314) | 2026-11-24 | SVM robustness to adversarial label noise; not about model collapse |
+| [Leveraging Multiple LLM Evaluators for Scalable and Fair Language Model Assessments](https://api.semanticscholar.org/CorpusId:282149666) | 2026-11-24 | multi-LLM evaluators for assessment; not training on generated data |
+| [Shifting the Lens: Detecting Malicious npm Packages using Large Language Models](https://api.semanticscholar.org/CorpusId:275315009) | 2026-11-24 | LLMs used as a tool to detect malicious npm packages; topic touched only as tool use |
+| [Detecting LLM-Assisted Vietnamese Writing via Keystrokes under Behavioral Manipulation](https://arxiv.org/abs/2610.07700) | 2026-11-24 | keystroke detection of LLM writing; detection not tied to collapse or training-data filtering |
+| [Montessori-Instruct: Generate Influential Training Data Tailored for Student Learning](https://arxiv.org/abs/2410.14208) | 2026-11-24 | tailoring teacher synthetic data for student gains; no recursive degradation |
+| [Translation quality and the role of specifications – How standards can help the translation sector today](https://api.semanticscholar.org/CorpusId:281013651) | 2026-11-24 | translation quality standards; unrelated to model collapse |
+| [Ursodeoxycholic acid alleviates experimental liver fibrosis involving inhibition of autophagy.](https://api.semanticscholar.org/CorpusId:209388289) | 2026-11-24 | ursodeoxycholic acid and autophagy in liver fibrosis; biology, not model collapse |
+| [Schrödinger-cat states in the resonant Jaynes-Cummings model: Collapse and revival of oscillations of the photon-number distribution.](https://api.semanticscholar.org/CorpusId:41282673) | 2026-11-24 | quantum optics collapse and revival of oscillations; not generative model training |
+| [A Survey on Self-Evolution of Large Language Models](https://arxiv.org/abs/2404.14387) | 2026-11-24 | survey of LLM self-evolution for capability gains; excluded self-training topic |
+| [Nearly d-Linear Convergence Bounds for Diffusion Models via Stochastic Localization](https://arxiv.org/abs/2308.03686) | 2026-11-24 | diffusion convergence bounds; no recursive training on generated data |
+| [Learning from the Public](https://api.semanticscholar.org/CorpusId:290671235) | 2026-11-24 | policymaking and public participation; unrelated to model collapse |
+| [Generative AI in Writing Research Papers: A New Type of Algorithmic Bias and Uncertainty in Scholarly Work](https://arxiv.org/abs/2312.10057) | 2026-11-24 | bias from LLM-written research papers; no model training on generated data |
+| [Harnessing advanced large language models in otolaryngology board examinations: an investigation using python and application programming interfaces](https://api.semanticscholar.org/CorpusId:278114149) | 2026-11-24 | LLM accuracy on medical board exams; no recursive training |
+| [Exploiting foreground and background separation for prohibited item detection in overlapping X-Ray images](https://api.semanticscholar.org/CorpusId:238691275) | 2026-11-24 | X-ray object detection; unrelated to model collapse |
+| [Iterative Retraining of Quantum Spin Models Using Recurrent Neural Networks](https://arxiv.org/abs/2003.06228) | 2026-11-24 | RNN wavefunctions for quantum spin systems; unrelated to model collapse |
+| [The seven roles of generative AI: Potential & pitfalls in combatting misinformation](https://api.semanticscholar.org/CorpusId:285630214) | 2026-11-24 | generative AI roles against misinformation; not about training on generated data |
+| [Artificial Intelligence in Senology - Where Do We Stand and What Are the Future Horizons?](https://api.semanticscholar.org/CorpusId:268784030) | 2026-11-24 | review of AI in breast imaging; no recursive training on generated data |
+| [Think, Prune, Train: Can Small Models Teach Themselves to Reason?](https://api.semanticscholar.org/CorpusId:280653623) | 2026-11-24 | iterative self-training on pruned reasoning traces for capability gains; excluded theme |
+| [Self-Diagnosis and Self-Debiasing: A Proposal for Reducing Corpus-Based Bias in NLP](https://arxiv.org/abs/2103.00453) | 2026-11-24 | self-debiasing decoding; not about training on generated data |
+| [A Proposal for Evaluating the Linguistic Quality of Synthetic Spanish Corpora](https://api.semanticscholar.org/CorpusId:284790390) | 2026-11-24 | reconciled: diversity of LLM output measured with no training on it and no prevalence measured; collapse is only motivation, out |
+| [Inside the Machine: How ChatGPT Thinks, and Why it is Reshaping Human Imagination](https://api.semanticscholar.org/CorpusId:286019891) | 2026-11-24 | essay on human creativity eroding through ChatGPT use; not about models trained on generated data |
+| [Hierarchical Text-Conditional Image Generation with CLIP Latents](https://arxiv.org/abs/2204.06125) | 2026-11-24 | image generation method; not about training on generated data |
+| [Anti-autophagic and anti-apoptotic effects of memantine in a SH-SY5Y cell model of Alzheimer's disease via mammalian target of rapamycin-dependent and -independent pathways](https://api.semanticscholar.org/CorpusId:15485387) | 2026-11-24 | about memantine and autophagy in an Alzheimer cell model; the topic is generative models trained on generated data |
+| [The proof and measurement of association between two things.](https://api.semanticscholar.org/CorpusId:14780428) | 2026-11-24 | classic correlation statistics paper; not model collapse |
+| [Adynamical systems view of training generativemodels and the memorization phenomenon](https://arxiv.org/abs/2605.19483) | 2026-11-24 | dynamical-systems account of memorization within one SGD training run; no recursion over generated data |
+| [Generate, Evaluate, Iterate: Synthetic Data for Human-in-the-Loop Refinement of LLM Judges](https://arxiv.org/abs/2511.04478) | 2026-11-24 | synthetic test cases for refining LLM judges; no recursive training on generated data |
+| [Data Equity: Foundational Concepts for Generative AI](https://arxiv.org/abs/2311.10741) | 2026-11-24 | data equity briefing for generative AI; no recursive training or degradation |
+| [MonoTODia: Translating Monologue Requests to Task-Oriented Dialogues](https://arxiv.org/abs/2502.17268) | 2026-11-24 | LLM-generated dialogue dataset for one-time training; no recursion |
+| [Outline of an Artificial Intelligence Literacy Framework for Translation, Interpreting and Specialised Communication](https://api.semanticscholar.org/CorpusId:273650692) | 2026-11-24 | AI literacy framework for translators; unrelated to model collapse |
+| [Model test on mechanical characteristics of shallow tunnel excavation failure in gully topography](https://api.semanticscholar.org/CorpusId:225140128) | 2026-11-24 | physical model test of tunnel collapse; not generative model training |
+| [Exercise–induced BCL2–regulated autophagy is required for muscle glucose homeostasis](https://api.semanticscholar.org/CorpusId:4410317) | 2026-11-24 | exercise-induced autophagy in mouse muscle; biology, not model collapse |
+| [Distributionally Robust Performative Prediction](https://arxiv.org/abs/2412.04346) | 2026-11-24 | performative prediction framework; excluded, no generative model trained on generated data |
+| [Splitting strategies for post-selection inference](https://arxiv.org/abs/2102.02159) | 2026-11-24 | post-selection inference in sparse regression; unrelated to generative models |
+| [A Sustainable AI Economy Needs Data Deals That Work for Generators](https://arxiv.org/abs/2601.09966) | 2026-11-24 | economics of data deals for creators; mentions data feedback loop only in passing |
+| [General and specific utility measures for synthetic data](https://arxiv.org/abs/1604.06651) | 2026-11-24 | utility measures for privacy synthetic data; no recursive generative training |
+| [Artificial Intelligence: A Challenge to Scientific Communication](https://api.semanticscholar.org/CorpusId:274542704) | 2026-11-24 | risks of AI in scientific communication; not about training on generated data |
+| [Co-Writing with Opinionated Language Models Affects Users’ Views](https://arxiv.org/abs/2302.00560) | 2026-11-24 | LLM writing assistant shifts users opinions; no model training on generated data |
+| [DCT-GAN: Dilated Convolutional Transformer-Based GAN for Time Series Anomaly Detection](https://api.semanticscholar.org/CorpusId:244639533) | 2026-11-24 | GAN for time-series anomaly detection; GAN mode collapse is excluded |
+| [Kinetic and Structural Evolution of Self-gravitating, Magnetized Clouds: 2.5-Dimensional Simulations of Decaying Turbulence](https://arxiv.org/abs/astro-ph/9810321) | 2026-11-24 | MHD simulations of molecular cloud collapse; not generative model training |
+| [Social learning strategies](https://api.semanticscholar.org/CorpusId:19752683) | 2026-11-24 | review of animal and human social learning strategies; no generative models |
+| [New Introduction to Multiple Time Series Analysis](https://api.semanticscholar.org/CorpusId:62744858) | 2026-11-24 | time series analysis textbook; unrelated to generative model collapse |
+| [The Best Instruction-Tuning Data are Those That Fit](https://arxiv.org/abs/2502.04194) | 2026-11-24 | instruction-tuning data selection for capability; no recursive loop |
+| [Dual PI3K/mTOR inhibitor NVP-BEZ235-induced apoptosis of hepatocellular carcinoma cell lines is enhanced by inhibitors of autophagy.](https://api.semanticscholar.org/CorpusId:35373864) | 2026-11-24 | autophagy inhibitors and apoptosis in liver cancer cells; biology, not model collapse |
+| [State Dependent Performative Prediction with Stochastic Approximation](https://arxiv.org/abs/2110.00800) | 2026-11-24 | state-dependent performative prediction; excluded, no generative recursive training |
+| [Creation of an annotated corpus of Old and Middle Hungarian court records and private correspondence](https://api.semanticscholar.org/CorpusId:46865883) | 2026-11-24 | historical Hungarian corpus creation; unrelated to model collapse |
+| [Self-Instruct: Aligning Language Models with Self-Generated Instructions](https://arxiv.org/abs/2212.10560) | 2026-11-24 | self-generated instructions for capability gains; not about degradation over generations |
+| [Benign overfitting in linear regression](https://arxiv.org/abs/1906.11300) | 2026-11-24 | benign overfitting theory in regression; no training on generated data |
+| [AI Agents for Cloud Reliability: Autonomous Threat Detection and Mitigation Aligned with Site Reliability Engineering Principles](https://api.semanticscholar.org/CorpusId:275956059) | 2026-11-24 | AI agents for cloud threat detection; unrelated to model collapse |
+| [Will we run out of data? An analysis of the limits of scaling datasets in Machine Learning](https://api.semanticscholar.org/CorpusId:275692081) | 2026-11-24 | projects the stock of human training data; no training on generated data or measurement of its prevalence |
+| [Functional trustworthiness of AI systems by statistically valid testing](https://arxiv.org/abs/2310.02727) | 2026-11-24 | statistical testing for EU AI Act conformity; unrelated to model collapse |
+| [Mini-Giants: "Small" Language Models and Open Source Win-Win](https://arxiv.org/abs/2307.08189) | 2026-11-24 | position on small open-source language models; unrelated to recursive training |
+| [A Cascaded Method for Detecting LLM-Generated Text in the Wild](https://api.semanticscholar.org/CorpusId:282266837) | 2026-11-24 | LLM text detection for misinformation, not about training data or collapse |
+| [Computationally efficient sequential learning algorithms for direct link resource-allocating networks](https://api.semanticscholar.org/CorpusId:207099094) | 2026-11-24 | sequential learning for resource-allocating networks; unrelated to model collapse |
+| [LlamaFactory: Unified Efficient Fine-Tuning of 100+ Language Models](https://arxiv.org/abs/2403.13372) | 2026-11-24 | fine-tuning framework; unrelated to recursive training on generated data |
+| [An Addendum to "How Good is PSK for Peak-Limited Fading Channels in the Low-SNR Regime?"](https://arxiv.org/abs/0801.1138) | 2026-11-24 | channel estimation training scheme in information theory; unrelated to model collapse |
+| [Rethinking Data Value: Asymmetric Data Shapley for Structure-Aware Valuation in Data Markets and Machine Learning Pipelines](https://arxiv.org/abs/2511.12863) | 2026-11-24 | data valuation in model pipelines; not about generated data degrading models |
+| [MoRAL: MoE Augmented LoRA for LLMs' Lifelong Learning](https://arxiv.org/abs/2402.11260) | 2026-11-24 | lifelong learning LoRA method; not about training on generated data |
+| [More of the same? Are scientific papers losing originality?](https://arxiv.org/abs/2609.32963) | 2026-11-24 | rising textual resemblance among scientific papers, not attributed to AI-generated text; not model collapse |
+| [Novel Self-Adaptive Shale Gas Production Proxy Model and Its Practical Application](https://api.semanticscholar.org/CorpusId:247176080) | 2026-11-24 | reservoir proxy model; unrelated to model collapse |
+| [Combatting Dimensional Collapse in LLM Pre-Training Data via Diversified File Selection](https://arxiv.org/abs/2504.20644) | 2026-11-24 | feature-space collapse in pretraining data selection of human text; not training on generated data |
+| [BatchTopK Sparse Autoencoders](https://arxiv.org/abs/2412.06410) | 2026-11-24 | SAE training method for interpretability; not model collapse |
+| [The Emerging AI Paper-Review Arms Race: Adversarial Co-Evolution in Scholarly Publishing](https://arxiv.org/abs/2609.07713) | 2026-11-24 | review of AI in paper production and peer review; feedback into scholarly records only in passing |
+| [Procedural Collapse: A Structural Account of Disengagement in LLM-Assisted Writing](https://arxiv.org/abs/2608.17326) | 2026-11-24 | structural account of student disengagement with LLM writing; not about model collapse |
+| [Contested Ground: Early Competition and Market Dynamics in Generative AI](https://api.semanticscholar.org/CorpusId:283611328) | 2026-11-24 | market competition in generative AI; not model collapse |
+| [Iterative Importance Fine-tuning of Diffusion Models](https://arxiv.org/abs/2502.04468) | 2026-11-24 | diffusion fine-tuning for conditional sampling; not about degradation from generated data |
+| [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) | 2026-11-24 | model technical report; main finding not about model collapse |
+| [Techno-emotional projection in human–GenAI relationships: a psychological and ethical conceptual perspective](https://api.semanticscholar.org/CorpusId:281715020) | 2026-11-24 | psychology of human relationships with GenAI; not about training on generated data |
+| [When Data Augmentation Fails in Remote Sensing Detection: A Systematic Review of Adverse Effects, Failure Classes, and Physics Constraints](https://api.semanticscholar.org/CorpusId:288165952) | 2026-11-24 | review of data augmentation failures in remote sensing detection; not generative models trained on generated data |
+| [Multi-Model Synthetic Training for Mission-Critical Small Language Models](https://arxiv.org/abs/2509.13047) | 2026-11-24 | synthetic QA data used once for domain fine-tuning; no recursion or degradation finding |
+| [Compact Models for Machine Translation in the Bioinformatics Domain: Synthetic Data, Domain Adaptation, and Expert Evaluation](https://api.semanticscholar.org/CorpusId:295546054) | 2026-11-24 | one-off synthetic augmentation for domain machine translation; no narrowing finding |
+| [Superfiltering: Weak-to-Strong Data Filtering for Fast Instruction-Tuning](https://arxiv.org/abs/2402.00530) | 2026-11-24 | instruction data filtering for efficiency; not about filtering generated data against collapse |
+| [Recursive Training of 2D-3D Convolutional Networks for Neuronal Boundary Detection](https://arxiv.org/abs/1508.04843) | 2026-11-24 | recursive network architecture for neuron boundary detection; not training on generated data |
+| [Social physics in the age of artificial intelligence](https://arxiv.org/abs/2603.16900) | 2026-11-24 | social physics research agenda for human-AI societies; not model collapse |
+| [The History and Risks of Reinforcement Learning and Human Feedback](https://arxiv.org/abs/2310.13595) | 2026-11-24 | history and risks of RLHF reward models; not model collapse |
+| [Metformin and Trehalose-Modulated Autophagy Exerts a Neurotherapeutic Effect on Parkinsonʼs Disease](https://api.semanticscholar.org/CorpusId:260610225) | 2026-11-24 | about autophagy inducers for Parkinson disease; the topic is generative models trained on generated data |
+| [Wip1 Aggravates the Cerulein-Induced Cell Autophagy and Inflammatory Injury by Targeting STING/TBK1/IRF3 in Acute Pancreatitis](https://api.semanticscholar.org/CorpusId:231194222) | 2026-11-24 | cell autophagy in pancreatitis biology; the topic is recursive training of generative models |
+| [Estimating the Influence of Documents in IR Systems: A Marked Indexing Approach](https://api.semanticscholar.org/CorpusId:40113602) | 2026-11-24 | document influence in IR indexing; unrelated to model collapse |
+| [The Silicon Ceiling: Auditing GPT’s Race and Gender Biases in Hiring](https://arxiv.org/abs/2405.04412) | 2026-11-24 | GPT hiring bias audit; not about recursive training |
+| [Schizophrenia more employable than depression? Language-based artificial intelligence model ratings for employability of psychiatric diagnoses and somatic and healthy controls](https://api.semanticscholar.org/CorpusId:275404638) | 2026-11-24 | about bias in word embeddings toward psychiatric diagnoses; unrelated to recursive training of generative models |
+| [Sparse least square support vector machine via coupled compressive pruning](https://api.semanticscholar.org/CorpusId:38527911) | 2026-11-24 | sparse SVM pruning; unrelated to model collapse |
+| [Regression Shrinkage and Selection via the Lasso](https://api.semanticscholar.org/CorpusId:16162039) | 2026-11-24 | lasso estimator; unrelated to model collapse |
+| [XL-Sum: Large-Scale Multilingual Abstractive Summarization for 44 Languages](https://arxiv.org/abs/2106.13822) | 2026-11-24 | summarization dataset; unrelated to model collapse |
+| [Model-Free Feature Screening for Ultrahigh Dimensional Data](https://api.semanticscholar.org/CorpusId:12629396) | 2026-11-24 | model-free feature screening statistics; unrelated to generative models |
+| [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) | 2026-11-24 | diffusion model method; not about training on generated data |
+| [Anomaly detection in data represented as graphs](https://api.semanticscholar.org/CorpusId:5483923) | 2026-11-24 | graph anomaly detection; unrelated to model collapse |
+| [Shooting](https://api.semanticscholar.org/CorpusId:239914609) | 2026-11-24 | film industry labor history chapter; unrelated to generative models |
+| [The Crowded Embedding Space: A Mean-Field Mechanism for Emergent Marginalization in Retrieval-Augmented Agents](https://arxiv.org/abs/2606.28343) | 2026-11-24 | retrieval embedding crowding marginalizing minority queries; no generative model trained on generated data |
+| [Intention Is All You Need](https://arxiv.org/abs/2410.18851) | 2026-11-24 | essay on generative AI homogenising human programming intention; no model trained on generated data |
+| [Soft Truncation: A Universal Training Technique of Score-based Diffusion Model for High Precision Score Estimation](https://arxiv.org/abs/2106.05527) | 2026-11-24 | diffusion training technique; not about model collapse |
+| [CoEdIT: Text Editing by Task-Specific Instruction Tuning](https://arxiv.org/abs/2305.09857) | 2026-11-24 | instruction-tuned text editing model; not about model collapse |
+| [Cognitive Debt: AI as Intellectual Leverage and the Dynamics of Systemic Fragility](https://arxiv.org/abs/2606.15078) | 2026-11-24 | economic theory of human cognitive debt; not model training |
+| [KAUCUS - Knowledgeable User Simulators for Training Large Language Models](https://arxiv.org/abs/2401.16454) | 2026-11-24 | user simulators generating one-off training data for assistants; no recursive loop |
+| [Redefining critical literacies and ethics in human–machine conversations in the emergent AI-human zone](https://api.semanticscholar.org/CorpusId:286738516) | 2026-11-24 | critical literacies in human-AI conversation; not about model collapse |
+| [Sure independence screening in generalized linear models with NP-dimensionality](https://arxiv.org/abs/0903.5255) | 2026-11-24 | sure independence screening in GLMs; unrelated to model collapse |
+| [From Dyadic Reciprocity to Giant Interaction Engines](https://api.semanticscholar.org/CorpusId:293400737) | 2026-11-24 | posthumanist account of human-LLM interaction; not model collapse |
+| [Identifying Functionally Important Features with End-to-End Sparse Dictionary Learning](https://arxiv.org/abs/2405.12241) | 2026-11-24 | end-to-end sparse dictionary learning for interpretability; not model collapse |
+| [Journal Pre-proof Fairness in crowdwork: Making the human AI supply chain more humane](https://api.semanticscholar.org/CorpusId:273146626) | 2026-11-24 | crowdworker welfare in the AI supply chain; not about training on generated data |
+| [The Rise of Verbal Reinforcement Learning](https://arxiv.org/abs/2609.01597) | 2026-11-24 | survey of verbal reinforcement learning; not model collapse |
+| [The Lipschitz Constant of Self-Attention](https://arxiv.org/abs/2006.04710) | 2026-11-24 | Lipschitz constant of self-attention; not about model collapse |
+| [Recursive Training Strategy for a Deep Learning Network for Segmentation of Pathology Nuclei With Incomplete Annotation](https://api.semanticscholar.org/CorpusId:248627274) | 2026-11-24 | pathology segmentation with pseudo-label retraining; not generative recursive training |
+| [Semantic Loss Guided Data Efficient Supervised Fine Tuning for Safe Responses in LLMs](https://arxiv.org/abs/2412.06843) | 2026-11-24 | safety fine-tuning with EMD loss; degradation from contrastive data is not recursive training on generated data |
+| [Accelerating Convergence of Score-Based Diffusion Models, Provably](https://arxiv.org/abs/2403.03852) | 2026-11-24 | diffusion sampler acceleration theory; no recursive training |
+| [New Perspectives on Customer "Death" Using a Generalization of the Pareto/NBD Model](https://api.semanticscholar.org/CorpusId:4487024) | 2026-11-24 | customer dropout model in marketing; not generative model training |
+| [Data Valuation and Detections in Federated Learning](https://arxiv.org/abs/2311.05304) | 2026-11-24 | federated data valuation; unrelated to model collapse |
+| [Bridging the Gap: Enhancing the Utility of Synthetic Data via Post-Processing Techniques](https://arxiv.org/abs/2305.10118) | 2026-11-24 | post-processing GAN synthetic data for classifiers; used once, no recursion |
+| [Bleu: a Method for Automatic Evaluation of Machine Translation](https://api.semanticscholar.org/CorpusId:11080756) | 2026-11-24 | machine translation evaluation metric; not about model collapse |
+| [Aligning to Thousands of Preferences via System Message Generalization](https://arxiv.org/abs/2405.17977) | 2026-11-24 | preference alignment via system messages; not about recursive training on generated data |
+| [Modeling Annotator Disagreement with Demographic-Aware Experts and Synthetic Perspectives](https://arxiv.org/abs/2508.02853) | 2026-11-24 | synthetic annotations for annotator disagreement modeling; single use, no recursion |
+| [Reservoir Inflow Modeling Using Temporal Neural Networks with Forgetting Factor Approach](https://api.semanticscholar.org/CorpusId:11323449) | 2026-11-24 | reservoir inflow forecasting; unrelated to model collapse |
+| [LLM Watermarking Using Mixtures and Statistical-to-Computational Gaps](https://arxiv.org/abs/2505.01484) | 2026-11-24 | watermarking scheme without link to training data or collapse |
+| [Synthetic Data Augmentation for Zero-Shot Cross-Lingual Question Answering](https://arxiv.org/abs/2010.12643) | 2026-11-24 | synthetic QA augmentation used once for cross-lingual QA; no recursive loop |
+| [Detection of AI-Generated texts with BERT variants](https://api.semanticscholar.org/CorpusId:283923576) | 2026-11-24 | AI-text detection for social media users; not tested as training-data filtering or collapse defence |
+| [Multi-agent Performative Prediction with Greedy Deployment and Consensus Seeking Agents](https://arxiv.org/abs/2209.03811) | 2026-11-24 | multi-agent performative prediction; excluded, no generative recursive training |
+| [Mitigating Sycophancy in Large Language Models via Direct Preference Optimization](https://api.semanticscholar.org/CorpusId:275588103) | 2026-11-24 | DPO to reduce sycophancy; no training on generated data across generations |
+| [Random Features for Large-Scale Kernel Machines](https://api.semanticscholar.org/CorpusId:877929) | 2026-11-24 | random features for kernel machines; unrelated to model collapse |
+| [Enhanced Acoustic Howling Suppression via Hybrid Kalman Filter and Deep Learning Models](https://api.semanticscholar.org/CorpusId:269873864) | 2026-11-24 | acoustic howling suppression with Kalman filters; unrelated to model collapse |
+| [The Power of Patterns in Detecting News Articles Written by AI](https://api.semanticscholar.org/CorpusId:280697392) | 2026-11-24 | AI news detection for information integrity; not about training data or collapse |
+| [SecEmb: Sparsity-Aware Secure Federated Learning of On-Device Recommender System with Large Embedding](https://arxiv.org/abs/2505.12453) | 2026-11-24 | secure federated recommender protocol; unrelated to model collapse |
+| [ZIP-FIT: Embedding-Free Data Selection via Compression-Based Alignment](https://arxiv.org/abs/2410.18194) | 2026-11-24 | task-aware data selection by compression; not about generated data or collapse |
+| [CTRL: A Conditional Transformer Language Model for Controllable Generation](https://arxiv.org/abs/1909.05858) | 2026-11-24 | controllable generation model report; not about training on generated data |
+| [An Artificial Immunity Framework for Resilient AI Systems](https://api.semanticscholar.org/CorpusId:295555167) | 2026-11-24 | immune-inspired defenses against poisoning and shift; not recursive training on generated data |
+| [Fairness Interventions as (Dis)Incentives for Strategic Manipulation](https://api.semanticscholar.org/CorpusId:250360850) | 2026-11-24 | fairness in strategic classification; no generative model trained on generated data |
+| [Understanding Black-box Predictions via Influence Functions](https://arxiv.org/abs/1703.04730) | 2026-11-24 | influence functions for explanation; unrelated to model collapse |
+| [RLSpoofer: A Lightweight Evaluator for LLM Watermark Spoofing Resilience](https://arxiv.org/abs/2604.11546) | 2026-11-24 | watermark spoofing attack; does not bear on model collapse or training-data filtering |
+| [A novel material-balance approach for estimating in-place volumes of gas and water in gas reservoirs with aquifer support](https://api.semanticscholar.org/CorpusId:258270824) | 2026-11-24 | gas reservoir material balance; unrelated to generative models trained on generated data |
+| [CITING: Large Language Models Create Curriculum for Instruction Tuning](https://arxiv.org/abs/2310.02527) | 2026-11-24 | teacher-LLM curriculum for instruction tuning, aimed at capability gain; excluded self-training theme |
+| [Synthetic Data Generation for Training Diversified Commonsense Reasoning Models](https://arxiv.org/abs/2603.18361) | 2026-11-24 | one-off synthetic commonsense dataset for diversity; no recursive loop |
+| [Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG](https://arxiv.org/abs/2501.09136) | 2026-11-24 | agentic RAG survey; not about training on generated data |
+| [BeyondWeb: Lessons from Scaling Synthetic Data for Trillion-scale Pretraining](https://arxiv.org/abs/2508.10975) | 2026-11-24 | synthetic pretraining data used once for capability; no recursion or distribution narrowing finding |
+| [SciZoom: A Large-scale Benchmark for Hierarchical Scientific Summarization across the LLM Era](https://arxiv.org/abs/2603.16131) | 2026-11-24 | summarization benchmark; its writing-style shift analysis is secondary, not a prevalence measure |
+| [ProFL: Performative Robust Optimal Federated Learning](https://arxiv.org/abs/2410.18075) | 2026-11-24 | performative prediction in federated learning; excluded, no generative recursive training |
+| [Student Guides Teacher: Weak-to-Strong Inference via Spectral Orthogonal Exploration](https://arxiv.org/abs/2601.06160) | 2026-11-24 | inference-time reasoning collapse; no training on generated data |
+| [AI and the problem of knowledge collapse](https://arxiv.org/abs/2404.03502) | 2026-11-24 | reconciled: human knowledge or cultural collapse from reliance on AI outputs, no model trained on generated data; model collapse only an analogy, out |
+| [Mechanistically analyzing the effects of fine-tuning on procedurally defined tasks](https://arxiv.org/abs/2311.12786) | 2026-11-24 | mechanistic effects of fine-tuning on capabilities; no recursive training on generated data |
+| [An analysis of approximations for maximizing submodular set functions—I](https://api.semanticscholar.org/CorpusId:206800425) | 2026-11-24 | greedy submodular approximation; unrelated to model collapse |
+| [Distinguishing Artificial from Authentic: Evaluating LLMs for Detecting LLM-Generated Content](https://arxiv.org/abs/2607.20446) | 2026-11-24 | LLM self-detection of AI-generated student work; detection not tested as training-data filtering or collapse defence |
+| [Deep Learning for 3-D Magnetic Inversion](https://api.semanticscholar.org/CorpusId:257456584) | 2026-11-24 | deep learning for magnetic inversion in geophysics; unrelated to model collapse |
+| [Activation Steering for Synthetic Data Generation: The Role of Diversity in Downstream Safety Detection](https://arxiv.org/abs/2605.28664) | 2026-11-24 | activation-steered synthetic data used once for safety classifiers; finding is downstream utility, not trained-model narrowing over generations |
+| [Attitudes and perceptions of medical researchers towards the use of artificial intelligence chatbots in the scientific process: an international cross-sectional survey.](https://api.semanticscholar.org/CorpusId:274098259) | 2026-11-24 | survey of researchers' attitudes to chatbots; not a measurement of generated text share |
+| [Born Again Neural Networks](https://arxiv.org/abs/1805.04770) | 2026-11-24 | self-distillation of classifiers for accuracy gains; no generative model degrading over generations |
+| [Gen-Review: A Large-scale Dataset of AI-Generated (and Human-written) Peer Reviews](https://arxiv.org/abs/2510.21192) | 2026-11-24 | dataset of LLM-written peer reviews; not about training on generated data |
+| [How AI Ideas Affect the Creativity, Diversity, and Evolution of Human Ideas: Evidence From a Large, Dynamic Experiment](https://arxiv.org/abs/2401.13481) | 2026-11-24 | effect of AI ideas on human idea diversity; no generative model trained on generated data |
+| [Leftover Lunch: Advantage-based Offline Reinforcement Learning for Language Models](https://arxiv.org/abs/2305.14718) | 2026-11-24 | offline RL algorithm for language model alignment; not model collapse |
+| [Gemma 2: Improving Open Language Models at a Practical Size](https://arxiv.org/abs/2408.00118) | 2026-11-24 | model report for Gemma 2; distillation not studied for collapse |
+| [Fast iterative reconstruction for photoacoustic tomography using learned physical model: Theoretical validation](https://api.semanticscholar.org/CorpusId:255931534) | 2026-11-24 | photoacoustic image reconstruction training scheme; unrelated to model collapse |
+| [A Gating Mutation in Ryanodine Receptor Type 2 Rescues Phenotypes of Alzheimer’s Disease Mouse Models by Upregulating Neuronal Autophagy](https://api.semanticscholar.org/CorpusId:255595257) | 2026-11-24 | about ryanodine receptor and neuronal autophagy in Alzheimer mice; the topic is generative models trained on generated data |
+| [Bilevel Optimization of Synthetic Trajectories for Multi-Turn LLM Fine-Tuning](https://arxiv.org/abs/2605.24743) | 2026-11-24 | reweighting synthetic trajectories for one round of offline RL fine-tuning; synthetic data used once for task gains |
+| [A is for Absorption: Studying Feature Splitting and Absorption in Sparse Autoencoders](https://arxiv.org/abs/2409.14507) | 2026-11-24 | feature absorption in SAEs; not model collapse |
+| [Understanding Implosion in Text-to-Image Generative Models](https://arxiv.org/abs/2409.12314) | 2026-11-24 | poisoning attacks on text-to-image models within one training; no training on generated data |
+| [Group Retention when Using Machine Learning in Sequential Decision Making: the Interplay between User Dynamics and Fairness](https://arxiv.org/abs/1905.00569) | 2026-11-24 | group retention feedback in ML decisions; no generative model trained on generated data |
+| [Bias in Bios: A Case Study of Semantic Representation Bias in a High-Stakes Setting](https://arxiv.org/abs/1901.09451) | 2026-11-24 | gender bias in occupation classification; not about model collapse |
+| [Prescriptive Scaling Laws for Data Constrained Training](https://arxiv.org/abs/2605.01640) | 2026-11-24 | data-constrained scaling laws with repetition; not about generated data |
+| [A Survey on LLM-as-a-Judge](https://arxiv.org/abs/2411.15594) | 2026-11-24 | survey of LLM-as-a-judge evaluation; not model collapse |
+| [Evasion-Robust Classification on Binary Domains](https://api.semanticscholar.org/CorpusId:47019332) | 2026-11-24 | adversarial evasion-robust classification; not generative models trained on generated data |
+| [Recycling the Web: A Method to Enhance Pre-training Data Quality and Quantity for Language Models](https://arxiv.org/abs/2506.04689) | 2026-11-24 | rewritten web text as one-time pretraining data for capability; no recursion or narrowing finding |
+| [Stochastic approximation with decision-dependent distributions: asymptotic normality and optimality](https://arxiv.org/abs/2207.04173) | 2026-11-24 | stochastic approximation with decision-dependent data; performative, no generative recursive training |
+| [Gaussian Mixture Models](https://api.semanticscholar.org/CorpusId:1063711) | 2026-11-24 | course notes on Gaussian mixtures; not about recursive generative training |
+| [Safety-Tuned LLaMAs: Lessons From Improving the Safety of Large Language Models that Follow Instructions](https://arxiv.org/abs/2309.07875) | 2026-11-24 | safety instruction tuning; not about model collapse |
+| [Neural Tangent Kernel Eigenvalues Accurately Predict Generalization](https://arxiv.org/abs/2110.03922) | 2026-11-24 | kernel regression generalization theory; not about model collapse |
+| [High-Order Structure Based Middle-Feature Learning for Visible-Infrared Person Re-Identification](https://arxiv.org/abs/2312.07853) | 2026-11-24 | visible-infrared person re-identification features; not recursive training on generated data |
+| [A Customer Journey in the Land of Oz: Leveraging the Wizard of Oz Technique to Model Emotions in Customer Service Interactions](https://arxiv.org/abs/2511.21909) | 2026-11-24 | emotion corpus for customer service; not model collapse |
+| [Research ethics and issues regarding the use of ChatGPT-like artificial intelligence platforms by authors and reviewers: a narrative review](https://api.semanticscholar.org/CorpusId:271984793) | 2026-11-24 | narrative review of research ethics of ChatGPT; not model collapse or prevalence measurement |
+| [Alleviating Distortion Accumulation in Multi-Hop Semantic Communication](https://arxiv.org/abs/2308.11126) | 2026-11-24 | distortion accumulation in multi-hop semantic communication; a codec, not generative models retrained on generated data |
+| [MetaPoison: Practical General-purpose Clean-label Data Poisoning](https://arxiv.org/abs/2004.00225) | 2026-11-24 | clean-label data poisoning; not about model collapse |
+| [Scientific exploration, collaboration and labor division in the large language model era](https://arxiv.org/abs/2607.20923) | 2026-11-24 | LLM era and scientists' collaboration patterns; AI-writing signal used only as a covariate |
+| [Efficient Prediction of Pass@k Scaling in Large Language Models](https://arxiv.org/abs/2510.05197) | 2026-11-24 | predicting pass@k scaling from repeated sampling; unrelated to training on generated data |
+| [Aerodynamic Optimization of Morphing Airfoil by PCA and Optimization-Guided Data Augmentation](https://api.semanticscholar.org/CorpusId:279839105) | 2026-11-24 | surrogate retraining for airfoil optimization; no generative model trained on generated data |
+| [ABEX-RAT: Synergizing Abstractive Augmentation and Adversarial Training for Classification of Occupational Accident Reports](https://arxiv.org/abs/2509.02072) | 2026-11-24 | LLM data augmentation used once for a classifier; no recursive loop |
+| [DemMA: Dementia Multi-Turn Dialogue Agent with Expert-Guided Reasoning and Action Simulation](https://arxiv.org/abs/2601.06373) | 2026-11-24 | dementia patient dialogue simulation; not model collapse |
+| [The Foundations for Provenance on the Web](https://api.semanticscholar.org/CorpusId:53020314) | 2026-11-24 | web provenance foundations; not about generated content or model collapse |
+| [CAMF: Collaborative Adversarial Multi-agent Framework for Machine Generated Text Detection](https://arxiv.org/abs/2508.11933) | 2026-11-24 | machine-generated text detection for disinformation, not tested as defence against collapse or training-data filtering |
+| [An Approximate Duplicate-Elimination in RFID Data Streams Based on d-Left Time Bloom Filter](https://api.semanticscholar.org/CorpusId:32486536) | 2026-11-24 | duplicate elimination in RFID streams; unrelated to model collapse |
+| [Photorealistic Text-to-Image Diffusion Models with Deep Language Understanding](https://arxiv.org/abs/2205.11487) | 2026-11-24 | text-to-image model report; not about recursive training |
+| [Promoting trust and intention to adopt health information generated by ChatGPT among healthcare customers: An empirical study](https://api.semanticscholar.org/CorpusId:280981317) | 2026-11-24 | consumer trust in ChatGPT health information; unrelated to model collapse |
+| [Learning with Submodular Functions: A Convex Optimization Perspective](https://arxiv.org/abs/1111.6453) | 2026-11-24 | submodular optimization monograph; unrelated to model collapse |
+| [Generalization bias in large language model summarization of scientific research](https://arxiv.org/abs/2504.00025) | 2026-11-24 | overgeneralization in LLM summaries; not model collapse |
+| [Hybrid Multilingual Transformer and Linguistic Feature Fusion for Apology Sincerity Detection](https://api.semanticscholar.org/CorpusId:291221498) | 2026-11-24 | apology sincerity detection; unrelated to model collapse |
+| [Observability of Latent States in Generative AI Models](https://api.semanticscholar.org/CorpusId:280700683) | 2026-11-24 | observability of latent states in LLMs; unrelated to model collapse |
+| [Lessons from complexity theory for AI governance](https://arxiv.org/abs/2502.00012) | 2026-11-24 | AI governance through complexity theory; synthetic-data feedback loops cited only as one example, not studied |
+| [LLMs Can Get "Brain Rot"!](https://arxiv.org/abs/2510.13928) | 2026-11-24 | continual pretraining on low-quality human tweets; the data is not model-generated and there is no recursion |
+| [Trust and generative AI: embodiment considered](https://api.semanticscholar.org/CorpusId:274510208) | 2026-11-24 | philosophical essay on trust and embodiment in generative AI; not about training on generated data |
+| [Catastrophic Interference in Connectionist Networks: The Sequential Learning Problem](https://api.semanticscholar.org/CorpusId:61019113) | 2026-11-24 | catastrophic interference in sequential learning; not about generated training data |
+| [Towards Debiasing Sentence Representations](https://arxiv.org/abs/2007.08100) | 2026-11-24 | sentence representation debiasing; not about model collapse |
+| [Toward the modeling of data provenance in scientific publications](https://api.semanticscholar.org/CorpusId:34682512) | 2026-11-24 | provenance of scientific publications; not about AI-generated content or collapse |
+| [Barycenters in the Wasserstein Space](https://api.semanticscholar.org/CorpusId:8592977) | 2026-11-24 | Wasserstein barycenter theory; unrelated to model collapse |
+| [ValuePilot: A Two-Phase Framework for Value-Driven Decision-Making](https://arxiv.org/abs/2503.04569) | 2026-11-24 | value-driven decision framework on generated scenarios; no recursive loop |
+| [Preserving Diversity in Supervised Fine-Tuning of Large Language Models](https://arxiv.org/abs/2408.16673) | 2026-11-24 | output diversity loss from cross-entropy fine-tuning on real data; no training on generated data |
+| [Silencing of functional p53 attenuates NAFLD by promoting HMGB1-related autophagy induction](https://api.semanticscholar.org/CorpusId:220260639) | 2026-11-24 | about p53 and autophagy in fatty liver disease; the topic is generative models trained on generated data |
+| [AI and memory](https://api.semanticscholar.org/CorpusId:272633175) | 2026-11-24 | essay on generative AI and human memory; not about recursive training |
+| [O1 Replication Journey: A Strategic Progress Report - Part 1](https://arxiv.org/abs/2410.18982) | 2026-11-24 | O1 reasoning replication report; not about recursive training degradation |
+| [From Pen to Prompt: Navigating LLM-Generated Content in Postgraduate Pharmacy Training Applications.](https://api.semanticscholar.org/CorpusId:285559646) | 2026-11-24 | commentary on LLM-written recommendation letters; not about training on generated data |
+| [Who’s afraid of synthetic data? Hybrid approaches to deliver medical digital twins](https://api.semanticscholar.org/CorpusId:284847457) | 2026-11-24 | synthetic data for medical digital twins; no recursive training loop |
+| [Kuaiji: the First Chinese Accounting Large Language Model](https://arxiv.org/abs/2402.13866) | 2026-11-24 | domain accounting LLM fine-tuning; not about model collapse |
+| [Sinkhorn Distances: Lightspeed Computation of Optimal Transport](https://arxiv.org/abs/1306.0895) | 2026-11-24 | Sinkhorn optimal transport algorithm; unrelated to model collapse |
+| [Explaining women’s skepticism toward artificial intelligence: The role of risk orientation and risk exposure](https://api.semanticscholar.org/CorpusId:284912729) | 2026-11-24 | gender gap in AI attitudes; not model collapse |
+| [Measuring Massive Multitask Language Understanding](https://arxiv.org/abs/2009.03300) | 2026-11-24 | multitask knowledge benchmark; not about model collapse |
+| [Synthetic Voice Data for Automatic Speech Recognition in African Languages](https://arxiv.org/abs/2507.17578) | 2026-11-24 | synthetic voice data used once for ASR; no recursive loop |
+| [Categorical Generative Model Evaluation via Synthetic Distribution Coarsening](https://api.semanticscholar.org/CorpusId:269648877) | 2026-11-24 | evaluation method for categorical generative models; no recursion over generations or collapse |
+| [CD4 T cell autophagy is integral to memory maintenance](https://api.semanticscholar.org/CorpusId:4799072) | 2026-11-24 | T cell autophagy and immune memory; biology, not model collapse |
+| [Poisoning and Backdooring Contrastive Learning](https://arxiv.org/abs/2106.09667) | 2026-11-24 | adversarial poisoning of contrastive learning; not recursive training on generated data |
+| [Melatonin ameliorates ovarian dysfunction by regulating autophagy in PCOS via the PI3K-Akt pathway.](https://api.semanticscholar.org/CorpusId:234596271) | 2026-11-24 | melatonin and autophagy in PCOS; biology, not model collapse |
+| [Deep Learning Face Attributes in the Wild](https://arxiv.org/abs/1411.7766) | 2026-11-24 | face attribute prediction; unrelated to model collapse |
+| [Earlier citation practices are linked to signs of artificial intelligence use in scientific writing](https://arxiv.org/abs/2611.16833) | 2026-11-24 | main finding links authors' citation habits to AI-writing signs; prevalence of AI text is not its contribution |
+| [Morfessor EM+Prune: Improved Subword Segmentation with Expectation Maximization and Pruning](https://arxiv.org/abs/2003.03131) | 2026-11-24 | subword segmentation training algorithm; unrelated to model collapse |
+| [Hope and Hopelessness: The Role of Hope in Buffering the Impact of Hopelessness on Suicidal Ideation](https://api.semanticscholar.org/CorpusId:17747353) | 2026-11-24 | psychology of hope and suicidal ideation; not model collapse in machine learning |
+| [U-Net: Convolutional Networks for Biomedical Image Segmentation](https://arxiv.org/abs/1505.04597) | 2026-11-24 | image segmentation architecture; unrelated to model collapse |
+| [On the Diversity of Synthetic Data and its Impact on Training Large Language Models](https://arxiv.org/abs/2410.15226) | 2026-11-24 | synthetic data diversity versus task performance, used once; not distribution narrowing across generations |
+| [Synth2: Boosting Visual-Language Models with Synthetic Captions and Image Embeddings](https://arxiv.org/abs/2403.07750) | 2026-11-24 | synthetic image-text data used once for VLM task gains; no recursive loop or narrowing finding |
+| [Release Strategies and the Social Impacts of Language Models](https://arxiv.org/abs/1908.09203) | 2026-11-24 | release policy and misuse of GPT-2; not about training on generated data |
+| [MathCritique: Enhancing LLM Reasoning via Critique Models with Test-Time and Training-Time Supervision](https://api.semanticscholar.org/CorpusId:291244936) | 2026-11-24 | critique-in-the-loop self-training for math reasoning gains; excluded capability-gain self-training |
+| [BARRED: Synthetic Training of Custom Policy Guardrails via Asymmetric Debate](https://arxiv.org/abs/2604.25203) | 2026-11-24 | synthetic data via debate to train custom guardrails once; no recursive loop or degradation |
+| [Diverse, not Short: A Length-Controlled Data Selection Strategy for Improving Response Diversity of Language Models](https://arxiv.org/abs/2505.16245) | 2026-11-24 | data selection for response diversity in preference tuning; no recursive training on generated data |
+| [Positive-Unlabeled Reinforcement Learning Distillation for On-Premise Small Models](https://arxiv.org/abs/2601.20687) | 2026-11-24 | RL distillation for small models; not about collapse across generations |
+| [When Pruning Meets Interpretability: Preserving Sparse Autoencoder Robustness in LLMs](https://arxiv.org/abs/2608.25941) | 2026-11-24 | pruning effect on sparse autoencoders; not about model collapse |
+| [Improving Image Generation with Better Captions](https://api.semanticscholar.org/CorpusId:264403242) | 2026-11-24 | synthetic captions used once to improve prompt following; no recursive loop |
+| [Evaluating Vocabulary Usage in LLMs](https://api.semanticscholar.org/CorpusId:270765512) | 2026-11-24 | reconciled: diversity of LLM output measured with no training on it and no prevalence measured; collapse is only motivation, out |
+| [PersonaMail: Learning and Adapting Personal Communication Preferences for Context-Aware Email Writing](https://arxiv.org/abs/2602.17340) | 2026-11-24 | email writing assistant design; not about training on generated data |
+| [Datasheets for datasets](https://arxiv.org/abs/1803.09010) | 2026-11-24 | dataset documentation practice; not about training on generated data |
+| [Reconciling modern machine-learning practice and the classical bias–variance trade-off](https://arxiv.org/abs/1812.11118) | 2026-11-24 | double descent bias-variance theory; unrelated to model collapse |
+| [A Little Human Data Goes A Long Way](https://arxiv.org/abs/2410.13098) | 2026-11-24 | one-round replacement of human data with synthetic data, measured as task performance; no recursion or distribution narrowing |
+| [BadNets: Evaluating Backdooring Attacks on Deep Neural Networks](https://api.semanticscholar.org/CorpusId:131777414) | 2026-11-24 | neural network backdoor attacks; not about model collapse |
+| [Artificial intelligence in medical imaging: From task-specific models to large-scale foundation models](https://api.semanticscholar.org/CorpusId:276614536) | 2026-11-24 | review of AI in medical imaging; unrelated to model collapse |
+| [Pointer Sentinel Mixture Models](https://arxiv.org/abs/1609.07843) | 2026-11-24 | language model architecture and WikiText corpus; not about training on generated data |
+| [Learning under Imitative Strategic Behavior with Unforeseeable Outcomes](https://arxiv.org/abs/2405.01797) | 2026-11-24 | strategic classification game; no generative model trained on generated data |
+| [AgentSim: A Platform for Verifiable Agent-Trace Simulation](https://arxiv.org/abs/2604.26653) | 2026-11-24 | platform generating verifiable RAG agent traces as training data; no recursion or degradation studied |
+| [What's social about social learning?](https://api.semanticscholar.org/CorpusId:12849381) | 2026-11-24 | animal and human social learning mechanisms; no generative models involved |
+| [The Kolmogorov filter for variable screening in high-dimensional binary classification](https://api.semanticscholar.org/CorpusId:123177684) | 2026-11-24 | variable screening for binary classification; unrelated to model collapse |
+| [MarkerNet: A divide‐and‐conquer solution to motion capture solving from raw markers](https://api.semanticscholar.org/CorpusId:267150772) | 2026-11-24 | motion capture solving network; synthetic data used only for evaluation, no recursion |
+| [Perplexity Trap: PLM-Based Retrievers Overrate Low Perplexity Documents](https://arxiv.org/abs/2503.08684) | 2026-11-24 | source bias of retrievers toward LLM text; no training on generated data |
+| [Convergence of denoising diffusion models under the manifold hypothesis](https://arxiv.org/abs/2208.05314) | 2026-11-24 | diffusion convergence under manifold hypothesis; not about model collapse |
+| [Federated Data Modeling for LLM Deployment in Secure Cloud-Native Architectures](https://api.semanticscholar.org/CorpusId:281508763) | 2026-11-24 | federated LLM deployment in cloud; unrelated to model collapse |
+| [Sharpness-Aware Minimization Activates the Interactive Teaching's Understanding and Optimization](https://api.semanticscholar.org/CorpusId:276318376) | 2026-11-24 | co-teaching optimization with sharpness-aware minimization; no generative model trained on generated data |
+| [Prompt-Speciﬁc Poisoning Attacks on Text-to-Image Generative Models](https://api.semanticscholar.org/CorpusId:268290394) | 2026-11-24 | data poisoning attacks on text-to-image models; adversarial, not recursive training on generated data |
+| [Scaling While Privacy Preserving: A Comprehensive Synthetic Tabular Data Generation and Evaluation in Learning Analytics](https://arxiv.org/abs/2401.06883) | 2026-11-24 | synthetic tabular data for privacy in learning analytics; no recursive training |
+| [Feature Screening via Distance Correlation Learning](https://arxiv.org/abs/1205.4701) | 2026-11-24 | distance correlation feature screening; unrelated to model collapse |
+| [A blockchain-based decentralized collaborative learning model for reliable energy digital twins](https://api.semanticscholar.org/CorpusId:256492230) | 2026-11-24 | blockchain federated learning; unrelated to generative model collapse |
+| [Beyond neural scaling laws: beating power law scaling via data pruning](https://arxiv.org/abs/2206.14486) | 2026-11-24 | data pruning for scaling laws; not about generated data |
+| [LLMs in Coding and their Impact on the Commercial Software Engineering Landscape](https://arxiv.org/abs/2506.16653) | 2026-11-24 | risks of LLM coding tools in industry; unrelated to model collapse |
+| [Safe Self-Refinement for Transformer-based Domain Adaptation](https://arxiv.org/abs/2204.07683) | 2026-11-24 | self-refinement for unsupervised domain adaptation; collapse within one run, no recursive generative training |
+| [Rephrasing the Web: A Recipe for Compute and Data-Efficient Language Modeling](https://arxiv.org/abs/2401.16380) | 2026-11-24 | synthetic rephrases used once for pretraining gains; no recursion or narrowing finding |
+| [Optimizing Large Language Models to Expedite the Development of Smart Contracts](https://arxiv.org/abs/2310.05178) | 2026-11-24 | fine-tuned LLM for smart-contract code; unrelated to model collapse |
+| [GAN-Leaks: A Taxonomy of Membership Inference Attacks against Generative Models](https://arxiv.org/abs/1909.03935) | 2026-11-24 | membership inference on generative models; privacy, not model collapse |
+| [RePro: Training Language Models to Faithfully Recycle the Web for Pretraining](https://arxiv.org/abs/2510.10681) | 2026-11-24 | rephrased web data for one round of pretraining with accuracy gains; no recursive loop or narrowing finding |
+| [Deep learning for nano-photonic materials – The solution to everything!?](https://arxiv.org/abs/2310.08618) | 2026-11-24 | opinion on deep learning in nanophotonics; unrelated to model collapse |
+| [Detection and Measurement of Syntactic Templates in Generated Text](https://arxiv.org/abs/2407.00211) | 2026-11-24 | measures syntactic templates in generated text; no training on generated data |
+| [Human Supervision as an Information Bottleneck: A Unified Theory of Error Floors in Human-Guided Learning](https://arxiv.org/abs/2602.23446) | 2026-11-24 | error floors from human supervision; not training on generated data |
+| [Denoising Diffusion Implicit Models](https://arxiv.org/abs/2010.02502) | 2026-11-24 | diffusion sampling method; not about training on generated data |
+| [CoMPosT: Characterizing and Evaluating Caricature in LLM Simulations](https://arxiv.org/abs/2310.11501) | 2026-11-24 | caricature in LLM persona simulations; no recursive training |
+| [Mixture-of-Models: Distributed Inference over Heterogeneous LLMs as Model-Level Mixture-of-Experts](https://arxiv.org/abs/2601.16863) | 2026-11-24 | distributed LLM ensemble inference; not model collapse |
+| [Man is to Computer Programmer as Woman is to Homemaker? Debiasing Word Embeddings](https://arxiv.org/abs/1607.06520) | 2026-11-24 | word embedding debiasing; not about training on generated data |
+| [Culture And The Evolutionary Process](https://api.semanticscholar.org/CorpusId:63920394) | 2026-11-24 | cultural evolution theory book; no generative models trained on generated data |
+| [The Internal State of an LLM Knows When its Lying](https://arxiv.org/abs/2304.13734) | 2026-11-24 | truthfulness probe on LLM hidden states; not recursive training |
+| [Influence Functions for Efficient Data Selection in Reasoning](https://arxiv.org/abs/2510.06108) | 2026-11-24 | data selection for reasoning fine-tuning; not about recursive training on generated data |
+| [Think, Prune, Train, Improve: Scaling Reasoning without Scaling Models](https://arxiv.org/abs/2504.18116) | 2026-11-24 | iterative self-training on pruned reasoning traces for capability gains; excluded theme |
+| [Fence: Specialized SLM Guardrails for LLM Applications](https://arxiv.org/abs/2607.18268) | 2026-11-24 | synthetic data used once to train guardrail SLMs; no recursive loop or degradation |
+| [Feeding LLM Annotations to BERT Classifiers at Your Own Risk](https://arxiv.org/abs/2504.15432) | 2026-11-24 | LLM labels used once to train classifiers; no recursion or distribution narrowing finding |
+| [Differentially Private Optimal Transport: Application to Domain Adaptation](https://api.semanticscholar.org/CorpusId:198324334) | 2026-11-24 | private optimal transport for domain adaptation; unrelated to model collapse |
+| [The Inadequacy of Similarity-Based Privacy Metrics: Privacy Attacks Against “Truly Anonymous” Synthetic Datasets](https://arxiv.org/abs/2312.05114) | 2026-11-24 | privacy attacks on synthetic datasets; not about recursive training |
+| [The Need for an External Observer Formalizing the Sufficiency Gap: A Mathematical Extension of Mixture Identifiability and Contextual Grounding in Sequence Models](https://arxiv.org/abs/2605.26711) | 2026-11-24 | theory of a sufficiency gap in sequence prediction and grounding; not about training on generated data |
+| [Scalable Stewardship of an LLM-Assisted Clinical Benchmark with Physician Oversight](https://arxiv.org/abs/2512.19691) | 2026-11-24 | audits LLM-assisted benchmark labels; synthetic labels used once, no recursive training or distribution degradation |
+| [FactNet: A Billion-Scale Knowledge Graph for Multilingual Factual Grounding](https://arxiv.org/abs/2602.03417) | 2026-11-24 | knowledge graph resource for factual grounding; not model collapse |
+| [Risks of abuse of large language models, like ChatGPT, in scientific publishing: Authorship, predatory publishing, and paper mills](https://api.semanticscholar.org/CorpusId:261640083) | 2026-11-24 | position on publishing ethics and paper mills; no measurement or recursive training |
+| [LLM Asks, You Write: Enhancing Human-AI Collaborative Writing Experience through Flipped Interaction](https://api.semanticscholar.org/CorpusId:279642157) | 2026-11-24 | flipped interaction writing tool HCI study; not about model collapse |
+| [Decoding Data Quality via Synthetic Corruptions: Embedding-guided Pruning of Code Data](https://arxiv.org/abs/2312.02418) | 2026-11-24 | pruning low-quality code data with synthetic corruptions; not about generated training data |
+| [Making Decisions under Outcome Performativity](https://arxiv.org/abs/2210.01745) | 2026-11-24 | performative omniprediction for decisions; excluded, no generative recursive training |
+| [DataOrchestra: Learning to Orchestrate Per-Example Curation of Pretraining Data](https://arxiv.org/abs/2607.24717) | 2026-11-24 | pretraining data curation and rewriting for gains; not about collapse |
+| [Provable tensor ring completion](https://arxiv.org/abs/1903.03315) | 2026-11-24 | tensor ring completion theory; unrelated to model collapse |
+| [Group Selection as a Safeguard Against AI Substitution](https://arxiv.org/abs/2602.03541) | 2026-11-24 | human cultural collapse from AI reliance; no generative model trained on generated data |
+| [Advancing Wasserstein Convergence Analysis of Score-Based Models: Insights from Discretization and Second-Order Acceleration](https://arxiv.org/abs/2502.04849) | 2026-11-24 | diffusion sampler convergence analysis; no recursive training |
+| [Will we run out of data? Limits of LLM scaling based on human-generated data](https://arxiv.org/abs/2211.04325) | 2026-11-24 | forecasts stock of human text data; synthetic data and collapse only in passing |
+| [The Limitations of Large Language Models for Understanding Human Language and Cognition](https://api.semanticscholar.org/CorpusId:272202679) | 2026-11-24 | argues LLMs say little about human language cognition; not about recursive training |
+| [Task-Free Continual Learning](https://arxiv.org/abs/1812.03596) | 2026-11-24 | task-free continual learning; not training on model-generated data |
+| [A Survey on Efficient Large Language Model Training: From Data-centric Perspectives](https://arxiv.org/abs/2510.25817) | 2026-11-24 | survey of data-efficient post-training; synthetic data only as a tool, no degradation focus |
+| [Promising the future, encoding the past: AI hype and public media imagery](https://api.semanticscholar.org/CorpusId:268910228) | 2026-11-24 | AI hype and stock imagery in media; not about recursive training |
+| [Commodification in academic writing: a comparative analysis of two LLM apps](https://api.semanticscholar.org/CorpusId:279911208) | 2026-11-24 | postphenomenology of LLM writing apps; not about recursive training |
+| [Autophagy is involved in TGF-β1-induced protective mechanisms and formation of cancer-associated fibroblasts phenotype in tumor microenvironment](https://api.semanticscholar.org/CorpusId:763574) | 2026-11-24 | TGF-beta1 autophagy in cancer-associated fibroblasts; biology, not model collapse |
+| [Large Language Models for Data Annotation and Synthesis: A Survey](https://arxiv.org/abs/2402.13446) | 2026-11-24 | survey of LLM data annotation and synthesis; not about recursive training or collapse |
+| [Scaling Laws for Mixture Pretraining Under Data Constraints](https://arxiv.org/abs/2605.12715) | 2026-11-24 | mixture scaling under data repetition; not about training on generated data |
+| [Nexus scissor: enhance open-access language model safety by connection pruning](https://api.semanticscholar.org/CorpusId:284550241) | 2026-11-24 | LLM jailbreak defence by pruning; unrelated to model collapse |
+| [Training Socially Aligned Language Models on Simulated Social Interactions](https://arxiv.org/abs/2305.16960) | 2026-11-24 | alignment training on simulated social interactions for capability; no degradation question |
+| [Autophagy: a new therapeutic target in cartilage injury and osteoarthritis.](https://api.semanticscholar.org/CorpusId:10619940) | 2026-11-24 | about autophagy in cartilage injury and osteoarthritis; the topic is generative models trained on generated data |
+| [Blocking autophagy overcomes resistance to dual histone deacetylase and proteasome inhibition in gynecologic cancer](https://api.semanticscholar.org/CorpusId:246025955) | 2026-11-24 | about autophagy and drug resistance in gynecologic cancer; the topic is generative models trained on generated data |
+| [The quoter model: a paradigmatic model of the social flow of written information](https://arxiv.org/abs/1711.00326) | 2026-11-24 | model of text sharing on social networks; not about generative models training on generated data |
+| [Protein kinase C is essential for viability of the rice blast fungus M agnaporthe oryzae](https://api.semanticscholar.org/CorpusId:5959100) | 2026-11-24 | about protein kinase C in the rice blast fungus; the topic is generative models trained on generated data |
+| [Prevalence of neural collapse during the terminal phase of deep learning training](https://arxiv.org/abs/2008.08186) | 2026-11-24 | neural collapse geometry, excluded by the input |
+| [Synthetic Data Applications in Finance](https://arxiv.org/abs/2401.00081) | 2026-11-24 | synthetic data applications in finance; no recursive training |
+| [More Than a Toy: Random Matrix Models Predict How Real-World Neural Representations Generalize](https://arxiv.org/abs/2203.06176) | 2026-11-24 | random matrix theory of generalization; not about recursive generative training |
+| [Establishing Trustworthiness: Rethinking Tasks and Model Evaluation](https://arxiv.org/abs/2310.05442) | 2026-11-24 | position on NLP task evaluation and trustworthiness; unrelated to recursive training |
+| [Flow Matching Policy Gradients](https://arxiv.org/abs/2507.21053) | 2026-11-24 | flow matching reinforcement learning algorithm; unrelated to model collapse |
+| [Sociotechnical Implications of Generative Artificial Intelligence for Information Access](https://arxiv.org/abs/2405.11612) | 2026-11-24 | generative AI risks for information access overview; no recursive training focus in abstract |
+| [Development of an adaptive surrogate model for production optimization](https://api.semanticscholar.org/CorpusId:598647) | 2026-11-24 | reservoir surrogate modelling; no generative model trained on generated data |
+| [Research Superalignment Should Advance Now with Alternating Competence and Conformity Optimization](https://arxiv.org/abs/2503.07660) | 2026-11-24 | position on superalignment; unrelated to training on generated data |
+| [Blocking the interleukin 2 (IL2)-induced systemic autophagic syndrome promotes profound antitumor effects and limits toxicity](https://api.semanticscholar.org/CorpusId:22643337) | 2026-11-24 | about autophagy in IL2 cancer immunotherapy toxicity; the topic is generative models trained on generated data |
+| [Generative AI as a probabilistic medium: a systems-theoretical analysis of the art system](https://api.semanticscholar.org/CorpusId:288714344) | 2026-11-24 | systems-theoretic analysis of generative AI in the art system; not about recursive training of models |
+| [Artificial Intelligence: A Challenge to Scientific Communication Künstliche Intelligenz als Herausforderung für die wissenschaftliche Kommunikation](https://api.semanticscholar.org/CorpusId:294894657) | 2026-11-24 | AI systems in scientific communication generally; no measurement of AI-generated share or recursive training |
+| [What Matters in LLM-generated Data: Diversity and Its Effect on Model Fine-Tuning](https://arxiv.org/abs/2506.19262) | 2026-11-24 | reconciled: LLM-generated data used once, its diversity judged by downstream task performance with no narrowing finding; excluded, out |
+| [Autophagy inhibitor Lys05 has single-agent antitumor activity and reproduces the phenotype of a genetic autophagy deficiency](https://api.semanticscholar.org/CorpusId:25205506) | 2026-11-24 | autophagy inhibitor antitumor activity; biology, not model collapse |
+| [Histological Grade of Endometrioid Endometrial Cancer and Relapse Risk Can Be Predicted with Machine Learning from Gene Expression Data](https://api.semanticscholar.org/CorpusId:237470387) | 2026-11-24 | cancer grading from gene expression; unrelated to model collapse |
+| [RAID: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors](https://arxiv.org/abs/2405.07940) | 2026-11-24 | machine-text detector benchmark; not tested as training-data filtering or collapse defence |
+| [Parallel Scan Recurrent Neural Quantum States for Scalable Variational Monte Carlo](https://arxiv.org/abs/2605.13807) | 2026-11-24 | neural quantum states for many-body physics; no generative model trained on generated data |
+| [Nonlinear Kalman Filtering based on Self-Attention Mechanism and Lattice Trajectory Piecewise Linear Approximation](https://arxiv.org/abs/2404.03915) | 2026-11-24 | neural Kalman filter training stability; unrelated to model collapse |
+| [The simulation of judgment in LLMs](https://arxiv.org/abs/2502.04426) | 2026-11-24 | compares LLM judgments with experts; no training on generated data |
+| [GPTEval: A Survey on Assessments of ChatGPT and GPT-4](https://arxiv.org/abs/2308.12488) | 2026-11-24 | survey of ChatGPT evaluations; unrelated to model collapse |
+| [Analyzing physiological signals recorded with a wearable sensor across the menstrual cycle using circular statistics](https://api.semanticscholar.org/CorpusId:264360120) | 2026-11-24 | menstrual cycle physiological signals; unrelated to model collapse |
+| [jina-embeddings-v3: Multilingual Embeddings With Task LoRA](https://arxiv.org/abs/2409.10173) | 2026-11-24 | text embedding model report; unrelated to model collapse |
+| [Assessing Generative Models via Precision and Recall](https://arxiv.org/abs/1806.00035) | 2026-11-24 | precision and recall metric for generative models; no recursive training |
+| [NFANet: A Novel Method for Weakly Supervised Water Extraction from High-Resolution Remote Sensing Imagery](https://arxiv.org/abs/2201.03686) | 2026-11-24 | weakly supervised segmentation with recursive pseudo-labels; not generative recursive training |
+| [LESS: Selecting Influential Data for Targeted Instruction Tuning](https://arxiv.org/abs/2402.04333) | 2026-11-24 | data selection for instruction tuning; not about generated data or collapse |
+| [Data Mixing Laws: Optimizing Data Mixtures by Predicting Language Modeling Performance](https://arxiv.org/abs/2403.16952) | 2026-11-24 | data mixing laws for pretraining; not about generated data |
+| [ST++: Make Self-trainingWork Better for Semi-supervised Semantic Segmentation](https://arxiv.org/abs/2106.05095) | 2026-11-24 | semi-supervised segmentation self-training for accuracy; not generative model collapse |
+| [Unveiling the Merits and Defects of LLMs in Automatic Review Generation for Scientific Papers](https://arxiv.org/abs/2509.19326) | 2026-11-24 | evaluates LLM-generated paper reviews; unrelated to recursive training |
+| [Score Approximation, Estimation and Distribution Recovery of Diffusion Models on Low-Dimensional Data](https://arxiv.org/abs/2302.07194) | 2026-11-24 | diffusion score estimation theory; no recursive training on generated data |
+| [Robust least squares support vector machine based on recursive outlier elimination](https://api.semanticscholar.org/CorpusId:5614291) | 2026-11-24 | outlier elimination for SVM regression; unrelated to model collapse |
+| [Hue-correction scheme considering CIEDE2000 for color-image enhancement including deep-learning-based algorithms](https://api.semanticscholar.org/CorpusId:226634874) | 2026-11-24 | colour image enhancement; not about model collapse |
+| [RL on Incorrect Synthetic Data Scales the Efficiency of LLM Math Reasoning by Eight-Fold](https://arxiv.org/abs/2406.14532) | 2026-11-24 | self-generated synthetic data for math reasoning gains; excluded self-training for capability theme |
+| [Spotting LLMs With Binoculars: Zero-Shot Detection of Machine-Generated Text](https://arxiv.org/abs/2401.12070) | 2026-11-24 | zero-shot machine text detector; not tested against collapse or training-data filtering |
+| [Quantifying Memorization Across Neural Language Models](https://arxiv.org/abs/2202.07646) | 2026-11-24 | memorization of training data; not training on generated data |
+| [Event Camera Data Pre-training](https://arxiv.org/abs/2301.01928) | 2026-11-24 | self-supervised event camera pretraining; representation collapse within one run |
+| [An Analysis of Single-Layer Networks in Unsupervised Feature Learning](https://api.semanticscholar.org/CorpusId:308212) | 2026-11-24 | unsupervised feature learning analysis; unrelated to model collapse |
+| [Scalable Sparse Subspace Clustering by Orthogonal Matching Pursuit](https://arxiv.org/abs/1507.01238) | 2026-11-24 | sparse subspace clustering method; unrelated to model collapse |
+| [Introduction to Nonparametric Estimation](https://api.semanticscholar.org/CorpusId:42933599) | 2026-11-24 | nonparametric estimation textbook; not about recursive generative training |
+| [Is Synthetic Data all We Need? Benchmarking the Robustness of Models Trained with Synthetic Images](https://arxiv.org/abs/2405.20469) | 2026-11-24 | robustness of classifiers trained once on synthetic images; no recursion or distribution narrowing |
+| [Social Learning : A Solution to Rogers ’ s Paradox of Nonadaptive Culture](https://api.semanticscholar.org/CorpusId:53678198) | 2026-11-24 | game-theory model of human social learning; no generative models |
+| [HateBench: Benchmarking Hate Speech Detectors on LLM-Generated Content and Hate Campaigns](https://arxiv.org/abs/2501.16750) | 2026-11-24 | hate speech detectors on LLM output; not model collapse |
+| [An Empirical and Formal Analysis of Decision Trees for Ranking](https://api.semanticscholar.org/CorpusId:15686281) | 2026-11-24 | decision trees for ranking AUC; unrelated to model collapse |
+| [Wikipedia](https://api.semanticscholar.org/CorpusId:46997949) | 2026-11-24 | political economy of Wikipedia; not AI-generated content or collapse |
+| [AI-Mediated Communication Can Steer Collective Opinion](https://arxiv.org/abs/2605.16245) | 2026-11-24 | AI-mediated opinion dynamics among humans; no model trained on generated data |
+| [Evaluating the Robustness of Chinchilla Compute-Optimal Scaling](https://arxiv.org/abs/2509.23963) | 2026-11-24 | robustness of Chinchilla scaling laws; no generated training data |
+| [Securing local LLMs for academic research: a human-system integration analysis and evolution of TAUCHI-GPT](https://api.semanticscholar.org/CorpusId:283765823) | 2026-11-24 | securing local LLM assistant for research; not model collapse |
+| [LaWa: Using Latent Space for In-Generation Image Watermarking](https://arxiv.org/abs/2408.05868) | 2026-11-24 | image watermarking for misuse; not tested as a defence against collapse or training-data filtering |
+| [A Dynamical System Perspective for Lipschitz Neural Networks](https://arxiv.org/abs/2110.12690) | 2026-11-24 | Lipschitz network architecture for robustness; not about model collapse |
+| [Collective Translation as Forking ( 分岔 )](https://api.semanticscholar.org/CorpusId:272771240) | 2026-11-24 | book on programming as cultural practice; unrelated to recursive training of generative models |
+| [Source2Synth: Synthetic Data Generation and Curation Grounded in Real Data Sources](https://arxiv.org/abs/2409.08239) | 2026-11-24 | synthetic data generation for capability gains; no recursive loop |
+| [TidyBlock: A Novel Consensus Mechanism for DAG-based Blockchain in IoT](https://api.semanticscholar.org/CorpusId:272797327) | 2026-11-24 | blockchain consensus for IoT; unrelated to model collapse |
+| [STIP lab](https://api.semanticscholar.org/CorpusId:292289389) | 2026-11-24 | economic issues framework from a lab page; not about training generative models on generated data |
+| [Learning to Reason by Failing: Offline RL on Sub-optimal Rollouts Scales Synthetic Data by 8x](https://api.semanticscholar.org/CorpusId:276783897) | 2026-11-24 | self-training on synthetic rollouts for reasoning gains; excluded capability-gain self-training, not degradation over generations |
+| [The Butterfly Effect of Model Editing: Few Edits Can Trigger Large Language Models Collapse](https://arxiv.org/abs/2402.09656) | 2026-11-24 | LLM degradation from knowledge editing; no training on generated data across generations |
+| [S2N: A Synthetic Data-Driven Approach for Speaker-To-Dialogue Attribution in Novels](https://api.semanticscholar.org/CorpusId:283015940) | 2026-11-24 | synthetic training data used once for speaker attribution; no recursive loop |
+| [Rigorous creativity: AI, art and electronic life](https://api.semanticscholar.org/CorpusId:283328592) | 2026-11-24 | AI in artistic practice; not about training on generated data |
+| [How many words does ChatGPT know? The answer is ChatWords](https://arxiv.org/abs/2309.16777) | 2026-11-24 | tests ChatGPT lexical knowledge; no training on generated data |
+| [Magpie: Alignment Data Synthesis from Scratch by Prompting Aligned LLMs with Nothing](https://arxiv.org/abs/2406.08464) | 2026-11-24 | synthetic alignment data used once for SFT; no recursion or degradation finding |
+| [ReviewEval: An Evaluation Framework for AI-Generated Reviews](https://arxiv.org/abs/2502.11736) | 2026-11-24 | evaluation framework for AI reviews; unrelated to model collapse |
+| [QuRating: Selecting High-Quality Data for Training Language Models](https://arxiv.org/abs/2402.09739) | 2026-11-24 | quality-based pretraining data selection; not about generated data |
+| [Position: World Models must live in Parallel Worlds](https://api.semanticscholar.org/CorpusId:283559176) | 2026-11-24 | position on counterfactual simulation in world models; not about recursive training on generated data |
+| [Recursive Multi-Agent Systems](https://arxiv.org/abs/2604.25917) | 2026-11-24 | looped multi-agent architecture for capability gains; no training on generated data across generations |
+| [Learning Transferable Visual Models From Natural Language Supervision](https://arxiv.org/abs/2103.00020) | 2026-11-24 | CLIP pretraining method; not about training on generated data |
+| [The detection vacuum beneath the accountability vacuum: stigmergic convergence and spiral detection failure](https://api.semanticscholar.org/CorpusId:295598749) | 2026-11-24 | LLM outputs altering human knowledge via the web; no model trained on generated data |
+| [Sim2real transfer learning for 3D human pose estimation: motion to the rescue](https://arxiv.org/abs/1907.02499) | 2026-11-24 | sim2real pose estimation on simulated data; no generative recursion |
+| [AI as a Partner in Learning about, Doing, and Engaging with Science: Vigilance as the Key to Productive Augmentation](https://arxiv.org/abs/2606.16822) | 2026-11-24 | human epistemic vigilance when using AI in science education; not model collapse |
+| [GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium](https://api.semanticscholar.org/CorpusId:326772) | 2026-11-24 | GAN training rule and FID metric; not recursive training on generated data |
+| [Open Role-Playing with Delta-Engines](https://arxiv.org/abs/2408.05842) | 2026-11-24 | LLM-driven role-playing game engine; unrelated to model collapse |
+| [MathAgent: Adversarial Evolution of Constraint Graphs for Mathematical Reasoning Data Synthesis](https://arxiv.org/abs/2604.11188) | 2026-11-24 | math reasoning data synthesis for capability gain; no recursive generational loop |
+| [MAUVE: Measuring the Gap Between Neural Text and Human Text using Divergence Frontiers](https://arxiv.org/abs/2102.01454) | 2026-11-24 | evaluation metric for generated text; not applied to recursive training or collapse |
+| [Improved Techniques for Training Score-Based Generative Models](https://arxiv.org/abs/2006.09011) | 2026-11-24 | score model training techniques; not about model collapse |
+| [LLM Scalability Risk for Agentic-AI and Model Supply Chain Security](https://arxiv.org/abs/2602.19021) | 2026-11-24 | agentic AI supply-chain security index; not model collapse |
+| [RAGEN-v2: Understanding Reasoning Collapse in LLM Agent Reinforcement Learning](https://api.semanticscholar.org/CorpusId:286647069) | 2026-11-24 | reasoning or template collapse within one RL training run of an agent; no recursion over generations on generated data |
+| [Human-AI Coevolution](https://arxiv.org/abs/2306.13723) | 2026-11-24 | human-AI feedback loops of recommender systems; excluded performative-prediction theme |
+| [Recent Advances of Generative Adversarial Networks in Computer Vision](https://api.semanticscholar.org/CorpusId:61806147) | 2026-11-24 | review of GANs in vision; mode collapse within one run is excluded |
+| [Auto-painter: Cartoon image generation from sketch by using conditional Wasserstein generative adversarial networks](https://arxiv.org/abs/1705.01908) | 2026-11-24 | conditional WGAN for sketch colouring; GAN mode collapse is excluded |
+| [Quality metrics of variational autoencoders](https://api.semanticscholar.org/CorpusId:226969660) | 2026-11-24 | quality metrics for VAE images; not recursive training on generated data |
+| [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165) | 2026-11-24 | GPT-3 model report; generated text only mentioned in passing |
+| [A diagnostic method for evaluating the condition index of cement-stabilised base using T-S fuzzy neural network](https://api.semanticscholar.org/CorpusId:139515525) | 2026-11-24 | civil engineering fuzzy diagnostic model; unrelated to model collapse |
+| [Tweedie’s Formula and Selection Bias](https://api.semanticscholar.org/CorpusId:23284154) | 2026-11-24 | empirical Bayes selection bias; not about generative recursive training |
+| [Unsupervised Classification of Sentiment and Objectivity in Chinese Text](https://api.semanticscholar.org/CorpusId:18622530) | 2026-11-24 | unsupervised Chinese sentiment classification; unrelated to model collapse |
+| [Locke and the Mysteries of Perception](https://api.semanticscholar.org/CorpusId:290752396) | 2026-11-24 | philosophy of Locke's perception; unrelated to generative models |
+| [Identifying and Mitigating the Security Risks of Generative AI](https://arxiv.org/abs/2308.14840) | 2026-11-24 | security risks of generative AI misuse; unrelated to recursive training |
+| [Performative Federated Learning: A Solution to Model-Dependent and Heterogeneous Distribution Shifts](https://arxiv.org/abs/2305.05090) | 2026-11-24 | performative federated learning; excluded, no generative model trained on generated data |
+| [IIMedGPT: Promoting Large Language Model Capabilities of Medical Tasks by Efficient Human Preference Alignment](https://arxiv.org/abs/2501.02869) | 2026-11-24 | medical instruction dataset and DPO alignment; no training on generated data across generations |
+| [LLM Ghostbusters: Surgical Package Hallucination Suppression via Adaptive Unlearning](https://arxiv.org/abs/2605.01047) | 2026-11-24 | unlearning package hallucinations; not degradation from recursive training |
+| [Diversity and Homogenisation in Generative AI Translation: A Comparative Study of English-Dutch Translation Across Domains](https://api.semanticscholar.org/CorpusId:291744756) | 2026-11-24 | homogeneity of LLM translation output; no training on generated data |
+| [PoisonGAN: Generative Poisoning Attacks Against Federated Learning in Edge Computing Systems](https://api.semanticscholar.org/CorpusId:226519574) | 2026-11-24 | GAN-based poisoning of federated learning; not recursive generative training |
+| [A Review of Fairness and A Practical Guide to Selecting Context-Appropriate Fairness Metrics in Machine Learning](https://arxiv.org/abs/2411.06624) | 2026-11-24 | review of fairness metrics in machine learning; unrelated to recursive training of generative models |
+| [Mixing Models With Multiple, Overlapping, or Incomplete End‐Members, Quantified Using Time Series of a Single Tracer](https://api.semanticscholar.org/CorpusId:259276056) | 2026-11-24 | tracer mixing models in earth science; unrelated to model collapse |
+| [Private Wasserstein Distance](https://arxiv.org/abs/2404.06787) | 2026-11-24 | private Wasserstein distance computation; unrelated to model collapse |
+| [Rebuilding ROME : Resolving Model Collapse during Sequential Model Editing](https://arxiv.org/abs/2403.07175) | 2026-11-24 | model editing with ROME breaking the model; no training on generated data across generations |
+| [Towards Efficient Data Free Blackbox Adversarial Attack](https://api.semanticscholar.org/CorpusId:249951086) | 2026-11-24 | data-free black-box adversarial attack; GAN collapse within one run |
+| [Preference Optimization for Reasoning with Pseudo Feedback](https://arxiv.org/abs/2411.16345) | 2026-11-24 | pseudo feedback for preference optimization in reasoning; self-training for capability gains |
+| [Tackling the Singularities at the Endpoints of Time Intervals in Diffusion Models](https://arxiv.org/abs/2403.08381) | 2026-11-24 | diffusion endpoint singularities; no training on generated data |
+| [Reuters](https://api.semanticscholar.org/CorpusId:216136902) | 2026-11-24 | news wire services business; not about generative models |
+| [Risk considerations for the department of defense's fielding of large language models](https://api.semanticscholar.org/CorpusId:270330320) | 2026-11-24 | risk considerations for defense LLM deployment; not about recursive training |
+| [Is LLM a Reliable Reviewer? A Comprehensive Evaluation of LLM on Automatic Paper Reviewing Tasks](https://api.semanticscholar.org/CorpusId:269803977) | 2026-11-24 | evaluates LLMs as paper reviewers; unrelated to model collapse |
+| [Chain-of-Adaptation: Surgical Vision-Language Adaptation with Reinforcement Learning](https://arxiv.org/abs/2603.20116) | 2026-11-24 | surgical VLM adaptation with RL; unrelated to training on generated data |
+| [Evaluating Synthetic Data Generation from User Generated Text](https://api.semanticscholar.org/CorpusId:272997644) | 2026-11-24 | evaluation framework for one-shot synthetic user text; no recursive training |
+| [How good is your synthetic data? SynthRO, a dashboard to evaluate and benchmark synthetic tabular data](https://api.semanticscholar.org/CorpusId:276448527) | 2026-11-24 | dashboard for evaluating synthetic tabular health data; no recursive training |
+| [Green Optimization: Energy-aware Design of Metaheuristics by Using Machine Learning Surrogates to Cope with Real Problems](https://arxiv.org/abs/2602.06610) | 2026-11-24 | energy cost of surrogate-assisted metaheuristics; unrelated to model collapse |
+| [LAION-5B: An open large-scale dataset for training next generation image-text models](https://arxiv.org/abs/2210.08402) | 2026-11-24 | web image-text dataset release; not about generated data or collapse |
+| [Sampling is as easy as learning the score: theory for diffusion models with minimal data assumptions](https://arxiv.org/abs/2209.11215) | 2026-11-24 | diffusion sampling theory; no recursive training on generated data |
+| [High-Resolution Image Synthesis and Semantic Manipulation with Conditional GANs](https://arxiv.org/abs/1711.11585) | 2026-11-24 | conditional GAN image synthesis; not about model collapse |
+| [Rambler in the Wild: A Diary Study of LLM-Assisted Writing With Speech](https://arxiv.org/abs/2502.05612) | 2026-11-24 | diary study of LLM dictation writing tool; not about model collapse |
+| [To Err Is Human, but Llamas Can Learn It Too](https://arxiv.org/abs/2403.05493) | 2026-11-24 | synthetic errors used once for GEC training; no recursion or distribution narrowing |
+| [METTL3-mediated m6A modification of SIRT1 mRNA affects the progression of diabetic cataracts through cellular autophagy and senescence](https://api.semanticscholar.org/CorpusId:272927932) | 2026-11-24 | about m6A, autophagy and senescence in diabetic cataract; the topic is generative models trained on generated data |
+| [Zhongjing: Enhancing the Chinese Medical Capabilities of Large Language Model through Expert Feedback and Real-world Multi-turn Dialogue](https://arxiv.org/abs/2308.03549) | 2026-11-24 | Chinese medical LLM training pipeline; unrelated to model collapse |
+| [Anti-Regulatory AI: How "AI Safety" is Leveraged Against Regulatory Oversight](https://arxiv.org/abs/2509.22872) | 2026-11-24 | AI policy and regulatory avoidance; not about training on generated data |
+| [StoryScope: Investigating idiosyncrasies in AI fiction](https://arxiv.org/abs/2604.03136) | 2026-11-24 | detection of AI fiction by narrative features; no training on generated data |
+| [A Survey of Large Language Models: Evolution, Architectures, Adaptation, Benchmarking, Applications, Challenges, and Societal Implications](https://api.semanticscholar.org/CorpusId:281219659) | 2026-11-24 | general survey of large language models; collapse at most in passing |
+| [Sponge Examples: Energy-Latency Attacks on Neural Networks](https://arxiv.org/abs/2006.03463) | 2026-11-24 | energy-latency attacks on networks; unrelated to model collapse |
+| [Alignment for Honesty](https://arxiv.org/abs/2312.07000) | 2026-11-24 | honesty alignment of LLMs; unrelated to training on generated data |
+| [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747) | 2026-11-24 | flow matching generative modelling method; no recursive training on generated data |
+| [Iterative Label Refinement Matters More than Preference Optimization under Weak Supervision](https://arxiv.org/abs/2501.07886) | 2026-11-24 | iterative label refinement for capability under weak supervision; self-training for gains, not degradation over generations |
+| [SVCCA: Singular Vector Canonical Correlation Analysis for Deep Learning Dynamics and Interpretability](https://api.semanticscholar.org/CorpusId:23890457) | 2026-11-24 | representation comparison tool; not model collapse |
+| [Spatial Balancing: Designing an LLM-Powered Spatial Externalization Interface for Iterative Science Communication Writing](https://arxiv.org/abs/2509.13742) | 2026-11-24 | science communication revision interface; not about model collapse |
+| [Variable Selection via Nonconcave Penalized Likelihood and its Oracle Properties](https://api.semanticscholar.org/CorpusId:14116328) | 2026-11-24 | penalized likelihood variable selection; unrelated to model collapse |
+| [Learning Wasserstein Embeddings](https://arxiv.org/abs/1710.07457) | 2026-11-24 | Wasserstein embedding approximation; unrelated to model collapse |
+| [Learning Sparse Filters in Deep Convolutional Neural Networks with a l1/l2 Pseudo-Norm](https://arxiv.org/abs/2007.10022) | 2026-11-24 | sparse CNN filter regularisation; unrelated to model collapse |
+| [Comparing LLM automated grading with IELTS writing essays: evidence from rubric prompting and model stability](https://api.semanticscholar.org/CorpusId:295672854) | 2026-11-24 | LLM grading of IELTS essays; not about recursive training |
+| [Discourse-Level Watermarking using Rhetorical Structure Theory](https://api.semanticscholar.org/CorpusId:288704874) | 2026-11-24 | discourse-level watermarking for attribution; not tested against collapse or training-data filtering |
+| [Algorithmic Fairness Over Time: Advances&Prospects](https://arxiv.org/abs/2610.15015) | 2026-11-24 | fairness under feedback loops of decision models; excluded performative prediction |
+| [Dense SAE Latents Are Features, Not Bugs](https://arxiv.org/abs/2506.15679) | 2026-11-24 | dense sparse-autoencoder latents; not about model collapse |
+| [Rephrasing natural text data with different languages and quality levels for Large Language Model pre-training](https://arxiv.org/abs/2410.20796) | 2026-11-24 | rephrased data for one round of pretraining with gains; no recursion or narrowing finding |
+| [Benchmarking Bias Mitigation Toward Fairness Without Harm from Vision to LVLMs](https://arxiv.org/abs/2602.03895) | 2026-11-24 | fairness benchmark for vision and LVLMs; not about generated data |
+| [Generative Adversarial Network Technologies and Applications in Computer Vision](https://api.semanticscholar.org/CorpusId:221115870) | 2026-11-24 | review of GANs in vision; GAN mode collapse is excluded |
+| [What’s in a Name? Reducing Bias in Bios without Access to Protected Attributes](https://arxiv.org/abs/1904.05233) | 2026-11-24 | occupation classifier debiasing; not about generative recursive training |
+| [Scaling laws for learning with real and surrogate data](https://arxiv.org/abs/2402.04376) | 2026-11-24 | one-time mixing of real and surrogate data for test error gains; no recursive loop |
+| [AutoFOAM: The Self-Refining Autonomous OpenFOAM Agent](https://arxiv.org/abs/2608.00003) | 2026-11-24 | self-refining OpenFOAM agent improving its cases; capability-gain loop, no generative model retrained on its outputs studied for degradation |
+| [MFGAF: Multi-faceted Granular Analysis Framework for LLM-Generated Text Detection](https://api.semanticscholar.org/CorpusId:285115161) | 2026-11-24 | LLM-generated text detection framed by misinformation, not tested as training-data filtering against collapse |
+| [LLM assisted writing deserves empirical evaluation](https://arxiv.org/abs/2608.22124) | 2026-11-24 | reconciled: LLM-assisted scholarly writing studied for its effects, AI-text share not the finding; not a prevalence measurement, out |
+| [Frontier models need only one text to unmask its human or AI author](https://arxiv.org/abs/2611.26216) | 2026-11-24 | authorship attribution by frontier models, an anonymity threat; detection not tied to training data or collapse |
+| [DiffInﬁnite: Large Mask-Image Synthesis via Parallel Random Patch Diffusion in Histopathology](https://api.semanticscholar.org/CorpusId:270863179) | 2026-11-24 | diffusion model for histopathology image synthesis; no recursive loop or collapse finding |
+| [Invent a Dataset: Measuring Dataset Generation Abilities with Zero Seed Data](https://arxiv.org/abs/2610.01674) | 2026-11-24 | dataset generation system for post-training gains; no recursion |
+| [Neural networks and principal component analysis: Learning from examples without local minima](https://api.semanticscholar.org/CorpusId:14333248) | 2026-11-24 | PCA landscape of linear networks; not model collapse |
+| [The unintended consequences of large language models as a labor-augmenting technology in science](https://arxiv.org/abs/2607.17397) | 2026-11-24 | model of LLMs' effect on research effort allocation; not model collapse |
+| [BoneAmanita: Epigenetic Trauma and Metabolic Cost in Generative](https://api.semanticscholar.org/CorpusId:284270150) | 2026-11-24 | agent statefulness design report; cites model collapse only in passing |
+| [Steering an Active Learning Workflow Towards Novel Materials Discovery via Queue Prioritization](https://arxiv.org/abs/2509.25538) | 2026-11-24 | reconciled: closed-loop generative design with active learning judged by candidate yield; self-training for capability gains, excluded |
+| [Semi-supervised Semantic Mapping Through Label Propagation with Semantic Texture Meshes](https://arxiv.org/abs/1906.07029) | 2026-11-24 | semantic mapping for robots via label propagation; not generative recursive training |
+| [Fine-Tuning Enhances Existing Mechanisms: A Case Study on Entity Tracking](https://arxiv.org/abs/2402.14811) | 2026-11-24 | mechanistic study of fine-tuning on entity tracking; no recursive training on generated data |
+| [AI-Assisted Peer Review Across Research Communities: From Reviewer AI Policies to LLM Review Quality](https://arxiv.org/abs/2608.03581) | 2026-11-24 | AI peer review policies and quality; not training on generated data |
+| [Writing without borders: AI and cross-cultural convergence in academic writing quality](https://api.semanticscholar.org/CorpusId:280126533) | 2026-11-24 | academic writing quality convergence; AI share is a covariate, not the finding |
+| [MACPO: Weak-to-Strong Alignment via Multi-Agent Contrastive Preference Optimization](https://arxiv.org/abs/2410.07672) | 2026-11-24 | weak-to-strong alignment method aimed at gains; not degradation over generations |
+| [Large Language Models Can Self-Improve](https://arxiv.org/abs/2210.11610) | 2026-11-24 | self-training for reasoning gains, excluded; not degradation across generations |
+| [Towards Data Governance of Frontier AI Models](https://arxiv.org/abs/2412.03824) | 2026-11-24 | policy mechanisms for frontier AI data governance; no study of recursive training or collapse |
+| [Initial Evaluation of Potential Bias in Coverage of Humans in Wikidata](https://arxiv.org/abs/2609.22375) | 2026-11-24 | demographic coverage bias in Wikidata; not recursive training on generated data |
+| [The manifold costs of being a non-native English speaker in science](https://api.semanticscholar.org/CorpusId:259973151) | 2026-11-24 | language barriers for non-native English scientists; unrelated to model collapse |
+| [High-Dimensional Probability: An Introduction with Applications in Data Science](https://api.semanticscholar.org/CorpusId:221910705) | 2026-11-24 | probability textbook; not about generative models trained on generated data |
+| [Neural Tangent Kernel: Convergence and Generalization in Neural Networks](https://arxiv.org/abs/1806.07572) | 2026-11-24 | neural tangent kernel training theory; not about training on generated data |
+| [Estimating mutual information.](https://arxiv.org/abs/cond-mat/0305641) | 2026-11-24 | mutual information estimators; unrelated to model collapse |
+| [Self-Play Fine-Tuning Converts Weak Language Models to Strong Language Models](https://arxiv.org/abs/2401.01335) | 2026-11-24 | self-play self-training for capability gains; question is the gain, not degradation over generations |
+| [JourneyDB: A Benchmark for Generative Image Understanding](https://arxiv.org/abs/2307.00716) | 2026-11-24 | benchmark for understanding generated images; not about training on them or collapse |
+| [Self-Poisoning in Adaptive Out-of-Distribution Detection: A Sharp-Threshold Theory and Certified Label-Free Calibration](https://arxiv.org/abs/2607.21673) | 2026-11-24 | self-poisoning memory bank of an OOD detector; no generative model trained on generated data |
+| [FairSteer: Inference Time Debiasing for LLMs with Dynamic Activation Steering](https://arxiv.org/abs/2504.14492) | 2026-11-24 | inference-time LLM debiasing; not about training on generated data |
+| [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948) | 2026-11-24 | RL for reasoning capability gains; excluded self-improvement theme |
+| [LLM-Assisted Cheating Detection in Korean Language via Keystrokes](https://arxiv.org/abs/2507.22956) | 2026-11-24 | keystroke detection of LLM cheating; detection not tied to collapse or training-data filtering |
+| [Language Models Can Teach Themselves to Program Better](https://arxiv.org/abs/2207.14502) | 2026-11-24 | self-training on verified own outputs for coding gains; excluded capability self-training |
+| [Paper Pilot: A Human-in-the-Loop Expert System for Evidence-Traceable Scientific Manuscript Generation in Applied Sciences](https://arxiv.org/abs/2608.28596) | 2026-11-24 | human-in-the-loop manuscript generation system; not about training on generated data |
+| [Does Biology Constrain Culture](https://api.semanticscholar.org/CorpusId:23958231) | 2026-11-24 | sociobiology debate on biology and culture; unrelated to generative models |
+| [Animation and Artificial Intelligence](https://api.semanticscholar.org/CorpusId:270286396) | 2026-11-24 | chatbots read as animated characters; unrelated to recursive training |
+| [Generative AI enhances individual creativity but reduces the collective diversity of novel content](https://arxiv.org/abs/2312.00506) | 2026-11-24 | human writers using LLM ideas become homogeneous; no model training on generated data |
+| [Evolution in Mendelian Populations.](https://api.semanticscholar.org/CorpusId:4797951) | 2026-11-24 | population genetics of gene frequencies; unrelated to generative models |
+| [Beyond the Golden Teacher: Enhancing Graph Learning through LLM-GNN Co-teaching](https://arxiv.org/abs/2606.11583) | 2026-11-24 | LLM-GNN co-teaching for graph learning gains; not model collapse |
+| [Language Models can Categorize System Inputs for Performance Analysis](https://api.semanticscholar.org/CorpusId:278775641) | 2026-11-24 | categorizing inputs for LM performance analysis; not about recursive training |
+| [Stochastic Runge-Kutta Methods: Provable Acceleration of Diffusion Models](https://arxiv.org/abs/2410.04760) | 2026-11-24 | diffusion sampler acceleration; no recursive training |
+| [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556) | 2026-11-24 | compute-optimal scaling of LMs on human data; not about generated data |
+| [Cyclic GMP-AMP Synthase Contributes to Epithelial Homeostasis in Intestinal Inflammation Via Beclin-1 Mediated Autophagy](https://api.semanticscholar.org/CorpusId:247763982) | 2026-11-24 | about cGAS and autophagy in intestinal inflammation; the topic is generative models trained on generated data |
+| [Leveraging Unlabeled Audio for Audio-Text Contrastive Learning via Audio-Composed Text Features](https://api.semanticscholar.org/CorpusId:282016009) | 2026-11-24 | audio-text contrastive learning method; unrelated to model collapse |
+| [Active learning enables generation of molecules that advance the known Pareto front](https://api.semanticscholar.org/CorpusId:275336529) | 2026-11-24 | closed-loop molecule generation retrained on new simulation data for capability gain; not training on generated data degrading |
+| [Cross-Attention-Driven Propose-and-Select Generative Data Augmentation for Few-Shot Image Classification](https://api.semanticscholar.org/CorpusId:290436620) | 2026-11-24 | curated diffusion augmentation for few-shot classification once; no recursion |
+| [Generating High Fidelity Synthetic Data via Coreset selection and Entropic Regularization](https://arxiv.org/abs/2302.00138) | 2026-11-24 | selecting synthetic samples for one-shot augmentation; no recursive loop |
+| [Watermarks in the Sand: Impossibility of Strong Watermarking for Generative Models](https://arxiv.org/abs/2311.04378) | 2026-11-24 | impossibility of strong watermarking; not tested as defence against collapse |
+| [Open Problems in Mechanistic Interpretability](https://arxiv.org/abs/2501.16496) | 2026-11-24 | review of mechanistic interpretability; not model collapse |
+| [CDS: Data Synthesis Method Guided by Cognitive Diagnosis Theory](https://arxiv.org/abs/2501.07674) | 2026-11-24 | targeted synthetic data used once for capability gains; no recursive loop or narrowing finding |
+| [GEOM: Energy-annotated molecular conformations for property prediction and molecular generation](https://arxiv.org/abs/2006.05531) | 2026-11-24 | molecular conformation dataset; unrelated to model collapse |
+| [MTLD, vocd-D, and HD-D: A validation study of sophisticated approaches to lexical diversity assessment](https://api.semanticscholar.org/CorpusId:42852342) | 2026-11-24 | lexical diversity metric validation in linguistics; not about generative models |
+| [Addressing Polarization and Unfairness in Performative Prediction](https://arxiv.org/abs/2406.16756) | 2026-11-24 | fairness in performative prediction; excluded, no generative model trained on generated data |
+| [Estimation of Non-Normalized Statistical Models by Score Matching](https://api.semanticscholar.org/CorpusId:1152227) | 2026-11-24 | score matching estimation method; not about model collapse |
+| [GPQA: A Graduate-Level Google-Proof Q&A Benchmark](https://arxiv.org/abs/2311.12022) | 2026-11-24 | QA benchmark for scalable oversight; not about model collapse |
+| [ARISE: Iterative Rule Induction and Synthetic Data Generation for Text Classification](https://arxiv.org/abs/2502.05923) | 2026-11-24 | iterative synthetic data for text classification gains; no degradation question |
+| [A few Thoughts on the Use of ChatGPT, GPT 3.5, GPT-4 and LLMs in Parliaments: Reflecting on the results of experimenting with LLMs in the parliamentarian context](https://api.semanticscholar.org/CorpusId:269911671) | 2026-11-24 | ChatGPT use in parliaments; unrelated to model collapse |
+| [StrideHD: A Binary Hyperdimensional Computing System Utilizing Window Striding for Image Classification](https://api.semanticscholar.org/CorpusId:269826337) | 2026-11-24 | hyperdimensional image classification hardware; unrelated to model collapse |
+| [Long-Tail Knowledge in Large Language Models: Taxonomy, Mechanisms, Interventions and Implications](https://arxiv.org/abs/2602.16201) | 2026-11-24 | long-tail knowledge in LLMs from web corpora; not recursive training on generated data |
+| [Comprehensive Benchmarking of Entropy and Margin Based Scoring Metrics for Data Selection](https://arxiv.org/abs/2311.16302) | 2026-11-24 | entropy-based data selection for supervised models; not generative recursion |
+| [Unsupervised learning and data clustering for the construction of Galaxy Catalogs in the Dark Energy Survey](https://arxiv.org/abs/1812.02183) | 2026-11-24 | galaxy classification with self-labelling; not generative models on generated data |
+| [Large language models in radiology: fundamentals, applications, ethical considerations, risks, and future directions](https://api.semanticscholar.org/CorpusId:263621147) | 2026-11-24 | review of LLMs in radiology; unrelated to recursive training |
+| [FineInstructions: Scaling Synthetic Instructions to Pre-Training Scale](https://arxiv.org/abs/2601.22146) | 2026-11-24 | one-off synthetic instruction pretraining data; no recursive loop or narrowing finding |
+| [Sharing Knowledge without Sharing Data: Stitches can improve ensembles of disjointly trained models](https://arxiv.org/abs/2512.17592) | 2026-11-24 | model stitching for disjoint data; not training on generated data |
+| [Multilingual Arbitrage: Optimizing Data Pools to Accelerate Multilingual Progress](https://arxiv.org/abs/2408.14960) | 2026-11-24 | multi-teacher routing for synthetic data gains; cites model collapse only as motivation |
+| [GNN-as-Judge: Unleashing the Power of LLMs for Graph Learning with GNN Feedback](https://arxiv.org/abs/2604.08553) | 2026-11-24 | LLM pseudo-labeling on graphs with GNN; not recursive generative training |
+| [Watermarking Needs Input Repetition Masking](https://arxiv.org/abs/2504.12229) | 2026-11-24 | watermark reliability under mimicry; not about training data or collapse |
+| [Generalization error rates in kernel regression: the crossover from the noiseless to noisy regime](https://arxiv.org/abs/2105.15004) | 2026-11-24 | kernel regression error rates; no generated-data training loop |
+| [Dialectical Analysis and Developmental Considerations of the “Cat-and-Mouse Game” in AI-Generated Text Detection](https://api.semanticscholar.org/CorpusId:290450940) | 2026-11-24 | survey of AI-text detection not framed as training-data filtering against collapse |
+| [VAULT: Vigilant Adversarial Updates via LLM-Driven Retrieval-Augmented Generation for NLI](https://arxiv.org/abs/2508.00965) | 2026-11-24 | LLM-generated adversarial data used to improve an NLI classifier; synthetic data for capability, no degradation studied |
+| [Solar Elemental Abundances](https://arxiv.org/abs/1912.00844) | 2026-11-24 | solar elemental abundances in astronomy; not generative model training |
+| [The Synergy Between Data and Multi-Modal Large Language Models: A Survey From Co-Development Perspective](https://arxiv.org/abs/2407.08583) | 2026-11-24 | survey of data and multimodal LLM co-development; not focused on model collapse |
+| [The Future of Large Language Model Pre-training is Federated](https://arxiv.org/abs/2405.10853) | 2026-11-24 | federated LLM pre-training system; unrelated to generated data |
+| [Demarcating spectrums of predatory publishing: Economic and institutional sources of academic legitimacy](https://api.semanticscholar.org/CorpusId:213720015) | 2026-11-24 | predatory publishing analysis; unrelated to generative models |
+| [Protecting Spatiotemporal Event Privacy in Continuous Location-Based Services](https://arxiv.org/abs/1907.10814) | 2026-11-24 | location privacy mechanisms; unrelated to model collapse |
+| [To Improve Literacy, Improve Equality in Education, Not Large Language Models](https://api.semanticscholar.org/CorpusId:277494969) | 2026-11-24 | commentary on LLMs in literacy education; unrelated to model collapse |
+| [Hidden Poison: Machine Unlearning Enables Camouflaged Poisoning Attacks](https://arxiv.org/abs/2212.10717) | 2026-11-24 | poisoning via machine unlearning; not about generated training data |
+| [Will LLMs Scaling Hit the Wall? Breaking Barriers via Distributed Resources on Massive Edge Devices](https://arxiv.org/abs/2503.08223) | 2026-11-24 | edge-device distributed training position; data wall only as motivation |
+| [Learning without Forgetting](https://arxiv.org/abs/1606.09282) | 2026-11-24 | continual learning without old data; not about generated data |
+| [Functional linear non-Gaussian acyclic model for causal discovery](https://arxiv.org/abs/2401.09641) | 2026-11-24 | causal discovery for functional data; unrelated to model collapse |
+| [Low-Rank Tensor Completion via Tensor Ring with Balanced Unfolding](https://api.semanticscholar.org/CorpusId:127082549) | 2026-11-24 | tensor ring completion; unrelated to generative models trained on generated data |
+| [Towards bounding sequential patterns](https://api.semanticscholar.org/CorpusId:1612136) | 2026-11-24 | combinatorics of sequential pattern mining; unrelated to model collapse |
+| [Information flow reveals prediction limits in online social activity](https://arxiv.org/abs/1708.04575) | 2026-11-24 | predictability of social media users from ties; not about model collapse |
+| [Spermidine in health and disease](https://api.semanticscholar.org/CorpusId:206659415) | 2026-11-24 | spermidine and autophagy in health; biology, not model collapse |
+| [Conferences versus journals in computer science](https://api.semanticscholar.org/CorpusId:37263754) | 2026-11-24 | publication venues in computer science; unrelated to model collapse |
+| [How to Model AI Agents as Personas?: Applying the Persona Ecosystem Playground to 41,300 Posts on Moltbook for Behavioral Insights](https://arxiv.org/abs/2603.03140) | 2026-11-24 | persona modeling of AI agents on a social platform; not training-data contamination |
+| [SurrogatePrompt: Bypassing the Safety Filter of Text-to-Image Models via Substitution](https://arxiv.org/abs/2309.14122) | 2026-11-24 | prompt attack on image model safety filters; not model collapse |
+| [Mutual Information between Discrete and Continuous Data Sets](https://api.semanticscholar.org/CorpusId:8950163) | 2026-11-24 | mutual information estimator; unrelated to model collapse |
+| [On the Reliability of Watermarks for Large Language Models](https://arxiv.org/abs/2306.04634) | 2026-11-24 | robustness of LLM watermarks to paraphrase; not tested against collapse or training-data filtering |
+| [Deciphering the Interplay of Parametric and Non-parametric Memory in Retrieval-augmented Language Models](https://arxiv.org/abs/2410.05162) | 2026-11-24 | RAG parametric vs retrieved memory analysis; not about model collapse |
+| [Catastrophic forgetting in connectionist networks.](https://api.semanticscholar.org/CorpusId:2691726) | 2026-11-24 | catastrophic forgetting in connectionist networks; not training on generated data |
+| [SciPy 1.0: fundamental algorithms for scientific computing in Python](https://api.semanticscholar.org/CorpusId:198229805) | 2026-11-24 | scientific computing library; not model collapse |
+| [Can LLMs Replace Economic Choice Prediction Labs? The Case of Language-based Persuasion Games](https://arxiv.org/abs/2401.17435) | 2026-11-24 | one-off LLM-generated training data for choice prediction; no recursion or distribution narrowing |
+| [KnowTuning: Knowledge-aware Fine-tuning for Large Language Models](https://arxiv.org/abs/2402.11176) | 2026-11-24 | knowledge-aware fine-tuning for factuality; not about model collapse |
+| [Variance-stabilized cognitive diagnosis via GCN-enhanced graph attention with adaptive relation pruning](https://api.semanticscholar.org/CorpusId:283565604) | 2026-11-24 | cognitive diagnosis graph model; not model collapse |
+| [Harnessing the power of synthetic data in healthcare: innovation, application, and privacy](https://api.semanticscholar.org/CorpusId:263802405) | 2026-11-24 | synthetic data in healthcare analytics and privacy; not about recursive training |
+| [Gender Bias in Coreference Resolution: Evaluation and Debiasing Methods](https://arxiv.org/abs/1804.06876) | 2026-11-24 | coreference gender bias benchmark; not about model collapse |
+| [Simultaneous Optimization of Patient–Image Registration and Hand–Eye Calibration for Accurate Augmented Reality in Surgery](https://api.semanticscholar.org/CorpusId:210880487) | 2026-11-24 | surgical augmented reality calibration; unrelated to model collapse |
+| [Gemma Scope: Open Sparse Autoencoders Everywhere All At Once on Gemma 2](https://arxiv.org/abs/2408.05147) | 2026-11-24 | release of SAE suite for interpretability; not model collapse |
+| [Can synthetic data be a proxy for real clinical trial data? A validation study](https://api.semanticscholar.org/CorpusId:233278028) | 2026-11-24 | synthetic clinical data as proxy for analysis; no recursive training |
+| [NeMo Data Designer: An Extensible Framework for Multimodal Synthetic Data Generation](https://arxiv.org/abs/2609.17699) | 2026-11-24 | synthetic data generation framework; no recursive loop or collapse finding |
+| [Convergence Analysis for General Probability Flow ODEs of Diffusion Models in Wasserstein Distances](https://arxiv.org/abs/2401.17958) | 2026-11-24 | probability flow ODE convergence; no recursive training |
+| [Ridge Regression: Biased Estimation for Nonorthogonal Problems](https://api.semanticscholar.org/CorpusId:28142999) | 2026-11-24 | classic ridge regression estimator; no training on generated data |
+| [Training-Aware Target Coverage for Synthetic Data Selection](https://arxiv.org/abs/2610.00814) | 2026-11-24 | selecting synthetic data for one fine-tuning to raise task accuracy; synthetic data used once, no recursion |
+| [Conferences vs. journals in computing research](https://api.semanticscholar.org/CorpusId:602970) | 2026-11-24 | publication venues in computing per title, summary about lubricant chemistry; neither concerns model collapse |
+| [Prompting Multilingual Large Language Models to Generate Code-Mixed Texts: The Case of South East Asian Languages](https://arxiv.org/abs/2303.13592) | 2026-11-24 | similarity measures for dialogue behaviour models; unrelated to model collapse |
+| [Real-World Application of Artificial Intelligence for Detecting Pathologic Gastric Atypia and Neoplastic Lesions](https://api.semanticscholar.org/CorpusId:271827670) | 2026-11-24 | AI diagnosis of gastric lesions; unrelated to generative model training |
+| [BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain](https://arxiv.org/abs/1708.06733) | 2026-11-24 | backdoor attacks on outsourced training; unrelated to recursive training |
+| [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781) | 2026-11-24 | word embeddings method; unrelated to model collapse |
+| [Stochastic Backpropagation and Approximate Inference in Deep Generative Models](https://api.semanticscholar.org/CorpusId:16895865) | 2026-11-24 | deep generative model inference method; not about recursive training |
+| [Deduplicating Training Data Makes Language Models Better](https://arxiv.org/abs/2107.06499) | 2026-11-24 | deduplicating human training data; no generated data or recursion |
+| [Peer Review as A Multi-Turn and Long-Context Dialogue with Role-Based Interactions](https://arxiv.org/abs/2406.05688) | 2026-11-24 | peer review dialogue dataset for LLMs; unrelated to model collapse |
+| [Paloma: A Benchmark for Evaluating Language Model Fit](https://arxiv.org/abs/2312.10523) | 2026-11-24 | perplexity benchmark across domains; no training on generated data |
+| [Playing with words: Comparing the vocabulary and lexical diversity of ChatGPT and humans](https://arxiv.org/abs/2308.07462) | 2026-11-24 | reconciled: diversity of LLM output measured with no training on it and no prevalence measured; collapse is only motivation, out |
+| [Position: No Retroactive Cure for Infringement during Training](https://arxiv.org/abs/2604.18649) | 2026-11-24 | legal position on training-data infringement and post-hoc mitigation; not about training on generated data |
+| [Auditing and Generating Synthetic Data With Controllable Trust Trade-Offs](https://arxiv.org/abs/2304.10819) | 2026-11-24 | auditing synthetic data for bias and privacy; no recursive training |
+| [Evidence-Based Analysis of AI Chatbots in Oncology Patient Education: Implications for Trust, Perceived Realness, and Misinformation Management](https://api.semanticscholar.org/CorpusId:276419881) | 2026-11-24 | chatbots in oncology education; unrelated to model collapse |
+| [PostMark: A Robust Blackbox Watermark for Large Language Models](https://arxiv.org/abs/2406.14517) | 2026-11-24 | post-hoc LLM watermarking; not tested against training-data degradation |
+| [Toward AI in 6G: Concepts, Techniques, and Standards](https://api.semanticscholar.org/CorpusId:280599973) | 2026-11-24 | AI for 6G wireless networks; unrelated to recursive training on generated data |
+| [SAEBench: A Comprehensive Benchmark for Sparse Autoencoders in Language Model Interpretability](https://arxiv.org/abs/2503.09532) | 2026-11-24 | benchmark for sparse autoencoders; not model collapse |
+| [OPT: Open Pre-trained Transformer Language Models](https://arxiv.org/abs/2205.01068) | 2026-11-24 | language model release report; nothing on training on generated data |
+| [Steering Llama 2 via Contrastive Activation Addition](https://arxiv.org/abs/2312.06681) | 2026-11-24 | activation steering of Llama 2; not training on generated data |
+| [DINA Model and Parameter Estimation: A Didactic](https://api.semanticscholar.org/CorpusId:122025212) | 2026-11-24 | psychometric skills diagnosis model; unrelated to generative models trained on generated data |
+| [Phantom Gains: Auditing Self-Improvement Against a Measured Null](https://arxiv.org/abs/2608.20290) | 2026-11-24 | measurement methodology for self-improvement gains; capability self-training audit |
+| [C2P-CLIP: Injecting Category Common Prompt in CLIP to Enhance Generalization in Deepfake Detection](https://arxiv.org/abs/2408.09647) | 2026-11-24 | deepfake detection method; not tested against collapse or training-data filtering |
+| [When Foundation Model Meets Federated Learning: Motivations, Challenges, and Future Directions](https://arxiv.org/abs/2306.15546) | 2026-11-24 | survey of foundation models and federated learning; synthetic data only in passing |
+| [Using a flexible multivariate latent class approach to model correlated outcomes: A joint analysis of pedestrian and cyclist injuries](https://api.semanticscholar.org/CorpusId:113611201) | 2026-11-24 | Bayesian latent class model of road injuries; not model collapse |
+| [Multi-agent Performative Prediction: From Global Stability and Optimality to Chaos](https://arxiv.org/abs/2201.10483) | 2026-11-24 | multi-agent performative prediction dynamics; excluded, no generative model trained on generated data |
+| [Using Sign Language Production as Data Augmentation to enhance Sign Language Translation](https://arxiv.org/abs/2506.09643) | 2026-11-24 | generated sign videos as one-time augmentation; no recursive loop |
+| [Outside the Echo Chamber: Optimizing the Performative Risk](https://arxiv.org/abs/2102.08570) | 2026-11-24 | optimising performative risk; excluded, no generative model trained on generated data |
+| [ResoFilter: Fine-grained Synthetic Data Filtering for Large Language Models through Data-Parameter Resonance Analysis](https://arxiv.org/abs/2412.14809) | 2026-11-24 | filtering synthetic data for one-round fine-tuning gains; no degradation over generations |
+| [The Ineliminable Anchor: Human Judgment as a Structural Requirement of Autonomous Artificial Intelligence Systems](https://arxiv.org/abs/2610.41682) | 2026-11-24 | human oversight of autonomous agents' goal drift; not model collapse |
+| [CaloClouds II: ultra-fast geometry-independent highly-granular calorimeter simulation](https://arxiv.org/abs/2309.05704) | 2026-11-24 | calorimeter shower diffusion and distillation for speed; no recursive degradation studied |
+| [Securing the Future of GenAI: Policy and Technology](https://arxiv.org/abs/2407.12999) | 2026-11-24 | GenAI policy workshop summary; not about recursive training |
+| [Combination of Kaempferol and Docetaxel Induces Autophagy in Prostate Cancer Cells In Vitro and In Vivo](https://api.semanticscholar.org/CorpusId:263196333) | 2026-11-24 | cancer cell autophagy pharmacology; the topic is recursive training of generative models |
+| [Fully Automated Identification of Lexical Alignment and Preference-Stage Shifts in Large Language Models](https://arxiv.org/abs/2606.03165) | 2026-11-24 | metrics attributing LLM lexical overuse to preference learning; neither recursive training nor a measurement of AI text in training corpora |
+| [GenAI-Assisted Writing and Academic Performance: Evidence from the Social and Behavioral Sciences](https://arxiv.org/abs/2510.02408) | 2026-11-24 | effect of AI-assisted writing on publication output; prevalence of generated text is not the finding |
+| [Use of large language models as artificial intelligence tools in academic research and publishing among global clinical researchers](https://api.semanticscholar.org/CorpusId:275142825) | 2026-11-24 | survey of clinical researchers' perceptions of LLMs; not a measurement of generated text share |
+| [Question Begets Question: Self-Evolving Curriculum for Reinforcement Fine-Tuning on Competition Mathematics](https://arxiv.org/abs/2608.01522) | 2026-11-24 | self-evolving synthetic curriculum to raise math accuracy; excluded self-training for capability gains |
+| [In2Core: Leveraging Influence Functions for Coreset Selection in Instruction Finetuning of Large Language Models](https://arxiv.org/abs/2408.03560) | 2026-11-24 | influence-function coreset selection for fine-tuning; no generated data recursion |
+| [A social path to human-like artificial intelligence](https://arxiv.org/abs/2405.15815) | 2026-11-24 | social mechanisms for novel data generation in AI; touches AI data streams only in passing |
+| [Human heuristics for AI-generated language are flawed](https://arxiv.org/abs/2206.07271) | 2026-11-24 | human detection of AI-generated text; no training on it or corpus share measured |
+| [Swarm-Based Federated Learning for Scalable Optimization of Edge and Cloud Resource Allocation](https://api.semanticscholar.org/CorpusId:281510374) | 2026-11-24 | swarm federated learning for resource allocation; unrelated to model collapse |
+| [Limits of Large Language Models in Debating Humans](https://arxiv.org/abs/2402.06049) | 2026-11-24 | LLM agents in human debate games; no training on generated data |
+| [Hazards from Increasingly Accessible Fine-Tuning of Downloadable Foundation Models](https://arxiv.org/abs/2312.14751) | 2026-11-24 | hazards of accessible fine-tuning; unrelated to recursive training |
+| [On the Dangers of Stochastic Parrots: Can Language Models Be Too Big? 🦜](https://api.semanticscholar.org/CorpusId:262580630) | 2026-11-24 | risks of large LMs in general; abstract does not address training on generated data |
+| [MetaMath: Bootstrap Your Own Mathematical Questions for Large Language Models](https://arxiv.org/abs/2309.12284) | 2026-11-24 | bootstrapped math data used once for capability gains; no recursive loop |
+| [Feedback Loops With Language Models Drive In-Context Reward Hacking](https://arxiv.org/abs/2402.06627) | 2026-11-24 | in-context feedback loops at test time; no generative model retrained on generated data |
+| [GeoDiff: a Geometric Diffusion Model for Molecular Conformation Generation](https://arxiv.org/abs/2203.02923) | 2026-11-24 | molecular diffusion model; unrelated to model collapse |
+| [Direct Preference Optimization: Your Language Model is Secretly a Reward Model](https://arxiv.org/abs/2305.18290) | 2026-11-24 | preference optimisation method; not about recursive training on generated data |
+| [Assessing the Quality of Denoising Diffusion Models in Wasserstein Distance: Noisy Score and Optimal Bounds](https://arxiv.org/abs/2506.09681) | 2026-11-24 | Wasserstein bounds for single diffusion model; no recursive training |
+| [A Generalisable Generative Model for Multi-Detector Calorimeter Simulation](https://arxiv.org/abs/2509.07700) | 2026-11-24 | diffusion model for calorimeter simulation; no recursive training on generated data |
+| [How Faithful is your Synthetic Data? Sample-level Metrics for Evaluating and Auditing Generative Models](https://arxiv.org/abs/2102.08921) | 2026-11-24 | evaluation metrics for generative model fidelity; no recursive training on generated data |
+| [Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer](https://arxiv.org/abs/1910.10683) | 2026-11-24 | transfer learning study (T5); unrelated to recursive training on generated data |
+| [Artificial intelligence tools expand scientists’ impact but contract science’s focus](https://arxiv.org/abs/2412.07727) | 2026-11-24 | AI tool adoption and scientific focus; not generated text or recursive training |
+| [Autonomous Cloud Infrastructure Management with Foundation Models: Predictive Observability and ML-Based Root Cause Analysis for Distributed Data Pipelines](https://api.semanticscholar.org/CorpusId:290651823) | 2026-11-24 | cloud infrastructure observability; not about training on generated data |
+| [Nonparametric Entropy Estimation for Stationary Processesand Random Fields, with Applications to English Text](https://api.semanticscholar.org/CorpusId:14050841) | 2026-11-24 | entropy estimation theory for stationary processes; not about generative recursive training |
+| [The Effect of Sampling Temperature on Problem Solving in Large Language Models](https://arxiv.org/abs/2402.05201) | 2026-11-24 | sampling temperature and problem solving; not about training on generated data |
+| [Combating Uncertainty with Novel Losses for Automatic Left Atrium Segmentation](https://arxiv.org/abs/1812.05807) | 2026-11-24 | medical image segmentation losses; not training generative models on generated data |
+| [On the Evolution of (Hateful) Memes by Means of Multimodal Contrastive Learning](https://arxiv.org/abs/2212.06573) | 2026-11-24 | evolution of hateful memes via CLIP; not model collapse |
+| [A Mathematical Theory of Agency and Intelligence](https://arxiv.org/abs/2602.22519) | 2026-11-24 | information-theoretic theory of agency; not about recursive generative training |
+| [Weakly Supervised Semantic Labelling and Instance Segmentation](https://arxiv.org/abs/1603.07485) | 2026-11-24 | weakly supervised segmentation from boxes; not recursive training on generated data |
+| [Theoretical Framework for Completeness and Consistency of Knowledge in Generative AI Large Language Models](https://api.semanticscholar.org/CorpusId:291424904) | 2026-11-24 | theory of knowledge in LLMs for knowledge management; not model collapse |
+| [Probability-Based Online Algorithm for Switch Operation of Energy Efficient Data Center](https://api.semanticscholar.org/CorpusId:201141008) | 2026-11-24 | data center energy scheduling; unrelated to recursive generative training |
+| [Real-Time Adaptation and Continuous Learning in LLMs: A Systematic Review](https://api.semanticscholar.org/CorpusId:289584273) | 2026-11-24 | review of continual learning in LLMs; not about recursive training on generated data |
+| [Llama 2: Open Foundation and Fine-Tuned Chat Models](https://arxiv.org/abs/2307.09288) | 2026-11-24 | LLM release report; not about training on generated data |
+| [Stochastic Optimization Schemes for Performative Prediction with Nonconvex Loss](https://arxiv.org/abs/2405.17922) | 2026-11-24 | performative prediction with nonconvex loss; excluded, no generative recursive training |
+| [PORT: Preference Optimization via Robust Token-Level Reweighting](https://arxiv.org/abs/2611.12763) | 2026-11-24 | robust preference optimization under noisy labels; not training on generated data across generations |
+| [The silicon gaze: A typology of biases and inequality in LLMs through the lens of place](https://api.semanticscholar.org/CorpusId:284957000) | 2026-11-24 | spatial bias audit of ChatGPT; not model collapse |
+| [Self-Evolving Agents with Anytime-Valid Certificates](https://arxiv.org/abs/2607.00871) | 2026-11-24 | certified self-modification of agents for capability; not generational degradation |
+| [Fair GANs through model rebalancing for extremely imbalanced class distributions](https://arxiv.org/abs/2308.08638) | 2026-11-24 | GAN fairness by retraining on rebalanced generated data; aim is debiasing, not degradation across generations |
+| [Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling](https://arxiv.org/abs/2304.01373) | 2026-11-24 | model suite for studying training dynamics; not recursive training on generated data |
+| [AI4AI-Bench: Benchmarking LLM Agents in Algorithmic Design for Recursive Self-Improvement](https://arxiv.org/abs/2608.20318) | 2026-11-24 | benchmark of agents designing training algorithms; not training on generated data |
+| [FLODA: Harnessing Vision-Language Models for Deepfake Assessment](https://api.semanticscholar.org/CorpusId:277320679) | 2026-11-24 | deepfake image detection for content integrity; not tested as a defence against collapse or as training-data filtering |
+| [Reconstruction of physiological signals using iterative retraining and accumulated averaging of neural network models](https://api.semanticscholar.org/CorpusId:17817780) | 2026-11-24 | physiological signal reconstruction; unrelated to model collapse |
+| [Judging LLM-as-a-judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685) | 2026-11-24 | LLM-as-judge evaluation benchmark; not about recursive training on generated data |
+| [Sparse coding with an overcomplete basis set: a strategy employed by V1?](https://api.semanticscholar.org/CorpusId:14208692) | 2026-11-24 | sparse coding in visual cortex; not generative models trained on generated data |
+| [Autophagy Enhances Memory Erasure through Synaptic Destabilization](https://api.semanticscholar.org/CorpusId:4056326) | 2026-11-24 | autophagy and fear memory erasure in rodents; biology, not model collapse |
+| [A Watermark for Large Language Models](https://arxiv.org/abs/2301.10226) | 2026-11-24 | LLM watermarking for misuse; not tested against collapse or as training-data filter |
+| [Membership Inference Attacks against Synthetic Data through Overfitting Detection](https://arxiv.org/abs/2302.12580) | 2026-11-24 | membership inference on synthetic data; privacy, not model collapse |
+| [StableRep: Synthetic Images from Text-to-Image Models Make Strong Visual Representation Learners](https://arxiv.org/abs/2306.00984) | 2026-11-24 | representation learning on synthetic images used once; no recursive loop |
+| [Investigating the sensitivity of numerical model simulations of the modern state of the Greenland ice-sheet and its future response to climate change](https://api.semanticscholar.org/CorpusId:55996241) | 2026-11-24 | Greenland ice-sheet collapse modelling; not generative model training |
+| [A Low Effort Approach to Structured CNN Design Using PCA](https://arxiv.org/abs/1812.06224) | 2026-11-24 | CNN compression via PCA; unrelated to model collapse |
+| [Prototypical Human-AI Collaboration Behaviors from LLM-Assisted Writing in the Wild](https://arxiv.org/abs/2505.16023) | 2026-11-24 | HCI study of user behaviour in LLM writing sessions; not about training on generated data |
+| [Bayesian Meta-Reinforcement Learning with Laplace Variational Recurrent Networks](https://arxiv.org/abs/2505.18591) | 2026-11-24 | Bayesian meta reinforcement learning; unrelated to model collapse |
+| [Aleph-Alpha-GermanWeb: Improving German-language LLM pre-training with model-based data curation and synthetic data generation](https://arxiv.org/abs/2505.00022) | 2026-11-24 | synthetic data used once in a German pretraining set for gains; no recursion or narrowing finding |
+| [Improving Language Understanding by Generative Pre-Training](https://api.semanticscholar.org/CorpusId:49313245) | 2026-11-24 | generative pretraining method; not about training on generated data |
+| [Generating Datasets with Pretrained Language Models](https://arxiv.org/abs/2104.07540) | 2026-11-24 | PLM-generated dataset used once to train embeddings; no recursive loop |
+| [SimRPD: Optimizing Recruitment Proactive Dialogue Agents through Simulator-Based Data Evaluation and Selection](https://arxiv.org/abs/2601.02871) | 2026-11-24 | simulator data selection for dialogue agents used once; no recursive loop |
+| [Scaling and evaluating sparse autoencoders](https://arxiv.org/abs/2406.04093) | 2026-11-24 | scaling sparse autoencoders for interpretability; not model collapse |
+| [Another Turn, Better Output? A Turn-Wise Analysis of Iterative LLM Prompting](https://arxiv.org/abs/2509.06770) | 2026-11-24 | iterative prompting within a conversation; no model trained on generated data |
+| [Inhibition of autophagy protects against PAMAM dendrimers-induced hepatotoxicity](https://api.semanticscholar.org/CorpusId:39200055) | 2026-11-24 | about autophagy in dendrimer hepatotoxicity; the topic is generative models trained on generated data |
+| [Synthetic Data Generation with Large Language Models for Text Classification: Potential and Limitations](https://arxiv.org/abs/2310.07849) | 2026-11-24 | synthetic data used once for text classifiers; no recursive loop or narrowing finding |
+| [Training Deep Networks with Synthetic Data: Bridging the Reality Gap by Domain Randomization](https://arxiv.org/abs/1804.06516) | 2026-11-24 | domain randomization with simulator images; no generative recursion |
+| [Model compression via distillation and quantization](https://arxiv.org/abs/1802.05668) | 2026-11-24 | model compression by distillation; not about recursive generative training |
+| [Research Directions in Software Supply Chain Security](https://api.semanticscholar.org/CorpusId:275938171) | 2026-11-24 | about software supply chain security; the topic is recursive training of generative models on generated data |
+| [Real Risks of Fake Data: Synthetic Data, Diversity-Washing and Consent Circumvention](https://arxiv.org/abs/2405.01820) | 2026-11-24 | ethical risks of synthetic data for diversity and consent; no recursive degradation |
+| [Making AI Inevitable: Historical Perspective and the Problems of Predicting Long-Term Technological Change](https://arxiv.org/abs/2508.16692) | 2026-11-24 | philosophical debate on AGI futures; unrelated to model collapse |
+| [Autophagy downregulation contributes to insulin resistance mediated injury in insulin receptor knockout podocytes in vitro](https://api.semanticscholar.org/CorpusId:17380852) | 2026-11-24 | about autophagy in insulin-resistant podocytes; the topic is generative models trained on generated data |
+| [A survey of recent methods for addressing AI fairness and bias in biomedicine](https://arxiv.org/abs/2402.08250) | 2026-11-24 | survey of fairness debiasing in biomedicine; not about model collapse |
+| [PreciseDebias: An Automatic Prompt Engineering Approach for Generative AI to Mitigate Image Demographic Biases](https://api.semanticscholar.org/CorpusId:268418167) | 2026-11-24 | demographic debiasing of image generation; not about training on generated data |
+| [Valid post-selection inference](https://arxiv.org/abs/1306.1059) | 2026-11-24 | valid post-selection inference; unrelated to generative models |
+| [The Frontier Must Grow - Self-proposed, interpreter-labelled training roughly doubles a 4B model's accuracy on a fresh exam as its verified frontier grows](https://arxiv.org/abs/2611.20049) | 2026-11-24 | self-proposed training rounds for capability gains; excluded self-training |
+| [Self-Healing Data Systems: AI-Augmented Root Cause Analysis in Modern Warehouses](https://api.semanticscholar.org/CorpusId:286685797) | 2026-11-24 | root cause analysis in data warehouses; unrelated to generative models |
+| [Beyond privacy: the potentialities of differential privacy in generative AI](https://api.semanticscholar.org/CorpusId:289388143) | 2026-11-24 | differential privacy for generative AI; not model collapse |
+| [Fisher information inequalities and the central limit theorem](https://arxiv.org/abs/math/0111020) | 2026-11-24 | Fisher information in the CLT; not about generative models |
+| [Improving Object Detection by Modifying Synthetic Data with Explainable AI](https://arxiv.org/abs/2412.01477) | 2026-11-24 | XAI-guided synthetic images for object detection, used once; no recursive loop or distribution narrowing |
+| [Streamlining Crop Segmentation with Multispectral Imaging and Foundation Models: Minimizing Manual Annotation](https://api.semanticscholar.org/CorpusId:274824037) | 2026-11-24 | crop segmentation with teacher-generated labels; not about generative models trained on generated data |
+| [GMM-Free Flat Start Sequence-Discriminative DNN Training](https://arxiv.org/abs/1610.03256) | 2026-11-24 | speech recognition DNN flat-start training; unrelated to model collapse |
+| [Domain-Aware Scaling Laws Uncover Data Synergy](https://arxiv.org/abs/2607.11052) | 2026-11-24 | pretraining domain synergy scaling laws; not about generated data |
+| [Relative Scaling Laws for LLMs](https://arxiv.org/abs/2510.24626) | 2026-11-24 | relative scaling laws across subpopulations; not about model collapse |
+| [Geant4—a simulation toolkit](https://api.semanticscholar.org/CorpusId:122598559) | 2026-11-24 | particle physics simulation toolkit; unrelated to generative model collapse |
+| [Scaling Laws for Optimal Data Mixtures](https://arxiv.org/abs/2507.09404) | 2026-11-24 | data mixture scaling laws; not about generated data |
+| [Billion-Scale Similarity Search with GPUs](https://arxiv.org/abs/1702.08734) | 2026-11-24 | GPU similarity search library; not model collapse |
+| [The Evolution and Future Perspectives of Artificial Intelligence-Generated Content](https://arxiv.org/abs/2412.01948) | 2026-11-24 | general review of AI-generated content methods; no recursive training focus |
+| [Two-model active learning approach for inappropriate information classification in social networks](https://api.semanticscholar.org/CorpusId:248247064) | 2026-11-24 | active learning for social media content classification; unrelated to model collapse |
+| [Enhancing Compositional Text-to-Image Generation with Reliable Random Seeds](https://arxiv.org/abs/2411.18810) | 2026-11-24 | fine-tunes text-to-image models once on curated generated images for composition gains; no recursion or narrowing finding |
+| [Transformer architectures scaling laws and in context learning in foundation models](https://api.semanticscholar.org/CorpusId:295665299) | 2026-11-24 | general review of transformer architectures and scaling; no training on generated data |
+| [Leveraging recurrence in neural network wavefunctions for large-scale simulations of Heisenberg antiferromagnets on the square lattice](https://arxiv.org/abs/2502.17144) | 2026-11-24 | RNN wavefunctions for Heisenberg models; unrelated to model collapse |
+| [Not All Synthetic Vulnerabilities Are What You Need for Training Deep Vulnerability Detectors](https://api.semanticscholar.org/CorpusId:289889780) | 2026-11-24 | selecting synthetic vulnerabilities for detector training once; no recursion |
+| [Weakly supervised power line detection algorithm using a recursive noisy label update with refined broken line segments](https://api.semanticscholar.org/CorpusId:224952413) | 2026-11-24 | power line segmentation with recursive pseudo-labels; not generative recursive training |
+| [Parallel Inference for Latent Dirichlet Allocation on Graphics Processing Units](https://api.semanticscholar.org/CorpusId:403317) | 2026-11-24 | parallel collapsed Gibbs sampling for LDA on GPUs; not model collapse |
+| [The Role of Data Curation in Image Captioning](https://arxiv.org/abs/2305.03610) | 2026-11-24 | data curation for image captioning with one-off generated images; no recursion |
+| [Attention is All you Need](https://arxiv.org/abs/1706.03762) | 2026-11-24 | Transformer architecture; not about training on generated data |
+| [Oasis: One Image is All You Need for Multimodal Instruction Data Synthesis](https://arxiv.org/abs/2503.08741) | 2026-11-24 | synthetic multimodal data used once for capability gains; no recursive loop or narrowing finding |
+| [Extracting Top-K Insights from Multi-dimensional Data](https://api.semanticscholar.org/CorpusId:207247975) | 2026-11-24 | insight extraction from multidimensional data; unrelated to model collapse |
+| [s2p: Provenance Research for Stream Processing System](https://api.semanticscholar.org/CorpusId:236264111) | 2026-11-24 | stream processing provenance; unrelated to generative model collapse |
+| [Continuous discovery of novel 2D materials via dual active learning-driven generative models](https://api.semanticscholar.org/CorpusId:285586641) | 2026-11-24 | active learning for materials discovery; generator bias from historical data, not recursive collapse |
+| [Value Drifts: Tracing Value Alignment During LLM Post-Training](https://arxiv.org/abs/2510.26707) | 2026-11-24 | value alignment dynamics during post-training; no recursive training on generated data |
+| [Two-timescale Derivative Free Optimization for Performative Prediction with Markovian Data](https://arxiv.org/abs/2310.05792) | 2026-11-24 | derivative-free optimisation for performative prediction; excluded, no generative recursive training |
+| [Nova: An Iterative Planning and Search Approach to Enhance Novelty and Diversity of LLM Generated Ideas](https://arxiv.org/abs/2410.14255) | 2026-11-24 | LLM idea generation diversity method; no training on generated data across generations |
+| [Compression of individual sequences via variable-rate coding](https://api.semanticscholar.org/CorpusId:20900807) | 2026-11-24 | data compression theory; not about generative models or collapse |
+| [Robust Matrix Completion With Deterministic Sampling via Convex Optimization](https://arxiv.org/abs/2410.05412) | 2026-11-24 | robust matrix completion theory; unrelated to model collapse |
+| [Overcoming Sparsity Artifacts in Crosscoders to Interpret Chat-Tuning](https://arxiv.org/abs/2504.02922) | 2026-11-24 | crosscoder interpretability of chat-tuning; no recursive training on generated data |
+| [Multi-interaction TTS toward professional recording reproduction](https://arxiv.org/abs/2507.00808) | 2026-11-24 | interactive TTS style refinement; unrelated to model collapse |
+| [AI-Generated Versus Human Text: Introducing a New Dataset for Benchmarking and Analysis](https://api.semanticscholar.org/CorpusId:276520314) | 2026-11-24 | AI vs human text detection dataset; not about training data or collapse |
+| [Enhancing Robustness of LLM-Synthetic Text Detectors for Academic Writing: A Comprehensive Analysis](https://arxiv.org/abs/2401.08046) | 2026-11-24 | detector robustness for academic misuse; not tested against collapse or as data filtering |
+| [BoNBoN Alignment for Large Language Models and the Sweetness of Best-of-n Sampling](https://arxiv.org/abs/2406.00832) | 2026-11-24 | best-of-n alignment method; not about degradation across generations |
+| [CaloChallenge 2022: a community challenge for fast calorimeter simulation](https://arxiv.org/abs/2410.21611) | 2026-11-24 | calorimeter simulation challenge of generative models; no recursive training |
+| [Evade ChatGPT Detectors via A Single Space](https://arxiv.org/abs/2307.02599) | 2026-11-24 | evading ChatGPT text detectors; not about training data or collapse |
+| [Safe RLHF: Safe Reinforcement Learning from Human Feedback](https://arxiv.org/abs/2310.12773) | 2026-11-24 | safety alignment via RLHF; not about training on generated data across generations |
+| [Towards a taxonomy of research misconduct: The case of business school research](https://api.semanticscholar.org/CorpusId:158567599) | 2026-11-24 | taxonomy of research misconduct; unrelated to model collapse |
+| [Detecting Eating Episodes From Wrist Motion Using Daily Pattern Analysis](https://api.semanticscholar.org/CorpusId:266232277) | 2026-11-24 | eating detection from wrist motion; unrelated to model collapse |
+| [Rethinking Software Engineering in the Era of Foundation Models: A Curated Catalogue of Challenges in the Development of Trustworthy FMware](https://arxiv.org/abs/2402.15943) | 2026-11-24 | software engineering challenges of FMware; unrelated to model collapse |
+| [Antagonizing circRNA_002581–miR-122–CPEB1 axis alleviates NASH through restoring PTEN–AMPK–mTOR pathway regulated autophagy](https://api.semanticscholar.org/CorpusId:211088712) | 2026-11-24 | circRNA and autophagy in NASH; biology, not model collapse |
+| [Transforming healthcare with chatbots: Uses and applications—A scoping review](https://api.semanticscholar.org/CorpusId:277077285) | 2026-11-24 | scoping review of healthcare chatbots; unrelated to model collapse |
+| [Privacy Amplification Through Synthetic Data: Insights from Linear Regression](https://arxiv.org/abs/2506.05101) | 2026-11-24 | privacy amplification of synthetic data; no recursive training or degradation |
+| [Nonlinear Programming](https://api.semanticscholar.org/CorpusId:14459742) | 2026-11-24 | controller design by nonlinear programming; unrelated to model collapse |
+| [Raiders of the Lost Kek: 3.5 Years of Augmented 4chan Posts from the Politically Incorrect Board](https://arxiv.org/abs/2001.07487) | 2026-11-24 | 4chan posts dataset; not AI-generated content or collapse |
+| [Three scenarios for continual learning](https://arxiv.org/abs/1904.07734) | 2026-11-24 | continual learning scenarios; catastrophic forgetting, not training on generated data |
+| [Probing Classifiers: Promises, Shortcomings, and Advances](https://arxiv.org/abs/2102.12452) | 2026-11-24 | review of probing classifiers; not model collapse |
+| [Erythropoietin Protects Epithelial Cells from Excessive Autophagy and Apoptosis in Experimental Neonatal Necrotizing Enterocolitis](https://api.semanticscholar.org/CorpusId:17595679) | 2026-11-24 | erythropoietin and autophagy in enterocolitis; biology, not model collapse |
+| [OpenTuringBench: An Open-Model-based Benchmark and Framework for Machine-Generated Text Detection and Attribution](https://arxiv.org/abs/2504.11369) | 2026-11-24 | machine-generated text detection benchmark; not tested on training data or collapse |
+| [FLARE up your data: Diffusion-based Augmentation Method in Astronomical Imaging](https://arxiv.org/abs/2405.13267) | 2026-11-24 | diffusion augmentation for astronomy classifiers; synthetic data used once |
+| [Deep material network via a quilting strategy: visualization for explainability and recursive training for improved accuracy](https://api.semanticscholar.org/CorpusId:260137515) | 2026-11-24 | material network initialisation strategy; unrelated to model collapse |
+| [On Xing Tian and the Perseverance of Anti-China Sentiment Online](https://arxiv.org/abs/2204.08935) | 2026-11-24 | measurement of anti-Chinese sentiment online; not AI-generated content or collapse |
+| [Can LLM feedback enhance review quality? A randomized study of 20K reviews at ICLR 2025](https://arxiv.org/abs/2504.09737) | 2026-11-24 | LLM feedback on peer reviews RCT; unrelated to model collapse |
+| [BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding](https://arxiv.org/abs/1810.04805) | 2026-11-24 | BERT pretraining method; not about training on generated data |
+| [Machine culture](https://arxiv.org/abs/2311.11388) | 2026-11-24 | perspective on machines in human cultural evolution; not about models trained on generated data |
+| [Privacy via the Johnson-Lindenstrauss Transform](https://arxiv.org/abs/1204.2606) | 2026-11-24 | differential privacy via projections; unrelated to model collapse |
+| [A Review of Human-AI Complementarities Across Multiple Dimensions of Organisational Complexity](https://api.semanticscholar.org/CorpusId:291056064) | 2026-11-24 | human-AI complementarity in organisations; not model collapse |
+| [VERITAS: Leveraging Vision Priors and Expert Fusion to Improve Multimodal Data](https://arxiv.org/abs/2510.15317) | 2026-11-24 | refining multimodal SFT data with LMM critics for capability gains; no study of degradation over generations |
+| [Optimal Rates for the Regularized Least-Squares Algorithm](https://api.semanticscholar.org/CorpusId:207063850) | 2026-11-24 | regularized least squares rates; no generated-data training loop |
+| [How to Learn when Data Reacts to Your Model: Performative Gradient Descent](https://arxiv.org/abs/2102.07698) | 2026-11-24 | performative gradient descent; excluded, no generative model trained on generated data |
+| [GuidedSampling: Steering LLMs Towards Diverse Candidate Solutions at Inference-Time](https://arxiv.org/abs/2510.03777) | 2026-11-24 | inference-time sampling diversity for reasoning; not recursive training degradation |
+| [Zoom Out-and-In Network with Recursive Training for Object Proposal](https://arxiv.org/abs/1702.05711) | 2026-11-24 | object proposal network training; unrelated to model collapse |
+| [Improving Synthetic Image Detection Towards Generalization: An Image Transformation Perspective](https://arxiv.org/abs/2408.06741) | 2026-11-24 | synthetic image detector for social platforms; not tested against collapse |
+| [Near-pair patch generative adversarial network for data augmentation of focal pathology object detection models](https://api.semanticscholar.org/CorpusId:270272631) | 2026-11-24 | GAN augmentation for fracture detection; synthetic data used once |
+| [AI-generated Literature, Distant Writing and the Reader: Reflections on Floridi and Calvino](https://api.semanticscholar.org/CorpusId:281308354) | 2026-11-24 | philosophy of AI-generated literature; nothing about training models on generated data |
+| [Online Performative Gradient Descent for Learning Nash Equilibria in Decision-Dependent Games](https://api.semanticscholar.org/CorpusId:268042493) | 2026-11-24 | decision-dependent games; performative setting with no generative recursive training |
+| [A Connection Between Score Matching and Denoising Autoencoders](https://api.semanticscholar.org/CorpusId:5560643) | 2026-11-24 | score matching and denoising autoencoders; not about model collapse |
+| [El pronóstico de Turing](https://api.semanticscholar.org/CorpusId:290490787) | 2026-11-24 | philosophy of Turing's imitation game; not model collapse |
+| [Governing artificial intelligence means governing data: (Re)setting the agenda for data justice](https://api.semanticscholar.org/CorpusId:275863356) | 2026-11-24 | about data justice and AI governance models; no recursive training on generated data, the topic of model collapse |
+| [New Multiple Descent Phenomena Induced by Heterogeneous Data](https://arxiv.org/abs/2610.38002) | 2026-11-24 | multiple descent under heterogeneous data; no generated data loop |
+| [Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!](https://arxiv.org/abs/2310.03693) | 2026-11-24 | safety loss from fine-tuning; not recursive training on generated data |
+| [Zero-Shot Text-to-Image Generation](https://arxiv.org/abs/2102.12092) | 2026-11-24 | text-to-image model method; not about training on generated data |
+| [Performative Prediction: Past and Future](https://arxiv.org/abs/2310.16608) | 2026-11-24 | performative prediction review; excluded feedback loops of predictive models |
+| [Non-linear Welfare-Aware Strategic Learning](https://arxiv.org/abs/2405.01810) | 2026-11-24 | strategic learning welfare; no generative model trained on generated data |
+| [Recommendation System as a Social Determinant of Health](https://api.semanticscholar.org/CorpusId:270668346) | 2026-11-24 | recommender echo chambers and health; no generative model trained on generated data |
+| [Decoupled Weight Decay Regularization](https://api.semanticscholar.org/CorpusId:53592270) | 2026-11-24 | optimizer weight decay; unrelated to model collapse |
+| [Inhibition of autophagy blocks cathepsins–tBid–mitochondrial apoptotic signaling pathway via stabilization of lysosomal membrane in ischemic astrocytes](https://api.semanticscholar.org/CorpusId:1430482) | 2026-11-24 | autophagy in ischemic astrocytes; biology, not model collapse |
+| [Scalable watermarking for identifying large language model outputs](https://api.semanticscholar.org/CorpusId:273547059) | 2026-11-24 | text watermarking for misuse; not tested as a defence against collapse or training-data filter |
+| [Are Sparse Autoencoders Useful? A Case Study in Sparse Probing](https://arxiv.org/abs/2502.16681) | 2026-11-24 | evaluates SAEs for probing; not recursive training on generated data |
+| [Synthetic Data Privacy Metrics](https://arxiv.org/abs/2501.03941) | 2026-11-24 | reviews privacy metrics for synthetic data; no recursive training loop or distribution degradation |
+| [Medical machine learning operations: a framework to facilitate clinical AI development and deployment in radiology](https://api.semanticscholar.org/CorpusId:278433924) | 2026-11-24 | MLOps framework for radiology; unrelated to model collapse |
+| [Large Language Models Struggle to Learn Long-Tail Knowledge](https://arxiv.org/abs/2211.08411) | 2026-11-24 | long-tail knowledge vs pretraining document counts; no generated data in training |
+| [Optimal Mass Transport: Signal processing and machine-learning applications](https://api.semanticscholar.org/CorpusId:2153364) | 2026-11-24 | optimal transport tutorial; unrelated to model collapse |
+| [Energy and Policy Considerations for Deep Learning in NLP](https://arxiv.org/abs/1906.02243) | 2026-11-24 | energy costs of NLP training; unrelated to model collapse |
+| [Generative Modeling by Estimating Gradients of the Data Distribution](https://arxiv.org/abs/1907.05600) | 2026-11-24 | score-based generative model method; not about recursive training |
+| [Hierarchical Neural Story Generation](https://arxiv.org/abs/1805.04833) | 2026-11-24 | story generation model; not training on generated data |
+| [Amplification of conventional female gender displays and reinforcement of Asian stereotypes in user-generated Artificial Intelligence (AI) images on social media](https://api.semanticscholar.org/CorpusId:277752370) | 2026-11-24 | stereotypes in AI images on social media; training concern only in passing |
+| [Creative scar without generative AI: Individual creativity fails to sustain while homogeneity keeps climbing](https://arxiv.org/abs/2401.06816) | 2026-11-24 | homogenization of human creativity after ChatGPT use; no model trained on generated data |
+| [The future of data analysis is now: Integrating generative AI in neuroimaging methods development](https://api.semanticscholar.org/CorpusId:271157792) | 2026-11-24 | perspective on generative AI in neuroimaging analysis; unrelated to model collapse |
+| [Beating the Untrodden Paths: Computers, Artificial Intelligence and Quanta in Marxist Theory](https://api.semanticscholar.org/CorpusId:268329310) | 2026-11-24 | Marxist epistemology of AI and quantum theory; cites model collapse only in passing as an argument |
+| [The superalignment of superhuman intelligence with large language models](https://arxiv.org/abs/2412.11145) | 2026-11-24 | position on superalignment learning paradigms; self-refinement for alignment, not model collapse |
+| [Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531) | 2026-11-24 | knowledge distillation for model compression; not about recursive training of generative models |
+| [Poisoning Web-Scale Training Datasets is Practical](https://arxiv.org/abs/2302.10149) | 2026-11-24 | adversarial poisoning of web datasets; not recursive training on model-generated data |
+| [OODT: LOS Signal Identification for Acoustic Indoor Localization From Stream Perspective](https://api.semanticscholar.org/CorpusId:258665195) | 2026-11-24 | pseudo-labelling for acoustic signal identification; not recursive training of generative models |
+| [Synthetic data as meaningful data. On Responsibility in data ecosystems](https://api.semanticscholar.org/CorpusId:282667830) | 2026-11-24 | ethics of synthetic data quality and responsibility; no recursive training loop |
+| [Content Creation with Spillovers: An Incentive Design Approach](https://arxiv.org/abs/2603.14372) | 2026-11-24 | game-theoretic content spillover incentives; not about training on generated data |
+| [Artificial intelligence and illusions of understanding in scientific research](https://api.semanticscholar.org/CorpusId:268261060) | 2026-11-24 | taxonomy of scientists' visions for AI; not model collapse or prevalence measurement |
+| [SAILViT: Towards Robust and Generalizable Visual Backbones for MLLMs via Gradual Feature Refinement](https://arxiv.org/abs/2507.01643) | 2026-11-24 | visual backbone for multimodal LLMs; unrelated to model collapse |
+| [Memory Aware Synapses: Learning what (not) to forget](https://arxiv.org/abs/1711.09601) | 2026-11-24 | lifelong learning regulariser; catastrophic forgetting, not model collapse |
+| [Do Large Language Models (Really) Need Statistical Foundations?](https://arxiv.org/abs/2505.19145) | 2026-11-24 | position on statistics for LLM research; no recursive training on generated data |
+| [Weakly supervised training for parsing Mandarin broadcast transcripts](https://api.semanticscholar.org/CorpusId:8870132) | 2026-11-24 | self- and co-training for parsing accuracy gains; excluded self-training for capability, not collapse |
+| [Nightshade: Prompt-Specific Poisoning Attacks on Text-to-Image Generative Models](https://arxiv.org/abs/2310.13828) | 2026-11-24 | adversarial data poisoning of text-to-image models; not training on generated data across generations |
+| [CLPO: Curriculum Learning meets Policy Optimization for LLM Reasoning](https://arxiv.org/abs/2509.25004) | 2026-11-24 | self-evolving curriculum for RL reasoning gains; self-training for capability, excluded |
+| [Equality before the Law: Legal Judgment Consistency Analysis for Fairness](https://arxiv.org/abs/2103.13868) | 2026-11-24 | legal judgment consistency metric; unrelated to model collapse |
+| [Learning to Solve and Verify: A Self-Play Framework for Code and Test Generation](https://arxiv.org/abs/2502.14948) | 2026-11-24 | self-play code generation for capability gain; collapse only as motivation |
+| [Learning with Feature and Distribution Evolvable Streams](https://api.semanticscholar.org/CorpusId:220410475) | 2026-11-24 | learning with evolving feature streams; not generative models trained on generated data |
+| [Conversational Explanations: Discussing Explainable AI with Non-AI Experts](https://arxiv.org/abs/2503.16444) | 2026-11-24 | synthetic conversation data for XAI system; capability method, not recursive degradation |
+| [Hardening Classifiers against Evasion: the Good, the Bad, and the Ugly](https://api.semanticscholar.org/CorpusId:86616140) | 2026-11-24 | hardening classifiers against evasion attacks; unrelated to model collapse |
+| [Evolutionary Task Discovery: Advancing Reasoning Frontiers via Skill Composition and Complexity Scaling](https://arxiv.org/abs/2605.11666) | 2026-11-24 | evolutionary task synthesis for reasoning gains under RLVR; self-training for capability, not degradation over generations |
+| [GenHuzz: An Efficient Generative Hardware Fuzzer](https://api.semanticscholar.org/CorpusId:278825051) | 2026-11-24 | hardware fuzzing framework; no recursive training of generative models on generated data |
+| [History of the journal impact factor: Contingencies and consequences](https://api.semanticscholar.org/CorpusId:378976) | 2026-11-24 | history of journal impact factor; unrelated to generative models |
+| [OpenReviewer: A Specialized Large Language Model for Generating Critical Scientific Paper Reviews](https://arxiv.org/abs/2412.11948) | 2026-11-24 | fine-tuned LLM for paper reviews; not about training on generated data |
+| [Fast-DetectGPT: Efficient Zero-Shot Detection of Machine-Generated Text via Conditional Probability Curvature](https://arxiv.org/abs/2310.05130) | 2026-11-24 | machine-generated text detector with no training-data or collapse angle |
+| [LLMs as Research Tools: A Large Scale Survey of Researchers' Usage and Perceptions](https://arxiv.org/abs/2411.05025) | 2026-11-24 | survey of researchers' LLM usage and perceptions; not a measurement of generated text share |
+| [When AI Meets Wall Street: A Survey on Trustworthy AI in Fintech](https://arxiv.org/abs/2605.30650) | 2026-11-24 | survey of security attacks on financial AI pipelines; not about training on generated data |
+| [Large language models can help boost food production, but be mindful of their risks](https://arxiv.org/abs/2403.15475) | 2026-11-24 | perspective on LLMs in agriculture; not about model collapse |
+| [A Diversity-Promoting Objective Function for Neural Conversation Models](https://arxiv.org/abs/1510.03055) | 2026-11-24 | diversity objective for dialogue models in one training run; no recursion |
+| [Chain-of-Thought Reasoning is a Policy Improvement Operator](https://arxiv.org/abs/2309.08589) | 2026-11-24 | self-training via chain-of-thought for arithmetic skill gain; excluded self-training theme |
+| [Distinct alpha‐Synuclein species induced by seeding are selectively cleared by the Lysosome or the Proteasome in neuronally differentiated SH‐SY5Y cells](https://api.semanticscholar.org/CorpusId:221404528) | 2026-11-24 | about alpha-synuclein clearance by autophagy and proteasome; the topic is generative models trained on generated data |
+| [Smart Contracts for Ethical Mobile Data Collection and Usage](https://api.semanticscholar.org/CorpusId:263742917) | 2026-11-24 | blockchain for medical data collection; unrelated to model collapse |
+| [Cross-geometry transfer learning in fast electromagnetic shower simulation](https://arxiv.org/abs/2512.00187) | 2026-11-24 | transfer learning for calorimeter simulation models; no training on generated data loops |
+| [SparseHD: Algorithm-Hardware Co-optimization for Efficient High-Dimensional Computing](https://api.semanticscholar.org/CorpusId:189824904) | 2026-11-24 | hyperdimensional computing hardware sparsity; unrelated to model collapse |
+| [A Symmetric Multiprocessor System-on-a-Chip-Based Solution for Real-Time Image Dehazing](https://api.semanticscholar.org/CorpusId:270075908) | 2026-11-24 | hardware image dehazing system; unrelated to generative model training |
+| [Detecting LLM-generated peer reviews](https://arxiv.org/abs/2503.15772) | 2026-11-24 | watermark detection of LLM peer reviews; not tested against collapse or as data filtering |
+| [Machine Unlearning](https://arxiv.org/abs/1912.03817) | 2026-11-24 | machine unlearning framework; not about model collapse |
+| [PUG: Photorealistic and Semantically Controllable Synthetic Data for Representation Learning](https://arxiv.org/abs/2308.03977) | 2026-11-24 | game-engine synthetic images for representation learning; no generative recursion |
+| [Ethical aspects of ChatGPT: An approach to discuss and evaluate key requirements from different ethical perspectives](https://api.semanticscholar.org/CorpusId:272567168) | 2026-11-24 | ethics framework for ChatGPT; unrelated to model collapse |
+| [Automatically Interpreting Millions of Features in Large Language Models](https://arxiv.org/abs/2410.13928) | 2026-11-24 | automated interpretation of SAE features; not model collapse |
+| [Grounded Scaling: Why Agentic AI Needs Deterministic Environments](https://arxiv.org/abs/2606.22495) | 2026-11-24 | position on environment determinism for agents; not model collapse |
+| [Fisetin induces autophagy in pancreatic cancer cells via endoplasmic reticulum stress- and mitochondrial stress-dependent pathways](https://api.semanticscholar.org/CorpusId:61156458) | 2026-11-24 | fisetin-induced autophagy in pancreatic cancer; biology, not model collapse |
+| [Autophagy and Parkinson's Disease.](https://api.semanticscholar.org/CorpusId:220586099) | 2026-11-24 | autophagy in Parkinson's disease; biology, not model collapse |
+| [Representation Engineering: A Top-Down Approach to AI Transparency](https://arxiv.org/abs/2310.01405) | 2026-11-24 | representation engineering for transparency; unrelated to model collapse |
+| [Bias Correction of Learned Generative Models using Likelihood-Free Importance Weighting](https://arxiv.org/abs/1906.09531) | 2026-11-24 | importance weighting bias correction of one generative model; no recursion |
+| [Diversity Collapse in Multi-Agent LLM Systems: Structural Coupling and Collective Failure in Open-Ended Idea Generation](https://arxiv.org/abs/2604.18005) | 2026-11-24 | diversity collapse from multi-agent interaction at inference; no model trained on generated data |
+| [Survey of Hallucination in Natural Language Generation](https://arxiv.org/abs/2202.03629) | 2026-11-24 | survey of hallucination in NLG; not about training on generated data |
+| [Learning Multiple Layers of Features from Tiny Images](https://api.semanticscholar.org/CorpusId:18268744) | 2026-11-24 | image dataset and feature learning; no recursive training on generated data |
+| [Compact Language Models with Iterative Text Refinement for Health Dialogue Summarization](https://api.semanticscholar.org/CorpusId:286836412) | 2026-11-24 | small-model health dialogue summarisation; unrelated to model collapse |
+| [Don't Repeat Yourself: Self-Supervised Fine-Tuning for Coverage](https://arxiv.org/abs/2609.31688) | 2026-11-24 | self-generated fine-tuning for coverage gains; capability self-training not generational degradation |
+| [Architectural Neural Backdoors from First Principles](https://arxiv.org/abs/2402.06957) | 2026-11-24 | architectural backdoors in neural networks; not about model collapse |
+| [Alignment of the Starlings: Learning With Generative AI](https://api.semanticscholar.org/CorpusId:284415493) | 2026-11-24 | philosophy of learning with generative AI; not training on generated data |
+| [It's All Training: A Fully Synthetic Single-Stage Recipe for LLMs](https://arxiv.org/abs/2609.37891) | 2026-11-24 | single-round fully synthetic pretraining corpus for gains; no recursive loop |
+| [Don’t Give Me the Details, Just the Summary! Topic-Aware Convolutional Neural Networks for Extreme Summarization](https://arxiv.org/abs/1808.08745) | 2026-11-24 | extreme summarisation dataset and model; not about model collapse |
+| [Advancing Acoustic Howling Suppression Through Recursive Training of Neural Networks](https://arxiv.org/abs/2309.16048) | 2026-11-24 | acoustic howling suppression training; not generative models trained on generated data |
+| [Nonparametric Independence Screening in Sparse Ultra-High Dimensional Additive Models](https://arxiv.org/abs/0912.2695) | 2026-11-24 | nonparametric variable screening statistics; unrelated to generative models |
+| [The Hidden Bias: A Study on Explicit and Implicit Political Stereotypes in Large Language Models](https://arxiv.org/abs/2510.08236) | 2026-11-24 | political bias in LLMs; not about training on generated data |
+| [Anticipating Performativity by Predicting from Predictions](https://arxiv.org/abs/2208.07331) | 2026-11-24 | causal identification of performative predictions; excluded, no generative recursive training |
+| [Towards Sample-efficient Overparameterized Meta-learning](https://arxiv.org/abs/2201.06142) | 2026-11-24 | overparameterized meta-learning theory; unrelated to model collapse |
+| [Unified dynamics of training, learning, inference, and reinforcement in neural networks](https://arxiv.org/abs/2611.01345) | 2026-11-24 | training-inference dynamics of nanoGPT; not recursive training on generated data |
+| [Data Synthesis for Large Language Model Reasoning: A Review of the Evolution from Surface Imitation to Deep Logic](https://api.semanticscholar.org/CorpusId:291149383) | 2026-11-24 | review of data synthesis for reasoning gains; not degradation |
+| [Hands-On Tutorial: Labeling with LLM and Human-in-the-Loop](https://arxiv.org/abs/2411.04637) | 2026-11-24 | tutorial on data labeling strategies; no recursive training on generated data |
+| [High-Probability Convergence in Decentralized Stochastic Optimization with Gradient Tracking](https://arxiv.org/abs/2605.00281) | 2026-11-24 | decentralized stochastic optimization convergence; unrelated to model collapse |
+| [Social Bias Probing: Fairness Benchmarking for Language Models](https://arxiv.org/abs/2311.09090) | 2026-11-24 | social bias benchmark for LMs; not about model collapse |
+| [Submodular Function Maximization](https://api.semanticscholar.org/CorpusId:6107490) | 2026-11-24 | submodular maximization survey; unrelated to model collapse |
+| [Dual roles for autophagy during follicular atresia in fish ovary](https://api.semanticscholar.org/CorpusId:24175064) | 2026-11-24 | about autophagy in fish ovarian follicular atresia; the topic is generative models trained on generated data |
+| [Hardware-Software Co-design to Accelerate Neural Network Applications](https://api.semanticscholar.org/CorpusId:195064188) | 2026-11-24 | approximate hardware for DNN acceleration; unrelated to model collapse |
+| [VideoPoet: A Large Language Model for Zero-Shot Video Generation](https://arxiv.org/abs/2312.14125) | 2026-11-24 | video generation model report; not about model collapse |
+| [Beyond Real Data: Synthetic Data through the Lens of Regularization](https://arxiv.org/abs/2510.08095) | 2026-11-24 | one-shot synthetic data augmentation trade-off; no recursive loop or distribution narrowing |
+| [Riordan Arrays as Structured Operators for Artificial Intelligence](https://arxiv.org/abs/2611.15954) | 2026-11-24 | Riordan array operators for neural layers; unrelated to model collapse |
+| [Preference Dynamics Under Personalized Recommendations](https://arxiv.org/abs/2205.13026) | 2026-11-24 | recommender preference dynamics; excluded feedback loop with no generative model |
+| [DPM-Solver++: Fast Solver for Guided Sampling of Diffusion Probabilistic Models](https://arxiv.org/abs/2211.01095) | 2026-11-24 | fast diffusion sampler; not about training on generated data |
+| [Meanings and Feelings of Large Language Models: Observability of Latent States in Generative AI](https://arxiv.org/abs/2405.14061) | 2026-11-24 | observability of LLM latent states; unrelated to training on generated data |
+| [An effective AI integrated system for neuron tracing on anisotropic electron microscopy volume](https://api.semanticscholar.org/CorpusId:237550685) | 2026-11-24 | neuron tracing in microscopy; unrelated to model collapse |
+| [Investigations](https://api.semanticscholar.org/CorpusId:208793446) | 2026-11-24 | about sodium fire isolation in reactors; unrelated to generative models |
+| [A Digital Twin for Geological Carbon Storage with Controlled Injectivity](https://arxiv.org/abs/2403.19819) | 2026-11-24 | digital twin for carbon storage using simulated data; not generative models trained on generated data |
+| [Quality Matters: Evaluating Synthetic Data for Tool-Using LLMs](https://arxiv.org/abs/2409.16341) | 2026-11-24 | quality checks of synthetic tool-use data for one training round; no recursion |
+| [The Controversial Role of Autophagy in Tumor Development: A Systematic Review](https://api.semanticscholar.org/CorpusId:208036281) | 2026-11-24 | review of autophagy in tumor development; the topic is generative models trained on generated data |
+| [When Is Next-Token Prediction Useful? Marginalization, Ergodicity, Mixture Identifiability, Local Sufficiency, RAG, Tools, and Programming](https://arxiv.org/abs/2605.23278) | 2026-11-24 | theory of what next-token prediction estimates and RAG as sufficiency device; not training on generated data |
+| [Spend Wisely: Maximizing Post-Training Gains in Iterative Synthetic Data Boostrapping](https://arxiv.org/abs/2501.18962) | 2026-11-24 | budget allocation for iterative bootstrapping to maximize gains; excluded self-training |
+| [MoColl: Agent-Based Specific and General Model Collaboration for Image Captioning](https://arxiv.org/abs/2501.01834) | 2026-11-24 | agent-based image captioning for radiology reports; unrelated to model collapse |
+| [Enhancing Reasoning Capabilities in SLMs with Reward Guided Dataset Distillation](https://arxiv.org/abs/2507.00054) | 2026-11-24 | reward-guided distillation for reasoning gains; no recursive degradation studied |
+| [Synth-Align: Improving Trustworthiness in Vision-Language Model with Synthetic Preference Data Alignment](https://arxiv.org/abs/2412.17417) | 2026-11-24 | synthetic preference data for VLM alignment once; no recursive loop or narrowing finding |
+| [Semi-supervised text-audio contrastive learning method using pseudo-text input](https://api.semanticscholar.org/CorpusId:288131977) | 2026-11-24 | semi-supervised audio-text contrastive learning; no training on generated data across generations |
+| [Compressing Subject-specific Brain-Computer Interface Models into One Model by Superposition in Hyperdimensional Space](https://api.semanticscholar.org/CorpusId:214047809) | 2026-11-24 | BCI model compression; unrelated to model collapse |
+| [Functional Benchmarks for Robust Evaluation of Reasoning Performance, and the Reasoning Gap](https://arxiv.org/abs/2402.19450) | 2026-11-24 | reasoning benchmark contamination study; not about training on generated data |
+| [Awareness and Use of ChatGPT and Large Language Models: A Prospective Cross-sectional Global Survey in Urology.](https://api.semanticscholar.org/CorpusId:265028837) | 2026-11-24 | survey of urologists' ChatGPT use; not a measurement of generated text share |
+| [Explore the Power of Synthetic Data on Few-shot Object Detection](https://arxiv.org/abs/2303.13221) | 2026-11-24 | synthetic images used once for object detection; no recursive loop |
+| [CCNet: Extracting High Quality Monolingual Datasets from Web Crawl Data](https://arxiv.org/abs/1911.00359) | 2026-11-24 | web crawl dataset extraction pipeline; not about generated data or collapse |
+| [Gaps in large language model awareness, usage, and perceptions in the United States: Evidence from a nationally representative longitudinal survey](https://api.semanticscholar.org/CorpusId:285156973) | 2026-11-24 | survey of LLM adoption among US adults; not a measurement of generated text share |
+| [Federated Feature Stores: Real-Time Learning Without Centralized Data Movement](https://api.semanticscholar.org/CorpusId:283924298) | 2026-11-24 | federated feature stores; unrelated to model collapse |
+| [History of Artificial Intelligence and Its Potential to Revolutionising the Interior Design Industry](https://api.semanticscholar.org/CorpusId:276399437) | 2026-11-24 | AI in interior design; unrelated to model collapse |
+| [Two-compartment tumor metabolism](https://api.semanticscholar.org/CorpusId:17905356) | 2026-11-24 | autophagy in tumor stroma metabolism; biology, not model collapse |
+| [Lessons from complex systems science for AI governance](https://api.semanticscholar.org/CorpusId:280475882) | 2026-11-24 | AI governance via complex systems; synthetic-data feedback loops mentioned only in passing |
+| [How should the advancement of large language models affect the practice of science?](https://api.semanticscholar.org/CorpusId:275931061) | 2026-11-24 | opinion piece on LLMs in scientific practice; not recursive training |
+| [ROUGE: A Package for Automatic Evaluation of Summaries](https://api.semanticscholar.org/CorpusId:964287) | 2026-11-24 | summarization evaluation metric; unrelated to model collapse |
+| [Loss Landscapes of Regularized Linear Autoencoders](https://arxiv.org/abs/1901.08168) | 2026-11-24 | loss landscapes of linear autoencoders; not model collapse |
+| [Learning the score under shape constraints](https://arxiv.org/abs/2512.14624) | 2026-11-24 | minimax score estimation theory; no recursive training on generated data |
+| [No Clustering, No Routing: How Transformers Actually Process Rare Tokens](https://arxiv.org/abs/2509.04479) | 2026-11-24 | interpretability of rare-token neurons; no training on generated data |
+| [Are We in Control?](https://api.semanticscholar.org/CorpusId:296128636) | 2026-11-24 | essay on human control of technology development; not about recursive training on generated data |
+| [Longtermism is Ideological Cover for the Harms of AI: Philosophy in the Time of Techno-Fascism](https://api.semanticscholar.org/CorpusId:287891343) | 2026-11-24 | philosophy critique of longtermism; not model collapse |
+| [Leveraging Robust Optimization for LLM Alignment under Distribution Shifts](https://arxiv.org/abs/2504.05831) | 2026-11-24 | robust alignment under synthetic-data distribution shift, one-time use; no recursive loop |
+| [JobFair: A Framework for Benchmarking Gender Hiring Bias in Large Language Models](https://arxiv.org/abs/2406.15484) | 2026-11-24 | LLM gender hiring bias benchmark; not about model collapse |
+| [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) | 2026-11-24 | instruction tuning with human feedback; not about recursive training on generated data |
+| [Same Simulation, Different Evidence: Where Retrieved Tool Output Costs LLM Agents Accuracy](https://arxiv.org/abs/2610.26836) | 2026-11-24 | agent accuracy with retrieved tool outputs; not model collapse |
+| [MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark](https://arxiv.org/abs/2406.01574) | 2026-11-24 | reasoning benchmark; main finding not about model collapse |
+| [Learning Multi-Level Features with Matryoshka Sparse Autoencoders](https://arxiv.org/abs/2503.17547) | 2026-11-24 | sparse autoencoder interpretability method; not model collapse |
+| [Stronger artificial intelligence breakthroughs hasten their own exhaustion](https://arxiv.org/abs/2610.27296) | 2026-11-24 | narrowing of research attention in computer science; not generative models trained on generated data |
+| [Generative Artificial Intelligence and Human Creativity: A Narrative Review of Behavioral and Neuroscientific Evidence](https://api.semanticscholar.org/CorpusId:296115334) | 2026-11-24 | review of generative AI effects on human creativity; not about model training on generated data |
+| [The potential existential threat of large language models to online survey research](https://api.semanticscholar.org/CorpusId:283140861) | 2026-11-24 | AI agents contaminating online survey data; not generative model training data or collapse |
+| [ATLAS: Adaptive Transfer Scaling Laws for Multilingual Pretraining, Finetuning, and Decoding the Curse of Multilinguality](https://arxiv.org/abs/2510.22037) | 2026-11-24 | multilingual scaling laws; not about model collapse |
+| [Technohybridism: Recursive Semantic Normalization in AI-Mediated Societies](https://arxiv.org/abs/2611.07984) | 2026-11-24 | reconciled: human knowledge or cultural collapse from reliance on AI outputs, no model trained on generated data; model collapse only an analogy, out |
+| [LokiLM: Technical Report](https://arxiv.org/abs/2407.07370) | 2026-11-24 | small LLM technical report via distillation; no recursive degradation finding |
+| [Maximization of Eigenfrequency Gaps in a Composite Cylindrical Shell Using Genetic Algorithms and Neural Networks](https://api.semanticscholar.org/CorpusId:199089871) | 2026-11-24 | laminate optimisation with neural surrogates; unrelated to model collapse |
+| [Scientific production in the era of Large Language Models](https://arxiv.org/abs/2601.13187) | 2026-11-24 | science policy note on LLM-era production; no measurement or recursive training |
+| [Semantic Reconstruction of Adversarial Plagiarism: A Context-Aware Framework for Detecting and Restoring "Tortured Phrases" in Scientific Literature](https://arxiv.org/abs/2512.10435) | 2026-11-24 | detecting tortured-phrase plagiarism; not model collapse |
+| [The safety failures we are not instrumenting: a perspective on hidden safety-critical challenges in modern AI systems](https://arxiv.org/abs/2607.19292) | 2026-11-24 | broad AI safety perspective listing model collapse only among many risks |
+| [Seismic Horizon Identification Using Semi-Supervised Learning With Virtual Adversarial Training](https://api.semanticscholar.org/CorpusId:239690879) | 2026-11-24 | seismic horizon semi-supervised learning; not generative recursive training |
+| [The FormAI Dataset: Generative AI in Software Security through the Lens of Formal Verification](https://arxiv.org/abs/2307.02192) | 2026-11-24 | dataset of AI-generated C programs labelled for vulnerabilities; not about recursive training |
+| [CNN-Generated Images Are Surprisingly Easy to Spot… for Now](https://arxiv.org/abs/1912.11035) | 2026-11-24 | detecting CNN-generated images; not tested against collapse |
+| [SPA: A Simple but Tough-to-Beat Baseline for Knowledge Injection](https://arxiv.org/abs/2603.22213) | 2026-11-24 | synthetic data for knowledge injection used once; no recursive training loop |
+| [Improved Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2102.09672) | 2026-11-24 | diffusion model improvements; no training on generated data |
+| [Few-Shot Learning of a Graph-Based Neural Network Model Without Backpropagation](https://arxiv.org/abs/2512.18412) | 2026-11-24 | graph-based few-shot image classification; not model collapse |
+| [Understanding intermediate layers using linear classifier probes](https://arxiv.org/abs/1610.01644) | 2026-11-24 | linear probes for interpreting layers; not model collapse |
+| [Supervised Fine-Tuning Needs to Unlock the Potential of Token Priority](https://arxiv.org/abs/2602.01227) | 2026-11-24 | position on token priority in SFT; not recursive training |
+| [TripPattern: A Pattern-based Text Watermarking Method for Large Language Models](https://arxiv.org/abs/2609.12472) | 2026-11-24 | text watermarking method; not tested against collapse or as training-data filter |
+| [Automating Data Annotation under Strategic Human Agents: Risks and Potential Solutions](https://arxiv.org/abs/2405.08027) | 2026-11-24 | classifier retrained on own annotations under strategic agents; performative loop with no generative model |
+| [High-Dimensional Statistics with a View Toward Applications in Biology](https://api.semanticscholar.org/CorpusId:59381649) | 2026-11-24 | high-dimensional statistics review for biology; unrelated to model collapse |
+| [Weight-Adjusted Gradients Reveal Parameter Importance and Failure Modes in LLMs](https://arxiv.org/abs/2607.10803) | 2026-11-24 | parameter importance and failure modes; not recursive training on generated data |
+| [Ghostbuster: Detecting Text Ghostwritten by Large Language Models](https://arxiv.org/abs/2305.15047) | 2026-11-24 | AI-text detector with no training-data or collapse angle |
+| [Scaling Data-Constrained Language Models](https://arxiv.org/abs/2305.16264) | 2026-11-24 | data repetition under data scarcity; no generated data or recursive loop |
+| [DeTiME: Diffusion-Enhanced Topic Modeling using Encoder-decoder based LLM](https://arxiv.org/abs/2310.15296) | 2026-11-24 | diffusion-enhanced topic modelling method; unrelated to model collapse |
+| [OPE: Overcoming Information Saturation in Parallel Thinking via Outline-Guided Path Exploration](https://arxiv.org/abs/2602.08344) | 2026-11-24 | parallel thinking RL for reasoning; not recursive training degradation |
+| [Position: Machine Learning Conferences Should Establish a "Refutations and Critiques" Track](https://arxiv.org/abs/2506.19882) | 2026-11-24 | position on ML conference refutation tracks; not about model collapse |
+| [ALIGN-FL: Architecture-independent Learning through Invariant Generative component sharing in Federated Learning](https://arxiv.org/abs/2512.13316) | 2026-11-24 | federated learning with synthetic samples used once for privacy; no recursive loop or degradation finding |
+| [Selecting Language Models for Social Science: Start Small, Start Open, and Validate](https://arxiv.org/abs/2601.10926) | 2026-11-24 | selecting LLMs for social science; not model collapse |
+| [The Emerging Artifacts of Centralized Open-Code](https://api.semanticscholar.org/CorpusId:270286471) | 2026-11-24 | history of centralized open-code and Copilot; not about training on generated data |
+| [Turing Test 2.0: The General Intelligence Threshold](https://arxiv.org/abs/2505.19550) | 2026-11-24 | test for general intelligence; unrelated to training on generated data |
+| [AutoPilot AI: Architecting Self-Healing ML Systems with Reinforcement Feedback Loops](https://api.semanticscholar.org/CorpusId:284965919) | 2026-11-24 | self-healing ML ops with concept drift retraining; no generative model trained on generated data |
+| [ComfortLLM: Compatible Multimodality Fusion-Oriented Large-Language Model for Industrial Fault Diagnosis With Diverse Data](https://api.semanticscholar.org/CorpusId:289420478) | 2026-11-24 | LLM for industrial fault diagnosis; unrelated to model collapse |
+| [Not All Tokens Are What You Need for Pretraining](https://api.semanticscholar.org/CorpusId:276184891) | 2026-11-24 | token selection in pretraining; not about generated training data |
+| [Performative Prediction with Neural Networks](https://arxiv.org/abs/2304.06879) | 2026-11-24 | performative prediction with neural classifiers; excluded, no generative model trained on generated data |
+| [Constructing interval variables via faceted Rasch measurement and multitask deep learning: a hate speech application](https://arxiv.org/abs/2009.10277) | 2026-11-24 | hate speech measurement method; not model collapse |
+| [DiffInfinite: Large Mask-Image Synthesis via Parallel Random Patch Diffusion in Histopathology](https://arxiv.org/abs/2306.13384) | 2026-11-24 | diffusion synthesis of histopathology images; no recursive training |
+| [Synthetic data, real errors: how (not) to publish and use synthetic data](https://arxiv.org/abs/2305.09235) | 2026-11-24 | synthetic tabular data used once for downstream models; no recursive generative loop |
+| [From Static Pages to Symbiotic Intelligence: The CET-WAIP Framework for Understanding AI–Web Coevolution](https://api.semanticscholar.org/CorpusId:290172162) | 2026-11-24 | framework of AI-web coevolution tiers; not training on generated data |
+| [Qwen2.5 Technical Report](https://arxiv.org/abs/2412.15115) | 2026-11-24 | model technical report; main finding not about model collapse |
+| [Distributed fault tolerance in optimal interpolative nets](https://api.semanticscholar.org/CorpusId:3035313) | 2026-11-24 | fault tolerance of interpolative nets; unrelated to model collapse |
+| [Bayesian Nonparametric Unsupervised Concept Drift Detection for Data Stream Mining](https://api.semanticscholar.org/CorpusId:228914582) | 2026-11-24 | concept drift detection in data streams; not drift from training on generated data |
+| [Privacy-Preserving Generative AI (GAI): Exploring GAI Model Variants to Create Synthetic Data Without Compromising Privacy](https://api.semanticscholar.org/CorpusId:286779234) | 2026-11-24 | review of privacy-preserving synthetic data generation; no recursive training |
+| [Information theoretic inequalities](https://api.semanticscholar.org/CorpusId:845669) | 2026-11-24 | information-theoretic inequalities; not about generative models |
+| [The Road to Artificial SuperIntelligence: A Comprehensive Survey of Superalignment](https://arxiv.org/abs/2412.16468) | 2026-11-24 | survey of superalignment and scalable oversight; not about recursive training on generated data |
+| [Decoding Drift: Trustworthy Prompt Optimization in High-Stakes AI Environments](https://api.semanticscholar.org/CorpusId:285804450) | 2026-11-24 | prompt drift in deployed LLMs; no training on generated data |
+| [Shapes and frictions of synthetic data](https://api.semanticscholar.org/CorpusId:269516240) | 2026-11-24 | typology and epistemology of synthetic data; no recursive training |
+| [GiFT: Gibbs Fine-Tuning for Code Generation](https://arxiv.org/abs/2502.11466) | 2026-11-24 | self-training for code capability gain; the question is the gain, not degradation over generations |
+| [The Meta-Prompting Protocol: Orchestrating LLMs via Adversarial Feedback Loops](https://arxiv.org/abs/2512.15053) | 2026-11-24 | prompt orchestration protocol; mentions model collapse only in passing |
+| [Bridging Compute- and Data-Optimal Pretraining](https://arxiv.org/abs/2607.25271) | 2026-11-24 | scaling laws for repeated and paraphrased tokens; value of derived data, not degradation across generations |
+| [Beyond Binary Erasure: Soft-Weighted Unlearning for Fairness and Robustness](https://api.semanticscholar.org/CorpusId:286695553) | 2026-11-24 | machine unlearning for fairness; unrelated to model collapse |
+| [Recursive training of neural networks for classification](https://api.semanticscholar.org/CorpusId:206459287) | 2026-11-24 | classifier optimisation escaping local minima; unrelated to model collapse |
+| [PediatricsGPT: Large Language Models as Chinese Medical Assistants for Pediatric Applications](https://arxiv.org/abs/2405.19266) | 2026-11-24 | pediatric medical LLM; unrelated to model collapse |
+| [Affective Dimensions of LLM-Supported Writing Instruction in EFL Contexts: Anxiety and Enjoyment](https://api.semanticscholar.org/CorpusId:290500423) | 2026-11-24 | learner emotions in LLM-assisted EFL writing; not about model collapse |
+| [HellaSwag: Can a Machine Really Finish Your Sentence?](https://arxiv.org/abs/1905.07830) | 2026-11-24 | commonsense benchmark using adversarial filtering; not about model collapse |
+| [Complex Contagion Features without Social Reinforcement in a Model of Social Information Flow](https://arxiv.org/abs/2002.05035) | 2026-11-24 | contagion model of social information flow; not about generative models |
+| [Activation of autophagy inhibits epithelial to mesenchymal transition process of human lens epithelial cells induced by high glucose conditions.](https://api.semanticscholar.org/CorpusId:221542306) | 2026-11-24 | about autophagy and EMT in lens epithelial cells; the topic is generative models trained on generated data |
+| [Importance Weighting Can Help Large Language Models Self-Improve](https://arxiv.org/abs/2408.09849) | 2026-11-24 | self-improvement filtering for reasoning gains; capability self-training is excluded |
+| [MMTEB: Massive Multilingual Text Embedding Benchmark](https://arxiv.org/abs/2502.13595) | 2026-11-24 | text embedding benchmark; not about model collapse |
+| [NON-LINEAR RECURSIVE IDENTIFICATION AND CONTROL BY NEURAL NETWORKS: A GENERAL FRAMEWORK](https://api.semanticscholar.org/CorpusId:17598357) | 2026-11-24 | neural process control identification; unrelated to model collapse |
+| [Data-Efficient Exploration of Enzyme Function Using Family-Specific Machine Learning](https://api.semanticscholar.org/CorpusId:288985399) | 2026-11-24 | enzyme function prediction with iterative retraining; no generative model trained on generated data |
+| [Complex-Edit: CoT-Like Instruction Generation for Complexity-Controllable Image Editing Benchmark](https://arxiv.org/abs/2504.13143) | 2026-11-24 | image-editing benchmark; its curse-of-synthetic-data remark is a side observation, not the main finding |
+| [Fake it till you make it: face analysis in the wild using synthetic data alone](https://arxiv.org/abs/2109.15102) | 2026-11-24 | graphics-rendered synthetic faces for vision tasks; no generative recursion |
+| [VidProM: A Million-scale Real Prompt-Gallery Dataset for Text-to-Video Diffusion Models](https://arxiv.org/abs/2403.06098) | 2026-11-24 | text-to-video prompt dataset; main finding not about model collapse |
+| [A Spherical Hidden Markov Model for Semantics-Rich Human Mobility Modeling](https://arxiv.org/abs/2010.01986) | 2026-11-24 | human mobility hidden Markov model; unrelated to model collapse |
+| [Deep Unsupervised Learning using Nonequilibrium Thermodynamics](https://arxiv.org/abs/1503.03585) | 2026-11-24 | introduces diffusion generative models; no recursive training on generated data |
+| [A Big Data Provenance Model for Data Security Supervision Based on PROV-DM Model](https://api.semanticscholar.org/CorpusId:212648324) | 2026-11-24 | big data provenance for security; not about AI-generated training data |
+| [Decoupling Representation and Classifier for Long-Tailed Recognition](https://arxiv.org/abs/1910.09217) | 2026-11-24 | long-tailed classification; not about generative recursive training |
+| [Combating Mode Collapse in GANs via Manifold Entropy Estimation](https://arxiv.org/abs/2208.12055) | 2026-11-24 | GAN mode collapse within one training run, an exclude theme |
+| [Measuring Mathematical Problem Solving With the MATH Dataset](https://arxiv.org/abs/2103.03874) | 2026-11-24 | math benchmark; not about training on generated data |
+| [DetectGPT: Zero-Shot Machine-Generated Text Detection using Probability Curvature](https://arxiv.org/abs/2301.11305) | 2026-11-24 | generated-text detection for misuse; not tested against collapse or as training-data filter |
+| [LLMs grasp morality in concept](https://arxiv.org/abs/2311.02294) | 2026-11-24 | philosophy of LLM meaning and morality; unrelated to recursive training |
+| [Making Them Ask and Answer: Jailbreaking Large Language Models in Few Queries via Disguise and Reconstruction](https://arxiv.org/abs/2402.18104) | 2026-11-24 | LLM jailbreak attack; not model collapse |
+| [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361) | 2026-11-24 | LM scaling laws; not about training on generated data |
+| [Reclaiming AI as a Theoretical Tool for Cognitive Science](https://api.semanticscholar.org/CorpusId:272962036) | 2026-11-24 | computational intractability of human-like AI for cognitive science; unrelated to model collapse |
+| [Biological databases in the age of generative artificial intelligence](https://api.semanticscholar.org/CorpusId:277227974) | 2026-11-24 | error propagation in biological databases; no generative model trained on generated data |
+| [The sociolinguistic foundations of language modeling](https://arxiv.org/abs/2407.09241) | 2026-11-24 | sociolinguistic view of language modeling corpora; no generated-data recursion |
+| [On a New Type of Neural-Network-Based Input-Output Model: The ANARMA Structure](https://api.semanticscholar.org/CorpusId:126028588) | 2026-11-24 | neural input-output system identification model; unrelated to model collapse |
+| [How Do Large Language Monkeys Get Their Power (Laws)?](https://arxiv.org/abs/2502.17578) | 2026-11-24 | inference-compute power laws of repeated sampling; no generated training data |
+| [Is synthetic data from generative models ready for image recognition?](https://arxiv.org/abs/2210.07574) | 2026-11-24 | synthetic images for recognition tasks, used once; no recursive loop |
+| [Large Language Models are Shannon Lossy Compressors Not Solomonoff Induction Estimators: Self-improvement and Singularity Are Not Near Without Symbolic Model Synthesis](https://arxiv.org/abs/2601.05280) | 2026-11-24 | about whether LLMs implement Solomonoff induction and the limits of self-improvement; no training on generated data across generations |
+| [Decision-Dependent Risk Minimization in Geometrically Decaying Dynamic Environments](https://arxiv.org/abs/2204.08281) | 2026-11-24 | decision-dependent risk minimisation; performative setting with no generative model trained on generated data |
+| [Beyond Buzzwords: The Development of Large Language Models and Their Use in Advertising and Strategic Communication Research](https://api.semanticscholar.org/CorpusId:278762359) | 2026-11-24 | LLMs in advertising research overview; unrelated to model collapse |
+| [AKT-Related Autophagy Contributes to the Neuroprotective Efficacy of Hydroxysafflor Yellow A against Ischemic Stroke in Rats](https://api.semanticscholar.org/CorpusId:18319233) | 2026-11-24 | AKT autophagy in stroke neuroprotection; biology, not model collapse |
+| [Error in the Loop: How Human Mistakes Can Improve Algorithmic Learning](https://api.semanticscholar.org/CorpusId:279920321) | 2026-11-24 | selective-label feedback loops in predictive models (performative prediction), excluded |
+| [Understanding Generative AI Content with Embedding Models](https://arxiv.org/abs/2408.10437) | 2026-11-24 | embedding PCA separating real from AI samples; detection without training-data degradation focus |
+| [Discord Region Based Analysis to Improve Data Utility of Privately Published Time Series](https://api.semanticscholar.org/CorpusId:41213231) | 2026-11-24 | private time series publishing utility; unrelated to model collapse |
+| [Understanding the Success of Graph-based Semi-Supervised Learning using Partially Labelled Stochastic Block Model](https://api.semanticscholar.org/CorpusId:220483379) | 2026-11-24 | graph semi-supervised label propagation theory; no generative recursion |
+| [Improving and generalizing flow-based generative models with minibatch optimal transport](https://arxiv.org/abs/2302.00482) | 2026-11-24 | flow matching training method; no recursive training on generated data |
+| [EvalTree: Profiling Language Model Weaknesses via Hierarchical Capability Trees](https://arxiv.org/abs/2503.08893) | 2026-11-24 | LM weakness profiling for evaluation; not about recursive training on generated data |
+| [Clipped SGD Algorithms for Performative Prediction: Tight Bounds for Clipping Bias and Remedies](https://arxiv.org/abs/2404.10995) | 2026-11-24 | clipped SGD for performative prediction; excluded, no generative recursive training |
+| [Explosion of formulaic research articles, including inappropriate study designs and false discoveries, based on the NHANES US national health database](https://api.semanticscholar.org/CorpusId:278427663) | 2026-11-24 | formulaic NHANES papers and paper mills; no measurement of generated text share |
+| [Neural Collapse Under MSE Loss: Proximity to and Dynamics on the Central Path](https://arxiv.org/abs/2106.02073) | 2026-11-24 | neural collapse geometry, excluded by the input |
+| [Enhancing Domain-Specific Encoder Models with LLM-Generated Data: How to Leverage Ontologies, and How to Do Without Them](https://arxiv.org/abs/2503.22006) | 2026-11-24 | LLM-generated data used once for encoder pretraining; no recursive loop |
+| [Organize the Web: Constructing Domains Enhances Pre-Training Data Curation](https://arxiv.org/abs/2502.10341) | 2026-11-24 | web pretraining data domain curation; not about generated content |
+| [Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders](https://arxiv.org/abs/2407.14435) | 2026-11-24 | JumpReLU SAE interpretability method; not model collapse |
+| [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385) | 2026-11-24 | image classification architecture; not about model collapse |
+| [Clichés We Live By](https://api.semanticscholar.org/CorpusId:286105580) | 2026-11-24 | cultural book on cliches and AI language; not model collapse |
+| [LAVA: Data Valuation without Pre-Specified Learning Algorithms](https://arxiv.org/abs/2305.00054) | 2026-11-24 | data valuation framework; unrelated to model collapse |
+| [Stabilizing Unsupervised Self-Evolution of MLLMs via Continuous Softened Retracing reSampling](https://arxiv.org/abs/2604.03647) | 2026-11-24 | unsupervised self-evolution for reasoning gains; self-training for capability excluded |
+| [TESTING OPTIMALITY WITH EXPERIMENTAL EVOLUTION: LYSIS TIME IN A BACTERIOPHAGE](https://api.semanticscholar.org/CorpusId:18315359) | 2026-11-24 | experimental evolution of bacteriophage lysis time; not machine learning |
+| [PixArt-α: Fast Training of Diffusion Transformer for Photorealistic Text-to-Image Synthesis](https://arxiv.org/abs/2310.00426) | 2026-11-24 | text-to-image model training efficiency; no recursive training on generated data |
+| [BitFit: Simple Parameter-efficient Fine-tuning for Transformer-based Masked Language-models](https://arxiv.org/abs/2106.10199) | 2026-11-24 | parameter-efficient fine-tuning method; not about training on generated data |
+| [AI Survival Stories: a Taxonomic Analysis of AI Existential Risk](https://arxiv.org/abs/2601.09765) | 2026-11-24 | AI existential risk taxonomy; not model collapse |
+| [Recursive Annotation for Negative Labeling in Data-Driven Mineral Prospectivity Mapping](https://api.semanticscholar.org/CorpusId:280243570) | 2026-11-24 | recursive negative labeling in mineral mapping; no generative model trained on generated data |
+| [IntentFlow: Interactive Support for Communicating Intent with LLMs in Writing Tasks](https://arxiv.org/abs/2507.22134) | 2026-11-24 | HCI intent communication tool for writing; not about model collapse |
+| [Long Short-Term Memory](https://api.semanticscholar.org/CorpusId:1915014) | 2026-11-24 | recurrent network architecture; unrelated to recursive training on generated data |
+| [Deep Reinforcement Learning from Human Preferences](https://arxiv.org/abs/1706.03741) | 2026-11-24 | RL from human preferences; not about training on generated data |
+| [Data Statements for Natural Language Processing: Toward Mitigating System Bias and Enabling Better Science](https://api.semanticscholar.org/CorpusId:52255687) | 2026-11-24 | dataset documentation practice for NLP bias; not about training on generated data |
+| [Development of a Reliable and Accessible Caregiving Language Model (CaLM)](https://arxiv.org/abs/2403.06857) | 2026-11-24 | domain RAG caregiving model; not about training on generated data |
+| [Autophagy-deficiency in hepatic progenitor cells leads to the defects of stemness and enhances susceptibility to neoplastic transformation.](https://api.semanticscholar.org/CorpusId:19665636) | 2026-11-24 | about autophagy in hepatic progenitor cell stemness; the topic is generative models trained on generated data |
+| [Magnetotelluric forward modeling on fine grid via deep learning with physical information constraints](https://api.semanticscholar.org/CorpusId:285100789) | 2026-11-24 | magnetotelluric forward modeling with deep learning; no recursive generative training |
+| [AgentInstruct: Toward Generative Teaching with Agentic Flows](https://arxiv.org/abs/2407.03502) | 2026-11-24 | synthetic post-training data framework; cites model collapse only as motivation |
+| [Train faster, generalize better: Stability of stochastic gradient descent](https://arxiv.org/abs/1509.01240) | 2026-11-24 | SGD stability and generalisation theory; not about model collapse |
+| [Large language models for automated scholarly paper review: A survey](https://arxiv.org/abs/2501.10326) | 2026-11-24 | survey of LLM scholarly paper review; unrelated to model collapse |
+| [Kek, Cucks, and God Emperor Trump: A Measurement Study of 4chan's Politically Incorrect Forum and Its Effects on the Web](https://arxiv.org/abs/1610.03452) | 2026-11-24 | measurement of 4chan hate speech; not AI-generated content |
+| [The Woman Worked as a Babysitter: On Biases in Language Generation](https://arxiv.org/abs/1909.01326) | 2026-11-24 | bias in language generation measurement; not about recursive training |
+| [Gender, Race, and Intersectional Bias in Resume Screening via Language Model Retrieval](https://arxiv.org/abs/2407.20371) | 2026-11-24 | resume screening bias of embeddings; not about model collapse |
+| [A Review of Prompt Engineering Techniques for Large Language Models](https://api.semanticscholar.org/CorpusId:284401216) | 2026-11-24 | review of prompt engineering; not model collapse |
+| [Raidar: geneRative AI Detection viA Rewriting](https://arxiv.org/abs/2401.12970) | 2026-11-24 | AI-text detection method with no link to training data or collapse |
+| [How secure is AI-generated code: a large-scale comparison of large language models](https://arxiv.org/abs/2404.18353) | 2026-11-24 | security vulnerabilities in LLM-generated code; not about training on it |
+| [Kindling in neural systems: progressive adversarial sensitization during LLM alignment mirrors psychiatric progression](https://api.semanticscholar.org/CorpusId:291164591) | 2026-11-24 | iterative tuning on a fixed biased dataset for safety drift; data not generated by earlier models |
+| [On the generalization of language models from in-context learning and finetuning: a controlled study](https://arxiv.org/abs/2505.00661) | 2026-11-24 | generalisation from in-context learning versus fine-tuning; no generated-data loop |
+| [A Diffusion Model and Few-Shot Learning Framework for EEG Abnormality Classification and Cerebral Infarction Assessment](https://api.semanticscholar.org/CorpusId:286312989) | 2026-11-24 | diffusion augmentation for EEG classification once; no recursion |
+| [WildChat: 1M ChatGPT Interaction Logs in the Wild](https://arxiv.org/abs/2405.01470) | 2026-11-24 | chat log dataset release; does not measure AI-generated share of training text or collapse |
+| [Bounds for the fundamental solution of a parabolic equation](https://api.semanticscholar.org/CorpusId:31405423) | 2026-11-24 | parabolic PDE fundamental solution bounds; unrelated to model collapse |
+| [ClashEval: Quantifying the tug-of-war between an LLM's internal prior and external evidence](https://arxiv.org/abs/2404.10198) | 2026-11-24 | LLM use of retrieved evidence in context; no training on generated data |
+| [ContextQFormer: A New Context Modeling Method for Multi-Turn Multi-Modal Conversations](https://arxiv.org/abs/2505.23121) | 2026-11-24 | multi-turn multimodal context modeling; unrelated to model collapse |
+| [Efficient Diffusion Training via Min-SNR Weighting Strategy](https://arxiv.org/abs/2303.09556) | 2026-11-24 | diffusion training loss weighting; not recursive training on generated data |
+| [On the Surprising Behavior of Distance Metrics in High Dimensional Spaces](https://api.semanticscholar.org/CorpusId:1648083) | 2026-11-24 | distance metrics in high dimensions; unrelated to model collapse |
+| [BeliefShift: Benchmarking Temporal Belief Consistency and Opinion Drift in LLM Agents](https://arxiv.org/abs/2603.23848) | 2026-11-24 | benchmark of opinion drift in conversations; not drift across training generations |
+| [Distribution Aware Metrics for Conditional Natural Language Generation](https://arxiv.org/abs/2209.07518) | 2026-11-24 | distribution-aware NLG evaluation metrics; no generational training loop |
+| [Data Authenticity, Consent, & Provenance for AI are all broken: what will it take to fix them?](https://arxiv.org/abs/2404.12691) | 2026-11-24 | data provenance and consent infrastructure; not about generated data degrading models |
+| [Group-robust Sample Reweighting for Subpopulation Shifts via Influence Functions](https://arxiv.org/abs/2503.07315) | 2026-11-24 | group-robust sample reweighting for subpopulation shift; not generative recursive training |
+| [Fabrication and errors in the bibliographic citations generated by ChatGPT](https://api.semanticscholar.org/CorpusId:261608321) | 2026-11-24 | measures fabricated citations in ChatGPT output; not prevalence in corpora or collapse |
+| [Refinement Provenance Inference: Detecting LLM-Refined Training Prompts from Model Behavior](https://arxiv.org/abs/2601.01966) | 2026-11-24 | provenance audit of LLM-refined training prompts; not about degradation or collapse |
+| [Textbooks Are All You Need](https://arxiv.org/abs/2306.11644) | 2026-11-24 | model report using synthetic textbooks once for capability; no recursion |
+| [STaR: Bootstrapping Reasoning With Reasoning](https://arxiv.org/abs/2203.14465) | 2026-11-24 | self-training for reasoning gains; question is the gain, not degradation over generations |
+| [The Dantzig selector: Statistical estimation when P is much larger than n](https://arxiv.org/abs/math/0506081) | 2026-11-24 | Dantzig selector sparse estimation; unrelated to generative models |
+| [Approaching the integration of large language models in the parliamentary workspace](https://api.semanticscholar.org/CorpusId:285576591) | 2026-11-24 | LLMs in parliaments; not about model collapse |
+| [Inhibition of autophagy with 3-methyladenine is protective in a lethal model of murine endotoxemia and polymicrobial sepsis](https://api.semanticscholar.org/CorpusId:4979494) | 2026-11-24 | about autophagy inhibition in murine sepsis; the topic is generative models trained on generated data |
+| [More Memory, Worse Agents: Error Reproduction and Anti-Persistence in LLM Agents](https://arxiv.org/abs/2610.27406) | 2026-11-24 | error reproduction in agent external memory; no model trained on generated data |
+| [Experimental evidence on the productivity effects of generative artificial intelligence](https://api.semanticscholar.org/CorpusId:257394529) | 2026-11-24 | ChatGPT worker productivity experiment; not about model collapse |
+| [The entropy rate of Linear Additive Markov Processes](https://arxiv.org/abs/2211.05350) | 2026-11-24 | entropy rate of a Markov process model; not about generative recursive training |
+| [Sustainable ecosystem with AIoT and Blockchain](https://api.semanticscholar.org/CorpusId:272759754) | 2026-11-24 | blockchain data authentication for AIoT; unrelated to generative models on generated data |
+| [Talkin' 'Bout AI Generation: Copyright and the Generative-AI Supply Chain (The Short Version)](https://arxiv.org/abs/2309.08133) | 2026-11-24 | copyright law and the generative-AI supply chain; not model collapse |
+| [RapidPlan hippocampal sparing whole brain model version 2-how far can we reduce the dose?](https://api.semanticscholar.org/CorpusId:248543693) | 2026-11-24 | radiotherapy planning model; unrelated to model collapse |
+| [Refusal in Language Models Is Mediated by a Single Direction](https://arxiv.org/abs/2406.11717) | 2026-11-24 | refusal direction interpretability; not training on generated data |
+| [Reinforced Self-Training (ReST) for Language Modeling](https://arxiv.org/abs/2308.08998) | 2026-11-24 | self-training for capability gains in translation; not about degradation across generations |
+| [A universal algorithm for sequential data compression](https://api.semanticscholar.org/CorpusId:9267632) | 2026-11-24 | data compression algorithm; not about generative models or collapse |
+| [StereoSet: Measuring stereotypical bias in pretrained language models](https://arxiv.org/abs/2004.09456) | 2026-11-24 | stereotype bias dataset; not about model collapse |
+| [Joint distribution optimal transportation for domain adaptation](https://arxiv.org/abs/1705.08848) | 2026-11-24 | optimal transport domain adaptation; unrelated to model collapse |
+| [CrowS-Pairs: A Challenge Dataset for Measuring Social Biases in Masked Language Models](https://arxiv.org/abs/2010.00133) | 2026-11-24 | social bias dataset for MLMs; not about model collapse |
+| [Pre-training under infinite compute](https://arxiv.org/abs/2509.14786) | 2026-11-24 | data-constrained pretraining via regularisation and ensembling; no synthetic data loop |
+| [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) | 2026-11-24 | retrieval-augmented generation method; not about model collapse |
+| [Theoretical Analysis of Domain Adaptation with Optimal Transport](https://arxiv.org/abs/1610.04420) | 2026-11-24 | domain adaptation theory; not about generated training data |
+| [Some extensions of score matching](https://api.semanticscholar.org/CorpusId:2352990) | 2026-11-24 | score matching estimator extensions; not about model collapse |
+| [Diffusion Attribution Score: Evaluating Training Data Influence in Diffusion Model](https://arxiv.org/abs/2410.18639) | 2026-11-24 | data attribution for diffusion models; not about training on generated data |
+| [DAPO: An Open-Source LLM Reinforcement Learning System at Scale](https://arxiv.org/abs/2503.14476) | 2026-11-24 | RL system for reasoning gains; not model collapse |
+| [SPRINT: Stochastic Performative Prediction With Variance Reduction](https://arxiv.org/abs/2509.17304) | 2026-11-24 | performative prediction optimisation; excluded, no generative model trained on generated data |
+| [Rethinking Semi-Supervised Medical Image Segmentation: A Variance-Reduction Perspective](https://arxiv.org/abs/2302.01735) | 2026-11-24 | semi-supervised contrastive medical segmentation; representation collapse within one run |
+| [Synthetic Data for Model Selection](https://arxiv.org/abs/2105.00717) | 2026-11-24 | synthetic data for model selection; no recursive training |
+| [Deep neural networks are easily fooled: High confidence predictions for unrecognizable images](https://arxiv.org/abs/1412.1897) | 2026-11-24 | fooling images for classifiers; unrelated to model collapse |
+| [Discovering Latent Graphs with GFlowNets for Diverse Conditional Image Generation](https://arxiv.org/abs/2510.22107) | 2026-11-24 | diverse conditional image generation method; no training on generated data |
+| [A new time-decay radiomics integrated network (TRINet) for breast cancer risk prediction](https://api.semanticscholar.org/CorpusId:281834832) | 2026-11-24 | breast cancer risk prediction model; not about generative models or generated data |
+| [TinyStories: How Small Can Language Models Be and Still Speak Coherent English?](https://arxiv.org/abs/2305.07759) | 2026-11-24 | synthetic dataset used once for small LMs; no recursion or distribution narrowing finding |
+| [Autophagy Restricts Proliferation Driven By Oncogenic Phosphatidylinositol 3-Kinase in Three-Dimensional Culture](https://api.semanticscholar.org/CorpusId:9742008) | 2026-11-24 | about autophagy and oncogenic PI3K in cell culture; the topic is generative models trained on generated data |
+| [Longitudinal Evaluation of Student Writing Improvement Using Human-in-the-Loop Open-SLLMs for Automated Scoring and Revision](https://api.semanticscholar.org/CorpusId:284922127) | 2026-11-24 | LLM essay feedback pedagogy study; not about model collapse |
+| [Generative AI and Copyright: A Dynamic Perspective](https://arxiv.org/abs/2402.17801) | 2026-11-24 | economic model of copyright and AI training data; no recursive training on generated data in abstract |
+| [A11yAgent: A Multi-Agent Tool for Accessible Web Code Generation](https://api.semanticscholar.org/CorpusId:288946079) | 2026-11-24 | accessible web code generation agents; not about training on generated data |
+| [Self-reflection enhances large language models towards substantial academic response](https://api.semanticscholar.org/CorpusId:283440350) | 2026-11-24 | LLM reflection framework for reviewer responses; no recursive training on generated data |
+| [Maximum Likelihood Training of Score-Based Diffusion Models](https://arxiv.org/abs/2101.09258) | 2026-11-24 | likelihood training of diffusion models; not about model collapse |
+| [Authorship Drift: How Self-Efficacy and Trust Evolve During LLM-Assisted Writing](https://arxiv.org/abs/2602.05819) | 2026-11-24 | user self-efficacy and trust in LLM-assisted writing; not about model collapse |
+| [Is Artificial Intelligence Generated Image Detection a Solved Problem?](https://arxiv.org/abs/2505.12335) | 2026-11-24 | benchmark of AI image detectors for misinformation; no link to training-data degradation |
+| [RAGEN-2: Reasoning Collapse in Agentic RL](https://arxiv.org/abs/2604.06268) | 2026-11-24 | template collapse within agentic RL training; no recursion over generations |
+| [Auto-Encoding Variational Bayes](https://arxiv.org/abs/1312.6114) | 2026-11-24 | VAE method paper; not about recursive training on generated data |
+| [Distributionally Robust Performative Optimization](https://arxiv.org/abs/2407.01344) | 2026-11-24 | performative stochastic optimisation; excluded, no generative model trained on generated data |
+| [Axiomatic Attribution for Deep Networks](https://arxiv.org/abs/1703.01365) | 2026-11-25 | integrated gradients attribution method; unrelated to model collapse |
+| [Yes-Yes-Yes: Proactive Data Collection for ACL Rolling Review and Beyond](https://arxiv.org/abs/2201.11443) | 2026-11-25 | peer review data collection workflow; not about generated training data |
+| [GPT detectors are biased against non-native English writers](https://arxiv.org/abs/2304.02819) | 2026-11-25 | bias of GPT detectors against non-native writers; not about model collapse |
+| [Reasoning with Transformer-based Models: Deep Learning, but Shallow Reasoning](https://api.semanticscholar.org/CorpusId:237397001) | 2026-11-25 | survey of transformer reasoning; not about model collapse |
+| [BERTScore: Evaluating Text Generation with BERT](https://arxiv.org/abs/1904.09675) | 2026-11-25 | text generation evaluation metric; unrelated to model collapse |
+| [How Close is ChatGPT to Human Experts? Comparison Corpus, Evaluation, and Detection](https://arxiv.org/abs/2301.07597) | 2026-11-25 | human vs ChatGPT comparison corpus and detection; not about recursive training |
+| [Stable LM 2 1.6B Technical Report](https://arxiv.org/abs/2402.17834) | 2026-11-25 | model technical report; main finding not about model collapse |
+| [The opportunities and challenges of ChatGPT in education](https://api.semanticscholar.org/CorpusId:261546494) | 2026-11-25 | tweet sentiment on ChatGPT in education; unrelated to model collapse |
+| [Does Human Collaboration Enhance the Accuracy of Identifying LLM-Generated Deepfake Texts?](https://arxiv.org/abs/2304.01002) | 2026-11-25 | human detection of deepfake text; detection not tied to training-data filtering or collapse |
+| [RAT: Adversarial Attacks on Deep Reinforcement Agents for Targeted Behaviors](https://arxiv.org/abs/2412.10713) | 2026-11-25 | adversarial attacks on RL agents; unrelated to generated training data |
+| [Evaluating the efficacy of AI content detection tools in differentiating between human and AI-generated text](https://api.semanticscholar.org/CorpusId:261398391) | 2026-11-25 | evaluates AI content detectors for academic integrity; not about model collapse |
+| [Think2Drive: Efficient Reinforcement Learning by Thinking in Latent World Model for Quasi-Realistic Autonomous Driving (in CARLA-v2)](https://arxiv.org/abs/2402.16720) | 2026-11-25 | model-based RL for autonomous driving; unrelated to model collapse |
+| [Suggestions](https://api.semanticscholar.org/CorpusId:5470099) | 2026-11-25 | health care power of attorney form; unrelated to generative model training |
+| [A Survey on ChatGPT: AI–Generated Contents, Challenges, and Solutions](https://arxiv.org/abs/2305.18339) | 2026-11-25 | survey of AIGC security privacy and watermarking; not about recursive training on generated data |
+| [LLaMA: Open and Efficient Foundation Language Models](https://arxiv.org/abs/2302.13971) | 2026-11-25 | foundation model report; main finding not about model collapse |
+| [Natural Language Watermarking Using Semantic Substitution for Chinese Text](https://api.semanticscholar.org/CorpusId:40971354) | 2026-11-25 | Chinese text watermarking by semantic substitution; not about model collapse |
+| [Detecting AI-Generated Text: Factors Influencing Detectability with Current Methods](https://arxiv.org/abs/2406.15583) | 2026-11-25 | survey of AI-text detection for fraud and misinformation; not tested as a defence against collapse |
+| [Exploring the Limits of ChatGPT for Query or Aspect-based Text Summarization](https://arxiv.org/abs/2302.08081) | 2026-11-25 | ChatGPT summarization evaluation; unrelated to model collapse |
+| [A Systematic Review of Generative AI for Teaching and Learning Practice](https://arxiv.org/abs/2406.09520) | 2026-11-25 | systematic review of GenAI in higher education teaching; unrelated to model collapse |
+| [What Comes Next? Evaluating Uncertainty in Neural Text Generators Against Human Production Variability](https://arxiv.org/abs/2305.11707) | 2026-11-25 | calibration of NLG uncertainty against human variability; not about training on generated data |
+| [Stylometric Detection of AI-Generated Text in Twitter Timelines](https://arxiv.org/abs/2303.03697) | 2026-11-25 | stylometric detection of AI tweets for misinformation; not about training data or collapse |
+| [Mirostat: a Neural Text decoding Algorithm that directly controls perplexity](https://api.semanticscholar.org/CorpusId:231636243) | 2026-11-25 | perplexity-controlled decoding algorithm; not about recursive training |
+| [Statistical Rejection Sampling Improves Preference Optimization](https://arxiv.org/abs/2309.06657) | 2026-11-25 | preference optimization via rejection sampling; alignment gains, not generational degradation |
+| [Meta-Rewarding Language Models: Self-Improving Alignment with LLM-as-a-Meta-Judge](https://arxiv.org/abs/2407.19594) | 2026-11-25 | iterative self-rewarding for alignment gains; excluded capability self-training, not degradation |
+| [Do You Trust ChatGPT? - Perceived Credibility of Human and AI-Generated Content](https://arxiv.org/abs/2309.02524) | 2026-11-25 | perceived credibility of AI vs human content; unrelated to model collapse |
+| [Face Detection Based on Receptive Field Enhanced Multi-Task Cascaded Convolutional Neural Networks](https://api.semanticscholar.org/CorpusId:222097212) | 2026-11-25 | face detection CNN; unrelated to model collapse |
+| [Assessing Cross-Cultural Alignment between ChatGPT and Human Societies: An Empirical Study](https://arxiv.org/abs/2303.17466) | 2026-11-25 | cultural alignment of ChatGPT; not about recursive training |
+| [Provably Robust Multi-bit Watermarking for AI-generated Text](https://arxiv.org/abs/2401.16820) | 2026-11-25 | multi-bit watermarking for source tracing; not tested against degradation across generations |
+| [Normalization Enhances Generalization in Visual Reinforcement Learning](https://arxiv.org/abs/2306.00656) | 2026-11-25 | normalization in visual RL; unrelated to model collapse |
+| [Ethical Dilemmas in Using AI for Academic Writing and an Example Framework for Peer Review in Nephrology Academia: A Narrative Review](https://api.semanticscholar.org/CorpusId:266699098) | 2026-11-25 | ethics review of AI in academic writing; no measurement or recursive training |
+| [The Curious Case of Neural Text Degeneration](https://arxiv.org/abs/1904.09751) | 2026-11-25 | decoding-time text degeneration and nucleus sampling; no recursive training on generated data |
+| [On the Possibilities of AI-Generated Text Detection](https://arxiv.org/abs/2304.04736) | 2026-11-25 | sample complexity of AI-text detection; not about training on generated data |
+| [An Analysis of the Automatic Bug Fixing Performance of ChatGPT](https://arxiv.org/abs/2301.08653) | 2026-11-25 | ChatGPT program repair evaluation; unrelated to model collapse |
+| [Intrinsic Dimension Estimation for Robust Detection of AI-Generated Texts](https://arxiv.org/abs/2306.04723) | 2026-11-25 | intrinsic-dimension AI-text detector; not tested as training-data filter against collapse |
+| [Identifying Real or Fake Articles: Towards better Language Modeling](https://api.semanticscholar.org/CorpusId:4324753) | 2026-11-25 | classifying trigram-sampled articles to improve language models; not recursive training |
+| [Three Bricks to Consolidate Watermarks for Large Language Models](https://arxiv.org/abs/2308.00113) | 2026-11-25 | watermark statistical tests and benchmarks; not about model collapse |
+| [Rho-1: Not All Tokens Are What You Need](https://arxiv.org/abs/2404.07965) | 2026-11-25 | selective token loss for pretraining efficiency; not about generated training data |
+| [Authorship Attribution for Neural Text Generation](https://api.semanticscholar.org/CorpusId:221835708) | 2026-11-25 | authorship attribution of neural text; not about recursive training |
+| [OpenAssistant Conversations - Democratizing Large Language Model Alignment](https://arxiv.org/abs/2304.07327) | 2026-11-25 | human-written alignment corpus release; not about generated training data |
+| [Steven Bird, Ewan Klein and Edward Loper: Natural Language Processing with Python, Analyzing Text with the Natural Language Toolkit](https://api.semanticscholar.org/CorpusId:207104425) | 2026-11-25 | NLTK textbook review; not about model collapse |
+| [Book Reviews: Speech and Language Processing: An Introduction to Natural Language Processing, Computational Linguistics, and Speech Recognition](https://api.semanticscholar.org/CorpusId:60691216) | 2026-11-25 | book review of an NLP textbook; unrelated to model collapse |
+| [Paraphrasing evades detectors of AI-generated text, but retrieval is an effective defense](https://arxiv.org/abs/2303.13408) | 2026-11-25 | paraphrase attacks on AI-text detectors and retrieval defence; detection for misuse, not collapse |
+| [Assessing Language Production in Children: Experimental Procedures](https://api.semanticscholar.org/CorpusId:60449182) | 2026-11-25 | child language assessment procedures; unrelated to generative models |
+| [Comparison of Diverse Decoding Methods from Conditional Language Models](https://arxiv.org/abs/1906.06362) | 2026-11-25 | diverse decoding survey and method; no training on generated data |
+| [Few-Shot Detection of Machine-Generated Text using Style Representations](https://arxiv.org/abs/2401.06712) | 2026-11-25 | few-shot machine-text detection via style for abuse prevention; not about training data or collapse |
+| [Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks](https://arxiv.org/abs/1908.10084) | 2026-11-25 | sentence embedding method; not about model collapse |
+| [Red Teaming Language Model Detectors with Language Models](https://arxiv.org/abs/2305.19713) | 2026-11-25 | adversarial attacks on LLM text detectors; not about model collapse |
+| [Instruction Pre-Training: Language Models are Supervised Multitask Learners](https://arxiv.org/abs/2406.14491) | 2026-11-25 | synthetic instruction data used once for pre-training gains; no recursive loop or degradation |
+| [Hierarchical Text Generation and Planning for Strategic Dialogue](https://arxiv.org/abs/1712.05846) | 2026-11-25 | hierarchical dialogue planning with self-play RL for task reward; capability gain, not generational degradation |
+| [Solving olympiad geometry without human demonstrations](https://api.semanticscholar.org/CorpusId:267032902) | 2026-11-25 | synthetic theorems for geometry prover gains; synthetic data used once, no collapse finding |
+| [Probing Pre-Trained Language Models for Cross-Cultural Differences in Values](https://arxiv.org/abs/2203.13722) | 2026-11-25 | cultural values in pretrained models; not about recursive training |
+| [Watermarking Conditional Text Generation for AI Detection: Unveiling Challenges and a Semantic-Aware Watermark Remedy](https://arxiv.org/abs/2307.13808) | 2026-11-25 | watermarking for conditional generation tasks; not about recursive training |
+| [A Survey on Detection of LLMs-Generated Content](https://arxiv.org/abs/2310.15654) | 2026-11-25 | survey of generated-content detection for misuse; not as defence against model collapse |
+| [Perception, performance, and detectability of conversational artificial intelligence across 32 university courses](https://arxiv.org/abs/2305.13934) | 2026-11-25 | ChatGPT performance and detectability in university courses; not about model collapse |
+| [Synthetic Lies: Understanding AI-Generated Misinformation and Evaluating Algorithmic and Human Solutions](https://api.semanticscholar.org/CorpusId:257633591) | 2026-11-25 | characterises AI-generated misinformation and detectors; not about training on generated data |
+| [A global AI community requires language-diverse publishing](https://arxiv.org/abs/2408.14772) | 2026-11-25 | position on English dominance in AI publishing; not about model collapse |
+| [Teaching Machines to Read and Comprehend](https://arxiv.org/abs/1506.03340) | 2026-11-25 | reading comprehension dataset and models; not about model collapse |
+| [Data Augmentation Approaches in Natural Language Processing: A Survey](https://arxiv.org/abs/2110.01852) | 2026-11-25 | survey of NLP data augmentation for task gains; no recursive loop |
+| [Tracking excess mortality across countries during the COVID-19 pandemic with the World Mortality Dataset](https://api.semanticscholar.org/CorpusId:235687947) | 2026-11-25 | World Mortality Dataset for COVID-19; unrelated to generative model training |
+| [Bootstrapping LLM-based Task-Oriented Dialogue Agents via Self-Talk](https://arxiv.org/abs/2401.05033) | 2026-11-25 | self-talk data for dialogue skill gains; excluded self-training for capability, no degradation question |
+| [ParaAMR: A Large-Scale Syntactically Diverse Paraphrase Dataset by AMR Back-Translation](https://arxiv.org/abs/2305.16585) | 2026-11-25 | paraphrase dataset via back-translation for task gains; synthetic data used once, no narrowing finding |
+| [Neural Summarization by Extracting Sentences and Words](https://arxiv.org/abs/1603.07252) | 2026-11-25 | neural extractive summarization; not about generated training data |
+| [SemEval-2024 Task 8: Multidomain, Multimodel and Multilingual Machine-Generated Text Detection](https://arxiv.org/abs/2404.14183) | 2026-11-25 | machine-generated text detection shared task; not tested as training-data filtering or collapse defence |
+| [ConDA: Contrastive Domain Adaptation for AI-generated Text Detection](https://arxiv.org/abs/2309.03992) | 2026-11-25 | AI-text detection via domain adaptation for disinformation; not tested against degradation across generations |
+| [Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of AI on Knowledge Worker Productivity and Quality](https://api.semanticscholar.org/CorpusId:262199478) | 2026-11-25 | field experiment on AI and knowledge worker productivity; not about model collapse |
+| [Trading Off Diversity and Quality in Natural Language Generation](https://arxiv.org/abs/2004.10450) | 2026-11-25 | decoding quality-diversity tradeoff evaluation; no training on generated data |
+| [DeepSeek-V3 Technical Report](https://api.semanticscholar.org/CorpusId:275118643) | 2026-11-25 | foundation model technical report; main finding not about model collapse |
+| [Squibs: What Is a Paraphrase?](https://api.semanticscholar.org/CorpusId:32452685) | 2026-11-25 | taxonomy of paraphrase operations; not about generative models trained on generated data |
+| [Bench2Drive: Towards Multi-Ability Benchmarking of Closed-Loop End-To-End Autonomous Driving](https://arxiv.org/abs/2406.03877) | 2026-11-25 | autonomous driving benchmark; unrelated to model collapse |
+| [LightZero: A Unified Benchmark for Monte Carlo Tree Search in General Sequential Decision Scenarios](https://arxiv.org/abs/2310.08348) | 2026-11-25 | MCTS benchmark for decision making; unrelated to model collapse |
+| [Critical Data Size of Language Models from a Grokking Perspective](https://arxiv.org/abs/2401.10463) | 2026-11-25 | grokking and critical data size; not about training on generated data |
+| [Art or Artifice? Large Language Models and the False Promise of Creativity](https://arxiv.org/abs/2309.14556) | 2026-11-25 | evaluates creativity of LLM-written stories; not about training on generated data |
+| [All That’s ‘Human’ Is Not Gold: Evaluating Human Evaluation of Generated Text](https://arxiv.org/abs/2107.00061) | 2026-11-25 | human evaluators detecting GPT text; not about training on generated data |
+| [Computer-Generated Text Detection Using Machine Learning: A Systematic Review](https://api.semanticscholar.org/CorpusId:1175726) | 2026-11-25 | review of generated-text detection methods; not about model collapse |
+| [Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research](https://arxiv.org/abs/2402.00159) | 2026-11-25 | open pretraining corpus release; main finding not about AI-generated content or collapse |
+| [New Evaluation Metrics Capture Quality Degradation due to LLM Watermarking](https://arxiv.org/abs/2312.02382) | 2026-11-25 | metrics for watermark text quality; not about training on generated data |
+| [The landscape of biomedical research](https://api.semanticscholar.org/CorpusId:258112893) | 2026-11-25 | embedding map of biomedical literature; not about generated training data |
+| [A Survey on Data Selection for Language Models](https://arxiv.org/abs/2402.16827) | 2026-11-25 | survey of data selection for pretraining; not about generated content or recursive training |
+| [WHO WROTE THIS ESSAY? DETECTING AI-GENERATED WRITING in SECOND LANGUAGE EDUCATION in HIGHER EDUCATION](https://api.semanticscholar.org/CorpusId:277502822) | 2026-11-25 | AI writing detection challenges for ESL lecturers; unrelated to model collapse |
+| [Funding agencies say no to AI peer review](https://api.semanticscholar.org/CorpusId:259985093) | 2026-11-25 | news on funders banning AI peer review; not about model collapse |
+| [Distilling Step-by-Step! Outperforming Larger Language Models with Less Training Data and Smaller Model Sizes](https://arxiv.org/abs/2305.02301) | 2026-11-25 | one-round distillation with rationales for task gains; no recursion or narrowing finding |
+| [PoWER-BERT: Accelerating BERT Inference via Progressive Word-vector Elimination](https://api.semanticscholar.org/CorpusId:219792793) | 2026-11-25 | BERT inference acceleration; unrelated to model collapse |
+| [Evaluating Open-Domain Question Answering in the Era of Large Language Models](https://arxiv.org/abs/2305.06984) | 2026-11-25 | evaluation of open-domain QA with LLMs; unrelated to model collapse |
+| [Assaying on the Robustness of Zero-Shot Machine-Generated Text Detectors](https://arxiv.org/abs/2312.12918) | 2026-11-25 | robustness of zero-shot generated-text detectors; no recursive training or training-data filtering |
+| [Decoding Decoded: Understanding Hyperparameter Effects in Open-Ended Text Generation](https://arxiv.org/abs/2410.06097) | 2026-11-25 | decoding hyperparameter study; no training on generated data |
+| [Topic Aware Neural Response Generation](https://api.semanticscholar.org/CorpusId:9514751) | 2026-11-25 | topic-aware chatbot response generation; not about model collapse |
+| [Measuring and Improving Semantic Diversity of Dialogue Generation](https://arxiv.org/abs/2210.05725) | 2026-11-25 | dialogue diversity metric and training reweighting; no generated-data loop |
+| [Distinguishing academic science writing from humans or ChatGPT with over 99% accuracy using off-the-shelf machine learning tools](https://api.semanticscholar.org/CorpusId:259368646) | 2026-11-25 | classifier for ChatGPT academic writing; detection not tested against collapse |
+| [Semantic Diversity in Dialogue with Natural Language Inference](https://arxiv.org/abs/2205.01497) | 2026-11-25 | NLI diversity metric for dialogue sampling; no recursive training |
+| [What Data Can Do: A Typology of Mechanisms](https://api.semanticscholar.org/CorpusId:212430744) | 2026-11-25 | typology of data's social effects; not about generative models trained on generated data |
+| [PiCor: Multi-Task Deep Reinforcement Learning with Policy Correction](https://api.semanticscholar.org/CorpusId:259701814) | 2026-11-25 | multi-task deep RL method; unrelated to model collapse |
+| [Efficient Model-agnostic Alignment via Bayesian Persuasion](https://arxiv.org/abs/2405.18718) | 2026-11-25 | alignment via small advisor model; not about training on generated data across generations |
+| [Stanza: A Python Natural Language Processing Toolkit for Many Human Languages](https://arxiv.org/abs/2003.07082) | 2026-11-25 | NLP toolkit for text analysis; not about training on generated data |
+| [Improving language models by retrieving from trillions of tokens](https://arxiv.org/abs/2112.04426) | 2026-11-25 | retrieval-enhanced language model; not about training on generated data |
+| [Abstracts written by ChatGPT fool scientists](https://api.semanticscholar.org/CorpusId:255773668) | 2026-11-25 | humans fooled by generated abstracts; not about recursive training or corpus contamination |
+| [RADAR: Robust AI-Text Detection via Adversarial Learning](https://arxiv.org/abs/2307.03838) | 2026-11-25 | adversarially trained AI-text detector for misuse; not a collapse defence |
+| [Permute-and-Flip: An optimally robust and watermarkable decoder for LLMs](https://arxiv.org/abs/2402.05864) | 2026-11-25 | LLM decoding and watermarking scheme; no link to training on generated data |
+| [Unbiased Watermark for Large Language Models](https://arxiv.org/abs/2310.10669) | 2026-11-25 | unbiased watermark for attribution; not about model collapse or training-data filtering |
+| [DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing](https://arxiv.org/abs/2111.09543) | 2026-11-25 | encoder pretraining method; not about model collapse |
+| [Can large language models provide useful feedback on research papers? A large-scale empirical analysis](https://arxiv.org/abs/2310.01783) | 2026-11-25 | LLM feedback on research papers; not about training on generated data |
+| [Yi: Open Foundation Models by 01.AI](https://arxiv.org/abs/2403.04652) | 2026-11-25 | foundation model report; main finding not about recursive training |
+| [Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171) | 2026-11-25 | decoding strategy for reasoning gains; not about model collapse |
+| [Absolute Zero: Reinforced Self-play Reasoning with Zero Data](https://arxiv.org/abs/2505.03335) | 2026-11-25 | self-play RLVR for reasoning gains; excluded capability self-training, not generational degradation |
+| [Biases in Large Language Models: Origins, Inventory, and Discussion](https://api.semanticscholar.org/CorpusId:258688053) | 2026-11-25 | survey of social bias in LLMs; not about training on generated data |
+| [Best Practices and Lessons Learned on Synthetic Data for Language Models](https://arxiv.org/abs/2404.07503) | 2026-11-25 | reconciled: general overview of synthetic training data for LMs, with no recursion or collapse in its abstract; out, as earlier rows 1182 and fringe 6 decided |
+| [Artificial intelligence security and privacy: a survey](https://api.semanticscholar.org/CorpusId:279958892) | 2026-11-25 | survey of AI security and privacy threats; not about recursive training on generated data |
+| [Natural language watermarking: challenges in building a practical system](https://api.semanticscholar.org/CorpusId:16650373) | 2026-11-25 | practical natural-language watermarking system; not about model collapse |
+| [On the Generalization and Adaptation Ability of Machine-Generated Text Detectors in Academic Writing](https://arxiv.org/abs/2412.17242) | 2026-11-25 | machine-generated text detection benchmark for academic writing; misuse motivation, not training data filtering |
+| [Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374) | 2026-11-25 | code model report and benchmark; main finding not about model collapse |
+| [Scikit-learn: Machine Learning in Python](https://arxiv.org/abs/1201.0490) | 2026-11-25 | scikit-learn software library; not about model collapse |
+| [A Categorical Archive of ChatGPT Failures](https://arxiv.org/abs/2302.03494) | 2026-11-25 | taxonomy of ChatGPT failures; not about training on generated data |
+| [Can ChatGPT be an author? Generative AI creative writing assistance and perceptions of authorship, creatorship, responsibility, and disclosure](https://api.semanticscholar.org/CorpusId:273009846) | 2026-11-25 | perceptions of authorship with AI assistance; unrelated to model collapse |
+| [SmolLM2: When Smol Goes Big - Data-Centric Training of a Small Language Model](https://arxiv.org/abs/2502.02737) | 2026-11-25 | small LM technical report on data mixing; main finding not about model collapse |
+| [TURINGBENCH: A Benchmark Environment for Turing Test in the Age of Neural Text Generation](https://arxiv.org/abs/2109.13296) | 2026-11-25 | Turing test benchmark for machine text detection; not about model collapse |
+| [Semantic Diversity for Natural Language Understanding Evaluation in Dialog Systems](https://api.semanticscholar.org/CorpusId:227230403) | 2026-11-25 | diverse test-set selection for NLU evaluation; not about generated training data |
+| [LLM4Drive: A Survey of Large Language Models for Autonomous Driving](https://arxiv.org/abs/2311.01043) | 2026-11-25 | survey of LLMs for autonomous driving; unrelated to model collapse |
+| [Detecting Fake Content with Relative Entropy Scoring](https://api.semanticscholar.org/CorpusId:12098535) | 2026-11-25 | early fake-text detection by entropy scoring; not about model collapse or training-data filtering |
+| [CL-attack: Textual Backdoor Attacks via Cross-Lingual Triggers](https://arxiv.org/abs/2412.19037) | 2026-11-25 | textual backdoor attack method; unrelated to model collapse |
+| [Detecting AI-generated essays: the ChatGPT challenge](https://api.semanticscholar.org/CorpusId:258411796) | 2026-11-25 | detection of AI-written student essays; academic integrity not model collapse |
+| [Universals versus historical contingencies in lexical evolution](https://api.semanticscholar.org/CorpusId:21042084) | 2026-11-25 | lexical evolution in human language history; not about generative models |
+| [Large Language Model as Attributed Training Data Generator: A Tale of Diversity and Bias](https://arxiv.org/abs/2306.15895) | 2026-11-25 | one-shot LLM training-data generation with attributed prompts; no recursive loop and main finding is downstream performance |
+| [MultiSocial: Multilingual Benchmark of Machine-Generated Text Detection of Social-Media Texts](https://arxiv.org/abs/2406.12549) | 2026-11-25 | social-media machine-generated text detection benchmark; detection not tied to training data or collapse |
+| [Robust Multi-bit Natural Language Watermarking through Invariant Features](https://arxiv.org/abs/2305.01904) | 2026-11-25 | multi-bit watermarking for copyright; not about model collapse |
+| [A Cross‐Linguistic Perspective on Syntactic Complexity in L2 Development: Syntactic Elaboration and Diversity](https://api.semanticscholar.org/CorpusId:151784480) | 2026-11-25 | syntactic complexity in human L2 learners; unrelated to generative models |
+| [ReviewerGPT? An Exploratory Study on Using Large Language Models for Paper Reviewing](https://arxiv.org/abs/2306.00622) | 2026-11-25 | LLMs as paper reviewers; not about training on generated data |
+| [FABLES: Evaluating faithfulness and content selection in book-length summarization](https://arxiv.org/abs/2404.01261) | 2026-11-25 | faithfulness of book-length LLM summaries; not about training on generated data |
+| [Measuring Implicit Bias in Explicitly Unbiased Large Language Models](https://arxiv.org/abs/2402.04105) | 2026-11-25 | implicit bias measures for LLMs; not about recursive training |
+| [The Science of Detecting LLM-Generated Text](https://arxiv.org/abs/2303.07205) | 2026-11-25 | overview of LLM-text detection challenges; not about model collapse |
+| [Attacking Neural Text Detectors](https://arxiv.org/abs/2002.11768) | 2026-11-25 | attacks on neural text detectors; not about model collapse |
+| [Beyond Human Data: Scaling Self-Training for Problem-Solving with Language Models](https://arxiv.org/abs/2312.06585) | 2026-11-25 | ReST-EM self-training for reasoning gains; excluded capability self-training, not degradation over generations |
+| [Studying the History of Ideas Using Topic Models](https://api.semanticscholar.org/CorpusId:424534) | 2026-11-25 | topic modeling of the history of computational linguistics; no recursive training of generative models |
+| [Large Language Models can be Guided to Evade AI-Generated Text Detection](https://arxiv.org/abs/2305.10847) | 2026-11-25 | prompting LLMs to evade AI-text detectors; detection for misuse, not collapse |
+| [Mixtral of Experts](https://arxiv.org/abs/2401.04088) | 2026-11-25 | mixture-of-experts model report; main finding not about recursive training |
+| [Smarter, Better, Faster, Longer: A Modern Bidirectional Encoder for Fast, Memory Efficient, and Long Context Finetuning and Inference](https://arxiv.org/abs/2412.13663) | 2026-11-25 | encoder model architecture report; not about generated training data |
+| [Document-Level Machine Translation with Large Language Models](https://arxiv.org/abs/2304.02210) | 2026-11-25 | LLM document-level translation evaluation; unrelated to model collapse |
+| [Fighting Fire with Fire: Can ChatGPT Detect AI-generated Text?](https://arxiv.org/abs/2308.01284) | 2026-11-25 | ChatGPT as zero-shot AI-text detector; not about recursive training or collapse |
+| [From human writing to artificial intelligence generated text: examining the prospects and potential threats of ChatGPT in academic writing](https://api.semanticscholar.org/CorpusId:257567001) | 2026-11-25 | review of ChatGPT in academic writing ethics; not about recursive training |
+| [Natural Language Watermarking and Tamperproofing](https://api.semanticscholar.org/CorpusId:8903750) | 2026-11-25 | semantic text watermarking and tamperproofing; not about model collapse |
+| [Multiscale Positive-Unlabeled Detection of AI-Generated Texts](https://arxiv.org/abs/2305.18149) | 2026-11-25 | short-text AI detection via positive-unlabeled learning; not tied to collapse |
+| [Quantized Delta Weight Is Safety Keeper](https://arxiv.org/abs/2411.19530) | 2026-11-25 | fine-tuning security with delta weight quantization; not about generated training data |
+| [Tradition and Innovation in Scientists’ Research Strategies](https://arxiv.org/abs/1302.6906) | 2026-11-25 | sociology of scientists research strategies; unrelated to recursive training of generative models |
+| [CoCo: Coherence-Enhanced Machine-Generated Text Detection Under Low Resource With Contrastive Learning](https://api.semanticscholar.org/CorpusId:264406273) | 2026-11-25 | low-resource machine-text detection against misuse; not about collapse or training data filtering |
+| [GraKeL: A Graph Kernel Library in Python](https://arxiv.org/abs/1806.02193) | 2026-11-25 | graph kernel library; unrelated to model collapse |
+| [Real or Fake? Learning to Discriminate Machine from Human Generated Text](https://arxiv.org/abs/1906.03351) | 2026-11-25 | energy-based discriminator of machine text; not about training on generated data |
+| [ChatGPT-3.5 as writing assistance in students’ essays](https://arxiv.org/abs/2302.04536) | 2026-11-25 | ChatGPT as student essay assistant; unrelated to model collapse |
+| [GPT-Sentinel: Distinguishing Human and ChatGPT Generated Content](https://arxiv.org/abs/2305.07969) | 2026-11-25 | ChatGPT text classifier for detection; not a collapse defence |
+| [Data Selection for Language Models via Importance Resampling](https://arxiv.org/abs/2302.03169) | 2026-11-25 | importance-resampling selection of human pretraining data; not about generated content or collapse |
+| [Type/Token Ratios: what do they really tell us?](https://api.semanticscholar.org/CorpusId:26976167) | 2026-11-25 | type/token ratio in child language; unrelated to generative models |
+| [Large Language Model (LLM) AI text generation detection based on transformer deep learning algorithm](https://arxiv.org/abs/2405.06652) | 2026-11-25 | transformer classifier for AI-text detection; not tied to training data or collapse |
+| [The Flan Collection: Designing Data and Methods for Effective Instruction Tuning](https://arxiv.org/abs/2301.13688) | 2026-11-25 | instruction tuning data design for gains; no recursive training on generated data |
+| [Journals take up arms against AI-written text](https://api.semanticscholar.org/CorpusId:257103116) | 2026-11-25 | news on journal disclosure policies for AI text; no measurement or collapse study |
+| [Contrastive Decoding: Open-ended Text Generation as Optimization](https://arxiv.org/abs/2210.15097) | 2026-11-25 | decoding method for open-ended generation; not about training on generated data |
+| [AI vs. Human -- Differentiation Analysis of Scientific Content Generation](https://arxiv.org/abs/2301.10416) | 2026-11-25 | differences between AI and human scientific text; not about training on generated data |
+| [Automatic Detection of Generated Text is Easiest when Humans are Fooled](https://arxiv.org/abs/1911.00650) | 2026-11-25 | decoding strategies versus human and automatic detection; not about recursive training |
+| [Captum: A unified and generic model interpretability library for PyTorch](https://arxiv.org/abs/2009.07896) | 2026-11-25 | interpretability library for PyTorch; unrelated to recursive generative training |
+| [Towards Robust NLG Bias Evaluation with Syntactically-diverse Prompts](https://arxiv.org/abs/2212.01700) | 2026-11-25 | NLG bias evaluation with paraphrased prompts; not about recursive training |
+| [Protecting Language Generation Models via Invisible Watermarking](https://arxiv.org/abs/2302.03162) | 2026-11-25 | watermarking against model extraction by distillation; not about degradation from generated training data |
+| [Can AI-Generated Text be Reliably Detected?](https://arxiv.org/abs/2303.11156) | 2026-11-25 | paraphrasing attacks on AI-text detectors; not about training on generated data |
+| [AI-generated poetry is indistinguishable from human-written poetry and is rated more favorably](https://api.semanticscholar.org/CorpusId:274057422) | 2026-11-25 | human perception of AI poetry; not about recursive training |
+| [Adaptive Text Watermark for Large Language Models](https://arxiv.org/abs/2401.13927) | 2026-11-25 | adaptive LLM text watermarking for misuse; not tested against degradation across generations |
+| [The Use of Synthetic Data to Train AI Models: Opportunities and Risks for Sustainable Development](https://arxiv.org/abs/2309.00652) | 2026-11-25 | policy essay on synthetic data for privacy; no recursive training or distribution degradation |
+| [On Domain-Adaptive Post-Training for Multimodal Large Language Models](https://arxiv.org/abs/2411.19930) | 2026-11-25 | synthetic data used once for MLLM domain adaptation gains; no recursion or narrowing finding |
+| [Texygen: A Benchmarking Platform for Text Generation Models](https://arxiv.org/abs/1802.01886) | 2026-11-25 | text generation benchmarking platform; not about recursive training |
+| [Multilingual BERT has an Accent: Evaluating English Influences on Fluency in Multilingual Models](https://api.semanticscholar.org/CorpusId:252815840) | 2026-11-25 | grammatical bias in multilingual BERT; not about training on generated data |
+| [Machine-Generated Text: A Comprehensive Survey of Threat Models and Detection Methods](https://arxiv.org/abs/2210.07321) | 2026-11-25 | survey of machine-text threat models and detection; detection for abuse not collapse |
+| [Benchmarking Large Language Models for News Summarization](https://arxiv.org/abs/2301.13848) | 2026-11-25 | benchmark of LLM news summarization; not about recursive training |
+| [AI-generated text may have a role in evidence-based medicine](https://api.semanticscholar.org/CorpusId:258864337) | 2026-11-25 | AI text in evidence-based medicine; unrelated to recursive training |
+| [Deepfake Text Detection in the Wild](https://arxiv.org/abs/2305.13242) | 2026-11-25 | deepfake text detection testbed for misuse; not a collapse defence |
+| [Exploring the boundaries of authorship: a comparative analysis of AI-generated text and human academic writing in English literature](https://api.semanticscholar.org/CorpusId:268706269) | 2026-11-25 | authorship comparison of ChatGPT and student essay; unrelated to model collapse |
+| [Chain of Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903) | 2026-11-25 | chain-of-thought prompting for reasoning; not about model collapse |
+| [Weisfeiler-Lehman Graph Kernels](https://api.semanticscholar.org/CorpusId:1797579) | 2026-11-25 | graph kernels for classification; unrelated to model collapse |
+| [Ten Words Only Still Help: Improving Black-Box AI-Generated Text Detection via Proxy-Guided Efficient Re-Sampling](https://arxiv.org/abs/2402.09199) | 2026-11-25 | black-box AI-text detection method motivated by misuse; not tested as defence against collapse |
+| [DetectLLM: Leveraging Log Rank Information for Zero-Shot Detection of Machine-Generated Text](https://arxiv.org/abs/2306.05540) | 2026-11-25 | zero-shot machine-text detection against misuse; not tested as defence against collapse |
+| [A Semantic Invariant Robust Watermark for Large Language Models](https://arxiv.org/abs/2310.06356) | 2026-11-25 | robust LLM watermark method; not tested against degradation across generations |
+| [All the News That’s Fit to Fabricate: AI-Generated Text as a Tool of Media Misinformation](https://api.semanticscholar.org/CorpusId:219800227) | 2026-11-25 | credibility of AI-generated misinformation; not about training on generated data |
+| [The Unlocking Spell on Base LLMs: Rethinking Alignment via In-Context Learning](https://arxiv.org/abs/2312.01552) | 2026-11-25 | alignment via in-context learning; not recursive training on generated data |
+| [MGTBench: Benchmarking Machine-Generated Text Detection](https://arxiv.org/abs/2303.14822) | 2026-11-25 | benchmark of machine-generated text detectors; detection not tied to training data or collapse |
+| [M4GT-Bench: Evaluation Benchmark for Black-Box Machine-Generated Text Detection](https://arxiv.org/abs/2402.11175) | 2026-11-25 | machine-generated text detection benchmark for misuse; not tied to training-data filtering or collapse |
+| [How Much Do Language Models Copy From Their Training Data? Evaluating Linguistic Novelty in Text Generation Using RAVEN](https://arxiv.org/abs/2111.09509) | 2026-11-25 | novelty and copying in generated text; no training on generated data |
+| [TextAttack: A Framework for Adversarial Attacks, Data Augmentation, and Adversarial Training in NLP](https://api.semanticscholar.org/CorpusId:220714040) | 2026-11-25 | adversarial attack framework for NLP; not about model collapse |
+| [Repairing the Cracked Foundation: A Survey of Obstacles in Evaluation Practices for Generated Text](https://arxiv.org/abs/2202.06935) | 2026-11-25 | survey of NLG evaluation practices; not about recursive training |
+| [Simple techniques to bypass GenAI text detectors: implications for inclusive education](https://arxiv.org/abs/2403.19148) | 2026-11-25 | evasion of GenAI text detectors in education; detection for academic integrity, not collapse |
+| [Adapted large language models can outperform medical experts in clinical text summarization](https://arxiv.org/abs/2309.07430) | 2026-11-25 | LLMs for clinical summarization; not about training on generated data |
+| [Visualizing Data using t-SNE](https://api.semanticscholar.org/CorpusId:5855042) | 2026-11-25 | data visualization method t-SNE; unrelated to recursive training on generated data |
+| [Domain-Specific Language Model Pretraining for Biomedical Natural Language Processing](https://arxiv.org/abs/2007.15779) | 2026-11-25 | biomedical domain pretraining; not about training on generated data |
+| [DeTeCtive: Detecting AI-generated Text via Multi-Level Contrastive Learning](https://arxiv.org/abs/2410.20964) | 2026-11-25 | contrastive AI-text detection method; not tested as defence against collapse |
+| [Denoising autoencoder genetic programming: strategies to control exploration and exploitation in search](https://api.semanticscholar.org/CorpusId:265052282) | 2026-11-25 | genetic programming search with autoencoder sampling; evolutionary optimisation, not generative models trained on generated data |
+| [Automatic Detection of Machine Generated Text: A Critical Survey](https://arxiv.org/abs/2011.01314) | 2026-11-25 | survey of generated-text detection for misuse; not about model collapse |
+| [The hiding virtues of ambiguity: quantifiably resilient watermarking of natural language text through synonym substitutions](https://api.semanticscholar.org/CorpusId:3061822) | 2026-11-25 | synonym-substitution text watermarking; not about model collapse |
+| [Excess deaths associated with covid-19 pandemic in 2020: age and sex disaggregated time series analysis in 29 high income countries](https://api.semanticscholar.org/CorpusId:234783667) | 2026-11-25 | COVID-19 excess deaths time series; unrelated to generative model training |
+| [Provable Robust Watermarking for AI-Generated Text](https://arxiv.org/abs/2306.17439) | 2026-11-25 | provable robust watermark for safety; not about training on generated data |
+| [SeqXGPT: Sentence-Level AI-Generated Text Detection](https://arxiv.org/abs/2310.08903) | 2026-11-25 | sentence-level AI-text detection method against misuse; not about collapse or training data |
+| [TweepFake: About detecting deepfake tweets](https://arxiv.org/abs/2008.00036) | 2026-11-25 | deepfake tweet detection dataset for bots; not measuring corpus share for collapse |
+| [Siren's Song in the AI Ocean: A Survey on Hallucination in Large Language Models](https://arxiv.org/abs/2309.01219) | 2026-11-25 | survey of LLM hallucination; not about recursive training or collapse |
+| [HowkGPT: Investigating the Detection of ChatGPT-generated University Student Homework through Context-Aware Perplexity Analysis](https://arxiv.org/abs/2305.18226) | 2026-11-25 | detection of AI-written homework for academic integrity; not about model collapse |
+| [Comparing scientific abstracts generated by ChatGPT to original abstracts using an artificial intelligence output detector, plagiarism detector, and blinded human reviewers](https://api.semanticscholar.org/CorpusId:255187118) | 2026-11-25 | detecting ChatGPT-written medical abstracts for editorial policy; not about model collapse |
+| [NLPeer: A Unified Resource for the Computational Study of Peer Review](https://arxiv.org/abs/2211.06651) | 2026-11-25 | peer review corpus resource; not about training on generated data |
+| [Confronting the Challenge of Quality Diversity](https://api.semanticscholar.org/CorpusId:14649397) | 2026-11-25 | quality-diversity benchmark domain; unrelated to recursive generative training |
+| [SemStamp: A Semantic Watermark with Paraphrastic Robustness for Text Generation](https://api.semanticscholar.org/CorpusId:263831179) | 2026-11-25 | semantic watermark robust to paraphrase; not tested against degradation across generations |
+| [The Pile: An 800GB Dataset of Diverse Text for Language Modeling](https://arxiv.org/abs/2101.00027) | 2026-11-25 | pretraining dataset report; main finding not about AI-generated data or collapse |
+| [DNA-GPT: Divergent N-Gram Analysis for Training-Free Detection of GPT-Generated Text](https://arxiv.org/abs/2305.17359) | 2026-11-25 | training-free GPT text detection; not about recursive training or collapse |
+| [Neural Network Acceptability Judgments](https://arxiv.org/abs/1805.12471) | 2026-11-25 | grammatical acceptability corpus; not about generated training data |
+| [Differentiable Quality Diversity](https://arxiv.org/abs/2106.03894) | 2026-11-25 | quality-diversity optimisation algorithm; not about generative models trained on own outputs |
+| [Adapting Large Language Models via Reading Comprehension](https://arxiv.org/abs/2309.09530) | 2026-11-25 | domain adaptation via reading-comprehension text transforms; synthetic data for gains, no degradation loop |
+| [On Calibration of Modern Neural Networks](https://arxiv.org/abs/1706.04599) | 2026-11-25 | calibration of classifiers; unrelated to training on generated data |
+| ['Person' == Light-skinned, Western Man, and Sexualization of Women of Color: Stereotypes in Stable Diffusion](https://arxiv.org/abs/2310.19981) | 2026-11-25 | stereotypes in Stable Diffusion outputs; no training on generated data across generations |
+| [Defending Against Neural Fake News](https://arxiv.org/abs/1905.12616) | 2026-11-25 | neural fake news generation and detection; not about model collapse |
+| [A Unified Approach to Interpreting Model Predictions](https://arxiv.org/abs/1705.07874) | 2026-11-25 | SHAP feature attribution method; unrelated to model collapse |
+| [Multi-Stage Pre-training Enhanced by ChatGPT for Multi-Scenario Multi-Domain Dialogue Summarization](https://arxiv.org/abs/2310.10285) | 2026-11-25 | pre-training dialogue summarizer on ChatGPT-annotated data for task gains; no recursive loop or degradation |
+| [Recalibrating the scope of scholarly publishing: A modest step in a vast decolonization process](https://api.semanticscholar.org/CorpusId:254447831) | 2026-11-25 | bibliometric study of global journals; unrelated to generative model collapse |
+| [Linguistic Variation and Change in 250 Years of English Scientific Writing: A Data-Driven Approach](https://api.semanticscholar.org/CorpusId:221712180) | 2026-11-25 | historical change in scientific English; not about generated training data |
+| [Questioning the Validity of Summarization Datasets and Improving Their Factual Consistency](https://arxiv.org/abs/2210.17378) | 2026-11-25 | filtering summarization datasets for factual consistency; human data, no generated-data loop |
+| [Choose your programming copilot: a comparison of the program synthesis performance of github copilot and genetic programming](https://arxiv.org/abs/2111.07875) | 2026-11-25 | Copilot vs genetic programming program synthesis; unrelated to model collapse |
+| [Picking on the Same Person: Does Algorithmic Monoculture lead to Outcome Homogenization?](https://arxiv.org/abs/2211.13972) | 2026-11-25 | outcome homogenization from shared decision models; no generative model trained on generated data |
+| [Towards Possibilities & Impossibilities of AI-generated Text Detection: A Survey](https://arxiv.org/abs/2310.15264) | 2026-11-25 | survey of AI-text detection citing web contamination only as motivation; excluded detection theme |
+| [Perplexed by Perplexity: Perplexity-Based Data Pruning With Small Reference Models](https://arxiv.org/abs/2405.20541) | 2026-11-25 | perplexity pruning of human pretraining data; not about filtering generated content or collapse |
+| [Classification of Human- and AI-Generated Texts: Investigating Features for ChatGPT](https://arxiv.org/abs/2308.05341) | 2026-11-25 | features to classify AI vs human school texts; not about model collapse |
+| [Robust Distortion-free Watermarks for Language Models](https://arxiv.org/abs/2307.15593) | 2026-11-25 | distortion-free watermark method; not about recursive training or collapse |
+| [Having Beer after Prayer? Measuring Cultural Bias in Large Language Models](https://arxiv.org/abs/2305.14456) | 2026-11-25 | cultural bias in language models; not about training on generated data |
+| [Integration of Generative Artificial Intelligence in Higher Education: Best Practices](https://api.semanticscholar.org/CorpusId:275186683) | 2026-11-25 | best practices for GenAI in higher education; unrelated to model collapse |
+| [Prioritized Training on Points that are Learnable, Worth Learning, and Not Yet Learnt](https://arxiv.org/abs/2206.07137) | 2026-11-25 | training data point selection for speed; not about generated training data |
+| [UniZero: Generalized and Efficient Planning with Scalable Latent World Models](https://arxiv.org/abs/2406.10667) | 2026-11-25 | RL world-model planning; not about generative models trained on generated data |
+| [The WHO estimates of excess mortality associated with the COVID-19 pandemic](https://api.semanticscholar.org/CorpusId:254715431) | 2026-11-25 | COVID-19 excess mortality estimates; unrelated to generative model training |
+| [ChatGPT is fun, but not an author](https://api.semanticscholar.org/CorpusId:256275435) | 2026-11-25 | editorial on ChatGPT authorship in science; not about model collapse |
+| [The Potential and Concerns of Using AI in Scientific Research: ChatGPT Performance Evaluation](https://api.semanticscholar.org/CorpusId:263220181) | 2026-11-25 | evaluates ChatGPT-written research articles; not about training on generated data |
+| [Discourses of artificial intelligence in higher education: a critical literature review](https://api.semanticscholar.org/CorpusId:253154815) | 2026-11-25 | AI discourse in higher education; not about model collapse |
+| [On the Detectability of ChatGPT Content: Benchmarking, Methodology, and Evaluation through the Lens of Academic Writing](https://arxiv.org/abs/2306.05524) | 2026-11-25 | detectability of ChatGPT text in academic abstracts; detection for academic integrity, not collapse |
+| [A Learning Algorithm for Boltzmann Machines](https://api.semanticscholar.org/CorpusId:12174018) | 2026-11-25 | Boltzmann machine learning rule; unrelated to recursive training on generated data |
+| [Student Interaction with NewtBot: An LLM-as-tutor Chatbot for Secondary Physics Education](https://api.semanticscholar.org/CorpusId:269752846) | 2026-11-25 | LLM physics tutor chatbot user study; unrelated to model collapse |
+| [The AI Ghostwriter Effect: Users Do Not Perceive Ownership of AI-Generated Text But Self-Declare as Authors](https://arxiv.org/abs/2303.03283) | 2026-11-25 | user perceptions of authorship of AI text; unrelated to model collapse |
+| [UltraMedical: Building Specialized Generalists in Biomedicine](https://arxiv.org/abs/2406.03949) | 2026-11-25 | biomedical LLM datasets incl. synthetic data used once for gains; no recursion or narrowing finding |
+| [Diverse Beam Search for Improved Description of Complex Scenes](https://api.semanticscholar.org/CorpusId:19224034) | 2026-11-25 | diverse beam search decoding; no training on generated data |
+| [Jane, John ... Leslie? A Historical Method for Algorithmic Gender Prediction](https://api.semanticscholar.org/CorpusId:38649139) | 2026-11-25 | historical gender prediction from names; unrelated to model collapse |
+| [Large language models, social demography, and hegemony: comparing authorship in human and synthetic text](https://api.semanticscholar.org/CorpusId:272946599) | 2026-11-25 | writing style of GPT essays versus students; no training on generated data or corpus share measured |
+| [People who frequently use ChatGPT for writing tasks are accurate and robust detectors of AI-generated text](https://arxiv.org/abs/2501.15654) | 2026-11-25 | human detection of AI-generated articles; not about training data or recursive training |
+| [Algorithmic monoculture and social welfare](https://arxiv.org/abs/2101.05853) | 2026-11-25 | algorithmic monoculture in screening decisions; no generative model trained on generated data |
+| [Education in the Era of Generative Artificial Intelligence (AI): Understanding the Potential Benefits of ChatGPT in Promoting Teaching and Learning](https://api.semanticscholar.org/CorpusId:256347543) | 2026-11-25 | ChatGPT benefits in education review; unrelated to model collapse |
+| [Undetectable Watermarks for Language Models](https://arxiv.org/abs/2306.09194) | 2026-11-25 | cryptographic watermarking of LM outputs; not tested against degradation across generations |
+| [Natural Language Watermarking: Design, Analysis, and a Proof-of-Concept Implementation](https://api.semanticscholar.org/CorpusId:37687669) | 2026-11-25 | syntactic text watermarking scheme; not about model collapse |
+| [Summary](https://api.semanticscholar.org/CorpusId:208704414) | 2026-11-25 | protein folding pathways; unrelated to generative model training |
+| [Predictability and Surprise in Large Generative Models](https://arxiv.org/abs/2202.07785) | 2026-11-25 | predictability and policy of large generative models; not about training on generated data |
+| [Whose Opinions Do Language Models Reflect?](https://arxiv.org/abs/2303.17548) | 2026-11-25 | opinion alignment of language models with demographic groups; not about recursive training |
+| [To protect science, we must use LLMs as zero-shot translators](https://api.semanticscholar.org/CorpusId:265307617) | 2026-11-25 | position on using LLMs as translators in science for accuracy; not about training on generated data |
+| [TofuEval: Evaluating Hallucinations of LLMs on Topic-Focused Dialogue Summarization](https://arxiv.org/abs/2402.13249) | 2026-11-25 | hallucination benchmark for dialogue summarization; not about model collapse |
+| [StoryTrans: Non-Parallel Story Author-Style Transfer with Discourse Representations and Content Enhancing](https://arxiv.org/abs/2208.13423) | 2026-11-25 | story style transfer model; not about model collapse |
+| [Standardizing the Measurement of Text Diversity: A Tool and Comparative Analysis](https://arxiv.org/abs/2403.00553) | 2026-11-25 | tool for measuring text diversity of LLM outputs; no training on generated data across generations |
+| [Help me write a Poem - Instruction Tuning as a Vehicle for Collaborative Poetry Writing](https://arxiv.org/abs/2210.13669) | 2026-11-25 | collaborative poetry writing system; not about model collapse |
+| [CoCo: Coherence-Enhanced Machine-Generated Text Detection Under Data Limitation With Contrastive Learning](https://arxiv.org/abs/2212.10341) | 2026-11-25 | contrastive machine-text detector for misuse; not a collapse defence |
+| [Generating Text from Language Models](https://api.semanticscholar.org/CorpusId:259370827) | 2026-11-25 | tutorial on decoding from language models; no training on generated data |
+| [(In)citing Action to Realize an Equitable Future.](https://api.semanticscholar.org/CorpusId:219914596) | 2026-11-25 | gender imbalance in citations; unrelated to generative model training |
+| [Reading Without a Reader: Large Language Models Collapse Reading and Writing into a Single Entangled Code](https://arxiv.org/abs/2607.24797) | 2026-11-25 | entanglement of LLM input and output embeddings; collapse here is not generational degradation |
+| [AmbiPun: Generating Humorous Puns with Ambiguous Context](https://arxiv.org/abs/2205.01825) | 2026-11-25 | pun generation with GPT-3; not about training on generated data |
+| [Proactive Heuristic Synthesis (PHS): Addressing the Reactive Bottleneck through Latent Idle Consolidation in LLMs](https://api.semanticscholar.org/CorpusId:286520856) | 2026-11-25 | LLM architecture for latency-reasoning trade-off; the summary says nothing of training on generated data or collapse |
+| [HOH-Net: High-Order Hierarchical Middle-Feature Learning Network for Visible-Infrared Person Re-Identification](https://api.semanticscholar.org/CorpusId:281381980) | 2026-11-25 | person re-identification network; 'model collapse' here means feature collapse within one training run, not recursive training on generated data |
+| [Generalising from Self-Produced Data: Model Training Beyond Human Constraints](https://arxiv.org/abs/2504.04711) | 2026-11-25 | framework for self-improving agents via self-retraining for capability gains; collapse mitigation is a design note, matching the excluded self-training theme |
+| [PCPO: Proportionate Credit Policy Optimization for Aligning Image Generation Models](https://arxiv.org/abs/2509.25774) | 2026-11-25 | policy-gradient credit assignment for RL alignment of text-to-image models; collapse is instability within one RL run, cited in passing, no generations of training on generated data |
+| [Challenges, Corresponding Solutions, and Applications of Generative Adversarial Networks](https://api.semanticscholar.org/CorpusId:259960073) | 2026-11-25 | review of GAN training problems such as mode collapse; excluded theme, no recursive training over generations |
+| [Editable Image Generation with Consistent Unsupervised Disentanglement Based on GAN](https://api.semanticscholar.org/CorpusId:249110563) | 2026-11-25 | GAN disentanglement and mode collapse within one training run; excluded theme, no recursion over generations |
+| [SVMax: A Feature Embedding Regularizer](https://arxiv.org/abs/2103.02770) | 2026-11-25 | feature embedding regularizer for retrieval and GANs; collapse within one training run, matches the excluded GAN mode collapse theme |
+| [A Review of Imitation Learning in Natural Human-Robot Interaction](https://api.semanticscholar.org/CorpusId:283983873) | 2026-11-25 | review of imitation learning for human-robot interaction; model collapse named only as one challenge among several, not the paper's subject |

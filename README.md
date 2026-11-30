@@ -44,10 +44,11 @@ agents' entry point to the docs.
 
 ## Getting started
 
-You need [uv](https://docs.astral.sh/uv/), [Claude Code](https://code.claude.com/docs/en/overview), and an API key for
-[Asta](https://allenai.org/asta), the Allen Institute's scientific-literature MCP server. A
-[Semantic Scholar API key](https://www.semanticscholar.org/product/api) is optional: set as `S2_API_KEY`, it gives the
-scripts a rate limit of their own instead of the shared anonymous one.
+You need [uv](https://docs.astral.sh/uv/), [Claude Code](https://code.claude.com/docs/en/overview), and two API keys:
+one for [Asta](https://allenai.org/asta), the Allen Institute's scientific-literature MCP server, and a
+[Semantic Scholar API key](https://www.semanticscholar.org/product/api), set as `S2_API_KEY`. The scripts refuse to call
+Semantic Scholar without it, since the shared anonymous rate limit can stall a pass. Export it in `~/.profile`, not
+`~/.bashrc`, so that non-interactive shells see it too.
 
 ```bash
 uv sync                                        # create .venv with the package and its dev tools

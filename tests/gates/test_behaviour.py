@@ -8,6 +8,7 @@ shares no state with the others, so the functions may run apart (for example on 
 import contextlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -352,9 +353,81 @@ def test_expansion_sheets(check: Check) -> None:
     r = tool("-m", "deeper_research.assign", "add-expand", T)
     check(
         "add-expand rerun records nothing twice",
-        r.returncode == 0 and (G / "rejected.md").read_text().count("| [2401.00001]") == 1,
+        r.returncode == 0 and (G / "rejected.md").read_text().count("(https://arxiv.org/abs/2401.00001)") == 1,
         r.stdout + r.stderr,
     )
+    sheet_title = next(
+        c[2] for h, c, _, _ in chk.table_rows((G / "expand-screen.md").read_text()) if h and "s2" in h and c[4] == "no"
+    )
+    check(
+        "add-expand names a rejection by its title, so a second record can be matched to it",
+        f"| [{sheet_title}](https://arxiv.org/abs/2401.00001) |" in (G / "rejected.md").read_text()
+        and assign.rejected_papers(T).find((), sheet_title.upper()) == (True, "2401.00001"),
+        (G / "rejected.md").read_text()[-400:],
+    )
+
+    # 6h1b add-expand accounts for every `no` it does not record: a second row of a paper it records in the same run,
+    # one with no ID, one for a pool paper, and, on a rerun, one already in rejected.md
+    f = build()
+    (G / "rejected.md").unlink()
+    resub(G / "expand-screen.md", r"\| yes \| studies test-time compute \|$", "| no | about something else |")
+    D, N = "d" * 40, "b" * 40
+    d = json.loads((G / "expand.json").read_text())
+    d["candidates"][D] = {
+        "title": "A second record",
+        "abstract": "Text of an abstract for the test.",
+        "arxiv": "2401.00001",
+        "round": 0,
+    }
+    d["candidates"][N] = {
+        "title": "No ID at all",
+        "abstract": "Text of an abstract for the test.",
+        "arxiv": None,
+        "corpus": None,
+        "round": 0,
+    }
+    (G / "expand.json").write_text(json.dumps(d))
+    (G / "expand-screen.md").write_text(
+        (G / "expand-screen.md").read_text()
+        + f"| 4 | {D} | A second record | Text. | no | about image classification |\n"
+        f"| 5 | {N} | No ID at all | Text. | no | about image classification |\n"
+    )
+    r = tool("-m", "deeper_research.assign", "add-expand", T)
+    check(
+        "add-expand says which `no` rows it did not record, and why",
+        r.returncode == 0
+        and "recorded 1 rejection(s)" in r.stdout
+        and "of the 4 `no` row(s), not recorded: 1 another row of a paper just recorded: ['2401.00001']; "
+        f"1 without an arXiv or corpus ID: ['{N}']; 1 in the pool (below)"
+        in r.stdout,
+        r.stdout + r.stderr,
+    )
+    r = tool("-m", "deeper_research.assign", "add-expand", T)
+    check(
+        "add-expand rerun counts the `no` rows already in rejected.md",
+        r.returncode == 0
+        and "recorded 0 rejection(s)" in r.stdout
+        and f"of the 4 `no` row(s), not recorded: 2 already in rejected.md; 1 without an arXiv or corpus ID: ['{N}']; "
+        "1 in the pool (below)"
+        in r.stdout,
+        r.stdout + r.stderr,
+    )
+
+    # 6h1c `verdicts` stops quietly when its reader has closed the pipe, as `| head` does
+    r_end, w_end = os.pipe()
+    os.close(r_end)
+    try:
+        p = subprocess.run(
+            [sys.executable, "-m", "deeper_research.expand", "verdicts", T],
+            cwd=ROOT,
+            stdout=w_end,
+            stderr=subprocess.PIPE,
+            text=True,
+            check=False,
+        )
+    finally:
+        os.close(w_end)
+    check("verdicts stops quietly on a closed pipe", p.returncode == 0 and not p.stderr, p.stderr)
 
     # 6h2 a `no` for a paper in the pool is a conflict, listed and not recorded
     f = build()
@@ -420,16 +493,44 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     (G / "expand.json").write_text(json.dumps(ex_data))
     pool_s2 = json.loads((G / "pool.json").read_text())["papers"][sorted(f["a"])[0]]["s2"]
     pool_title = cast("re.Match[str]", re.search(r"^\| \[([^\]]+)\]", S.read_text().split("## Pool")[1], re.M)).group(1)
-    A, C, D, E, G1, H = (f"{k:040x}".replace("0", "a", 1) for k in range(1, 7))
+    A, C, D, E, G1, H, J, K, L, M = (f"{k:040x}".replace("0", "a", 1) for k in range(1, 11))
+    # A rejection named by its title: a second record of that paper, a word apart, is not put on the sheet either.
+    with (G / "rejected.md").open("a") as fh:
+        fh.write(
+            "| [Scaling laws for synthetic data in recursive training](https://arxiv.org/abs/2403.33333) | "
+            "2026-10-09 | about capability gains, not degradation |\n"
+        )
     recs = {
+        # no abstract on any record: not screened
+        K: {"title": "An unrelated topic with no abstract", "abstract": "", "externalIds": {"CorpusId": 8}},
+        # two records of one paper: the arXiv one is kept, and takes the other's abstract
+        L: {
+            "title": "Collapse in recursive training",
+            "abstract": "",
+            "externalIds": {"ArXiv": "2404.44444", "CorpusId": 9},
+        },
+        M: {
+            "title": "Collapse in Recursive Training.",
+            "abstract": "An abstract borrowed from another record.",
+            "externalIds": {"CorpusId": 10},
+        },
+        J: {
+            "title": "Scaling laws of synthetic data in recursive training",
+            "abstract": "",
+            "externalIds": {"CorpusId": 7},
+        },
         A: {
             "title": "A new paper on reasoning",
-            "abstract": "We study it.",
+            "abstract": "We study recursive training on generated data.",
             "externalIds": {"ArXiv": "2402.11111", "CorpusId": 1},
         },
         C: {"title": pool_title.upper(), "abstract": "", "externalIds": {"CorpusId": 2}},
         D: {"title": "Vision", "abstract": "", "externalIds": {"ArXiv": "2401.00001", "CorpusId": 3}},
-        G1: {"title": "Paged citer", "abstract": "Found on page two.", "externalIds": {"CorpusId": 5}},
+        G1: {
+            "title": "Paged citer",
+            "abstract": "A citer found on page two of the list.",
+            "externalIds": {"CorpusId": 5},
+        },
         H: {"title": "A new paper on reasoning.", "abstract": "", "externalIds": {"CorpusId": 6}},
     }  # E: not found
     calls: list[str] = []
@@ -442,7 +543,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                 chk.s2_ref(f["fr1"]): {
                     "referenceCount": 5,
                     "citationCount": 1,
-                    "references": [{"paperId": x} for x in (A, pool_s2, C, D)] + [{"paperId": None}],
+                    "references": [{"paperId": x} for x in (A, pool_s2, C, D, J, K, L, M)] + [{"paperId": None}],
                     "citations": [{"paperId": E}],
                 },
                 chk.s2_ref(f["fr2"]): {"referenceCount": 0, "citationCount": 3, "references": [], "citations": []},
@@ -490,20 +591,35 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         str(calls),
     )
     d2 = json.loads((G / "expand.json").read_text())
-    left = {k: len(v) for k, v in d2["rounds"][1]["left out"].items()}
+    off = {k: len(v) for k, v in d2["rounds"][1]["not on the sheet"].items()}
     check(
-        "collect leaves out pool papers (by s2 and title), rejected, on-sheet, second records and unknown papers",
-        left
-        == {"in the pool": 2, "rejected earlier": 1, "on the sheet already": 1, "another record": 1, "not found": 1}
+        "collect leaves out pool papers (by s2 and title), rejected (by ID and title), on-sheet, second records and "
+        "unknown papers",
+        off
+        == {
+            "already in the pool": 2,
+            "rejected earlier": 2,
+            "already on the sheet": 1,
+            "another record": 2,
+            "not found": 1,
+            "no abstract": 1,
+        }
+        and J in d2["rounds"][1]["not on the sheet"]["rejected earlier"]
+        and d2["rounds"][1]["not on the sheet"]["no abstract"] == [K]
         and "partial" not in d2,
-        str(left),
+        str(off),
     )
     fwd = next(x for x in d2["rounds"][1]["sources"] if x["kind"] == "forward" and x["from"] == f["fr2"])
     check("a citer list shorter than its count is paged to the end", fwd["ids"] == [G1, H], str(fwd))
     rows = {c[1]: c for h, c, _, _ in chk.table_rows((G / "expand-screen.md").read_text()) if h and "s2" in h}
     check(
-        "collect appends the new candidates as rows 4 and 5, with their abstracts",
-        rows.get(A, [""])[0] == "4" and rows.get(G1, [""])[0] == "5" and rows[A][3] == "We study it.",
+        "collect appends the new candidates as rows 4 to 6, with their abstracts, one borrowed from another record",
+        rows.get(A, [""])[0] == "4"
+        and rows.get(L, [""])[0] == "5"
+        and rows.get(G1, [""])[0] == "6"
+        and rows[A][3] == "We study recursive training on generated data."
+        and rows[L][3] == "An abstract borrowed from another record."
+        and M not in rows,
         buf.getvalue()[-600:],
     )
     with contextlib.redirect_stdout(io.StringIO()):
@@ -522,7 +638,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     line = ex.expansion_line(d3, screen.verdicts((G / "expand-screen.md").read_text()), "2026-10-09")
     check(
         "the line counts the new round",
-        "1 without a paper ID" in line and "screened 2: in scope 0, rejected 0" in line,
+        "1 without a paper ID" in line and "screened 3: in scope 0, rejected 0" in line,
         line,
     )
     check(
@@ -543,7 +659,7 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                         "collected": "2026-10-09",
                         "kind": "first",
                         "sources": [{"kind": "search", "query": "q", "ids": ["x"], "returned": 1, "unresolved": 0}],
-                        "left out": {k: [] for k in ex.LEFT_OUT},
+                        "not on the sheet": {k: [] for k in ex.NOT_ON_SHEET},
                     }
                 ],
                 "candidates": {},
@@ -611,15 +727,47 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
         for x in r["refs"]:
             counts[x] = counts.get(x, 0) + 1
     multi = [x for x, n in counts.items() if n >= 2 and x not in {r["s2"] for r in pool.values()}][:2]
+    # From the `new` route: two records of one paper, the second with an arXiv ID, and a record of a rejected paper,
+    # under another title a word apart.
+    N1, N2, N3, N4, N5, N6 = (f"{k:040x}".replace("0", "b", 1) for k in range(1, 7))
+    newer = {
+        N1: ("Recursive training on generated data: a study", None, "A new abstract for the test."),
+        N2: ("Recursive Training on Generated Data: A Study.", "2409.00002", ""),
+        N3: ("Scaling laws of synthetic data in recursive training", None, "A new abstract for the test."),
+        N4: ("A paper with no abstract anywhere", None, ""),
+        # no abstract (fetch_s2 has made `,` empty), an arXiv ID from its DOI: its arXiv record's abstract
+        N5: ("A paper whose abstract is on its arXiv record", "2409.00005", ""),
+        # no abstract and no arXiv ID, but a tldr: the labelled tldr
+        N6: ("A paper with only a tldr", None, ""),
+    }
+    with (G / "rejected.md").open("a") as fh:
+        fh.write(
+            "| [Scaling laws for synthetic data in recursive training](https://arxiv.org/abs/2403.33333) | "
+            "2026-10-09 | about capability gains, not degradation |\n"
+        )
 
     def fake_fetch(ids: list[str]) -> dict[str, dict[str, Any]]:
         out: dict[str, dict[str, Any]] = {}
         for k, x in enumerate(ids):
-            if x in multi:
+            if x in newer:
+                out[x] = {
+                    "s2": x,
+                    "title": newer[x][0],
+                    "abstract": newer[x][2],
+                    "tldr": f"{screen.TLDR} A summary." if x == N6 else "",
+                    "arxiv": newer[x][1],
+                    "corpus": f"CorpusId:{800 + k}",
+                    "date": "2026-10-01",
+                    "year": 2026,
+                    "citations": 0,
+                    "refs": [],
+                    "embedding": [0.1],
+                }
+            elif x in multi:
                 out[x] = {
                     "s2": x,
                     "title": pool_title if x == multi[0] else "An older theory paper",
-                    "abstract": "Old.",
+                    "abstract": "An old abstract for the test.",
                     "arxiv": None,
                     "corpus": f"CorpusId:{900 + k}",
                     "date": "2015-01-01",
@@ -630,18 +778,50 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
                 }
         return out
 
-    def fake_fringe_call(url: str, body: dict[str, Any] | None = None) -> dict[str, list[str]]:
-        return {"recommendedPapers": []}
+    arxiv_asked: list[Any] = []
+
+    def fake_fringe_call(url: str, body: dict[str, Any] | None = None) -> object:
+        if "/paper/batch" in url:  # the arXiv records of candidates with no abstract
+            arxiv_asked.append(cast("dict[str, Any]", body)["ids"])
+            return [
+                {"abstract": "The abstract from the arXiv record itself."} if a == "ARXIV:2409.00005" else None
+                for a in cast("dict[str, Any]", body)["ids"]
+            ]
+        return {"recommendedPapers": [{"paperId": x, "externalIds": {}} for x in newer]}
 
     monkeypatch.setattr(fringe, "fetch_s2", fake_fetch)
     monkeypatch.setattr(fringe, "call", fake_fringe_call)
-    with contextlib.redirect_stdout(io.StringIO()):
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
         fringe.collect(T, 60)
     got = json.loads((G / "fringe.json").read_text())["candidates"]
     check(
         "fringe collect leaves out a candidate titled as a pool paper",
         len(multi) == 2 and multi[0] not in got and multi[1] in got,
         str(list(got)),
+    )
+    check(
+        "fringe collect keeps one record of a paper, the one with an arXiv ID, and leaves out a rejected one by title",
+        N2 in got
+        and N1 not in got
+        and N3 not in got
+        and got[N2]["routes"] == ["new"]
+        and got[N2]["abstract"] == "A new abstract for the test."
+        and "another record of a candidate, by ID or title: 1" in buf.getvalue(),
+        buf.getvalue()[-600:],
+    )
+    check(
+        "fringe collect does not collect a paper with no abstract, and lists it in fringe.json",
+        N4 not in got
+        and json.loads((G / "fringe.json").read_text())["no abstract"] == [N4]
+        and "no abstract on any record, so not screened: 1" in buf.getvalue(),
+        buf.getvalue()[-600:],
+    )
+    check(
+        "fringe collect takes a missing abstract from the arXiv record, else the labelled tldr",
+        got.get(N5, {}).get("abstract") == "The abstract from the arXiv record itself."
+        and got.get(N6, {}).get("abstract") == f"{screen.TLDR} A summary."
+        and arxiv_asked == [["ARXIV:2409.00005"]],
+        str(arxiv_asked) + str({x: got.get(x, {}).get("abstract") for x in (N5, N6)}),
     )
     # The sheet numbers its rows, for handing them over as ranges, and the shared parser still finds them.
     fr_lines = [
@@ -661,12 +841,18 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     d = json.loads((G / "expand.json").read_text())
     d["candidates"][X] = {
         "title": "A paper with no arXiv ID",
-        "abstract": "Text.",
+        "abstract": "Text of an abstract for the test.",
         "arxiv": None,
         "corpus": "CorpusId:999",
         "round": 0,
     }
-    d["candidates"][Y] = {"title": pool_title, "abstract": "Text.", "arxiv": None, "corpus": "CorpusId:998", "round": 0}
+    d["candidates"][Y] = {
+        "title": pool_title,
+        "abstract": "Text of an abstract for the test.",
+        "arxiv": None,
+        "corpus": "CorpusId:998",
+        "round": 0,
+    }
     (G / "expand.json").write_text(json.dumps(d))
     (G / "expand-screen.md").write_text(
         (G / "expand-screen.md").read_text()
@@ -695,8 +881,159 @@ def test_collect_and_add(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
+def test_collect_abstract_fallbacks(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Step 6h9: a candidate's abstract, else its arXiv record's, else its labelled tldr; else it is not screened."""
+    check(
+        "an abstract with no letter, or a stub, is none, and a tldr is labelled",
+        screen.abstract_cell(" , ") == ""
+        and screen.abstract_cell("12.") == ""
+        and screen.abstract_cell("and") == ""
+        and screen.abstract_cell("Ça va.") == ""
+        and screen.abstract_cell("Ça va très bien, merci.") == "Ça va très bien, merci."
+        and screen.tldr_cell({"tldr": {"text": "It works on every case."}}) == f"{screen.TLDR} It works on every case."
+        and screen.tldr_cell({"tldr": None}) == ""
+        and screen.tldr_cell({"tldr": {"text": ","}}) == "",
+    )
+    refs = (
+        "Alemohammad, S., J. Casco-Rodriguez, L. Luzi, A. Imtiaz Humayun, H. Babaei, D. LeJeune, A. Siahkoohi, and "
+        "R. G. Baraniuk. 2023. Self-consuming generative models Go MAD. arXiv preprint arXiv:2307.01850."
+    )
+    check(
+        "an abstract that opens with a reference list is none, and a summary that cites a few is kept",
+        screen.abstract_cell(refs) == ""
+        and screen.abstract_cell("[1] S. Alemohammad et al. Self-consuming generative models go MAD. 2023.") == ""
+        and screen.tldr_cell({"tldr": {"text": refs}}) == ""
+        # one author in citation form opening a real abstract, and three named later, are not a reference list
+        and screen.abstract_cell("Shumailov, I. and colleagues showed collapse; we revisit it.") != ""
+        and screen.abstract_cell(
+            "We extend Shumailov, I., Gerstgrasser, M. and Dohmatob, E. to the accumulating regime."
+        )
+        != ""
+        and screen.abstract_cell("We study [1] how recursion narrows tails.") != ""
+        # a word and a comma before initials is no author, and an author's year in brackets is a citation in a sentence
+        and screen.abstract_cell("Recently, A. Smith, B. Jones, C. Lee and D. Wu showed that tails collapse.") != ""
+        and screen.abstract_cell(
+            "Smith, J. (2020) argued that collapse is inevitable; Jones, K. and Lee, M. disagreed."
+        )
+        != "",
+    )
+    check(
+        "arXiv's DOI gives a record its arXiv ID",
+        chk.arxiv_of({"externalIds": {"DOI": "10.48550/arXiv.2410.15234"}}) == "2410.15234"
+        and chk.arxiv_of({"externalIds": {"DOI": "10.48550/ARXIV.HEP-TH/9901001"}}) == "hep-th/9901001"
+        and chk.arxiv_of({"externalIds": {"DOI": "10.18653/v1/2025.ijcnlp-long.8"}}) is None
+        and chk.arxiv_of({"externalIds": {"ArXiv": "2401.00001", "DOI": "10.48550/arXiv.2410.15234"}}) == "2401.00001",
+    )
+    f = build()
+    in_pool = next(x for x in sorted(assign.pool_ids(T)) if re.fullmatch(chk.ARXIV_ID, x))
+    P1, P2, P3, P4, P5, P6, P7, P8 = (f"{k:040x}".replace("0", "c", 1) for k in range(1, 9))
+    recs = {
+        # an abstract of one comma, as Semantic Scholar gives for some papers, and nothing else: not screened
+        P1: {"title": "A paper whose abstract is a comma", "abstract": ",", "externalIds": {"CorpusId": 21}},
+        # arXiv's DOI and a reference list for its abstract: the arXiv record's abstract, though the record has a tldr
+        P2: {
+            "title": "A second record of an arXiv paper",
+            "abstract": refs,
+            "tldr": {"text": "A tldr that is not used here."},
+            "externalIds": {"DOI": "10.48550/arXiv.2405.12345", "CorpusId": 22},
+        },
+        # a reference list for its abstract, no arXiv ID, a tldr: the labelled tldr
+        P3: {
+            "title": "A paper with only a tldr",
+            "abstract": refs,
+            "tldr": {"text": "It studies collapse in recursive training."},
+            "externalIds": {"CorpusId": 23},
+        },
+        # arXiv's DOI of a pool paper, under another title: already in the pool, by the ID its DOI gives
+        P4: {"title": "A renamed version", "abstract": "", "externalIds": {"DOI": f"10.48550/arXiv.{in_pool}"}},
+        # arXiv's DOI, and an arXiv record with neither abstract nor tldr: not screened
+        P5: {"title": "Nothing anywhere", "abstract": "", "externalIds": {"DOI": "10.48550/arXiv.2405.55555"}},
+        # two records of one paper: the arXiv one is kept and takes the other's abstract, with no arXiv fetch
+        P6: {"title": "Two records of one paper", "abstract": "", "externalIds": {"ArXiv": "2405.66666"}},
+        P7: {
+            "title": "Two Records of One Paper.",
+            "abstract": "The abstract from the other record.",
+            "externalIds": {"CorpusId": 27},
+        },
+        # its own tldr comes before its arXiv record's
+        P8: {
+            "title": "Its own tldr first",
+            "abstract": "",
+            "tldr": {"text": "Its own summary of the paper."},
+            "externalIds": {"DOI": "10.48550/arXiv.2405.88888"},
+        },
+    }
+    asked: list[list[str]] = []
+    fail = {"arxiv": 1}
+
+    def fake(url: str, body: dict[str, Any] | None = None) -> object:
+        ids = (body or {}).get("ids", [])
+        if "fields=citationCount" in url:
+            lists = {chk.s2_ref(f["fr1"]): {"referenceCount": 8, "references": [{"paperId": x} for x in recs]}}
+            return [lists.get(x) for x in ids]
+        if "fields=abstract,tldr" in url:
+            if fail["arxiv"]:
+                fail["arxiv"] -= 1
+                raise urllib.error.URLError("busy")
+            asked.append(ids)
+            arxiv_recs = {
+                "ARXIV:2405.12345": {
+                    "abstract": "The abstract from the arXiv record itself.",
+                    "tldr": {"text": "A tldr that is not used here."},
+                },
+                "ARXIV:2405.88888": {"abstract": None, "tldr": {"text": "Not this one, but another tldr."}},
+            }
+            return [arxiv_recs.get(a, {}) for a in ids]
+        if "/paper/batch" in url:
+            return [recs.get(x) for x in ids]
+        return {"total": 0, "data": []}
+
+    monkeypatch.setattr(ex, "call", fake)
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        try:
+            ex.collect(T)
+            stopped = ""
+        except SystemExit as e:
+            stopped = str(e)
+    check(
+        "a busy API at the arXiv records stops collect with its progress saved",
+        "run the same command again" in stopped
+        and "partial" in json.loads((G / "expand.json").read_text())
+        and P2 not in (G / "expand-screen.md").read_text(),
+        stopped,
+    )
+    with contextlib.redirect_stdout(io.StringIO()) as buf:
+        ex.collect(T)
+    d = json.loads((G / "expand.json").read_text())
+    off = d["rounds"][-1]["not on the sheet"]
+    rows = {c[1]: c for h, c, _, _ in chk.table_rows((G / "expand-screen.md").read_text()) if h and "s2" in h}
+    check(
+        "collect fills a missing abstract from the arXiv record, else the labelled tldr, and counts the rest",
+        rows.get(P2, ["", "", "", ""])[3] == "The abstract from the arXiv record itself."
+        and rows.get(P3, ["", "", "", ""])[3] == f"{screen.TLDR} It studies collapse in recursive training."
+        and d["candidates"].get(P2, {}).get("arxiv") == "2405.12345"
+        and sorted(off["no abstract"]) == sorted([P1, P5])
+        and P1 not in rows
+        and P5 not in rows,
+        buf.getvalue()[-600:] + str({k: v for k, v in off.items() if v}),
+    )
+    check(
+        "collect knows a pool paper by the arXiv ID its DOI gives, and asks only for the arXiv records it needs",
+        P4 in off["already in the pool"] and asked == [["ARXIV:2405.12345", "ARXIV:2405.55555", "ARXIV:2405.88888"]],
+        str(asked) + str({k: v for k, v in off.items() if v}),
+    )
+    check(
+        "a record of a paper takes another record's abstract before its arXiv record's, and its own tldr before the "
+        "arXiv record's",
+        rows.get(P6, ["", "", "", ""])[3] == "The abstract from the other record."
+        and P7 in off["another record"]
+        and rows.get(P8, ["", "", "", ""])[3] == f"{screen.TLDR} Its own summary of the paper.",
+        str({x: rows.get(x, ["", "", "", ""])[3] for x in (P6, P8)}),
+    )
+
+
 def test_proposals_dimensions_and_notes(check: Check) -> None:
-    """Steps 6i to 6m: an overruled cluster proposal, proposed dimensions, and the notes of the plain check."""
+    """Steps 6i to 6n: an overruled cluster proposal, proposed dimensions, the notes of the plain check, two anchors."""
     # 6i a proposed cluster the recluster overruled does not block convergence
     f = build()
     sub(S, "lacks); new clusters: none", "lacks); new clusters: none (proposed agent memory, not formed)")
@@ -713,6 +1050,9 @@ def test_proposals_dimensions_and_notes(check: Check) -> None:
     check(
         "proposed dimensions: a value outside the proposed set fails", code == 1 and "not an allowed value" in out, out
     )
+    sub(S, "| speed |", "| n/a |")
+    code, out = run()
+    check("`n/a` is allowed in a dimension that does not list it", code == 0, out)
 
     # 6k trading clusters without a bridge are noted while rows are drafts, before G3 is required
     f = build()
@@ -740,22 +1080,65 @@ def test_proposals_dimensions_and_notes(check: Check) -> None:
     code, out = run()
     check("a rejected paper in the pool is noted", "both rejected" in out, out)
 
-
-def test_reject_legacy_and_print(check: Check) -> None:
-    """Steps 7 to 9: assign.py reject, the legacy survey, and check.py --print."""
-    # 7 assign.py reject
+    # 6n a second anchor in one cluster fails (E87): the other side of a debate stays a pool paper
     f = build()
-    r = subprocess.run(
-        [sys.executable, "-m", "deeper_research.assign", "reject", T, "2402.00001", "about", "vision"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    frontier = first_row("frontier")
+    S.write_text(S.read_text().replace(frontier, frontier.replace("| frontier |", "| anchor |", 1), 1))
+    code, out = run()
+    check("a cluster with two anchor rows fails", code == 1 and "2 anchor rows" in out, out)
+
+
+def test_reject_legacy_and_print(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Steps 7 to 9: assign.py reject, the legacy survey, and check.py --print."""
+    # 7 assign.py reject, against a fake Graph API: it records a row titled from Semantic Scholar, and refuses another
+    # record of a pool paper, by a shared ID or by title (E27)
+    f = build()
+    pool_id = f["rows"][0]
+    pool_title = cast(
+        "re.Match[str]", re.search(rf"^\| \[([^\]]+)\]\([^)]*{re.escape(pool_id)}\)", S.read_text(), re.M)
+    ).group(1)
+    recs = {
+        "2402.00001": {"title": "A  vision paper", "externalIds": {"ArXiv": "2402.00001"}},
+        "CorpusId:777": {"title": "A venue version", "externalIds": {"CorpusId": 777, "ArXiv": pool_id}},
+        "2402.00003": {"title": pool_title.upper(), "externalIds": {"ArXiv": "2402.00003"}},
+    }
+
+    def fake_get_json(url: str, body: dict[str, Any] | None = None, **kw: object) -> list[dict[str, Any] | None]:
+        by_ref = {chk.s2_ref(k): v for k, v in recs.items()}
+        return [by_ref.get(x) for x in cast("dict[str, Any]", body)["ids"]]
+
+    monkeypatch.setattr(net, "get_json", fake_get_json)
+
+    def reject(*args: str, stdin: str = "") -> str:
+        """Run reject in-process; return what it exits with, or "" when it records."""
+        monkeypatch.setattr("sys.stdin", io.StringIO(stdin))
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                assign.reject(T, list(args))
+            except SystemExit as e:
+                return str(e)
+        return ""
+
+    out = reject("2402.00001", "about", "vision")
     check(
-        "reject records a row",
-        r.returncode == 0 and "2402.00001" in (G / "rejected.md").read_text(),
-        r.stdout + r.stderr,
+        "reject records a row, naming the paper by its Semantic Scholar title",
+        out == "" and "| [A vision paper](https://arxiv.org/abs/2402.00001) |" in (G / "rejected.md").read_text(),
+        out,
+    )
+    before = (G / "rejected.md").read_text()
+    out = reject("CorpusId:777", "a", "venue", "version")
+    check(
+        "reject refuses another record of a pool paper, by a shared arXiv ID",
+        f"another record of the pool paper {pool_id}" in out and (G / "rejected.md").read_text() == before,
+        out,
+    )
+    out = reject(stdin="2402.00004\tabout robotics\n2402.00003\tabout something else\n")
+    check(
+        "reject refuses another record of a pool paper by title, and records none of the batch",
+        "2402.00003 is another record" in out
+        and "nothing recorded: 1 of 2" in out
+        and (G / "rejected.md").read_text() == before,
+        out,
     )
     r = subprocess.run(
         [sys.executable, "-m", "deeper_research.assign", "reject", T, f["rows"][0], "x"],

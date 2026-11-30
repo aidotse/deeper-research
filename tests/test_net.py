@@ -1,5 +1,9 @@
 """The Semantic Scholar key and pacing in `deeper_research/net.py`: the key reaches that API's host and no other."""
 
+import email.message
+import subprocess
+import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -57,15 +61,23 @@ def key_of(req: urllib.request.Request) -> str | None:
 
 
 def test_key_only_for_semantic_scholar(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The key header is for the Semantic Scholar API's host alone, and only when a key is set."""
+    """The key header is for the Semantic Scholar API's host alone."""
     monkeypatch.setenv(net.S2_KEY_ENV, "k")
     assert net.s2_headers(S2) == {"x-api-key": "k"}
     assert net.s2_headers(ARXIV) == {}
     assert net.s2_headers("https://api.semanticscholar.org.example.com/graph/v1") == {}
-    monkeypatch.setenv(net.S2_KEY_ENV, " ")
-    assert net.s2_headers(S2) == {}
-    monkeypatch.delenv(net.S2_KEY_ENV)
-    assert net.s2_headers(S2) == {}
+
+
+@pytest.mark.parametrize("value", [None, "", " "])
+def test_key_required(monkeypatch: pytest.MonkeyPatch, value: str | None) -> None:
+    """An unset or blank key raises for a Semantic Scholar URL, naming the variable; other hosts need none."""
+    if value is None:
+        monkeypatch.delenv(net.S2_KEY_ENV, raising=False)
+    else:
+        monkeypatch.setenv(net.S2_KEY_ENV, value)
+    with pytest.raises(net.MissingKeyError, match=net.S2_KEY_ENV):
+        net.s2_headers(S2)
+    assert net.s2_headers(ARXIV) == {}
 
 
 def test_request_sends_key_and_waits_its_turn(monkeypatch: pytest.MonkeyPatch, sent: list[Any]) -> None:
@@ -81,11 +93,13 @@ def test_request_sends_key_and_waits_its_turn(monkeypatch: pytest.MonkeyPatch, s
 
 
 def test_request_without_key(monkeypatch: pytest.MonkeyPatch, sent: list[Any]) -> None:
-    """Without a key, a Graph API request goes unauthenticated, and still waits its turn."""
+    """Without a key, a Graph API request raises before it waits its turn or is sent; another host's is unaffected."""
     monkeypatch.delenv(net.S2_KEY_ENV, raising=False)
-    net.request(S2)
-    assert sent[0] == 0, "an unauthenticated request is paced too"
-    assert key_of(sent[1]) is None
+    with pytest.raises(net.MissingKeyError):
+        net.request(S2)
+    assert sent == [], "nothing is paced or sent"
+    net.request(ARXIV)
+    assert len(sent) == 1
 
 
 @pytest.mark.parametrize(("to", "kept"), [(ARXIV, False), (S2 + "&x=1", True)])
@@ -118,3 +132,103 @@ def test_turns_are_spaced(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> No
     now[0] += 5
     net.s2_turn()
     assert len(slept) == 1, "a turn long after the last does not wait"
+
+
+def test_backoff_budget() -> None:
+    """The waits double from 10 s up to WAIT_CAP; the deadline leaves time inside the Bash tool's 10-minute timeout."""
+    assert [net.backoff(a) for a in range(7)] == [10, 20, 40, 80, 160, net.WAIT_CAP, net.WAIT_CAP]
+    assert net.DEADLINE < 600
+
+
+def failing(monkeypatch: pytest.MonkeyPatch, error: Exception) -> tuple[list[str], list[float]]:
+    """Every request fails with `error`, on a fake clock started with the script; returns URLs tried, pauses slept."""
+    tried: list[str] = []
+    slept: list[float] = []
+    now = [0.0]
+
+    def fake_open(req: urllib.request.Request, timeout: float) -> FakeResponse:
+        tried.append(req.full_url)
+        now[0] += 1  # each attempt takes a second
+        raise error
+
+    def sleep(s: float) -> None:
+        slept.append(s)
+        now[0] += s
+
+    monkeypatch.setattr(net.OPENER, "open", fake_open)
+    monkeypatch.setattr(net, "STARTED", 0.0)
+    monkeypatch.setattr("deeper_research.net.time.monotonic", lambda: now[0])
+    monkeypatch.setattr("deeper_research.net.time.sleep", sleep)
+    return tried, slept
+
+
+def http_error(code: int) -> urllib.error.HTTPError:
+    """An HTTP error with status `code`."""
+    return urllib.error.HTTPError(ARXIV, code, "refused", email.message.Message(), None)
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [(http_error(429), "HTTP 429"), (urllib.error.URLError("down"), "URLError"), (TimeoutError(), "TimeoutError")],
+)
+def test_gives_up_with_one_error(monkeypatch: pytest.MonkeyPatch, error: Exception, reason: str) -> None:
+    """A transient failure on every attempt raises GaveUpError, a URLError naming the host, cause and attempts."""
+    tried, slept = failing(monkeypatch, error)
+    with pytest.raises(net.GaveUpError) as info:
+        net.request(ARXIV, attempts=3)
+    assert len(tried) == 3
+    assert slept == [10, 20], "no pause after the last attempt"
+    assert isinstance(info.value, urllib.error.URLError), "callers that handle a network failure still catch it"
+    assert info.value.__cause__ is error
+    assert str(info.value) == f"export.arxiv.org still failed ({reason}) after 3 attempts over 1 min"
+
+
+def test_gives_up_by_the_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The retries stop once a pause and the next request could end past DEADLINE, whatever attempts are left."""
+    tried, slept = failing(monkeypatch, http_error(503))
+    with pytest.raises(net.GaveUpError, match=r"after 6 attempts over 5 min"):
+        net.request(ARXIV)
+    assert slept == [10, 20, 40, 80, 160], "the next wait, WAIT_CAP, would end past DEADLINE"
+    assert len(tried) == 6 < net.ATTEMPTS
+
+
+def test_first_retries_always_made(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A script already past DEADLINE still makes its first MIN_RETRIES retries before it gives up."""
+    tried, slept = failing(monkeypatch, http_error(429))
+    monkeypatch.setattr(net, "STARTED", -10_000.0)
+    with pytest.raises(net.GaveUpError, match=r"after 3 attempts"):
+        net.request(ARXIV)
+    assert slept == [10, 20]
+    assert len(tried) == net.MIN_RETRIES + 1
+
+
+def test_other_errors_raised_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A failure that is not transient, such as a 404, is raised as it came, on the first attempt."""
+    tried, slept = failing(monkeypatch, http_error(404))
+    with pytest.raises(urllib.error.HTTPError) as info:
+        net.request(ARXIV)
+    assert info.value.code == 404
+    assert not isinstance(info.value, net.GaveUpError)
+    assert (len(tried), slept) == (1, [])
+
+
+@pytest.mark.parametrize(
+    ("raised", "one_line"), [("net.GaveUpError('h still failed (HTTP 429)')", True), ("ValueError('v')", False)]
+)
+def test_gave_up_ends_in_one_line(raised: str, one_line: bool) -> None:
+    """A script that does not catch GaveUpError ends with one line on stderr, exit 1; other errors keep a traceback."""
+    # The interpreter running the tests, on a fixed snippet.
+    r = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", f"from deeper_research import net\nraise {raised}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert r.returncode == 1
+    if one_line:
+        assert r.stderr.splitlines() == [
+            "error: h still failed (HTTP 429). Run the same command once more, which is safe; if it fails again, "
+            "the pass halts (H3)."
+        ]
+    else:
+        assert "Traceback" in r.stderr

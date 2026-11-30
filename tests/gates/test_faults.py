@@ -49,7 +49,7 @@ F: dict[str, Callable[[Built], object]] = {
     "g0.preflight": lambda f: sub(S, "uv ok", "uv failed"),
     "g0.placeholders": lambda f: sub(S, "step 1: 80k", "<step>: <tokens>"),
     "g0.labels": lambda f: sub(
-        S, "- **Demotions:** none", "- **Demotions:** none\n- **Pool:** 195 papers in scope; metadata fetched x"
+        S, "- **Late papers:** none", "- **Late papers:** none\n- **Pool:** 195 papers in scope; metadata fetched x"
     ),
     "g0.dimensions": lambda f: sub(S, "declared in the input", "as before"),
     "g0.dimensions ": lambda f: no_declared_dimensions(f, "proposed and adopted provisionally: TBD"),
@@ -82,6 +82,13 @@ F: dict[str, Callable[[Built], object]] = {
         "**Errored queries:** none",
         '**Errored queries:** none; "q" (429, failed after 3 retries; retried at the end of the step: failed)',
     ),
+    "g1.reconciliation": lambda f: sub(
+        S, "-> out, rows changed: none", "-> in only when it narrows, rows changed: none"
+    ),
+    "g1.reconciliation ": lambda f: sub(S, "-> out, rows changed: none", "-> out"),
+    "g1.reconciliation  ": lambda f: sub(S, "-> out, rows changed: none", "→ out, rows changed: none"),
+    "g1.reconciliation   ": lambda f: sub(S, "rows changed: none;", "rows changed: none (in when narrowing);"),
+    "g1.reconciliation    ": lambda f: sub(S, "rows changed: 1, 2;", "rows changed: most of them;"),
     "g1.fetched": lambda f: jset("pool.json", lambda d: d["papers"].pop(f["rows"][0])),
     "g1.fringe-collected": lambda f: jset("fringe.json", lambda d: d.update(collected="2026-09-01")),
     "g1.fringe-screened": lambda f: resub(G / "fringe-screen.md", r"\| no \| out of scope \|$", "|  |  |"),

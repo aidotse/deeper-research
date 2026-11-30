@@ -14,7 +14,7 @@ the rule that a persistent error halts the pass, exist to turn those silent fail
 | service | used by | for | access |
 | -- | -- | -- | -- |
 | Asta MCP | agents | resolving IDs, selection and dissent searches, characterisation, verification, probes | MCP server, API key |
-| Semantic Scholar Graph API | scripts only | expansion's traversals and searches, embeddings, full reference lists, citation counts, recommendations | HTTP, Semantic Scholar key if set |
+| Semantic Scholar Graph API | scripts only | expansion's traversals and searches, embeddings, full reference lists, citation counts, recommendations | HTTP, Semantic Scholar key (required) |
 | arXiv | `deeper_research/bib.py`, `deeper_research/fulltext.py` | bibliography entries; full text for verification | HTTP, unauthenticated |
 | WebSearch and WebFetch | agents | orientation, the frontier, work that never reached arXiv, probes | built into Claude Code |
 
@@ -45,10 +45,10 @@ has its own key ("Credentials and privacy").
 
 Asta is the Allen Institute for AI's MCP server for scientific literature, at `https://asta-tools.allen.ai/mcp/v1`. Its
 tools appear to agents as `mcp__asta__<tool>`. It accepts Semantic Scholar paper IDs, so the IDs an agent sees and the
-IDs the scripts fetch agree. That Asta's paper tools run on the Semantic Scholar corpus itself is likely but not
-established. One check supports it: `get_paper` for `ARXIV:2408.03314` returned the Semantic Scholar `paperId`
-`8292083dd8f6ae898ea0ee54a6b97997d1a51c9d`, the same one the Graph API gave `deeper_research/pool.py` (audit of
-2026-10-09). One paper does not prove it for the whole corpus.
+IDs the scripts fetch agree. Ai2 describes this server, its Scientific Corpus Tool, as "an MCP extension of our Semantic
+Scholar API" (announcement of 2025-08-26). One check agrees: `get_paper` for `ARXIV:2408.03314` returned the Semantic
+Scholar `paperId` `8292083dd8f6ae898ea0ee54a6b97997d1a51c9d`, the same one the Graph API gave `deeper_research/pool.py`
+(audit of 2026-10-09). One paper does not prove it for the whole corpus.
 
 ### Configuration
 
@@ -77,7 +77,7 @@ its tool list.
 | `get_paper` | one paper's metadata, such as its `externalIds` |  |
 | `get_paper_batch` | metadata for many known papers in one call | prefer it to repeated `get_paper` |
 | `get_citations` | dissent among an anchor's citers (step 4) | default 100 results; no offset, so it cannot page past them |
-| `snippet_search` | finding the passage a claim rests on, before quoting it from the full text; characterisation; probes | about 500-word passages from the body text; a pointer, never the quoted source |
+| `snippet_search` | finding the passage a claim rests on, before quoting it from the full text; drafting a cell the abstract does not settle, at selection; characterisation; probes | about 500-word passages from the body text; a pointer, never the quoted source |
 | `search_authors_by_name`, `get_author_papers` | a named group's work, such as a lab the input names |  |
 
 Rules for calling them:
@@ -113,8 +113,10 @@ binding. When a call returns 429 or any other error:
     `docs/process.md`, "When a pass ends"). A step that silently lost a query cannot be told apart from one that
     searched and found nothing.
 
-An errored query is not a query that returned no results, and neither is evidence of absence. An empty result is
-evidence about the index, not about the field: indexing lags publication, and not every paper has body text indexed.
+An errored query is not a query that returned no results, and neither is evidence of absence. `search_paper_by_title`
+answering "Title match not found" is an empty result, not an error: Asta answered, and holds no paper by that title. It
+is not retried, and not recorded under `Errored queries`. An empty result is evidence about the index, not about the
+field: indexing lags publication, and not every paper has body text indexed.
 
 A call can also hang rather than fail. `snippet_search` has been seen to run for over two minutes. Treat a call that has
 not answered in five minutes as errored.
@@ -130,12 +132,14 @@ otherwise: what it returns in bulk would flood a model's context, and the script
     `deeper_research/bib.py` and `deeper_research/fulltext.py` use it for papers without an arXiv ID, and
     `deeper_research/preflight.py` for its check.
 - `deeper_research/expand.py` uses the batch endpoint for the reference and citer lists of the papers expansion starts
-    from, and for its candidates' titles, abstracts and IDs; each paper's references and citations endpoints, to page a
-    list the batch cut short; and the bulk search endpoint, `/paper/search/bulk`, for its theme searches. The relevance
+    from, and for its candidates' titles, abstracts, `tldr`s and IDs, and, for a candidate with no abstract but an arXiv
+    ID, its arXiv record's abstract, by `ARXIV:<id>`; each paper's references and citations endpoints, to page a list
+    the batch cut short; and the bulk search endpoint, `/paper/search/bulk`, for its theme searches. The relevance
     search endpoint, `/paper/search`, refused every unauthenticated call for hours on 2026-10-13, while the others
     answered, so no script uses it.
-- `deeper_research/fringe.py` uses the batch endpoint and the recommendations endpoint. Recommendations return only
-    papers from about the last two months; see `docs/process.md` ("Fringe routes").
+- `deeper_research/fringe.py` uses the batch endpoint, the arXiv records included as `expand.py` does, and the
+    recommendations endpoint. Recommendations return only papers from about the last two months; see `docs/process.md`
+    ("Fringe routes").
 
 Why the fringe routes use the Graph API and not Asta. Both reach the Semantic Scholar corpus, as far as is known (see
 "Asta"), so the choice is not about which finds better papers. It is about what each route needs:
@@ -155,14 +159,17 @@ Expansion uses it for the same reasons of volume and reproducibility. Its requir
 candidates than one agent's context holds, and only their titles and abstracts need to reach a model, on the screening
 sheet. And Asta's `get_citations` cannot page, so a paper's citers past the first page would be lost.
 
-With a Semantic Scholar key (`S2_API_KEY`, "Credentials and privacy"), the scripts have a rate limit of their own: 1
-request per second, counted across all endpoints together. Without one, they run unauthenticated, and share one rate
-limit with every other unauthenticated user, so the API answers 429 often, even to a single request. Either way,
-`deeper_research/net.py` sends each Graph API request at least 1.1 s after the last one from any process of the user's
-on the machine. It keeps the time of the last request in a lock file in the temporary directory, so scripts run at the
-same time take turns rather than together. The scripts retry a 429, a 500, 502, 503 or 504, a dropped connection or a
-timeout with a growing wait, up to eight attempts, so a 429 means busy, not down. A script that fails after all its
-retries halts the pass (`H3`). `deeper_research/pool.py` and `deeper_research/graph.py` save after every batch, so a
+The scripts require a Semantic Scholar key (`S2_API_KEY`, "Credentials and privacy"), which gives them a rate limit of
+their own: 1 request per second, counted across all endpoints together. Without one, they would share one rate limit
+with every other unauthenticated user, and the API answers 429 often there, even to a single request; so they refuse to
+run without it. `deeper_research/net.py` sends each Graph API request at least 1.1 s after the last one from any process
+of the user's on the machine. It keeps the time of the last request in a lock file in the temporary directory, so
+scripts run at the same time take turns rather than together. The scripts retry a 429, a 500, 502, 503 or 504, a dropped
+connection or a timeout with a wait that doubles from 10 s up to 5 min, until the script has run about 9 minutes, so a
+429 means busy, not down (`docs/tooling.md`, `deeper_research/net.py`). Even a keyed request can meet a run of 429s
+while the service is loaded. A script that fails on the network after all its retries says so in one line, and is run
+once more, and a second failure halts the pass (`H3`). Each is safe to rerun. `deeper_research/pool.py` and
+`deeper_research/graph.py` save after every batch, and `deeper_research/fulltext.py` keeps every text it fetched, so a
 rerun fetches only what is still missing. `deeper_research/expand.py collect` asks for many papers per call, and saves
 after every batch and every search, so a busy spell costs a rerun, which resumes where it stopped, rather than the run.
 `deeper_research/fringe.py collect` keeps no cache: a failed run is rerun whole, which takes a few minutes.
@@ -208,12 +215,14 @@ are two). Each goes only to the service that issued it.
 - `ASTA_API_KEY` — the agents' key, for Asta. Claude Code sends it, from the MCP config where it was stored when the
     server was added ("Asta", "Configuration"). No script sends it: `deeper_research/asta_config.py` only checks that it
     is configured.
-- `S2_API_KEY` — the scripts' key, for the Graph API, issued by Semantic Scholar. It is optional: without it the scripts
-    run unauthenticated, at the shared limit ("Semantic Scholar Graph API"). Set it in the shell profile, as
-    `export S2_API_KEY=...` in `~/.bashrc`; the scripts read it from the environment on every run. All of them send
-    requests through `deeper_research/net.py`, which adds the key only to a request for `api.semanticscholar.org`, and
-    drops it from a redirect to any other host. `deeper_research/preflight.py` says whether a key is in use, and fails
-    if Semantic Scholar refuses it.
+- `S2_API_KEY` — the scripts' key, for the Graph API, issued by Semantic Scholar. It is required: without it,
+    `deeper_research/net.py` refuses every Graph API request before sending it, so a missing key fails loudly rather
+    than running at the shared limit ("Semantic Scholar Graph API"), which stalled a pass in the simulation audit
+    (`E21`). Set it as `export S2_API_KEY=...` in `~/.profile`. Not in `~/.bashrc`: a stock `~/.bashrc` returns early in
+    a non-interactive shell, so the key would never reach a headless session or a script it starts. The scripts read it
+    from the environment on every run. All of them send requests through `deeper_research/net.py`, which adds the key
+    only to a request for `api.semanticscholar.org`, and drops it from a redirect to any other host.
+    `deeper_research/preflight.py` fails if the key is not set, or if Semantic Scholar refuses it.
 - Never pass either key to any other service, never write one to a file in the repo, and never print one.
 - No user identifier is sent. The user's email address is for identification only. Never put it in a request, a URL, or
     a `User-Agent` header.
@@ -237,7 +246,7 @@ reachable.
 | `get_paper` answers | one known `ARXIV:` ID |
 | `get_citations` answers | the same ID, with `limit` 1 |
 | WebSearch answers | one query |
-| Graph API reachable | `uv run python -m deeper_research.preflight`; 200 or 429 both pass, and it says whether the Semantic Scholar key is in use; a key it refuses fails |
+| Graph API reachable | `uv run python -m deeper_research.preflight`; 200 or 429 both pass; no Semantic Scholar key fails, without a request, and so does a key it refuses |
 | arXiv reachable | `uv run python -m deeper_research.preflight`: the API and the HTML pages |
 | `uv` installed | `uv run python -m deeper_research.preflight`; every script runs through `uv run` (`docs/tooling.md`) |
 | Asta key set | `uv run python -m deeper_research.preflight`, which runs `deeper_research/asta_config.py` |

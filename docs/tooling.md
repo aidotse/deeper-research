@@ -40,8 +40,8 @@ ends"). It runs two kinds of check.
 - once the Coreset has rows: one row per unique paper ID, the required columns, `source` last and either `full-text` or
     `abstract` (`snippet` only in a legacy survey), and one column count throughout; dimension values within the sets
     the input declares; blocks headed by known cluster ids, in the Clusters table's order; valid roles, and every
-    `bridge:` target a known cluster other than the row's own; every coreset paper in the pool, and in the block of the
-    cluster it was computed into; coreset and bib holding the same IDs;
+    `bridge:` target a known cluster other than the row's own; at most one `anchor` row per cluster; every coreset paper
+    in the pool, and in the block of the cluster it was computed into; coreset and bib holding the same IDs;
 - once the output exists: every paper ID it cites in the coreset; every citation of an `abstract`-sourced paper followed
     directly by `[abstract-only]`, with only whitespace, bold markers and punctuation between them, and no other ID,
     and, if the output cites any such paper, a legend before its first `##` section; in the coreset layout, no marker
@@ -87,9 +87,9 @@ block is a usage error, and the message lists the ones there are.
 ## Preflight
 
 `uv run python -m deeper_research.preflight` runs the preflight checks that need no agent: the Graph API, with the
-Semantic Scholar key if one is set, the arXiv API and HTML, `uv`, and the Asta key. It prints their part of the log's
-`Preflight` line, and exits 1 on any failure, which halts the pass (`H1`). The Asta tools and WebSearch are checked by
-the agent (`docs/external_services.md`, "Preflight").
+Semantic Scholar key, which it requires, the arXiv API and HTML, `uv`, and the Asta key. It prints their part of the
+log's `Preflight` line, and exits 1 on any failure, which halts the pass (`H1`). The Asta tools and WebSearch are
+checked by the agent (`docs/external_services.md`, "Preflight").
 
 ## Input
 
@@ -117,8 +117,9 @@ hand:
     know. Each `yes` goes through `add`, with its refusals; one already in the pool, by ID or by title, is skipped, and
     one with neither an arXiv ID nor a `CorpusId` is listed for Open work. Each `no` is recorded in `rejected.md` with
     its reason, as `reject` would. A `no` for a pool paper is not recorded but reported, since one of the two judgements
-    is wrong: re-judge the row, or ask the user (`H12`). It ends by printing the log's `Expansion` line, to paste in
-    place of any earlier one of the pass.
+    is wrong: re-judge the row, or ask the user (`H12`). It counts every other `no` it does not record, by cause:
+    already in `rejected.md`, another row of a paper it just recorded, or no ID. It ends by printing the log's
+    `Expansion` line, to paste in place of any earlier one of the pass.
 - `uv run python -m deeper_research.assign add-fringe <topic>` adds the candidates marked `yes` on the fringe screening
     sheet, and prints the log's `Fringe` line. It refuses while any candidate is unjudged: with no row on the sheet,
     marked neither `yes` nor `no` (a `maybe` included), or with a reason under two words. It uses the same test as `G1`.
@@ -135,7 +136,10 @@ hand:
     in `graphs/<topic>/rejected.md`, with the date and the reason, so that the judgement can be reviewed
     (`docs/gates.md`). Without a paper ID, it reads one `<paper-id><TAB><reason>` per line from stdin, and records them
     all, or none if any line is wrong. It refuses a paper already in the pool: leaving the pool needs the user's
-    permission (`H12`).
+    permission (`H12`). It also refuses another record of a pool paper, such as its venue version, found by a shared
+    arXiv or corpus ID or by a near-identical title: that paper is in scope, and is left out instead (`docs/formats.md`,
+    "Paper IDs"). For this it fetches each paper's record from Semantic Scholar, and names the paper in its row by the
+    title it finds there.
 - `uv run python -m deeper_research.assign remap <topic>` runs after a recluster. It moves each name to the new cluster
     it matched, clears the ones that did not match, and lists the new clusters to name. Until it has run, `clusters`
     refuses, so old names cannot land on new clusters.
@@ -154,11 +158,23 @@ candidate. A list shorter than the paper's own count is paged from the paper's r
 up to that endpoint's limit of about 10,000, where the traversal is marked `capped`. Then it runs one search per theme
 on the bulk search endpoint: the theme as an exact phrase in a paper's title or abstract, stemmed, so that "model
 collapse" also matches "modeling collapse", keeping the 50 most-cited matches, and recording how many papers matched in
-all. Last, it fetches the title, abstract and IDs of every candidate left, in batches.
+all. Last, it fetches the title, abstract, `tldr` and IDs of every candidate left, in batches. A record that carries
+arXiv's DOI, `10.48550/arXiv.<id>`, has that arXiv ID, though Semantic Scholar lists none (`check.arxiv_of`).
 
-It leaves out a candidate already in the pool, by ID or by title; one in `rejected.md`; one already on the sheet, by ID
-or by title; a second record of another new candidate, by title, keeping the one with an arXiv ID; and one Semantic
-Scholar does not know. It records every source's full result, and what it left out and why, in
+It does not put on the sheet a candidate already in the pool, by ID or by title; one in `rejected.md`, by ID or by
+title; one already on the sheet, by ID or by title; a second record of another new candidate, by ID or by title, keeping
+the one with an arXiv ID; one Semantic Scholar does not know; and one with nothing to screen from (`no abstract`). An
+abstract with no letter, such as the `,` Semantic Scholar gives for some papers, counts as none; so does a stub of fewer
+than five words and 40 characters, such as its `and` (`screen.stub`); and so does one that opens with a reference list
+(`screen.citation_list`: an opening `[1]`, or an author in citation form, `Surname, I.,`, with three in the first 400
+characters). A kept record with no abstract takes, in this order: another record's abstract; the abstract of its arXiv
+record, fetched by `ARXIV:<id>`, which is often another record than the one collected; or, failing both, Semantic
+Scholar's `tldr`, a one-line summary written by its model, labelled as such on the sheet (see "Screening sheets"). With
+none of them, it is `no abstract`. These are collection outcomes, not judgements: `already in the pool` means the pool
+holds the paper, not that it was dropped (`docs/formats.md`, "1. Retrieval log", `Expansion`). Titles match when they
+name one paper by `check.same_title`: the same once spaces are dropped, or, at four words or more, the same first word
+and a character-level similarity of at least 0.93, which allows a venue version's changed word. A version renamed by
+more than that is not caught. It records every source's full result, and what it did not put on the sheet and why, in
 `graphs/<topic>/expand.json`, one round per collection. It appends the rest to the screening sheet
 `graphs/<topic>/expand-screen.md`, one numbered row each (see "Screening sheets"). The sheet only grows: a row keeps its
 number and its verdict. A row from an earlier pass is left as it is: `collect` does not offer it again, and this pass's
@@ -185,9 +201,12 @@ sheets"). Then `uv run python -m deeper_research.assign add-expand <topic>` acts
 
 Two sheets hold candidates for agents to screen for scope: `expand-screen.md`, written by
 `deeper_research/expand.py collect`, and `fringe-screen.md`, written by `deeper_research/fringe.py collect`. Each is a
-table, one row per candidate: its row number `#`, its Semantic Scholar ID `s2`, its title, up to 700 characters of its
-abstract, or `(no abstract)`, and the two columns the agent fills, `in scope` and `reason`. The fringe sheet is blind:
-shuffled, with the route and the year hidden.
+table, one row per candidate: its row number `#`, its Semantic Scholar ID `s2`, its title, its whole abstract, and the
+two columns the agent fills, `in scope` and `reason`. For a paper with no abstract, the cell holds its arXiv record's
+abstract if it has one, else Semantic Scholar's `tldr`, which begins
+`TLDR (Semantic Scholar's model-written summary; the paper has no abstract):`. A candidate with none of these is never
+put on a sheet (`docs/process.md`, "Screening for scope"). The fringe sheet is blind: shuffled, with the route and the
+year hidden. The agents that screen them are `survey-screen` agents, whose tools allow no lookup.
 
 `uv run python -m deeper_research.expand judge <topic>` and `uv run python -m deeper_research.fringe judge <topic>`
 write verdicts into their sheet, from stdin: one `<s2><TAB>yes|no|maybe<TAB><reason>` per line, where `<s2>` is the
@@ -200,17 +219,56 @@ how many rows are still unjudged. A `maybe` parks a row: it counts as unjudged u
 add steps and for `G1` alike. Never edit a sheet by hand.
 
 To send the tab-separated lines without writing a program, use `printf`, which repeats its format for every three
-arguments, for example:
+arguments. Keep the command on one line: a command split with `\` across lines needs the user's approval, which a pass
+without a user cannot get. For example:
 
 ```bash
-printf '%s\t%s\t%s\n' \
-  <s2> no "about image classification; the topic is language-model reasoning" \
-  <s2> yes "tests recursive training on generated text" \
-  | uv run python -m deeper_research.expand judge <topic>
+printf '%s\t%s\t%s\n' <s2> no "about image classification; the topic is language-model reasoning" <s2> yes "tests recursive training on generated text" | uv run python -m deeper_research.expand judge <topic>
 ```
 
 Its count of rows still unjudged is for the whole sheet: other agents' ranges, and rows of earlier passes, included. To
 confirm your own range is done, read its rows again.
+
+`uv run python -m deeper_research.expand verdicts <topic>` and
+`uv run python -m deeper_research.fringe verdicts <topic>` print the sheet without its abstracts: one line per row, with
+its number, title, verdict and reason, and a count of the verdicts. They are for the agent that reconciles the verdicts
+(`docs/process.md`, "Reconciling the verdicts"): about 30 tokens a row, where the sheet takes about 200.
+
+## Guards
+
+`deeper_research/guard.py` holds two Claude Code hooks, set in `.claude/settings.json`, that refuse what the spec
+forbids rather than trust a brief to prevent it. A refusal tells the agent what to use instead. They hold for every
+agent of the pass's own types, `survey-pass`, `survey-screen` and `survey-edit`, and, when `DEEPER_RESEARCH_PASS` is set
+in the environment that starts Claude Code, for the main session and every other agent too. Set it for a pass; a
+development session in the repo leaves it unset.
+
+The `PreToolUse` guard refuses:
+
+- a write outside the repository, by a file tool or by the shell: a redirect, `tee`, `cp`, `mv`, `rm` and the like;
+- a write in `graphs/`, which only the scripts write (`docs/formats.md`, "`graphs/<topic>/`"), except a verifying
+    agent's files in `graphs/<topic>/evidence/`;
+- a program of the agent's own, saved or inline: `python -c`, Python from stdin or from a script file, `awk`, `perl` and
+    the like, `sed -i`, or a script run by a shell or by its path. `python -m` passes for the repo's modules,
+    `deeper_research.*`, and for `pytest`, `mdformat` and `pre_commit`;
+- a shell read of a pipeline file (`cat`, `head`, `tail`, `sed` and the like, or a `<` redirect, from `inputs/`,
+    `surveys/`, `outputs/`, `bib/` or `graphs/`): the Read tool shows a file whole and unaltered, where a shell layer
+    may shorten or rewrite what a command prints;
+- a read or search of a JSON file in `graphs/`, or of `graph.html`, whole: by Read, Grep, `grep` or `jq .`; and a
+    recursive `grep` that reaches them, unless it filters by name (`--include='*.md'`). `jq` reads one field;
+- for `survey-screen`, any shell command but `grep`, `cd`, and `printf` piped to the sheet's `judge` or `verdicts`; and
+    any search of `graphs/` that reaches a file other than a screening sheet, which keeps the fringe sheet blind;
+- a dispatch, by the `Agent` tool (`Task` in older builds), of any agent but `survey-pass`, `survey-screen` or
+    `survey-edit`.
+
+The `SubagentStop` guard sends a `survey-screen` agent back to work while a row of its range is unjudged, by the test
+`judge` and `G1` use, naming the rows. It reads the sheet and the range from the brief's `Scope:` line
+(`docs/dispatch.md`, "Screening"), and gives up after three tries. A report whose first line is `STOP:` ends the job
+regardless: a halt is the way out of a range that cannot be finished.
+
+Every refusal is appended, one JSON line each, to `.claude/guard.jsonl` (not in git): when, which agent, the call, the
+rule and the reason. A refusal is the record of a rule an agent tried to break, so the log is reviewed with the pass,
+and a rule that is refused often marks a brief to fix. An error inside a guard lets the call through, and is logged too:
+a guard must not stop a pass by its own fault.
 
 ## Pool metadata
 
@@ -233,9 +291,10 @@ pass's `Orientation` line, plus up to 10 pool papers most cited within the pool,
 A frontier candidate not in the pool is skipped with a warning. It fetches the candidates' data into
 `graphs/<topic>/fringe.json`, and writes a blind screening sheet, `fringe-screen.md`, for screening agents: numbered,
 shuffled, with the route and the year hidden (see "Screening sheets"). A rerun rewrites and renumbers the whole sheet,
-so hand its rows out in ranges only after the last `collect`. A paper already in `rejected.md` is not collected, nor one
-whose title matches a pool paper's, which is most likely a second record of it; it prints how many it left out for each.
-A rerun keeps the judgements already on the sheet.
+so hand its rows out in ranges only after the last `collect`. A paper already in `rejected.md` is not collected, nor a
+second record of a pool paper, and two records of one paper are one candidate, the one with an arXiv ID kept. All three
+match by ID or by title, as `expand.py collect` matches them. It prints how many it did not collect, and why. A rerun
+keeps the judgements already on the sheet.
 
 `uv run python -m deeper_research.fringe judge <topic>` writes the agents' verdicts into the sheet (see "Screening
 sheets"). Then `deeper_research/assign.py add-fringe` adds the in-scope ones to the pool. `fringe.json` records each
@@ -418,7 +477,10 @@ are described in `docs/experiments.md`, for human reviewers.
 `uv run python -m deeper_research.asta_config` reports whether the Asta MCP server is configured with an API key,
 without printing the key; the session-start hook and the preflight check run it (`docs/external_services.md`).
 `deeper_research/net.py` is the HTTP layer that every fetching script shares. It retries a 429, a 500, 502, 503 or 504,
-a dropped connection or a timeout, and raises anything else. It also paces Graph API requests and adds the Semantic
+a dropped connection or a timeout, and raises anything else. After its first two retries, it stops once a wait and the
+next request could end more than 9 minutes after the script started, and the script then ends with one line naming the
+host and the error, not a traceback. So run a fetching script in one `Bash` call with the tool's longest timeout, 10
+minutes (`timeout: 600000`), and it ends in time to say why. It also paces Graph API requests and adds the Semantic
 Scholar key to them (`docs/external_services.md`, "Semantic Scholar Graph API" and "Credentials and privacy").
 
 ## Tests

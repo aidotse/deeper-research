@@ -10,9 +10,10 @@ Two kinds of check, both failing with exit status 1:
              under two IDs, as two records with one title, or as a CorpusId row for a paper that has an arXiv ID); every
              pool paper's `cluster` its computed cluster, through the Clusters table's `computed` column; once the
              Coreset has rows, one row per unique paper ID, the required columns, `source` last, declared dimension
-             values, blocks headed by known clusters in the Clusters table's order, valid roles and bridges, every
-             coreset paper in the pool and in the block of its computed cluster, and coreset/bib parity; once the
-             output exists, every cited paper ID in the coreset, every citation of an `abstract`-sourced paper marked
+             values, blocks headed by known clusters in the Clusters table's order, valid roles and bridges, at most
+             one anchor per cluster, every coreset paper in the pool and in the block of its computed cluster, and
+             coreset/bib parity; once the output exists, every cited paper ID in the coreset, every citation of an
+             `abstract`-sourced paper marked
              [abstract-only] with a legend before the first section, no marker after the legend that follows no
              citation, and a section per target plus Questions and Reading.
   gates      what each step must have left behind, G0 to G5 (deeper_research/gates.py, docs/gates.md). The gates the
@@ -58,6 +59,9 @@ ROOT = Path(__file__).resolve().parent.parent
 ARXIV_ID = r"(?:\d{2}(?:0[1-9]|1[0-2])\.\d{4,5}|[a-z]+(?:-[a-z]+)?/\d{7})"
 CORPUS_ID = r"CorpusId:\d+"
 PAPER_ID = rf"(?:{ARXIV_ID}|{CORPUS_ID})"
+# arXiv's own DOI for a paper, 10.48550/arXiv.<arXiv ID>. Semantic Scholar has records that carry it and no `ArXiv` ID,
+# often without an abstract: a second record of the arXiv paper, whose own record has one.
+ARXIV_DOI = re.compile(rf"10\.48550/arxiv\.({ARXIV_ID})", re.IGNORECASE)
 ID = re.compile(rf"^{PAPER_ID}$")
 ARXIV_ONLY = re.compile(rf"^{ARXIV_ID}$")
 # A survey row links its paper to arxiv.org/abs/<id>, or, without an arXiv ID, to
@@ -127,10 +131,13 @@ def arxiv_of(rec: dict[str, Any] | None) -> str | None:
 
     Some records omit it from `externalIds` though their open-access
     PDF is on arXiv: often a preprint whose venue version is a separate record.
+    Others carry only arXiv's DOI for it (ARXIV_DOI), which gives the ID too.
     """
     ext = (rec or {}).get("externalIds") or {}
     if ext.get("ArXiv"):
         return cast("str", ext["ArXiv"])
+    if m := ARXIV_DOI.fullmatch(ext.get("DOI") or ""):
+        return m.group(1).lower()  # the DOI matches in any case; the ID's canonical form is lower case
     m = re.search(rf"arxiv\.org/(?:pdf|abs)/({ARXIV_ID})", ((rec or {}).get("openAccessPdf") or {}).get("url") or "")
     return m.group(1) if m else None
 
@@ -263,7 +270,9 @@ def check_coreset(  # noqa: C901
         for _, c, _, line in rows:
             v = c[i] if i < len(c) else ""
             counts[v] = counts.get(v, 0) + 1
-            if v not in dims[n]:
+            # `n/a` is allowed in every dimension, declared or not (the user's decision, 2026-11-25): a cell no
+            # value's definition fits has no other legal value.
+            if v not in dims[n] and v != "n/a":
                 failures.append(f"row {row_id(line)}: {n}={v!r} is not an allowed value")
         shown = ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda t: -t[1]))
         print(f"{n + ':':13}{shown}")
@@ -597,6 +606,11 @@ def check_structure(  # noqa: C901
         r = roles[cid]
         shown = ", ".join(f"{k} {v}" for k, v in sorted(r.items())) or "no rows"
         gaps = [k for k in NEEDED.get(alignment, ()) if not r.get(k)]
+        if r.get("anchor", 0) > 1:
+            # E87, the user's decision of 2026-11-25: the other side of a debate stays a pool paper.
+            failures.append(
+                f"{cid}: {r['anchor']} anchor rows; a cluster has one anchor, the paper most cited within the pool"
+            )
         print(
             f"  {cid} [{alignment}]: pool {sum(1 for p in pool if pool_cluster.get(p) == cid)}; coreset {shown}"
             + (f"; missing {', '.join(gaps)}" if gaps else "")

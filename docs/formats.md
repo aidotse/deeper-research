@@ -98,14 +98,14 @@ section is read as a dimension, and `deeper_research/inputs.py` fails on one not
 dimension.
 
 If the input declares none, the main session proposes a set at step 0, in the Plan row, from the input: a name and at
-least two values per dimension, with `n/a` among them if some papers will have no value, and after the values, in
-brackets, one clause on what the dimension separates and how to tell its values apart (no backticks or semicolons inside
-it, which the check reads as the line's structure). It writes them in the log's `Dimensions` line, in the form given
-there ("1. Retrieval log"), and says so when it reports the plan to the user. The pass does not wait for an answer: the
-user can stop it there, or change the dimensions in the input. Proposed dimensions are then treated exactly like
-declared ones: `deeper_research/check.py` reads them from that line, checks the rows' values and columns against them,
-and `G4` requires evidence for them. Declaring dimensions in the input is still better: the user chooses them, and one
-added after verification must be re-derived for every row.
+least two values per dimension (`n/a` is always allowed, and need not be listed), and after the values, in brackets, one
+clause on what the dimension separates and how to tell its values apart (no backticks or semicolons inside it, which the
+check reads as the line's structure). It writes them in the log's `Dimensions` line, in the form given there ("1.
+Retrieval log"), and says so when it reports the plan to the user. The pass does not wait for an answer: the user can
+stop it there, or change the dimensions in the input. Proposed dimensions are then treated exactly like declared ones:
+`deeper_research/check.py` reads them from that line, checks the rows' values and columns against them, and `G4`
+requires evidence for them. Declaring dimensions in the input is still better: the user chooses them, and one added
+after verification must be re-derived for every row.
 
 ### `Clustering`
 
@@ -177,6 +177,10 @@ IDs, and on two pool rows with the same title, and notes near-identical titles. 
 other into it: its venue goes into `venue+year`. Log the merge under `Corrections to existing rows`. A merge is not a
 deletion, so it needs no permission.
 
+A second record of a pool paper is never rejected: it is in scope, and the pool row already stands for it. Leave it out.
+`deeper_research/assign.py reject` refuses one, found by a shared arXiv or corpus ID or by a near-identical title, and
+the collectors leave one out (`docs/tooling.md`).
+
 A paper that is not in Semantic Scholar at all cannot yet enter the pool: nothing can fetch its references or embedding.
 Nor can one without a SPECTER2 embedding, which clustering needs. Record either in Open work.
 
@@ -193,13 +197,15 @@ One entry per pass, in date order. An entry's lines keep the order below, so a l
 - **Orientation (WebSearch):** "<exact query>", ...; themes: "<phrase>", ...; seeds from the input: none | <id>, ...;
   frontier candidates: <id>, ...
 - **Expansion:** backward from <id> (<n>[, not found][, capped]), ...; forward from <id> (<n>), ...; queries "<theme>"
-  (<n> of <matched>), ...; <u> unique, left out: in the pool <n>, rejected earlier <n>, on the sheet already <n>,
-  another record <n>, not found <n>; <n> without a paper ID; screened <m>: in scope <y>, rejected <z>[; targeted,
+  (<n> of <matched>), ...; <u> unique, not put on the sheet: already in the pool <n>, rejected earlier <n>,
+  already on the sheet <n>, another record <n>, not found <n>, no abstract <n>; <n> without a paper ID; screened <m>: in scope <y>, rejected <z>[; targeted,
   <id> | "<theme>" (<why>): <its traversals, queries and counts, as above>; ...]
 - **Errored queries:** none | "<query>" (429, failed after 3 retries; retried at the end of the step: ok | failed)
-- **Recency window:** <the window>, applied to the recency queries only
+- **Recency window:** YYYY-MM-DD to YYYY-MM-DD, the day the recency queries ran; applied to the recency queries only
+- **Reconciliation:** expansion | fringe, rows <a>–<b>: none | "<scope question>" -> in | out | undecided (in),
+  rows changed: <#>, ... | none; ...
 - **Fringe:** collected YYYY-MM-DD: hidden H, new W candidates (U unique); in scope S; added to the pool A, of which
-  C without an arXiv ID; left out X
+  C without an arXiv ID; no ID, not added X
 - **Pool:** N papers in scope, A with an arXiv ID; metadata fetched <date> | <first date> to <last date>
 - **Clustering:** measure combined; level N clusters by rule tau[, moved by <granularity steering | user override>
   (<value>)], stability S; next finer level M clusters at S' | no finer level; τ ± 0.05 would give A | B clusters; grid
@@ -216,7 +222,7 @@ One entry per pass, in date order. An entry's lines keep the order below, so a l
 - **Dissent searches:** <cluster id>: <what was searched> -> found: <id>, ...; <cluster id>: <what was searched> ->
   none found; ...
 - **Coreset:** N rows
-- **Demotions:** none | <id> — <role> in <cluster id>, replaced by <id>, and why
+- **Demotions:** <id> — <role> in <cluster id>, replaced by <id>, and why
 - **Late papers:** none | YYYY-MM-DD: N assigned to their nearest cluster (<id> -> <cluster id>, ...); late since the
   last full clustering: M of P (X%) | YYYY-MM-DD: reclustered (<why>); remap: <the `changes:` line of
   `deeper_research/cluster.py`'s printout>
@@ -256,19 +262,33 @@ What some lines need, beyond their form:
     is one collection. A traversal names the paper it started from and, in brackets, how many papers it returned, with
     `not found` for a paper Semantic Scholar does not know, and `capped` for a reference or citer list longer than the
     endpoint pages to; each query is the theme, quoted, with how many papers it kept and how many matched. Then: how
-    many unique papers the collection returned, how many it left out and why, how many list entries had no paper ID, and
-    how many of its candidates were screened, and with what verdict. A targeted expansion adds a part that opens
-    `targeted,`, naming the region by its first paper, or by its theme when the region had no papers, and why it was
-    expanded.
+    many unique papers the collection returned; how many it did not put on the screening sheet, and why; how many list
+    entries had no paper ID; and how many of its candidates were screened, and with what verdict. `Not put on the sheet`
+    is a collection outcome, before any judgement: `already in the pool` counts papers the pool already holds, under
+    this ID or another record, not papers dropped from it; `no abstract` counts papers not screened, because no record
+    had an abstract or a `tldr` and a title alone misleads too often, and so neither in nor out of scope. Neither is the
+    same as a pool paper that is not in the coreset: such a paper is in scope, and stays in the pool. A targeted
+    expansion adds a part that opens `targeted,`, naming the region by its first paper, or by its theme when the region
+    had no papers, and why it was expanded.
 - `Late papers` — `deeper_research/assign.py late` prints the first form. After a recluster nothing prints it: the main
     session writes the second form, from `deeper_research/cluster.py`'s `changes:` line.
-- `Fringe` — `left out` counts the in-scope candidates that have neither an arXiv ID nor a `CorpusId`, so could not be
-    added; they belong in Open work.
-- `Errored queries` — `none` until a query errors; the first entry replaces the `none`.
+- `Fringe` — `no ID, not added` counts the in-scope candidates that have neither an arXiv ID nor a `CorpusId`, so could
+    not be added; they belong in Open work.
+- `Reconciliation` — one entry per reconciled sheet and round, by the `survey-screen` "Reconciling" agent
+    (`docs/process.md`, "Reconciling the verdicts"): each scope question its rows split on, the one decision taken, and
+    the rows re-judged to it. `undecided (in)` marks a question the input does not settle, its rows judged in by
+    "Borderline is in" until the user settles it in the input.
+- `Recency window` — it ends on the day the recency queries ran. A paper is inside it by its first arXiv version's date,
+    where it has one, and otherwise by Semantic Scholar's publication date (`docs/process.md`, "Step 1: orient").
+- `Errored queries` — `none` until a query errors; the first entry replaces the `none`. Asta's "Title match not found"
+    is an empty result, not an error (`docs/external_services.md`, "Rate limits and errors").
 - `Dissent searches` — one entry per searched cluster, separated by `;` or `|`, so neither may appear inside "what was
     searched", and the arrow is `->`, not `→`; an entry the check cannot read counts as missing. Every ID after `found:`
-    must be a `dissent` row of that cluster, or be named in `Demotions`. A `dissent` row a coverage round added has no
-    entry here; its trace is the `Coverage test` line.
+    must be a `dissent` row of that cluster, or be named in `Demotions`; a paper that could not enter the pool is named
+    by ID in what was searched instead. A `dissent` row a coverage round added has no entry here; its trace is the
+    `Coverage test` line.
+- `Demotions` — absent until a row is demoted: on a later pass, or when step 5 or Revise replaces a row. Until then
+    there is no line, not even `none` (the user's decision, 2026-11-25).
 - `Coverage test` — one line per round, printed from the round's sheet and pasted as printed: `deeper_research/check.py`
     compares it with the sheet, up to `new clusters:`. "What it changed" names the target and the claim, such as "Gaps:
     <the new gap>" or "Assumptions: <which one>, revised". Only the IDs that open an entry are counted, and there must
@@ -279,9 +299,12 @@ What some lines need, beyond their form:
 - `Tokens` — one entry per dispatch, appended when it returns, from the token count the harness returns with the agent's
     result (in Claude Code, the Agent tool's `subagent_tokens`), since an agent cannot see its own: the brief's name,
     and its scope if it ran on part of the work, such as `Selection c1+c2`, without commas or colons, then the tokens,
-    without thousands separators, for example `Preflight: 4k, Orient: 81k, Selection c1+c2: 64200`.
+    without thousands separators, for example `Preflight: 4k, Orient: 81k, Selection c1+c2: 64200`. A dispatch stopped
+    before it finished, such as by a usage limit, is listed as `<brief> stopped: <tokens>`, or
+    `<brief> stopped: unreported` if no count came back, so that the line shows it understates the pass's spend.
 - `Halts` and `Waivers` are written as `none` when the entry is created, so that a pass that met neither says so. A
-    halt's `<what happened>` is one sentence: the failure as printed, and the rows it left undone.
+    halt's `<what happened>` is one sentence: the failure as printed, and the rows or steps it left undone, which go
+    here rather than in Open work (`docs/process.md`, "When a pass ends").
 - `Ended` — `finished (F1)` or `halted (<id>)`, then the measured numbers: the last round's K of N and its bound, the
     radius (max and p90) that round's sheet records, the number of rounds, and the coreset's rows, for example
     `finished (F1); round 2: 0 of 12, bound 26%; radius 0.45, p90 0.22; 2 rounds; 54 rows`.
@@ -316,14 +339,14 @@ uses the same columns:
 | `paper` | title, linked by its ID (see "Paper IDs") |
 | `venue+year` | publication venue and year; `arXiv YYYY-MM` if unpublished |
 | `role` | `anchor`, `frontier`, `dissent`, `fringe`, or `bridge:<cluster-id>` |
-| `selected because` | one sentence on why this paper fills this role, e.g. "highest in-degree in cluster (31)"; for `dissent`, quoting the paper's claim that contradicts the cluster |
+| `selected because` | one sentence on why this paper fills this role, e.g. "highest in-degree in cluster (31)"; for `dissent`, quoting the paper's claim that contradicts the cluster, and, for a partial dissent, saying which part it contradicts and what it leaves standing |
 | `method name` | the method's actual name, if the paper introduces one; `n/a` if it does not. No cell is left empty |
 | `method summary` | two sentences on what the paper does and how, including the assumptions the result depends on |
 | `datasets / models` | the datasets and models of the headline evaluation |
 | `metric` | the metric of the headline evaluation |
 | `result` | the headline number, with its baseline and comparison condition, e.g. "+2.3 top-1 over X at equal FLOPs"; `n/a` if the paper reports no quantitative result |
-| *(dimensions)* | one column per dimension: declared in the input, or proposed in the log's `Dimensions` line. No other column is allowed. |
-| `source` | `full-text` or `abstract`: what the row was verified against (`docs/verification.md`). Always the last column. Legacy surveys may also carry `snippet`, from before verification quoted the full text. |
+| *(dimensions)* | one column per dimension: declared in the input, or proposed in the log's `Dimensions` line. No other column is allowed. A value applies only where its definition fits the paper's main setting. Where none fits, the cell is `n/a`, never the nearest value; `n/a` is allowed in every dimension (see "Analytic dimensions"). |
+| `source` | `full-text` or `abstract`. `full-text`: verified against the paper's fetched full text (`docs/verification.md`). `abstract`: not yet verified, the cells drafted from the abstract or from Asta snippets of the paper. Always the last column. Legacy surveys may also carry `snippet`, from before verification quoted the full text. |
 
 ### 4. Pool
 
@@ -358,14 +381,15 @@ What is known to be outstanding, so that work survives a session ending mid-pass
 - **Rows needing verification:** <id> — <why it is not yet verified>
 - **Coverage-test candidates not yet assessed:** <id>
 - **Probes requested:** "<question>" — <status>
-- **Papers that could not enter the pool:** <title or ID> — <why: not in Semantic Scholar, or no SPECTER2 embedding>
+- **Papers that could not enter the pool:** <title or ID> — <why: not in Semantic Scholar, no SPECTER2 embedding, or no abstract>
 ```
 
 Keep it current as work proceeds. A subagent that leaves something outstanding must record it here before finishing, not
 only in its report to the main session: reports live in one session's context and are lost when it ends. An agent
 running in parallel with others returns its items under `Open work:` instead, and the main session writes them (as for
-the log). A heading is written with its first item, so the section is empty until there is one. An item is removed once
-it is done: a verified row leaves `Rows needing verification`, for example.
+the log). A heading is written with its first item, so the section is empty until there is one. A new item is appended
+after the heading's last. An item is removed once it is done: a verified row leaves `Rows needing verification`, for
+example.
 
 What goes under each heading:
 
@@ -377,7 +401,9 @@ What goes under each heading:
 - `Coverage-test candidates not yet assessed` — sampled candidates a coverage round did not reach.
 - `Probes requested` — a probe the user asked for, with its status.
 - `Papers that could not enter the pool` — a paper judged in scope that Semantic Scholar does not know, that has no
-    SPECTER2 embedding, or that has no ID at all.
+    SPECTER2 embedding, or that has no ID at all; and an orientation candidate or a dissent paper from Selection not
+    screened, for want of an abstract (`docs/process.md`, "Screening for scope" and "Step 4: select"). A candidate of a
+    screening sheet without one is counted by its collector instead.
 
 ### Analytic dimensions
 
@@ -393,7 +419,9 @@ The standard columns capture what a paper *is*. Understanding a body of work usu
     pressure not aimed at it, or only without training pressure at all.
 
 Declared dimensions become columns and must be filled for every coreset row, to make them comparable across the coreset.
-An attribute noted only in prose, or only in a subagent's report, is an anecdote.
+An attribute noted only in prose, or only in a subagent's report, is an anecdote. A value applies only where its
+definition fits the paper's main setting. Where none fits, the cell is `n/a`, never the nearest value. `n/a` is allowed
+in every dimension, whether or not its values list it (the user's decisions, 2026-11-25).
 
 Use dimensions to compare papers and to characterise clusters, never as field statistics. The coreset is chosen for
 coverage, so its proportions are biased by design, not merely noisy: "40 of 50 coreset rows are `elicited`" describes
@@ -431,10 +459,12 @@ not yet in the pool enters it as a late paper, and takes a role only once assign
 
 Outputs must carry their provenance. Every coreset row should be verified, so the default is that everything an output
 cites has been checked against body text. Where a row could not be — its `source` is `abstract` — every claim resting on
-it is marked `[abstract-only]`, right after the paper's ID. A marker that follows no cited ID fails the check, since it
-qualifies nothing. Every output opens with a short legend explaining the marker, and saying what was missing if the pass
-continued past a halt (`docs/process.md`, "When a pass ends"). Run `uv run python -m deeper_research.check <topic>`
-before treating an output as finished: it lists every `abstract`-sourced paper the output cites.
+it is marked `[abstract-only]`, right after the paper's ID. The marker means the claim was not checked against the
+paper's fetched full text: it was drafted from the abstract or from search snippets (the user's decision, 2026-11-25). A
+marker that follows no cited ID fails the check, since it qualifies nothing. Every output opens with a short legend
+explaining the marker in those terms, and saying what was missing if the pass continued past a halt (`docs/process.md`,
+"When a pass ends"). Run `uv run python -m deeper_research.check <topic>` before treating an output as finished: it
+lists every `abstract`-sourced paper the output cites.
 
 ## `graphs/<topic>/`
 
@@ -450,9 +480,9 @@ audit sheets, through `deeper_research/audit.py`; and the verifying agents write
 | `pool.json` (1.6 MB) | per pool paper: date, citation count, full reference list, SPECTER2 embedding, fetch date | `deeper_research/pool.py` (step 2, and inside `deeper_research/assign.py late`) | every script that clusters, scores or draws the pool | yes |
 | `clusters.json` (140 KB) | the clustering report: levels, stability, the null curve, assignment, sub-clusters, fringe scores, diagnostics and notes, the match to the previous clustering, and late assignments | `deeper_research/cluster.py` (step 3, and any recluster); `deeper_research/assign.py late` and `remap` add to it | `deeper_research/sheets.py`, `assign.py`, `check.py`, `graph.py` | yes |
 | `fringe.json` (1.3 MB) | the fringe candidates: route, metadata, references, embedding; the seeds of the `new` route | `deeper_research/fringe.py collect` (step 2) | `deeper_research/assign.py add-fringe` | yes |
-| `expand.json` | expansion's collections, one per round (the first, then each targeted expansion): every traversal's and search's full result, what was left out and why, and each candidate's title, abstract and IDs; while a collection is unfinished, its progress, so that a rerun resumes | `deeper_research/expand.py collect` (step 2, and each targeted expansion) | `deeper_research/assign.py add-expand`; `deeper_research/check.py` (`G1`) | yes |
-| `expand-screen.md` (about 200 tokens a row) | expansion's screening sheet: one numbered row per candidate, with title and abstract, or `(no abstract)`, and the agent's `in scope` (`yes` or `no`; `maybe` while undecided) and `reason`. It only grows: a row keeps its number and verdict across collections | `deeper_research/expand.py collect` appends the rows; the screening agents fill `in scope` and `reason` with `deeper_research/expand.py judge` | `deeper_research/assign.py add-expand`; `deeper_research/check.py` (`G1`) | yes: the judgements are part of the pass's record |
-| `rejected.md` | the candidates judged out of scope in orientation and expansion: paper, date, reason | `deeper_research/assign.py reject` (step 1, and any rejection outside the sheets); `deeper_research/assign.py add-expand`, for each `no` on `expand-screen.md` | reviewers; `deeper_research/expand.py` and `deeper_research/fringe.py`, which do not collect a rejected paper again; `deeper_research/check.py` (`G1`) | yes: the judgements are part of the pass's record |
+| `expand.json` | expansion's collections, one per round (the first, then each targeted expansion): every traversal's and search's full result, what was not put on the sheet and why, and each candidate's title, abstract and IDs; while a collection is unfinished, its progress, so that a rerun resumes | `deeper_research/expand.py collect` (step 2, and each targeted expansion) | `deeper_research/assign.py add-expand`; `deeper_research/check.py` (`G1`) | yes |
+| `expand-screen.md` (about 200 tokens a row) | expansion's screening sheet: one numbered row per candidate, with title and abstract, and the agent's `in scope` (`yes` or `no`; `maybe` while undecided) and `reason`. It only grows: a row keeps its number and verdict across collections | `deeper_research/expand.py collect` appends the rows; the screening agents fill `in scope` and `reason` with `deeper_research/expand.py judge` | `deeper_research/assign.py add-expand`; `deeper_research/check.py` (`G1`) | yes: the judgements are part of the pass's record |
+| `rejected.md` | the candidates judged out of scope in orientation and expansion: paper (its title linked by its ID, or the ID alone in rows written before 2026-11-11), date, reason | `deeper_research/assign.py reject` (step 1, and any rejection outside the sheets); `deeper_research/assign.py add-expand`, for each `no` on `expand-screen.md` | reviewers; `deeper_research/expand.py` and `deeper_research/fringe.py`, which do not collect a rejected paper again; `deeper_research/check.py` (`G1`) | yes: the judgements are part of the pass's record |
 | `fringe-screen.md` (120 KB, about 30k tokens) | the blind screening sheet: one numbered row per candidate, shuffled, without its route or year, with the agent's `in scope` (`yes` or `no`; `maybe` while undecided) and `reason` | `deeper_research/fringe.py collect` writes the rows, keeping earlier judgements on a rerun; the screening agents fill `in scope` and `reason` with `deeper_research/fringe.py judge` (step 2) | `deeper_research/assign.py add-fringe`; `deeper_research/check.py` (`G1`) | yes: the judgements are part of the pass's record |
 | `naming-sheet.md` (about 3k tokens) | per computed cluster: size, stability, diagnostics and notes, most-cited papers, most recent papers with their citations per month, sub-clusters | `deeper_research/sheets.py` (step 3) | the naming agent (step 3) and the selection agents (step 4) | no: regenerable |
 | `fringe-sheet.md` (about 1k tokens) | the highest fringe scores, with year, cluster, reference count, and whether the paper is a coreset row | `deeper_research/sheets.py` (step 3) | the fringe-selection agent (step 4) | no: regenerable |

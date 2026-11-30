@@ -5,7 +5,8 @@ For information only, not instructions.
 Frontier chat assistants offer "Deep Research" modes, which also search the literature and write a cited report, and it
 is natural to ask what this repo does that they do not. The short answer: Deep Research answers a question, while this
 harness builds a verified, reusable map of a literature and answers questions from that map. Most of the differences
-below follow from that.
+below follow from that. Ai2's Asta agents, which search a scholarly index rather than the web, are compared in
+`docs/vs_asta.md`.
 
 A caveat first. Deep Research products are known here only from their public descriptions. Their internals are not
 documented, and they change often. Read the comparison as typical behaviour, not as a specification of any one product.

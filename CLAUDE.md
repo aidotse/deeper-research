@@ -46,6 +46,7 @@ not apply.
 | `docs/responses.md` | all | never separately: it is imported below |
 | `docs/experiments.md` | human reviewers only | not instructions; skip it |
 | `docs/vs_deep_research.md` | human reviewers only | not instructions; skip it |
+| `docs/vs_asta.md` | human reviewers only | not instructions; skip it |
 | `docs/user-guide.md` | developers | when changing the repo's tooling (lint, tests, CI, releases); not for a pass |
 | `docs/maps.md` | human reviewers only | not instructions; the docs site's page of survey maps. Add a line when a new topic gets a survey |
 | `docs/reference.md` | human reviewers only | not instructions; the API reference generated from the modules' docstrings |

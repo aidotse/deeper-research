@@ -43,7 +43,6 @@ import sys
 import time
 from collections.abc import Iterable
 from concurrent.futures import ProcessPoolExecutor
-from datetime import date
 from pathlib import Path
 from typing import Any, cast
 
@@ -53,23 +52,22 @@ from sklearn.metrics import adjusted_mutual_info_score as ami
 from sklearn.metrics import adjusted_rand_score as ari
 
 from deeper_research.cluster import (
-    HOLDOUT_MONTHS,
     LEVELS,
     MIN_CLUSTER,
-    MIN_HOLDOUT_SHARE,
     NO_STRUCTURE,
     SUBCLUSTER_SCORE,
     TAU,
     best_jaccard,
     combined_sim,
+    holdout_cutoffs,
     knn_graph,
     leiden,
     level_stats,
-    month_back,
     n_clusters,
     null_refs,
     null_text,
     opt,
+    paper_dates,
     refs_sim,
     text_sim,
     tune,
@@ -106,12 +104,6 @@ def similarity(idx: NDArray[np.intp], rng: np.random.Generator | None = None) ->
     )
 
 
-def cutoffs_for(dates: NDArray[np.str_]) -> list[str]:
-    """The holdout cutoffs, months back from the latest date, that leave enough older papers."""
-    latest = date.fromisoformat(max(dates))
-    return [cut for cut in (month_back(latest, m) for m in HOLDOUT_MONTHS) if (dates < cut).mean() >= MIN_HOLDOUT_SHARE]
-
-
 def stats(S: NDArray[np.float64], target: int, cuts: list[str], dates: NDArray[np.str_]) -> dict[str, Any]:
     """level_stats with the run's settings; without holdout cutoffs, stability is the resampling score."""
     st = level_stats(S, CFG["k"], target, cuts, dates, CFG["reps"], np.random.default_rng(0))
@@ -140,7 +132,7 @@ def perturbations(root: NDArray[np.intp]) -> list[tuple[str, NDArray[np.intp], i
     """Disturbed versions of the pool: time holdouts (three seeds each) and resamples of 80%."""
     d = DATES[root]
     out: list[tuple[str, NDArray[np.intp], int]]
-    out = [("holdout", root[d < cut], s) for cut in cutoffs_for(d) for s in range(3)]
+    out = [("holdout", root[d < cut], s) for cut in holdout_cutoffs([RECS[i] for i in root], d) for s in range(3)]
     rng = np.random.default_rng(0)
     out += [("resample", np.sort(rng.choice(root, int(0.8 * len(root)), replace=False)), r) for r in range(CFG["reps"])]
     return out
@@ -184,7 +176,7 @@ def try_splits(node: dict[str, Any], rule: str, perts: list[tuple[str, NDArray[n
     """Every candidate split of the node, with its local stability and, if needed, its parts' end-to-end scores."""
     idx = node["idx"]
     S, dates = similarity(idx), DATES[idx]
-    cuts = cutoffs_for(dates)
+    cuts = holdout_cutoffs([RECS[i] for i in idx], dates)
     nulls = [similarity(idx, np.random.default_rng(1000 + d)) for d in range(CFG["nulls"])] if rule == "null" else []
     cands: list[dict[str, Any]]
     x: dict[str, Any]
@@ -378,7 +370,7 @@ def global_split(idx: NDArray[np.intp], target: int | None = None) -> tuple[floa
         g = knn_graph(S, CFG["k"])
         gamma = tune(g, target)[0]
         return gamma, leiden(g, gamma, 0)
-    cuts = cutoffs_for(DATES[idx])
+    cuts = holdout_cutoffs([RECS[i] for i in idx], DATES[idx])
     levels = [stats(S, L, cuts, DATES[idx]) for L in LEVELS if L <= len(idx) // 4]
     ok = [lv for lv in levels if lv["stability"] >= CFG["tau"]] or levels[:1]
     best = max(ok, key=lambda lv: lv["clusters"])
@@ -435,7 +427,7 @@ def main(argv: list[str]) -> None:  # noqa: C901
     ids = report_in["ids"]
     recs = [cache[a] for a in ids]
     n = len(ids)
-    dates = np.array([r["date"] or f"{r['year'] or 9999}-07-01" for r in recs])
+    dates = paper_dates(recs)
     setup(recs, dates, cfg)
     survey = [papers[a].get("cluster") or "" for a in ids]
     glob = np.array([int(report_in["assignment"][a][1:]) for a in ids])
@@ -454,7 +446,7 @@ def main(argv: list[str]) -> None:  # noqa: C901
         methods = ["global"] + [f"global@{N}" for N in counts] + rules
 
         # Reruns from scratch: the time holdouts, then resamples of 80%.
-        subsets = [("holdout", np.flatnonzero(dates < cut)) for cut in cutoffs_for(dates)]
+        subsets = [("holdout", np.flatnonzero(dates < cut)) for cut in holdout_cutoffs(recs, dates)]
         rng = np.random.default_rng(7)
         subsets += [("resample", np.sort(rng.choice(n, int(0.8 * n), replace=False))) for _ in range(reruns)]
         results = list(ex.map(run, [(m, idx) for m in methods for _, idx in subsets]))

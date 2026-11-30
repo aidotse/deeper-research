@@ -1,19 +1,25 @@
 """HTTP with retries, for the scripts that call outside services.
 
-A transient failure is retried: a 429 (rate limited), a 5xx, a dropped connection or a timeout. Anything else, such as a
-404, is raised at once, for the caller to handle. After the last attempt the error is raised too; a script that fails
-this way halts the pass (docs/process.md, "When a pass ends", H3).
+A transient failure is retried: a 429 (rate limited), a 5xx, a dropped connection or a timeout, with a wait that doubles
+from 10 s up to WAIT_CAP, so that a service busy for some minutes is waited out. Anything else, such as a 404, is raised
+at once, for the caller to handle. Past the first MIN_RETRIES, the retries stop once the next wait and request could
+end more than DEADLINE after the script started, so that a script run in one call of the Bash tool, whose longest
+timeout is 10 minutes, ends in time to say why. Then GaveUpError is raised: a URLError, so a caller that handles a
+network failure handles it too. Uncaught, it ends the script with one line, not a traceback (excepthook), and the pass
+reruns the step once or halts (docs/process.md, "When a pass ends", H3).
 
 A request to the Semantic Scholar API waits its turn first: requests from every process on the machine are spaced
-S2_INTERVAL apart, since the key's rate limit counts every endpoint together. It carries the key in S2_KEY_ENV, if set,
-and only such a request does: the key is never sent to another host. No other key and no user identifier is sent from
-here (docs/external_services.md, "Credentials and privacy").
+S2_INTERVAL apart, since the key's rate limit counts every endpoint together. It carries the key in S2_KEY_ENV, and
+only such a request does: the key is never sent to another host. The key is required: with none set, a Semantic
+Scholar request raises MissingKeyError before anything is sent, rather than running at the shared anonymous limit. No
+other key and no user identifier is sent from here (docs/external_services.md, "Credentials and privacy").
 """
 
 import fcntl
 import http.client
 import json
 import os
+import sys
 import tempfile
 import time
 import urllib.error
@@ -21,9 +27,50 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Container, Mapping
 from pathlib import Path
+from types import TracebackType
 from typing import Any, TypedDict, Unpack
 
 TRANSIENT = {429, 500, 502, 503, 504}
+# The retries' budget: waits of 10, 20, 40, 80 and 160 s, then WAIT_CAP, over at most ATTEMPTS attempts; and, past
+# the first MIN_RETRIES, no retry whose wait and request could end more than DEADLINE seconds after STARTED, when the
+# script first imported this module. The first retries are always made, so that a script that has run long, and so
+# runs in no 10-minute call anyway, still waits out a moment's 429.
+WAIT_CAP = 300
+ATTEMPTS = 11
+MIN_RETRIES = 2
+DEADLINE = 540
+STARTED = time.monotonic()
+
+
+def backoff(attempt: int) -> int:
+    """The pause in seconds after attempt `attempt` (from 0): 10, doubling each time, at most WAIT_CAP."""
+    return min(10 << attempt, WAIT_CAP)
+
+
+class GaveUpError(urllib.error.URLError):
+    """A request that still failed on its last attempt; its message names the host, the attempts and the last error."""
+
+    def __str__(self) -> str:
+        """The message alone, without URLError's `<urlopen error …>` wrapping."""
+        return str(self.reason)
+
+
+PREVIOUS_HOOK = sys.excepthook
+
+
+def excepthook(kind: type[BaseException], exc: BaseException, tb: TracebackType | None) -> None:
+    """Print a GaveUpError as one line, saying what the pass does next; hand anything else to the hook it replaced."""
+    if isinstance(exc, GaveUpError):
+        print(
+            f"error: {exc}. Run the same command once more, which is safe; if it fails again, the pass halts (H3).",
+            file=sys.stderr,
+        )
+    else:
+        PREVIOUS_HOOK(kind, exc, tb)
+
+
+# Every script imports this module, so each ends on a network failure with the line above rather than a traceback.
+sys.excepthook = excepthook
 
 S2_HOST = "api.semanticscholar.org"
 S2_KEY_ENV = "S2_API_KEY"
@@ -38,10 +85,28 @@ def is_s2(url: str) -> bool:
     return urllib.parse.urlsplit(url).hostname == S2_HOST
 
 
-def s2_headers(url: str) -> dict[str, str]:
-    """The key header for a Semantic Scholar API URL when S2_KEY_ENV is set; empty for any other URL, or no key."""
+class MissingKeyError(RuntimeError):
+    """No Semantic Scholar key is set in S2_KEY_ENV, which the scripts require."""
+
+    def __init__(self) -> None:
+        """The error, saying which variable to set and where."""
+        super().__init__(
+            f"no Semantic Scholar key: {S2_KEY_ENV} is not set. The scripts require it; export it in ~/.profile "
+            '(docs/external_services.md, "Credentials and privacy")'
+        )
+
+
+def s2_key() -> str:
+    """The Semantic Scholar key in S2_KEY_ENV; raises MissingKeyError if it is unset or blank."""
     key = os.environ.get(S2_KEY_ENV, "").strip()
-    return {"x-api-key": key} if key and is_s2(url) else {}
+    if not key:
+        raise MissingKeyError
+    return key
+
+
+def s2_headers(url: str) -> dict[str, str]:
+    """The key header for a Semantic Scholar API URL, empty for any other URL; raises MissingKeyError with no key."""
+    return {"x-api-key": s2_key()} if is_s2(url) else {}
 
 
 class KeepKeyHome(urllib.request.HTTPRedirectHandler):
@@ -105,14 +170,16 @@ def request(  # type: ignore[return]
     url: str,
     body: dict[str, Any] | None = None,
     headers: Mapping[str, str] | None = None,
-    attempts: int = 8,
-    wait: Callable[[int], float] = lambda a: 5 * (a + 1),
+    attempts: int = ATTEMPTS,
+    wait: Callable[[int], float] = backoff,
     transient: Container[int] = TRANSIENT,
     timeout: float = 120,
 ) -> tuple[int, str, bytes]:
     """Return (status, final URL, body bytes).
 
-    `body`, if given, is sent as JSON. `wait(a)` is the pause after attempt a.
+    `body`, if given, is sent as JSON. `wait(a)` is the pause after attempt a. A transient failure on the last attempt,
+    or past the first retries one whose pause and next request could end past the deadline, raises GaveUpError, from
+    the last error.
     """
     data = json.dumps(body).encode() if body is not None else None
     hdrs = dict(headers or {}, **s2_headers(url))
@@ -120,6 +187,7 @@ def request(  # type: ignore[return]
         hdrs.setdefault("Content-Type", "application/json")
     # Callers pass the fixed https URLs of the services they call.
     req = urllib.request.Request(url, data=data, headers=hdrs)  # noqa: S310
+    began = time.monotonic()
     for attempt in range(attempts):
         if is_s2(url):
             s2_turn()
@@ -128,15 +196,22 @@ def request(  # type: ignore[return]
             with OPENER.open(req, timeout=timeout) as r:
                 return r.status, r.geturl(), r.read()
         except urllib.error.HTTPError as e:
-            if e.code not in transient or attempt == attempts - 1:
+            if e.code not in transient:
                 raise
             reason = f"HTTP {e.code}"
+            last: Exception = e
         except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:
-            if attempt == attempts - 1:
-                raise
             reason = type(e).__name__
+            last = e
         pause = wait(attempt)
-        print(f"  {reason}; retrying in {pause}s ({attempt + 1}/{attempts - 1})")
+        late = attempt >= MIN_RETRIES and time.monotonic() + pause + timeout > STARTED + DEADLINE
+        if attempt == attempts - 1 or late:
+            host = urllib.parse.urlsplit(url).hostname
+            minutes = round((time.monotonic() - began) / 60)
+            raise GaveUpError(
+                f"{host} still failed ({reason}) after {attempt + 1} attempts over {minutes} min"
+            ) from last
+        print(f"  {reason}; retry {attempt + 1} in {pause}s")
         time.sleep(pause)
 
 

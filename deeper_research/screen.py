@@ -15,6 +15,7 @@ counts as unjudged, for the add step and for the G1 gate alike, until it becomes
 """
 
 import fcntl
+import os
 import re
 import sys
 from collections.abc import Iterable
@@ -24,7 +25,6 @@ from deeper_research.check import ROOT, cells_of, same_title, sections, table_ro
 
 VERDICTS = ("yes", "no", "maybe")
 S2_ID = re.compile(r"[0-9a-f]{40}")
-ABSTRACT_CHARS = 700  # the most of an abstract a sheet shows; the opening states what the paper is about
 
 
 def title_key(title: str) -> str:
@@ -91,6 +91,53 @@ def clean(s: str | None) -> str:
     return re.sub(r"\s+", " ", s or "").replace("|", "/").strip()
 
 
+# The label of a sheet's abstract cell that holds Semantic Scholar's tldr instead, for a paper with no abstract.
+TLDR = "TLDR (Semantic Scholar's model-written summary; the paper has no abstract):"
+
+
+# A reference list given as a paper's abstract, as Semantic Scholar gives for some: it opens with an author in citation
+# form, "Surname, I.," (the comma after the initials tells it from "Recently, A. Smith"), and names at least three in
+# its first 400 characters; or it opens with a numbered "[1]".
+CITATION_AUTHOR = re.compile(r"\b[A-Z][\w'’-]+, (?:[A-Z]\.\s?){1,3}")
+CITATION_FIRST = re.compile(r"\W*[A-Z][\w'’-]+, (?:[A-Z]\.\s?){1,3},")
+CITATION_NUMBERED = re.compile(r"\s*\[1\]\s")
+
+
+def citation_list(t: str) -> bool:
+    """Whether an abstract opens with a reference list rather than a summary of the paper."""
+    if CITATION_NUMBERED.match(t):
+        return True
+    return bool(CITATION_FIRST.match(t)) and len(CITATION_AUTHOR.findall(t[:400])) >= 3
+
+
+# An abstract shorter than this, in words and in characters both, is a stub no one can judge a paper from: Semantic
+# Scholar gives `and` for some. The characters keep a real abstract in a language written without spaces.
+MIN_ABSTRACT_WORDS = 5
+MIN_ABSTRACT_CHARS = 40
+
+
+def stub(t: str) -> bool:
+    """Whether a cleaned abstract is too short to judge from: fewer than MIN_ABSTRACT_WORDS words and characters."""
+    return len(t.split()) < MIN_ABSTRACT_WORDS and len(t) < MIN_ABSTRACT_CHARS
+
+
+def abstract_cell(s: str | None) -> str:
+    """An abstract as a sheet's cell (`clean`), or empty if it is none.
+
+    None: it has no letter (Semantic Scholar gives `,` for some), it is a stub (`stub`, such as `and`), or it opens with
+    a reference list (`citation_list`).
+    """
+    t = clean(s)
+    return t if re.search(r"[^\W\d_]", t) and not stub(t) and not citation_list(t) else ""
+
+
+def tldr_cell(rec: dict[str, object] | None) -> str:
+    """A Semantic Scholar record's tldr, labelled by TLDR, for the abstract cell of a paper with none; else empty."""
+    tldr = (rec or {}).get("tldr")
+    t = abstract_cell(tldr.get("text") if isinstance(tldr, dict) else None)
+    return f"{TLDR} {t}" if t else ""
+
+
 def sheet_rows(text: str) -> list[tuple[int, list[str], list[str]]]:
     """(line index, header, cells) for each candidate row of a screening sheet, its columns located by name."""
     header: list[str] | None
@@ -123,6 +170,33 @@ def judged(verdict: str, reason: str) -> bool:
     steps (deeper_research/assign.py) and the G1 gate use the same test.
     """
     return verdict.startswith(("yes", "no")) and len(words(reason)) >= 2
+
+
+def verdict_table(path: Path, hint: str) -> int:
+    """Print the sheet at `path` without its abstracts: each row's number, title, verdict and reason, in sheet order.
+
+    For reconciling a sheet's verdicts once it is screened (docs/process.md, "Reconciling the verdicts"): a reader
+    groups the rows that turn on one scope question, from about 30 tokens a row rather than the sheet's 200. `hint`
+    names the command that writes the sheet.
+    """
+    if not path.exists():
+        sys.exit(f"no {path.relative_to(ROOT)}; run {hint} first")
+    rows = sheet_rows(path.read_text())
+    now = verdicts(path.read_text()).values()
+    yes = sum(1 for v, r in now if judged(v, r) and v.startswith("yes"))
+    no = sum(1 for v, r in now if judged(v, r) and v.startswith("no"))
+    try:
+        print("| # | title | in scope | reason |\n| -- | -- | -- | -- |")
+        for _, h, cells in rows:
+            shown = [cells[h.index(k)] if k in h else "" for k in ("#", "title", "in scope", "reason")]
+            print("| " + " | ".join(c.replace("\0", "\\|") for c in shown) + " |")
+        print(f"\n{len(rows)} row(s): {yes} yes, {no} no, {len(rows) - yes - no} unjudged")
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader, such as `head`, closed the pipe: stop quietly. Python's recipe: point stdout at devnull, so that
+        # the flush at exit does not raise again.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    return 0
 
 
 def judge(path: Path, hint: str) -> int:  # noqa: C901

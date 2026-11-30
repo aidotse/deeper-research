@@ -34,6 +34,7 @@ nav:
       - Agent responses: responses.md
   - Background:
       - Versus deep research: vs_deep_research.md
+      - Versus Asta: vs_asta.md
       - Experiments: experiments.md
       - Roadmap: roadmap.md
   - Developer Guide: user-guide.md

@@ -228,7 +228,7 @@ def build() -> Built:  # noqa: C901
                 "region": None,
                 "why": None,
                 "sources": xsrc,
-                "left out": {k: [] for k in expand.LEFT_OUT},
+                "not on the sheet": {k: [] for k in expand.NOT_ON_SHEET},
             }
         ],
         "candidates": cands,
@@ -259,8 +259,11 @@ def build() -> Built:  # noqa: C901
 {expansion}
 - **Errored queries:** none
 - **Recency window:** 2026-04-09 to {DATE}, applied to the recency queries only
+- **Reconciliation:** expansion, rows 1–3: "image classifiers chained A -> B, not reasoning" -> out, rows changed: none;
+  "a study of reasoning length" -> undecided
+  (in), rows changed: 1, 2; fringe, rows 1–3: none
 - **Fringe:** collected {DATE}: hidden 60, new 60 candidates ({unique} unique); in scope 3; added to the pool 3, of
-  which 0 without an arXiv ID; left out 0
+  which 0 without an arXiv ID; no ID, not added 0
 - **Pool:** {len(a)} papers in scope; metadata fetched {when}
 - **Clustering:** measure {measure}; level {len(rep["clusters"])} clusters by rule tau, stability 0.79; next finer
   level 8 clusters at 0.67; diagnostics: thin cluster: six -> expanded; manual overrides: none
@@ -269,14 +272,13 @@ def build() -> Built:  # noqa: C901
 - **Dimensions:** declared in the input
 - **Dissent searches:** one: "fails to" -> found: {d1} | two: "does not" -> found: {d2}
 - **Coreset:** {len(all_rows)} rows
-- **Demotions:** none
 - **Late papers:** none
 - **Coverage test:** round 1: 1 of 12 sampled candidates changed the output ({changed}: Gaps: it adds a gap the
   output lacks); new clusters: none
 - **Judgement audit:** JUDGEMENT_AUDIT
 - **Probes:** none
 - **Corrections to existing rows:** none
-- **Tokens:** step 1: 80k
+- **Tokens:** step 1: 80k, Screening rows 1-100 stopped: unreported
 - **Halts:** none
 - **Waivers:** none
 - **Ended:** finished (F1); 1 of 12

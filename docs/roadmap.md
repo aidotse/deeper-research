@@ -34,6 +34,59 @@ what does not. It runs as a simulation audit (`docs/audits.md`): a narrow topic 
 "Phase 5: handed to a simulation audit". The legacy survey is now `reasoning-legacy`, and `inputs/reasoning.md` is the
 input for the rerun.
 
+- `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
+    its `simulation.md` first. `plan` has converged, and `pool` too, on the harness's side: the user's decision of
+    2026-11-25, after iteration 7 passed `G1` with only `minor` findings of the harness's own and `E66`, Semantic
+    Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot once one
+    exists. `clusters` converged in its iteration 3, after defects in `cluster.py` and `screen.py` (`E72`, `E76`) were
+    fixed (`segments/clusters.md`). `coreset` iteration 1 passed `G3` with 22 rows; its fixes are a lifted ceiling on
+    the headless runner's background agents (`E86`), one anchor per cluster, checked by script (`E87`), and a rule for a
+    dissent paper with no abstract (`E88`) (`segments/coreset.md`). Iteration 2 passed `G3` too, with six `guess`
+    findings now built: agent grouping, `Demotions`, partial dissent, `n/a` in every dimension, and drafting from
+    snippets. Iteration 3 passed `G3` too; its four narrower findings are built, among them a guard that a pass
+    dispatches only the pipeline's agents. `coreset` converged in iteration 4 (`sim-checkpoint-model-collapse-coreset`).
+    Next: `verification` iteration 1, from that checkpoint. Work happens on the branch `audit/model-collapse-pool-3`.
+
+- `Targeted expansion on no stable level`, from the `model-collapse` simulation, 2026-11-25 (`segments/clusters.md`,
+    `E77`, `E83`) — the spec expands "the two smallest clusters at the level chosen", a first guess to revisit on a real
+    pool. On `model-collapse`, at 3 clusters, those held 69 and 94 papers; two expansions screened 255 rows, added 3
+    papers, and stability did not rise. The diagnostic also reported 18–19% of papers with fewer than 10 references, the
+    other cause the spec names. Revisit the rule once more pools have met it: for instance, expand only clusters below a
+    size, or fetch more references for the papers that have few.
+
+- `Alternatives to Semantic Scholar`, raised by the user, 2026-11-24 — the Graph API throttled a valid key at near-zero
+    traffic (`model-collapse` simulation, `E60`), and the user has asked Semantic Scholar why (reply expected by about
+    2026-12-01). Build in the meantime; the reply then settles whether the live service stays usable. What the scripts
+    take from it: backward references (`expand.py`, `pool.py`), forward citations and phrase search sorted by citations
+    (`expand.py`), batch metadata (`pool.py`, `bib.py`, `fulltext.py`), SPECTER2 embeddings (`pool.py`, `fringe.py`) and
+    recommendations (`fringe.py`). Asta is built on Semantic Scholar, so it is no independent fallback. The user's
+    direction, 2026-11-24:
+
+    - `Snapshot or live, the user's choice per pass` — made urgent by the user, 2026-11-25, and to be built on the lab's
+        server from the brief `design/s2-snapshot.md` on the branch `feat/local`. Host the Semantic Scholar bulk datasets
+        (papers, abstracts, citations, embeddings) on the lab's servers, with the user keeping them current. A pass then
+        runs on a named snapshot or on the live service. Open: the datasets' sizes and licence, the update cadence
+        (diffs), a local phrase search and nearest-neighbour index in place of `search/bulk` and recommendations, and how
+        a snapshot's lag meets the recency window.
+    - `Local embeddings` — run SPECTER2 locally (a `torch` dependency is acceptable), and later other models, as a step
+        the harness controls and can tune. First check its vectors against Semantic Scholar's on an existing pool.
+    - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
+    - `arXiv` — reference parsing is viable for backward references only: no forward citations, citation counts or
+        non-arXiv papers, and one-page-per-request throttling unless a batch route serves.
+
+- `Thin Semantic Scholar records`, raised by the user, 2026-11-25 — some pool papers come as records with no date, year
+    or venue, and sometimes no authors: in `model-collapse`, three, each another record of an arXiv paper under a
+    different title (`segments/clusters.md`, iteration 1). The "another record" check matches by ID or title, so they
+    enter the pool beside their arXiv record, and the time holdout cannot date them. Proposal: a script step that looks
+    such a record up by title and authors on arXiv, deterministically, and either dates it or names the record it
+    duplicates; a WebSearch by an agent would do it too, but not reproducibly.
+
+- `Token efficiency, later` — decided by the user, 2026-11-11: optimize tokens only once the pipeline runs end to end.
+    Until then the runner runs without the user's own token-saving layers, `rtk` (a `Bash` hook that rewrites commands
+    and may filter their output) and `headroom` (an API proxy that compresses everything the model reads). Then measure
+    them, rather than assume: rerun one converged segment with each layer on and compare the tokens per dispatch, and
+    whether any screening or verification verdict changes.
+
 - `Measure` — pool size against coreset size, per cluster and in total; tokens per dispatch against the estimates in the
     order of operations (`docs/process.md`); every gate failure and halt, and what resolved it; every place the main
     session or an agent improvised, each a spec bug; and the judgement-audit agreement rates, where built.
@@ -79,11 +132,17 @@ word a theme differently, while an exact phrase finds only papers that use it, a
 work. A theme that is a description rather than a phrase papers use matches little or nothing: 4 of 9 themes tried on
 `model-collapse` matched none (the auditor's probes, recorded under `E21` in the simulation audit's `segments/pool.md`).
 
-- `The comparison` — the scripts now send a Semantic Scholar key when one is set (2026-11-08), which may make the
-    relevance endpoint answer reliably; that it does is `UNVERIFIED`. Once it does, run both on the same themes of a
-    real pass, and compare: the overlap of the two result sets; how many of each are judged in scope; what each finds
-    that traversal did not; and how many themes match nothing as a phrase. Then choose one, or keep both, with the
-    reason in the spec.
+- `The comparison` — run on `model-collapse`'s 13 themes in `pool` iteration 3 (`segments/pool.md`, iteration 3, "Spot
+    checks"). With the key, both endpoints still met frequent 429s, and one bulk search failed past its retries. The two
+    shared 0–14 of 50 results per theme. Relevance ranks better (of the results the pass saw, 67 of 94 in scope against
+    bulk's 49 of 233), but the pass had found its in-scope papers by other routes, and the 459 it returned beyond them
+    looked off topic (0 in a sample of 20). Decided by the user, 2026-11-12: keep bulk; repeat the comparison on a wide
+    topic before choosing for good.
+- `Abstracts beyond the chain` — the collectors now take a missing abstract from the arXiv record, else show Semantic
+    Scholar's labelled `tldr` (decided 2026-11-12). Left out, to revisit if the `no abstract` count proves to lose
+    in-scope papers: Crossref's abstracts by DOI (about 1 in 3 of a sample, mostly older work; a new service), the
+    abstract cut verbatim from page 1 of an open-access PDF (70 of 311 had one), and orientation's handling of an
+    abstract-less paper, still sent to Open work.
 - `Meanwhile, watch` — whether orientation writes its themes as phrases papers use, now that the Orient brief asks for
     it, and how many themes the `Expansion` line shows matching nothing.
 

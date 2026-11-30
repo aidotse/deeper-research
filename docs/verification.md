@@ -52,9 +52,12 @@ Then check every cell:
 - `datasets / models` — the actual evaluation setup, not models or datasets named in passing.
 - `metric` and `result` — the headline number, its baseline and its comparison condition.
 - every declared dimension — re-derived from the body text, **not** copied from the row's existing prose. Reading a
-  classification out of an unverified summary and then marking it verified launders a guess into a fact.
+  classification out of an unverified summary and then marking it verified launders a guess into a fact. A value
+  applies only where its definition fits the paper's main setting; where none fits, the cell is `n/a`.
 - `role` and `selected because` — still true in the light of the body text. A paper selected as dissent that turns out
-  to agree with its cluster is a selection error, not a characterisation detail. For a dissent row, find the claim
+  to agree with its cluster is a selection error, not a characterisation detail. A partial dissent is not one: it
+  contradicts only part of the central claim, or the claim in one setting, and its `selected because` says which part
+  and what it leaves standing. Check that part against the body text. For a dissent row, find the claim
   `selected because` quotes in the full text, and record it as evidence for `selected because`. If the full text words
   it differently from the abstract, quote the full text's words in both places.
 

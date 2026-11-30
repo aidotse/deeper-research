@@ -4,6 +4,7 @@ Usage:
   uv run python -m deeper_research.expand collect <topic>
   uv run python -m deeper_research.expand collect <topic> [--targeted <id>[,<id> ...]] --query "<theme>" --why "<why>"
   uv run python -m deeper_research.expand judge <topic> < lines      (one `<s2><TAB>yes|no|maybe<TAB><reason>` per line)
+  uv run python -m deeper_research.expand verdicts <topic>
 
 `collect`, on a pass's first expansion, reads the seeds, the frontier candidates and the themes from the latest pass's
 `Orientation` line, and calls the Semantic Scholar Graph API:
@@ -22,13 +23,18 @@ traversal is marked `capped`. With `--query` and `--why`, for a targeted expansi
 theme and, with `--targeted`, traverses backward from the papers given, which are the region's. The region is named by
 the first paper given, or, for an expected theme with no cluster and so no papers, by the theme.
 
-It leaves out a candidate already in the pool, by ID or by title (a second record of a pool paper, such as its venue
-version); one already in graphs/<topic>/rejected.md; one already on the sheet, by ID or by title; a second record of
-another new candidate, by title, keeping the one with an arXiv ID; and one Semantic Scholar does not know. It records
-every source's full result, and what it left out and why, in graphs/<topic>/expand.json, and appends the rest to the
-screening sheet graphs/<topic>/expand-screen.md, one numbered row each, with title and abstract. The sheet only grows:
-a row keeps its number and its verdict. Rerunning a collection in the same pass replaces its record and appends only
-what is new, and any candidate of expand.json that has lost its row gets it back.
+It does not put on the screening sheet a candidate already in the pool, by ID or by title (a second record of a pool
+paper, such as its venue version); one already in graphs/<topic>/rejected.md, by ID or by title; one already on the
+sheet, by ID or by title; a second record of another new candidate, by ID or by title, keeping the one with an arXiv ID;
+one Semantic Scholar does not know; or one with nothing to screen from, which is not screened from its title alone.
+Titles match by check.same_title, through screen.Papers. A kept record without an abstract (an abstract with no
+letter, or a stub such as `and`, counts as none) takes one from another record of the paper; else from its arXiv
+record, fetched by `ARXIV:<id>` (arxiv_texts); else it shows Semantic Scholar's tldr, labelled by screen.TLDR. With
+none, it is `no abstract`. A record with arXiv's DOI has that arXiv ID (check.arxiv_of). It records every source's
+full result, and which candidates it did not put on the sheet and why, in graphs/<topic>/expand.json, and appends the
+rest to the screening sheet graphs/<topic>/expand-screen.md, one numbered row each, with title and abstract. The sheet
+only grows: a row keeps its number and its verdict. Rerunning a collection in the same pass replaces its record and
+appends only what is new, and any candidate of expand.json that has lost its row gets it back.
 
 Progress is saved in expand.json after every batch and every search. If the Graph API stays busy past its retries,
 `collect` stops and says so, and the same command run again resumes where it stopped.
@@ -38,8 +44,11 @@ it refuses, and it locks the sheet while it writes, so that agents judging disjo
 takes the same lock to append. Then `uv run python -m deeper_research.assign add-expand <topic>` adds each `yes` to the
 pool, records each `no` in rejected.md, and prints the log's `Expansion` line.
 
-Calls go through `net`, which paces them to the rate limit and sends the S2_API_KEY key if set; no other key and no
-user identifier is sent.
+`verdicts` prints the sheet without its abstracts, one line per row (number, title, verdict, reason), for the agent that
+reconciles the verdicts before the add step (docs/process.md, "Reconciling the verdicts").
+
+Calls go through `net`, which paces them to the rate limit and sends the S2_API_KEY key, which it requires; no other
+key and no user identifier is sent.
 """
 
 import fcntl
@@ -50,13 +59,24 @@ import sys
 import time
 import urllib.error
 import urllib.parse
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, NoReturn, cast
 
-from deeper_research.assign import pool_ids, rejected, survey_path, topic_dir
+from deeper_research.assign import pool_ids, rejected_papers, survey_path, topic_dir
 from deeper_research.check import BARE_ID, ID, arxiv_of, s2_ref, sections
 from deeper_research.net import get_json
-from deeper_research.screen import Papers, clean, judge, judged, pool_titles, verdicts
+from deeper_research.screen import (
+    Papers,
+    abstract_cell,
+    clean,
+    judge,
+    judged,
+    pool_titles,
+    tldr_cell,
+    verdict_table,
+    verdicts,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -65,8 +85,16 @@ SEARCH_LIMIT = 50  # results kept per theme search, as Asta's relevance search r
 PAGE = 1000  # the most the references and citations endpoints return per call
 BATCH = 500  # the most IDs the batch endpoint takes per call
 LISTS = "citationCount,referenceCount,references.paperId,citations.paperId"
-META = "title,abstract,externalIds,openAccessPdf"
-LEFT_OUT = ("in the pool", "rejected earlier", "on the sheet already", "another record", "not found")
+META = "title,abstract,externalIds,openAccessPdf,tldr"
+# Why a collected paper was not put on the screening sheet. Not to be confused with a pool paper outside the coreset.
+NOT_ON_SHEET = (
+    "already in the pool",
+    "rejected earlier",
+    "already on the sheet",
+    "another record",
+    "not found",
+    "no abstract",
+)
 SHEET = """# Expansion screening sheet
 
 Candidates for `{topic}` from expansion, one numbered row each (`uv run python -m deeper_research.expand collect`). \
@@ -187,16 +215,41 @@ def search(query: str) -> dict[str, Any]:
 
 
 def lite(rec: dict[str, Any] | None) -> dict[str, str | None] | None:
-    """What a candidate keeps of its batch record: title, abstract and canonical IDs; None for a paper not found."""
+    """What a candidate keeps of its batch record: title, abstract, tldr and canonical IDs; None for a paper not found.
+
+    An abstract with no letter, a stub, or a reference list, counts as none (screen.abstract_cell); the tldr is
+    labelled as one (screen.tldr_cell).
+    """
     if not rec or not rec.get("title"):
         return None
     ext = rec.get("externalIds") or {}
     return {
         "title": clean(rec["title"]),
-        "abstract": clean(rec.get("abstract")),
+        "abstract": abstract_cell(rec.get("abstract")),
+        "tldr": tldr_cell(rec),
         "arxiv": arxiv_of(rec),
         "corpus": f"CorpusId:{ext['CorpusId']}" if ext.get("CorpusId") else None,
     }
+
+
+# Any: the endpoint's parsed JSON, as `call` returns it
+def arxiv_texts(
+    fetch: Callable[[str, dict[str, Any] | None], Any], ids: list[str], api: str = API
+) -> dict[str, list[str]]:
+    """{arXiv ID: [abstract, tldr cell]} from each paper's arXiv record, fetched by `ARXIV:<id>` from `api`.
+
+    For a candidate with an arXiv ID and no abstract on any of its records: its record may be a second record of the
+    arXiv paper (an arXiv DOI and no abstract, check.ARXIV_DOI), and the arXiv record has one. An ID Semantic Scholar
+    does not resolve gets two empty strings.
+    """
+    out = {a: ["", ""] for a in ids}
+    for i in range(0, len(ids), BATCH):
+        batch = ids[i : i + BATCH]
+        recs = fetch(f"{api}/paper/batch?fields=abstract,tldr", {"ids": [f"ARXIV:{a}" for a in batch]})
+        for a, rec in zip(batch, recs, strict=False):
+            if rec:
+                out[a] = [abstract_cell(rec.get("abstract")), tldr_cell(rec)]
+    return out
 
 
 def canonical(c: dict[str, Any]) -> str | None:
@@ -232,8 +285,7 @@ def append_rows(topic: str, data: dict[str, Any]) -> tuple[int, int, dict[str, t
             text.rstrip("\n")
             + "\n"
             + "".join(
-                f"| {n} | {x} | {c[x]['title']} | {c[x]['abstract'] or '(no abstract)'} |  |  |\n"
-                for n, x in enumerate(missing, first)
+                f"| {n} | {x} | {c[x]['title']} | {c[x]['abstract']} |  |  |\n" for n, x in enumerate(missing, first)
             )
         )
         f.truncate()
@@ -284,6 +336,13 @@ def collect(  # noqa: C901
     def save() -> int:
         return path.write_text(json.dumps(data, indent=1))
 
+    def busy(e: Exception) -> NoReturn:
+        save()
+        sys.exit(
+            f"the Graph API failed after its retries ({e}). What was fetched is saved in {path.relative_to(ROOT)}: "
+            "run the same command again to resume. If it fails again, the pass halts (H3)."
+        )
+
     labels = [f"{k} {p}" for k in directions for p in starts] + [f"search {q}" for q in queries]
     # The same collection rerun in the same pass replaces its record; its candidates on the sheet stay its own.
     idx = next(
@@ -320,15 +379,15 @@ def collect(  # noqa: C901
         in_pool_s2 = (
             {r["s2"] for r in json.loads(pool_json.read_text())["papers"].values()} if pool_json.exists() else set()
         )
-        left: dict[str, list[str]] = {k: [] for k in LEFT_OUT}
+        off_sheet: dict[str, list[str]] = {k: [] for k in NOT_ON_SHEET}
         todo = []
         for x in dict.fromkeys(x for s in sources for x in s["ids"]):
             if x in own:
                 continue
             elif x in in_pool_s2:
-                left["in the pool"].append(x)
+                off_sheet["already in the pool"].append(x)
             elif x in on_sheet:
-                left["on the sheet already"].append(x)
+                off_sheet["already on the sheet"].append(x)
             else:
                 todo.append(x)
         need = [x for x in todo if x not in part["meta"]]
@@ -341,21 +400,22 @@ def collect(  # noqa: C901
             )
             save()
     except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as e:
-        save()
-        sys.exit(
-            f"the Graph API failed after its retries ({e}). What was fetched is saved in {path.relative_to(ROOT)}: "
-            "run the same command again to resume. If it fails again, the pass halts (H3)."
-        )
+        busy(e)
 
     # Records of one paper (screen.Papers: a shared ID, or the same title by check.same_title) count as one candidate.
-    pool, rej = Papers(pool_ids(topic), pool_titles(topic)), set(rejected(topic))
+    pool, rej = Papers(pool_ids(topic), pool_titles(topic)), rejected_papers(topic)
     sheet, seen = Papers(), Papers()  # earlier rounds' rows; this round's papers, a rerun's own rows among them
     for x, c in cands.items():
         (sheet if x in on_sheet else seen).add(x, (c.get("arxiv"), c.get("corpus")), c["title"])
     paper: dict[str, str | None]
     keep: dict[str | None, str]
-    paper, keep = {}, {}  # candidate -> the paper it is a record of; paper -> the record kept: the first with an
-    for x in todo:  # arXiv ID, else the first. A rerun's own row is kept already, so a match to it is left out.
+    abstract: dict[str | None, str]
+    tldr: dict[str | None, str]
+    # candidate -> the paper it is a record of; paper -> the record kept: the first with an arXiv ID, else the first;
+    # and paper -> the first abstract, and the first tldr, any of its records has.
+    # A rerun's own row is kept already, so a match to it is not put on the sheet again.
+    paper, keep, abstract, tldr = {}, {}, {}, {}
+    for x in todo:
         m = part["meta"].get(x)
         if m:
             found, paper[x] = seen.find((m["arxiv"], m["corpus"]), m["title"])
@@ -364,22 +424,63 @@ def collect(  # noqa: C901
                 paper[x] = keep[x] = x
             elif paper[x] in keep and m["arxiv"] and not part["meta"][keep[paper[x]]]["arxiv"]:
                 keep[paper[x]] = x
-    new: list[str] = []
+            if m["abstract"]:
+                abstract.setdefault(paper[x], m["abstract"])
+            if m.get("tldr"):
+                tldr.setdefault(paper[x], cast("str", m["tldr"]))
+    # Why a candidate is not put on the sheet, short of an abstract; None for one that goes on it if it has one.
+    off_reason: dict[str, str | None] = {}
     for x in todo:
         m = part["meta"].get(x)
         ids = (m["arxiv"], m["corpus"]) if m else ()
         if not m:
-            left["not found"].append(x)
+            off_reason[x] = "not found"
         elif pool.find(ids, m["title"])[0]:
-            left["in the pool"].append(x)
-        elif set(ids) & rej:
-            left["rejected earlier"].append(x)
+            off_reason[x] = "already in the pool"
+        elif rej.find(ids, m["title"])[0]:
+            off_reason[x] = "rejected earlier"
         elif sheet.find(ids, m["title"])[0]:
-            left["on the sheet already"].append(x)
+            off_reason[x] = "already on the sheet"
         elif keep.get(paper[x]) != x:
-            left["another record"].append(x)
+            off_reason[x] = "another record"
         else:
-            cands[x] = dict(m, round=idx)
+            off_reason[x] = None
+    # A paper bound for the sheet with no abstract on any record, but an arXiv ID: the abstract of its arXiv record,
+    # which may be another record than any collected (arxiv_texts). Saved with the progress, so that a resumed run
+    # does not fetch it again.
+    arx = part.setdefault("arxiv", {})
+    want = sorted(
+        {
+            a
+            for x, reason in off_reason.items()
+            if reason is None and not abstract.get(paper[x]) and (a := part["meta"][x]["arxiv"])
+        }
+        - set(arx)
+    )
+    if want:
+        print(f"fetching the arXiv records of {len(want)} candidate(s) with no abstract...")
+        try:
+            arx.update(arxiv_texts(call, want))
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as e:
+            busy(e)
+        save()
+    for pid, x in keep.items():
+        a_abstract, a_tldr = arx.get(part["meta"][x]["arxiv"] or "", ["", ""])
+        if a_abstract:
+            abstract.setdefault(pid, a_abstract)
+        if a_tldr:
+            tldr.setdefault(pid, a_tldr)
+    new: list[str] = []
+    for x, reason in off_reason.items():
+        m = part["meta"].get(x)
+        if reason or not m:
+            off_sheet[reason or "not found"].append(x)
+        elif not (text := m["abstract"] or abstract.get(paper[x]) or tldr.get(paper[x])):
+            # Not screened from its title alone, which too often misleads (the user's decision, 2026-11-10).
+            off_sheet["no abstract"].append(x)
+        else:
+            # The abstract: its own, another record's, its arXiv record's; failing all, the labelled tldr (2026-11-12).
+            cands[x] = dict(m, abstract=text, round=idx)
             new.append(x)
     record = {
         "collected": time.strftime("%Y-%m-%d"),
@@ -388,7 +489,7 @@ def collect(  # noqa: C901
         "query": query,
         "why": why,
         "sources": sources,
-        "left out": left,
+        "not on the sheet": off_sheet,
     }
     if idx < len(rounds):
         rounds[idx] = record
@@ -397,7 +498,7 @@ def collect(  # noqa: C901
     del data["partial"]
     save()
     first, added, v = append_rows(topic, data)
-    print("left out: " + ", ".join(f"{k} {len(x)}" for k, x in left.items()))
+    print("not put on the sheet: " + ", ".join(f"{k} {len(x)}" for k, x in off_sheet.items()))
     print(
         f"wrote {path.relative_to(ROOT)}; {len(new)} new candidate(s); appended {added} row(s) to "
         f"graphs/{topic}/expand-screen.md" + (f", numbered {first} to {first + added - 1}" if added else "")
@@ -448,8 +549,8 @@ def expansion_line(data: dict[str, Any], verdict_of: dict[str, tuple[str, str]],
         said = [verdict_of.get(x, ("", ""))[0] for x in mine]
         unique = len({x for s in src for x in s["ids"]})
         bits.append(
-            f"{unique} unique, left out: "
-            + ", ".join(f"{k} {len(r['left out'][k])}" for k in LEFT_OUT)
+            f"{unique} unique, not put on the sheet: "
+            + ", ".join(f"{k} {len(r['not on the sheet'][k])}" for k in NOT_ON_SHEET)
             + f"; {sum(s.get('unresolved', 0) for s in src)} without a paper ID"
         )
         bits.append(
@@ -467,19 +568,18 @@ def expansion_line(data: dict[str, Any], verdict_of: dict[str, tuple[str, str]],
 
 def main(argv: list[str]) -> int:
     """Run the command line; returns the exit status."""
-    if len(argv) < 2 or argv[0] not in ("collect", "judge"):
+    if len(argv) < 2 or argv[0] not in ("collect", "judge", "verdicts"):
         print(__doc__.strip())
         return 2
     topic = argv[1]
     if not survey_path(topic).exists():
         sys.exit(f"surveys/{topic}.md does not exist; run steps 0 and 1 of docs/process.md first")
-    if argv[0] == "judge":
-        if len(argv) != 2 or sys.stdin.isatty():
+    if argv[0] in ("judge", "verdicts"):
+        if len(argv) != 2 or (argv[0] == "judge" and sys.stdin.isatty()):
             print(__doc__.strip())
             return 2
-        return judge(
-            topic_dir(topic) / "expand-screen.md", f"`uv run python -m deeper_research.expand collect {topic}`"
-        )
+        run = judge if argv[0] == "judge" else verdict_table
+        return run(topic_dir(topic) / "expand-screen.md", f"`uv run python -m deeper_research.expand collect {topic}`")
     opts: dict[str, str] | None
     try:
         opts = {argv[i]: argv[i + 1] for i in range(2, len(argv), 2)}
