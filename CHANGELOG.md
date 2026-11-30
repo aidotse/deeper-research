@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 This file is managed by [Commitizen](https://commitizen-tools.github.io/commitizen/) and is updated automatically on
 each `poe bump` (driven by [Conventional Commits](https://www.conventionalcommits.org/)). Do not edit it by hand.
 
+## v0.4.0 (2026-11-30)
+
+### Feat
+
+- take Semantic Scholar answers from a local snapshot, the user's choice per pass
+- **snapshot**: phrase search for the local API
+- **snapshot**: a local stand-in for the Semantic Scholar API
+- **snapshot**: nearest-neighbour index over a release's vectors
+- **snapshot**: the table of which vector each paper holds in each release
+- **snapshot**: our SPECTER2 vectors for papers Semantic Scholar has none for
+- **snapshot**: convert Semantic Scholar's vectors to float16 shards
+- **snapshot**: build the local store, its lookup files, and a live capture
+- **snapshot**: downloader for Semantic Scholar bulk datasets
+
+### Fix
+
+- **snapshot**: refuse mixed export runs; build lookups in steps
+- **snapshot**: record a file's size when its download starts
+
+### Refactor
+
+- move the local snapshot to its own repo
+
 ## v0.3.0 (2026-11-30)
 
 ### BREAKING CHANGE
