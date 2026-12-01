@@ -406,7 +406,27 @@ for them. No `silent` finding: every cell checked is right, if not always comple
 
 ### Fixes
 
-Pending the user's decisions on `E117` and `E118`, both on the system's behaviour.
+The user took both recommendations on 2026-12-01. On `E117`, the auditor's check found more than a false warning: in
+the runner's copy the preflight itself failed `H1` on "Asta key not set", so a whole pass run blind from step 0 would
+have halted at its first step. The user chose the runner-side fix over making a config miss a non-failure, which keeps
+"no key, no pass".
+
+- `E117` — `deeper_research/asta_config.py` reads the file named in `DEEPER_RESEARCH_MCP_CONFIG`, and only that file,
+  when it is set; `.audits/runner.sh` sets it to its `--mcp-config` file. A malformed config no longer crashes the check,
+  and the warning says where it looked. `docs/external_services.md`, "Configuration", says what the check reads and what
+  it does not: plugins, `CLAUDE_CONFIG_DIR`, managed settings, and a worktree's or copy's own path, for which Asta is
+  added at user scope. A system call: any session given Asta by `--mcp-config` met it. Checked live: with a runner-style
+  file, the check prints `configured (mcp-config scope ...), x-api-key set`.
+- `E118` — `docs/formats.md`, "What some lines need": step 5 writes `Corrections to existing rows` once its
+  verification agents have returned, as `none` when no verified row was corrected and the line is not there yet; a
+  merge, or a correction at Revise, adds an entry. A system call: the line's form is the same for every topic.
+
+`E117` in `b438188`, with 13 tests in the new `tests/test_asta_config.py`; `E118` in `c43e5eb`. An independent review
+of the code found no blocker; acted on: reading only the named file, as `--strict-mcp-config` does, rather than falling
+through to the config files; tolerating malformed JSON; the docs' overclaims ("as Claude Code does", and advice for a
+copy at another path that could give a false pass); the roadmap's coverage note; and the `Corrections` rule's case of a
+merge logged before step 5. Doc sizes: `docs/external_services.md` 24341 → 25015 B, `docs/formats.md` 42693 → 43184 B,
+`docs/roadmap.md` 37202 → 37216 B.
 
 ### Result
 
