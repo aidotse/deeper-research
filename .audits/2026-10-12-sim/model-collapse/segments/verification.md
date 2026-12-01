@@ -433,3 +433,94 @@ merge logged before step 5. Doc sizes: `docs/external_services.md` 24341 → 250
 Not converged by the letter: two `guess` findings. Neither is in the verification work itself: one is a false warning
 from a hook, the other a log line's form. The verification rows have had no `silent` finding since iteration 2's fix,
 and every fix has held.
+
+## Iteration 4
+
+### Run
+
+- `Runner` — headless `claude -p`, session `1ab09c42-4bb4-4c10-80d9-6c43136bd30d`. Prompt:
+  `runs/verification-4.prompt.md`, the same as iterations 1–3.
+- `From` — checkpoint `sim-checkpoint-model-collapse-coreset` (`fd5f778`), restored as before; the code and docs at
+  `3cf9a05`. Semantic Scholar: the local snapshot, release 2026-11-17; the preflight read ok.
+- `Outcome` — one leg, built 15:50 UTC, report written 15:59: about 9 minutes, $6.44; the JSON reports 14 turns, with a
+  context summary inside the run. Fetch; the hand check of `2405.13977`'s cut; two Verification agents in parallel; one
+  check after both returned; `bib`, `check`, `sheets`. No halt, no row uncheckable. Report:
+  `runs/verification-4-report.md`.
+- `Rows` — all seven `full-text`, each with an evidence file. Dimension values as in iterations 2 and 3.
+- `Dispatches` — 2, as reported: Verification of `recursive-training-theory` + `image-self-consuming` (4 rows) 158224
+  tokens, 60 tool uses, 312 s; of `llm-self-consuming` + `ai-text-prevalence` (3 rows) 142109, 64, 287 s.
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--gate G4` in the runner's copy fails
+  on `g4.h10` alone, as the steering implies.
+- `Guards` — 3 refusals (`runs/verification-4-guard.jsonl`): two `shell-read` and one `own-program`, an agent's reads of
+  the input and the evidence directory. None blocking.
+
+The fixes, as met:
+
+- `E117` — met: no Asta warning at session start, and no fallback note in the briefs.
+- `E118` — met: `Corrections to existing rows: none` written, and not reported as a guess.
+- `E115` — not met: see `E120`.
+- `E106`, `E109`, `E110`, `E114` — held.
+
+### Findings
+
+- `E120` — `silent`, found by the spot check, the third time (`E111`, `E115`). `2503.02879`'s `datasets / models` again
+  lists the setup paragraph's models only: "a BERT and FAISS knowledge base, GPT-3.5 and GPT-4o-mini queried".
+  Appendix F's Table 8 (L604–614) lists five models in the RAG simulations, DeepSeek-V3 and Gemini 3 Pro among them;
+  Tables 14 and 15 (L702, L716) give DeepSeek-V3's RAG results; Figure 8's caption (L234) names it among the queried
+  models. The rule `E115` added to `docs/verification.md` ("take it from the results and their tables, appendix tables
+  included") was in the agent's reading and was not followed; iteration 3's agent followed it in part. So the rule
+  alone does not hold: whether an agent looks at the appendix's tables varies from run to run. The agent even quoted
+  L280 for the `result` cell's Gemini 3 rewrites, the paragraph whose previous sentence says "DeepSeek-V3 achieves the
+  highest accuracy", and still listed the setup's two models.
+- `E121` — `guess`, reported by the runner. `2410.04840`'s `result` carries `[abstract-only]` in a `full-text` row. The
+  runner read `docs/formats.md`, which defines the marker for outputs, and left it, without finding the rule that
+  allows it: `docs/verification.md`, "What verify means", which the main session does not read. Iteration 3's runner
+  found that rule; this one did not. The outcome was right.
+- `E122` — `minor`:
+  - Reported as `guess` and retagged under the rule of 2026-11-26, since each report cites the settling rule and
+    followed it: the hand check of a clean cut, which read the lines around the cut as `docs/tooling.md` says and also
+    searched the rest of the file; telling parallel agents to return their log lines, as `docs/dispatch.md` says; the
+    agents' changes to draft dimension values, not logged as corrections, as `docs/verification.md` says; the order of
+    the `Tokens` entries, appended as each agent returned.
+  - Effects of the subset's steering, as in iterations 1–3: no brief form for a named subset of rows; whether to remove
+    the other 19 rows from Open work; `g4.h10` at 73%; an agent's `check --gate G4` while the other was still writing.
+  - An agent's report said it changed `2506.08945`'s developer count to 170,000, which the row does not say; the
+    runner checked the row and the evidence, found both figures supported, and changed nothing.
+  - An agent's Asta `get_paper` call for `2506.08945`'s venue, which the runner found only in the harness's summary
+    and reported as such; the venue is unchanged.
+  - Tool failures: the permission layer held calls with `env` and `echo $?`, and a Grep with a lookahead failed in
+    ripgrep; each redone. The runner read the harness's saved copy of the fetch printout, outside the copy.
+
+Not findings: `g4.h10`, as before; the agents' judgement calls the runner passed on (`modality` `multiple` for two
+rows, `regime` `n/a` for `2609.40295`), as in iteration 3.
+
+Spot checks:
+
+- Every evidence quote against the fetched text, by script: 166 parts in 7 files, all verbatim.
+- New claims against the texts: `2609.40295`'s share "rising to 31.1% by August" (L16) and its CORE results (L792);
+  `2503.02879`'s Table 8 and Tables 14 and 15, for `E120`. All hold as the rows and the finding state them.
+- Every row against the same reference readings, scored as in iterations 2 and 3 (`/tmp/auditor-mc/score-it4.md`):
+
+| row | role | corrected cells | other findings | all |
+| -- | -- | -- | -- | -- |
+| `2505.19046` | `dissent` | 4/4 | 3.5/6 | 7.5/10 |
+| `2410.04840` | `dissent` | 2.5/3 | 3/7 | 5.5/10 |
+| `2307.01850` | `anchor` | 3.5/4 | 2/7 | 5.5/11 |
+| `2405.13977` | `fringe` | 5/5 | 1/7 | 6/12 |
+| `2609.40295` | `frontier` | 4.5/5 | 4.5/7 | 9/12 |
+| `2503.02879` | `fringe` | 4/5 | 3.5/8 | 7.5/13 |
+| `2506.08945` | `fringe` | 2/2 | 4/6 | 6/8 |
+| total | | 25.5/28 (91%) | 21.5/48 (45%) | 47/76 (62%) |
+
+The corrected cells hold at 91% for the third iteration. `2505.19046`'s `metric` and `result` are back to full, and
+`2410.04840`'s `selected because` is back to "bounds or prevents"; the other findings rose to 45%.
+
+### Fixes
+
+Pending the user's decision on `E120`, on the system's behaviour; `E121` is a one-sentence pointer in the docs, also
+on the spec.
+
+### Result
+
+Not converged: one `silent` finding, recurring for the third time despite a rule, and one `guess`. Every other fix has
+held, including iteration 3's two.
