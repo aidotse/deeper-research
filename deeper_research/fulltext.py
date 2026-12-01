@@ -19,11 +19,12 @@ Semantic Scholar lists for it, if there is one; otherwise it cannot be fetched,
 and its row stays uncheckable.
 
 The bibliography is dropped, so that a search for a claim's terms cannot hit a
-reference title. In HTML it is its own element. In PDF text it is cut from the
-last `References` or `Bibliography` heading that a list of references follows,
-up to an `Appendix` or `Supplementary material` heading if one comes after it;
-an appendix headed otherwise ("A Proofs") is cut with the bibliography. A line
-`[bibliography removed]` marks the cut, and the page markers inside it are kept.
+reference title. In HTML it is its own element. In PDF text a cut starts at each
+`References` or `Bibliography` heading that a list of references follows, and
+ends at the next appendix heading, named ("Appendix") or lettered ("A Proofs"),
+or else after the list's last entry, with a note asking for a check by hand. A
+line `[bibliography removed]` marks each cut, and the page markers inside it are
+kept.
 
 `show` reads a fetched file by section, so that an agent reads only the parts it
 needs. With no pattern it prints the outline: every heading with the size of its

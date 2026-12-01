@@ -301,7 +301,9 @@ What some lines need, beyond their form:
     and its scope if it ran on part of the work, such as `Selection c1+c2`, without commas or colons, then the tokens,
     without thousands separators, for example `Preflight: 4k, Orient: 81k, Selection c1+c2: 64200`. A dispatch stopped
     before it finished, such as by a usage limit, is listed as `<brief> stopped: <tokens>`, or
-    `<brief> stopped: unreported` if no count came back, so that the line shows it understates the pass's spend.
+    `<brief> stopped: unreported` if no count came back, so that the line shows it understates the pass's spend. A
+    resumed agent's count covers its whole transcript, its earlier runs included, so its new count replaces its entry
+    rather than adding another.
 - `Halts` and `Waivers` are written as `none` when the entry is created, so that a pass that met neither says so. A
     halt's `<what happened>` is one sentence: the failure as printed, and the rows or steps it left undone, which go
     here rather than in Open work (`docs/process.md`, "When a pass ends").

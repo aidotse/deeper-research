@@ -76,9 +76,14 @@ Between gates, the plain `uv run python -m deeper_research.check <topic>`, run a
     `Clustering` line means step 3 ran, so `G1` must hold; a `Dissent searches` line, or Coreset rows on a first pass,
     means step 4 ran, so `G2` must hold; and so on to `Ended`, which requires `G5`.
 
-The check requires the higher of the two. The safety net is why papers added after a gate must be fetched before the
-check runs: a pool paper added at step 7 fails `G1`'s `g1.fetched` until `deeper_research/assign.py late` has fetched it
-and its `Pool` line is pasted (`docs/process.md`, the "After every dispatch" row).
+The check requires the higher of the two. Two `G4` requirements hold earlier, from the moment a row is verified:
+`g4.evidence` and `g4.dissent-evidence`, on a verified row's own evidence file. Each is the fault of the agent that
+verified the row, so the plain check fails on them at once, and the check after a Verification dispatch names the agent
+whose quote is not verbatim. A pass ended at a halt is spared them, as it is its other undeclared gates.
+
+The safety net is why papers added after a gate must be fetched before the check runs: a pool paper added at step 7
+fails `G1`'s `g1.fetched` until `deeper_research/assign.py late` has fetched it and its `Pool` line is pasted
+(`docs/process.md`, the "After every dispatch" row).
 
 One requirement depends on a file that is not in git: a `full-text` quote can be found only in a fetched full text. If
 the file is missing, as on a fresh clone, the plain check notes the quotes it could not check, and `--gate G4` or later

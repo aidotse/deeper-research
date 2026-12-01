@@ -51,7 +51,9 @@ dispatched as an incremental pass (`docs/process.md`, "Changing the clusters aft
     `uv run python -m deeper_research.assign late <topic>` after it. Paste the `Pool` line the fetch prints. Only then
     run `uv run python -m deeper_research.check <topic>`, while you still know which agent caused any damage. After an
     agent that changed the coreset, run `uv run python -m deeper_research.bib <topic>` first, since the check compares
-    the two. A failure the agent cannot fix halts the pass (`H9`).
+    the two. Agents dispatched in parallel write the same survey, so run the check once all of them have returned: a
+    check run while one is still writing may catch its rows half-written. A failure the agent cannot fix halts the pass
+    (`H9`).
 - Subagents may run in parallel **only on disjoint sections of the survey**. Cluster blocks partition the Coreset table
     naturally, so parallel verification or selection work splits by cluster. Give each agent at most two clusters,
     paired in the Clusters table's order (the user's decision, 2026-11-25). The pool is a single table, so only one
@@ -202,11 +204,13 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
         work"; `docs/external_services.md`, "Tools, and when to use each".
 - **Verification** (step 5), one agent per block of at most two clusters, in parallel. Hand over: the block's cluster
     ids, and which rows: all, or only those still `abstract` (in step 7's Revise, the new rows and any row still
-    `abstract` whose full text the fetch now finds); the papers the batch fetch could not fetch; the log's `Dimensions`
-    line. The agent follows `docs/verification.md`, reading the fetched full texts through
-    `deeper_research/fulltext.py show`; it does not fetch. Writes: the rows' cells and `source`, and each row's evidence
-    file. Returns, under `Log:`, its `Corrections to existing rows`, and under `Open work:`, its rows still needing
-    verification, with why; and the uncheckable rows, for the main session to offer their roles to Selection.
+    `abstract` whose full text the fetch now finds); the papers the batch fetch could not fetch; for a PDF-sourced paper
+    whose reference list the fetch left in the text, the list's line range, from which the agent quotes nothing
+    (`docs/tooling.md`, "Full text"); the log's `Dimensions` line. The agent follows `docs/verification.md`, reading the
+    fetched full texts through `deeper_research/fulltext.py show`; it does not fetch. Writes: the rows' cells and
+    `source`, and each row's evidence file. Returns, under `Log:`, its `Corrections to existing rows`, and under
+    `Open work:`, its rows still needing verification, with why; and the uncheckable rows, for the main session to offer
+    their roles to Selection.
     - Read: `docs/verification.md`, "Verification"; `docs/tooling.md`, "Full text"; `docs/formats.md`, "3. Coreset", "1.
         Retrieval log" and "5. Open work"; `docs/external_services.md`, "Tools, and when to use each".
 - **Coverage test** (step 7), once per round. Hand over: the round's number; the path of `coverage-<R>.md`, which

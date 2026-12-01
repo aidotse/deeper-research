@@ -390,10 +390,17 @@ open-access PDF Semantic Scholar lists for it, if that link serves a PDF; publis
 refuse. No model is involved, so the text is verbatim. Existing files are kept; `--refresh` refetches.
 
 The bibliography is dropped, so that a search for a claim's terms cannot hit a reference title, and no quote can come
-from one. In HTML it is its own element. In PDF text, it is cut from the last `References` or `Bibliography` heading
-that a list of references follows, up to an `Appendix` or `Supplementary material` heading if one comes after it, and a
-`[bibliography removed]` line marks the cut. An appendix headed otherwise, such as "A Proofs", is cut with the
-bibliography. This cut has been tested on synthetic text only, so check the first PDF-sourced paper by hand.
+from one. In HTML it is its own element. In PDF text, a cut starts at each `References` or `Bibliography` heading that a
+list of references follows, and a `[bibliography removed]` line marks it. It ends at the next appendix heading: one that
+names itself, such as `Appendix` or `Supplementary material`, or one headed by its letter, such as "A Proofs", that no
+reference closely follows. With no such heading, it ends after the list's last entry. The fetch prints a note for each
+paper: the lines cut, and the line kept after each cut, or `nothing cut`.
+
+PDF text has no markup, so the cut is a guess from how the lines look. The main session therefore checks every
+PDF-sourced paper by hand after the fetch: it reads the lines around each `[bibliography removed]` line, and for a paper
+with `nothing cut`, it looks for the list. Where a list, or part of one, is left in the text, it hands the line range to
+the Verification agent (`docs/dispatch.md`, "Verification"), which quotes nothing from those lines. The fetched file is
+never edited: it stays verbatim.
 
 A paper with no fetchable full text is listed in a note, and the exit status stays 0: it is the uncheckable outcome of
 `docs/verification.md`, not a failure. An unreadable PDF counts as not fetched. A failure of arXiv itself, after
