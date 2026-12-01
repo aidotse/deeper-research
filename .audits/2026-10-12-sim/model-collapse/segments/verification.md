@@ -174,7 +174,36 @@ point, a content call; the auditor accepted the wording at `coreset`).
 
 ### Fixes
 
-Pending the user's decisions: `E106`–`E111` are rule, behaviour and harness calls, proposed with a recommendation each.
+The user took every recommendation on 2026-12-01.
+
+- `E106` — `7ada81a`, `fix(fulltext)`. The bibliography cut counts IEEE and ACL marks (`[Online]`, `vol.`, `pp.`,
+  `pages N–M`, arXiv IDs, `55(12):1–38`) and no longer counts a citation such as "Author et al. (2023)."; it ends at an
+  appendix headed by its letter, as `2405.13977`'s "A PLE as Bayesian…", when no reference mark follows it closely; with
+  no heading, it ends after the list's last entry and its note asks for a check; and it cuts every list a references
+  heading introduces. On `2405.13977` it now cuts L525–753, the runner's range. Tried on six more arXiv PDFs in other
+  styles (`1706.03762`, `2305.17493`, `2307.01850`, `2311.16822`, `2402.07043`, `2404.01413`): the old cut took the
+  appendices or end pages of five; the new one ends each at the right line. 15 tests in `tests/test_fulltext.py`. Docs
+  (`f004e9b`): `docs/tooling.md`, "Full text", has the main session check every PDF-sourced paper's cut by hand, and the
+  Verification brief hands over the line range of any list left in the text, which the agent does not quote; the fetch
+  row's `done when` says so.
+- `E107` — `704b5c0`, `fix(check)`. `g4.evidence` and `g4.dissent-evidence` fail the plain check from the moment a row is
+  verified; a pass ended at a halt is spared, and a waiver still clears them. A subtest in `tests/gates/test_behaviour.py`.
+  Docs: `docs/gates.md`.
+- `E108` — `docs/formats.md`, `Tokens`: a resumed agent's count replaces its entry.
+- `E109` — `docs/dispatch.md`, "After every dispatch": with agents in parallel, the check runs once all have returned.
+- `E110` — `inputs/model-collapse.md`, `regime`: `n/a` trains no generations, such as a single run on a fixed mix.
+- `E111` — no change: one misapplication of an existing rule. If it recurs, the fix is to have agents check the appendix
+  tables before calling numbers figure-only.
+
+Review: a separate agent reviewed the code twice. Its first round found a running head or a wrapped title near a list's
+end taken for an appendix heading, which ended the cut early with no warning; sentence-final citations stretching the
+list; and a halted pass failing the new check. All fixed, and its cases added as tests. Its second round found an ACL
+entry's wrapped title, after its year, still taken for a heading; fixed by the `pages` and journal marks. Accepted, since
+the note asks for a check: an appendix with a mark on most lines is over-cut, and a real heading with a mark in its first
+five lines is missed. Lint passed twice; 274 tests and 95 subtests pass.
+
+Doc sizes: `docs/tooling.md` 43073 → 43677 B, `docs/dispatch.md` 23521 → 23877 B, `docs/gates.md` 12469 → 12882 B,
+`docs/formats.md` 42541 → 42693 B, `docs/process.md` 89860 → 89956 B, `inputs/model-collapse.md` 4121 → 4221 B.
 
 ### Result
 

@@ -20,15 +20,17 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-11-26: `verification` iteration 1, from `sim-checkpoint-model-collapse-coreset`. `coreset` converged
+Next, as of 2026-12-01: `verification` iteration 2, from `sim-checkpoint-model-collapse-coreset`, on the same subset
+of 7 rows and the local snapshot, after iteration 1's fixes (`E106`–`E110`; `segments/verification.md`). `coreset` converged
 in its iteration 4: 26 rows, `G3` passed, every role and dissent quote right, and its two runner-reported guesses
 retagged `minor` under the user's ruling that a guess whose report cites and follows the settling rule was findable
 (`segments/coreset.md`). Its four iterations fixed a lifted ceiling on background agents (`E86`), one anchor per
 cluster, partial dissents, `n/a` in every dimension, drafting from snippets, a guard on agent types, one stopped-agent
 rule, and a frontier tie-break. `clusters` converged in its iteration 3, after two code defects found and fixed
 (`E72`, `E76`); the halts `H5` and `H7` were decided as steering, at 4 clusters (`segments/clusters.md`). `pool` counts as converged on the harness's side, `E66` aside (`segments/pool.md`, iteration 7), and runs
-again on the lab's snapshot once one exists. Launch
-any leg only once the preflight's Graph API check reads `ok (key)` without `429`. The order of work stays: decisions; code and tests; an
+again on the lab's snapshot once one exists. On the live API, launch
+any leg only once the preflight's Graph API check reads `ok (key)` without `429`; with `S2_LOCAL` set, once it
+reads ok for the local snapshot. The order of work stays: decisions; code and tests; an
 independent review; the docs; then the next iteration from the segment's checkpoint. Scope
 calls are the auditor's, as steering (the user's ruling, 2026-11-13, `segments/pool.md`, iteration 4, "Fixes"). Iteration 3's lesson for steering stands: an auditor's edit to a sheet is checked by
 script over the whole sheet, not against the runner's list.
@@ -92,7 +94,7 @@ A second launch, made only to check the trust setting, was denied by the auditor
 | `pool` | converged, `E66` aside (the user, 2026-11-25) | 7 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness); it. 3: `E34`–`E45` (2 `blocker`, 6 `guess`, 1 `silent`, 3 `minor`; `E35` partly in the harness); it. 4: `E46`–`E52` (3 `guess`, 4 `minor`); it. 5: `E53`–`E59` (4 `guess`, 3 `minor`); it. 6: `E60`–`E65` (1 `blocker` from outside the harness, 2 `guess`, 3 `minor`); it. 7: `E66`–`E71` (1 `blocker` from outside the harness, 5 `minor`) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`); it. 3: `docs/tooling.md` 40951 → 41845 → 42190 B, `docs/process.md` 85577 → 85822 → 86810 B, `docs/formats.md` 41001 → 41047 B, `docs/external_services.md` 20491 → 20658 → 20798 B, `docs/dispatch.md` 21253 → 21360 B, `.claude/agents/survey-screen.md` 3420 → 3642 → 4021 B, `inputs/model-collapse.md` 3559 → 4121 B (`E34`–`E36`, then `E37`–`E45`) | `sim-checkpoint-model-collapse-pool` (`0ec407d`) |
 | `clusters` | converged | 3 | it. 1: `E72`–`E75` (1 `blocker`, a code defect; 3 `minor`); it. 2: `E76`–`E80` (1 `blocker`, a code defect; 4 `minor`); it. 3: `E81`–`E85` (5 `minor`) | it. 1: `docs/process.md` 87472 → 87715 B; `deeper_research/cluster.py`, `match.py`, `recursive.py` (`78e1994`); it. 2: `docs/tooling.md` 42545 → 42612 B, `deeper_research/screen.py` (`4fedb23`) | `sim-checkpoint-model-collapse-clusters` (`6a727ed`) |
 | `coreset` | converged | 4 | it. 1: `E86`–`E90` (1 `blocker` in the harness, 3 `guess`, 1 `minor`; `E89` retagged); it. 2: `E91`–`E97` (6 `guess`, 1 `minor`); it. 3: `E98`–`E102` (4 `guess`, 1 `minor`); it. 4: `E103`–`E105` (3 `minor`; `E103` and `E104` reported as `guess`, retagged by the user's ruling) | it. 1: `docs/process.md` 87715 → 88985 B, `docs/dispatch.md` 22183 → 22369 B, `docs/tooling.md` 42612 → 42650 B, `docs/formats.md` 41274 → 41416 B; `deeper_research/check.py` (`35b631b`); `.audits/runner.sh` (`530a57e`); it. 2: `docs/process.md` 88985 → 89442 B, `docs/dispatch.md` 22369 → 22820 B, `docs/formats.md` 41416 → 42440 B, `docs/verification.md` 10812 → 11144 B, `docs/coresets.md` 12395 → 12412 B, `docs/external_services.md` 21022 → 21082 B; `deeper_research/check.py` (`a269349`); it. 3: `docs/process.md` 89442 → 89860 B, `docs/dispatch.md` 22820 → 23521 B, `docs/tooling.md` 42650 → 42780 B; `deeper_research/guard.py`, `.claude/settings.json` (`93c0aee`); it. 4: `docs/audits.md` 35649 → 35868 B, `docs/formats.md` 42440 → 42489 B | `sim-checkpoint-model-collapse-coreset` |
-| `verification` | open, on a subset of 7 rows (`segments/verification.md`) | 1 | it. 1: `E106`–`E113` (5 `guess`, 1 `silent`, 2 `minor`; `E112` retagged) | — | — |
+| `verification` | open, on a subset of 7 rows (`segments/verification.md`) | 1 | it. 1: `E106`–`E113` (5 `guess`, 1 `silent`, 2 `minor`; `E112` retagged) | it. 1: `docs/tooling.md` 43073 → 43677 B, `docs/dispatch.md` 23521 → 23877 B, `docs/gates.md` 12469 → 12882 B, `docs/formats.md` 42541 → 42693 B, `docs/process.md` 89860 → 89956 B, `inputs/model-collapse.md` 4121 → 4221 B; `deeper_research/fulltext.py` (`7ada81a`), `deeper_research/gates.py` (`704b5c0`) | — |
 | `output` | not started | 0 | — | — | — |
 | `coverage` | not started | 0 | — | — | — |
 
