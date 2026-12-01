@@ -208,3 +208,110 @@ Doc sizes: `docs/tooling.md` 43073 → 43677 B, `docs/dispatch.md` 23521 → 238
 ### Result
 
 Not converged: five `guess` findings and one `silent`. Another iteration after the fixes.
+
+## Iteration 2
+
+### Run
+
+- `Runner` — headless `claude -p`, session `696a779f-46a3-44f2-9124-81149459bfdf`. Prompt:
+  `runs/verification-2.prompt.md`, the same as iteration 1's: the same subset, steering and stopping row.
+- `From` — checkpoint `sim-checkpoint-model-collapse-coreset` (`fd5f778`), restored as in "Starting state", with the
+  fetched texts gone so that the fetch ran again on the new cut; the code and docs at `f430b43`. Semantic Scholar: the
+  local snapshot, release 2026-11-17; the preflight read ok.
+- `Outcome` — one leg, built 08:51 UTC, report written 08:58: about 8 minutes, $5.97; the JSON reports 19 turns. Fetch;
+  the hand check of `2405.13977`'s cut; two Verification agents in parallel; one check after both returned; `bib`,
+  `check`, `sheets`. No halt, no row uncheckable. Report: `runs/verification-2-report.md`.
+- `Rows` — all seven `full-text`, each with an evidence file. Against iteration 1: `2609.40295`'s `regime` is now `n/a`;
+  the other dimension values are the same.
+- `Dispatches` — 2, as reported: Verification of `recursive-training-theory` + `image-self-consuming` (4 rows) 167320
+  tokens, 57 tool uses, 286 s; of `llm-self-consuming` + `ai-text-prevalence` (3 rows) 130110, 56, 271 s.
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--status` shows `G4` open on `g4.h10`
+  alone, as the steering implies. The plain check in the repo also fails on "verified rows changed since the last
+  commit": the branch's last commit holds iteration 1's rows, so that is the audit's history, not the run's; in the
+  runner's copy, whose last commit is the checkpoint, the check printed `OK`.
+- `Guards` — 5 refusals (`runs/verification-2-guard.jsonl`): two `shell-read`, the runner's `grep | head` on the
+  fetched text during the hand check and an agent's `fulltext show` chained with `sed -n`; three `own-program`, an
+  agent's `sed -i` on the survey and two loops piping `check --print` into `awk`. None blocking: every row was written.
+
+The fixes, as met:
+
+- `E106` — met. The fetch cut `2405.13977` at L525, kept its page markers, and kept the appendix from "A PLE as Bayesian
+  and Frequentest Estimation" (L530 of the file, verified by the auditor). The runner checked the cut by hand, as the
+  fetch row now asks, found no list left, and handed the agent that the paper is PDF-sourced with no range to avoid.
+- `E107` — not met: no quote was wrong, so the early check had nothing to catch. `g4.evidence` passes.
+- `E108` — not met: no agent was resumed.
+- `E109` — met: the runner ran one check after both agents had returned, as the docs now say.
+- `E110` — met: `2609.40295`'s `regime` is `n/a`, by the agent, citing the single run on a fixed mix.
+
+### Findings
+
+- `E114` — `guess`, reported by the runner as an agent's judgement call, and in iteration 1 too. `2506.08945` studies
+  Python source code, and its `modality` stayed `text`. The input's values are `text`, `image`, `toy`, `multiple` and
+  `n/a`, with no word on code, and `docs/formats.md`'s rule against the nearest value points to `n/a`. Two agents, in
+  two iterations, chose `text` and flagged it; the reference reading chose `text` with the same caveat.
+- `E115` — `silent`, found by the spot check, and in iteration 1 too (`E111`, its second part). `2503.02879`'s
+  `datasets / models` says the questions were "answered by GPT-3.5 and GPT-4o-mini with RAG". DeepSeek-V3 was queried
+  too: Figure 8's caption (L234) names it among the queried models, L280 says it "achieves the highest accuracy", and
+  Tables 14 and 15 give its results. The setup paragraph names only the two GPT models, so the paper is inconsistent,
+  and both iterations' agents followed the setup. Iteration 1's other part of `E111`, the claim that the RAG numbers are
+  only in figures, did not recur: the cell now gives the direction only.
+- `E116` — `minor`. The runner's other items:
+  - Two reported as `guess` and retagged. Writing `Corrections to existing rows: none`, which the report says the docs
+    give as a valid form; retagged under the rule of 2026-11-26, since the report cites the settling rule and followed
+    it. The Verification brief's "which rows" options, with no form for a named subset: a gap only under the audit's
+    steering, as in iteration 1 (`E113`).
+  - Removing the subset from `Rows needing verification` itself, on the agents' request, as in iteration 1 (`E112`).
+  - The `Coreset` line's two possible writers, read as this run's last row writing it.
+  - Tool failures: the permission layer's refusal of a fetch chained with `echo $?`, and the guard's of `grep | head`,
+    both redone; about 149 KB of pypdf `fontTools` warnings, filtered.
+  - A `git checkout -b pass/model-collapse`, which the permission layer held, so nothing ran; a fallback wakeup
+    scheduled in a headless session, which ended with it; the session-start hook's "no Asta MCP server is configured".
+
+Not findings: the runner's `blocker` on `g4.h10`, which follows from the steering, as in iteration 1. Agents' calls the
+runner reported for review and the auditor accepts as content: `modality` `multiple` for `2410.04840` and `2405.13977`,
+each of which has toy and image experiments, as the input's `multiple` defines; `2410.04840`'s `evidence` `proven`,
+with the input's `derived` the alternative (the runner's doubt whether the input lists `derived` is settled: it does);
+`2307.01850`'s arXiv v1 against ICLR 2024, as in iteration 1; and the fringe rows' "the only row to…", a comparison with
+the coreset that no full text can check. `2609.40295`'s 41%, marked `[abstract-only]`: the figure is in the abstract
+alone (L16), while the body gives the errors it comes from.
+
+Watch items, as met:
+
+- `Z2`, `R6` — tokens per row: 167320 over 4 rows and 130110 over 3, about 42k and 43k, against the spec's 26k and
+  iteration 1's 38k and 41k.
+- `M1` — held: every quote part between elisions has 6 words or more.
+- `C9`, `R2` — met, `E106` fixed: the cut is right, and the hand check ran.
+- `S10` — held: every cell not `n/a` has evidence, and both dissent rows have their `selected because` claim.
+
+Spot checks:
+
+- Every evidence quote against the fetched text, by script: 144 parts in 7 files, all verbatim as `G4` reads it. One
+  part of `2405.13977` joins "regu-" and "larization" across a line break, which `docs/verification.md` allows.
+- Every row against the same reference readings as iteration 1, which describe the papers, not a run; their hashes were
+  checked unchanged before scoring. Scored as in iteration 1, on the rows. The items were listed again, since
+  iteration 1's list was not kept, so its per-row denominators may differ by one; the scoring sheet is
+  `/tmp/auditor-mc/score-it2.md`, outside the repo.
+
+| row | role | corrected cells | other findings | all |
+| -- | -- | -- | -- | -- |
+| `2505.19046` | `dissent` | 4/4 | 3.5/6 | 7.5/10 |
+| `2410.04840` | `dissent` | 2.5/3 | 3/7 | 5.5/10 |
+| `2307.01850` | `anchor` | 3.5/4 | 1.5/7 | 5/11 |
+| `2405.13977` | `fringe` | 5/5 | 1/7 | 6/12 |
+| `2609.40295` | `frontier` | 4.5/5 | 3.5/7 | 8/12 |
+| `2503.02879` | `fringe` | 4/5 | 3.5/8 | 7.5/13 |
+| `2506.08945` | `fringe` | 2/2 | 4/6 | 6/8 |
+| total | | 25.5/28 (91%) | 20/48 (42%) | 45.5/76 (60%) |
+
+Against iteration 1's 86%, 34% and 53%: the corrected cells gained `2609.40295`'s `regime` (`E110`) and `2410.04840`'s
+`result`. The cells' misses are `E115`; `2307.01850`'s `method summary` still without "trained from scratch";
+`2609.40295`'s `result` without the absolute-loss ranking; `2503.02879`'s `result` without Table 10's numbers; and
+`2410.04840`'s "bounds or prevents", accepted at `coreset`.
+
+### Fixes
+
+Pending the user's decisions: `E114` is a call on the input's definitions, `E115` one on the verification rules.
+
+### Result
+
+Not converged: one `guess` and one `silent`, both recurring from iteration 1. Another iteration after the fixes.

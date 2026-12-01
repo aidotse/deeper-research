@@ -20,8 +20,9 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-12-01: `verification` iteration 2, from `sim-checkpoint-model-collapse-coreset`, on the same subset
-of 7 rows and the local snapshot, after iteration 1's fixes (`E106`–`E110`; `segments/verification.md`). `coreset` converged
+Next, as of 2026-12-01: the user's decisions on `verification` iteration 2's `E114` and `E115`, then iteration 3
+from `sim-checkpoint-model-collapse-coreset`, on the same subset of 7 rows and the local snapshot
+(`segments/verification.md`). `coreset` converged
 in its iteration 4: 26 rows, `G3` passed, every role and dissent quote right, and its two runner-reported guesses
 retagged `minor` under the user's ruling that a guess whose report cites and follows the settling rule was findable
 (`segments/coreset.md`). Its four iterations fixed a lifted ceiling on background agents (`E86`), one anchor per
@@ -94,7 +95,7 @@ A second launch, made only to check the trust setting, was denied by the auditor
 | `pool` | converged, `E66` aside (the user, 2026-11-25) | 7 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness); it. 3: `E34`–`E45` (2 `blocker`, 6 `guess`, 1 `silent`, 3 `minor`; `E35` partly in the harness); it. 4: `E46`–`E52` (3 `guess`, 4 `minor`); it. 5: `E53`–`E59` (4 `guess`, 3 `minor`); it. 6: `E60`–`E65` (1 `blocker` from outside the harness, 2 `guess`, 3 `minor`); it. 7: `E66`–`E71` (1 `blocker` from outside the harness, 5 `minor`) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`); it. 3: `docs/tooling.md` 40951 → 41845 → 42190 B, `docs/process.md` 85577 → 85822 → 86810 B, `docs/formats.md` 41001 → 41047 B, `docs/external_services.md` 20491 → 20658 → 20798 B, `docs/dispatch.md` 21253 → 21360 B, `.claude/agents/survey-screen.md` 3420 → 3642 → 4021 B, `inputs/model-collapse.md` 3559 → 4121 B (`E34`–`E36`, then `E37`–`E45`) | `sim-checkpoint-model-collapse-pool` (`0ec407d`) |
 | `clusters` | converged | 3 | it. 1: `E72`–`E75` (1 `blocker`, a code defect; 3 `minor`); it. 2: `E76`–`E80` (1 `blocker`, a code defect; 4 `minor`); it. 3: `E81`–`E85` (5 `minor`) | it. 1: `docs/process.md` 87472 → 87715 B; `deeper_research/cluster.py`, `match.py`, `recursive.py` (`78e1994`); it. 2: `docs/tooling.md` 42545 → 42612 B, `deeper_research/screen.py` (`4fedb23`) | `sim-checkpoint-model-collapse-clusters` (`6a727ed`) |
 | `coreset` | converged | 4 | it. 1: `E86`–`E90` (1 `blocker` in the harness, 3 `guess`, 1 `minor`; `E89` retagged); it. 2: `E91`–`E97` (6 `guess`, 1 `minor`); it. 3: `E98`–`E102` (4 `guess`, 1 `minor`); it. 4: `E103`–`E105` (3 `minor`; `E103` and `E104` reported as `guess`, retagged by the user's ruling) | it. 1: `docs/process.md` 87715 → 88985 B, `docs/dispatch.md` 22183 → 22369 B, `docs/tooling.md` 42612 → 42650 B, `docs/formats.md` 41274 → 41416 B; `deeper_research/check.py` (`35b631b`); `.audits/runner.sh` (`530a57e`); it. 2: `docs/process.md` 88985 → 89442 B, `docs/dispatch.md` 22369 → 22820 B, `docs/formats.md` 41416 → 42440 B, `docs/verification.md` 10812 → 11144 B, `docs/coresets.md` 12395 → 12412 B, `docs/external_services.md` 21022 → 21082 B; `deeper_research/check.py` (`a269349`); it. 3: `docs/process.md` 89442 → 89860 B, `docs/dispatch.md` 22820 → 23521 B, `docs/tooling.md` 42650 → 42780 B; `deeper_research/guard.py`, `.claude/settings.json` (`93c0aee`); it. 4: `docs/audits.md` 35649 → 35868 B, `docs/formats.md` 42440 → 42489 B | `sim-checkpoint-model-collapse-coreset` |
-| `verification` | open, on a subset of 7 rows (`segments/verification.md`) | 1 | it. 1: `E106`–`E113` (5 `guess`, 1 `silent`, 2 `minor`; `E112` retagged) | it. 1: `docs/tooling.md` 43073 → 43677 B, `docs/dispatch.md` 23521 → 23877 B, `docs/gates.md` 12469 → 12882 B, `docs/formats.md` 42541 → 42693 B, `docs/process.md` 89860 → 89956 B, `inputs/model-collapse.md` 4121 → 4221 B; `deeper_research/fulltext.py` (`7ada81a`), `deeper_research/gates.py` (`704b5c0`) | — |
+| `verification` | open, on a subset of 7 rows (`segments/verification.md`) | 2 | it. 1: `E106`–`E113` (5 `guess`, 1 `silent`, 2 `minor`; `E112` retagged); it. 2: `E114`–`E116` (1 `guess`, 1 `silent`, 1 `minor`; both recurring) | it. 1: `docs/tooling.md` 43073 → 43677 B, `docs/dispatch.md` 23521 → 23877 B, `docs/gates.md` 12469 → 12882 B, `docs/formats.md` 42541 → 42693 B, `docs/process.md` 89860 → 89956 B, `inputs/model-collapse.md` 4121 → 4221 B; `deeper_research/fulltext.py` (`7ada81a`), `deeper_research/gates.py` (`704b5c0`) | — |
 | `output` | not started | 0 | — | — | — |
 | `coverage` | not started | 0 | — | — | — |
 
@@ -159,6 +160,11 @@ All on `claude-opus-5-5`. Dollar figures are list-price equivalents, as the runs
   The `R4` replication, scored against whole readings of the 7 texts: 86% of the corrected cells, 34% of the other
   findings, 53% in all (`segments/verification.md`, iteration 1); not comparable with `R4`'s 90%, since the runner
   writes cells, not a findings file. The reference readings: 7 agents, 66626–119940 tokens, 2–3 min each.
+- `verification`, iteration 2, the same subset, one leg of about 8 min on the local snapshot: $5.97. Verification
+  agents: 167320 tokens for 4 rows (57 tool uses, 4.8 min) and 130110 for 3 (56, 4.5 min); about 42k and 43k per row.
+  Full texts as in iteration 1; the PDF's bibliography now cut. Scored against the same reference readings: 91% of the
+  corrected cells, 42% of the other findings, 60% in all; the items were listed again, so the comparison with
+  iteration 1 is approximate (`segments/verification.md`, iteration 2).
 - `The fixed cost of a dispatch`, a second figure: the Preflight dispatch of the step 0 refresh, 40755 tokens, 17 tool
   uses, 435 s.
 - `Tokens per dispatch`, what the figure means: the Agent tool's `subagent_tokens` is the agent's final context size,
