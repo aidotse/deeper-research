@@ -464,8 +464,8 @@ def passages(lines: list[str], lo: int, hi: int, rx: re.Pattern[str], pdf: bool)
         j = i
         while j < hi and lines[j].strip():
             j += 1
-        table = lines[i].startswith("| ")
-        while table and j + 1 < hi and not lines[j].strip() and lines[j + 1].startswith("| "):
+        table = lines[i].startswith("|")
+        while table and j + 1 < hi and not lines[j].strip() and lines[j + 1].startswith("|"):
             # HTML tables come one row per line with blank lines between: the rows of one table are one block.
             j += 2
             while j < hi and lines[j].strip():
@@ -487,7 +487,133 @@ def passages(lines: list[str], lo: int, hi: int, rx: re.Pattern[str], pdf: bool)
     return out
 
 
-def show(topic: str, pid: str, pattern: str | None, names: list[str], cap: int) -> int:  # noqa: C901
+# A caption's opening in PDF text: "Table 3:", "TABLE II", "Tab. 3.", "Figure 3a:", "Fig 2 Caption", "Table A.1:",
+# "Supplementary Table 1:", "Extended Data Fig. 1 |", and pypdf's "T able 1:". Not "Table 1 shows", which is prose.
+PDF_CAPTION = re.compile(
+    r"^\s*(?:Supplementary\s+|Extended\s+Data\s+)?(?:T\s?able|TABLE|Tab\.|Figure|FIGURE|Fig\.?)\s*"
+    r"(?:[A-Z]\.?\d+|\d+|[IVXL]+)(?:\.\d+)?[a-z]?\s*(?:[:.|]|\s+(?=[A-Z])|$)"
+)
+# A label that is a number: it opens with a digit or a sign, and its only letters are a unit after it (12%, 0.95 ± 0.1,
+# 7B, 19.9M). A name with a digit in it, such as o3, C4, T5 or GPT-4, is not.
+NUMERIC = re.compile(r"^[-+−~<>≈±$(]*\d[\d\s.,%±+−×()/<>=~*^†‡–-]*(?:[KMBTkmb]|[KMGT]?B)?[\s%*†‡)]*$")
+CAPTION_LINES = 3  # lines a PDF caption is followed to, until its sentence ends
+
+
+def cells(row: str) -> list[str]:
+    """The cells of an HTML table row as `fulltext.py` writes it, `| a | b | c`; a bare `|` is a row of empty cells."""
+    return [c.strip() for c in row.strip().strip("|").split("|")]
+
+
+def labels(values: list[str], most: int = 40, width: int = 60) -> str:
+    """Join a table's labels, each cut to `width`; numeric ones are counted, with the first and last, not listed."""
+    kept = list(
+        dict.fromkeys(v if len(v) <= width else v[: width - 1] + "…" for v in values if v and not NUMERIC.match(v))
+    )
+    numbers = [v for v in values if v and NUMERIC.match(v)]
+    text = "; ".join(kept[:most]) + (f"; … {len(kept) - most} more" if len(kept) > most else "")
+    span = f": {numbers[0]} … {numbers[-1]}" if len(numbers) > 1 else f": {numbers[0]}" if numbers else ""
+    return " ".join(x for x in (text, f"(+{len(numbers)} numeric{span})" if numbers else "") if x)
+
+
+def summarise(rows: list[list[str]]) -> str:
+    """One table's headers and row labels.
+
+    The headers are the first row, with any spanning row above it (one whose first cell is empty) and any second header
+    row below it (likewise), up to three in all. The row labels are the first column whose body cells are mostly not
+    numbers, since a table's names are not always in its first column.
+    """
+    rows = [r for r in rows if any(r)]
+    if not rows:
+        return "table, empty"
+    h = 2 if not rows[0][0] and len(rows) > 1 else 1
+    while h < min(len(rows) - 1, 3) and not rows[h][0]:
+        h += 1
+    head, body = rows[:h], rows[h:]
+    width = max(len(r) for r in rows)
+    named = [
+        k
+        for k in range(width)
+        if sum(1 for r in body if k < len(r) and r[k] and not NUMERIC.match(r[k])) * 2 > len(body)
+    ]
+    col = named[0] if named else 0
+    columns = labels([c for r in head for c in r])
+    rowlabels = labels([r[col] if col < len(r) else "" for r in body])
+    where = f" (column {col + 1})" if col else ""
+    return f"table, {len(rows)} rows: columns: {columns or '(none)'} | rows{where}: {rowlabels or '(none)'}"
+
+
+def tables(lines: list[str], spans: list[tuple[int, int]], pdf: bool) -> list[tuple[int, str]]:
+    """List the tables and captions in spans of a text, in order: (line index, what to print).
+
+    HTML text: each `[caption]` line, and each table with its headers and row labels (`summarise`), since the models
+    and datasets a paper reports are usually named there. PDF text keeps no table columns: its captions are guessed
+    from lines that open as captions do (`PDF_CAPTION`), each followed until its sentence ends, up to CAPTION_LINES.
+    """
+    out: list[tuple[int, str]] = []
+    for lo, hi in spans:
+        i = lo
+        while i < hi:
+            line = lines[i]
+            if pdf and PDF_CAPTION.match(line):
+                text, j = line.strip(), i + 1
+                while j < min(hi, i + CAPTION_LINES) and lines[j].strip() and not text.endswith("."):
+                    if PDF_CAPTION.match(lines[j]):
+                        break
+                    text = text[:-1] + lines[j].strip() if text.endswith("-") else f"{text} {lines[j].strip()}"
+                    j += 1
+                out.append((i, text))
+            elif not pdf and line.startswith("[caption]"):
+                out.append((i, line.strip()))
+            elif not pdf and line.startswith("|"):
+                rows, j = [cells(line)], i + 1
+                # One row per line, blank lines between: the rows of one table are one run, as in `passages`.
+                while j < hi and (
+                    lines[j].startswith("|") or (not lines[j].strip() and j + 1 < hi and lines[j + 1].startswith("|"))
+                ):
+                    if lines[j].startswith("|"):
+                        rows.append(cells(lines[j]))
+                    j += 1
+                out.append((i, summarise(rows)))
+                i = j
+                continue
+            i += 1
+    return out
+
+
+def list_tables(  # noqa: PLR0913
+    pid: str, lines: list[str], spans: list[tuple[int, int]], pdf: bool, cap: int, where: Callable[[int], str]
+) -> int:
+    """Print a fetched paper's tables and captions, up to `cap` tokens, each under its heading; return 0."""
+    items = tables(lines, spans, pdf)
+    print(
+        f"{pid}: {len(items)} tables and captions, each with its first line number and heading; not verbatim, so quote "
+        "from the text itself; "
+        + (
+            "PDF text keeps no table columns, so these are the lines that open as captions do: the rows' text is still "
+            "there, so read around each, and search for a caption the PDF text broke differently"
+            if pdf
+            else "a table's columns are its header rows, its rows the first column of names"
+        )
+    )
+    shown: str | None = None
+    budget, printed = cap * 4, 0
+    for k, (i, text) in enumerate(items):
+        if printed and printed + len(text) > budget:
+            print(
+                f"\nnote: cut at about {cap:,} tokens; {len(items) - k} more from line {i + 1}, under {where(i)}. "
+                "Raise --max, or list a section with --section."
+            )
+            return 0
+        if where(i) != shown:
+            shown = where(i)
+            print(f"\n{shown}")
+            printed += len(shown) + 2
+        print(f"[line {i + 1}] {text}")
+        printed += len(text) + 1
+    return 0
+
+
+def show(topic: str, pid: str, pattern: str | None, names: list[str], cap: int, listing: bool = False) -> int:  # noqa: C901
     """Print a fetched paper's outline, sections or matching passages, up to `cap` tokens; return the exit status."""
     path = file_of(topic, pid)
     if not path.exists():
@@ -514,7 +640,7 @@ def show(topic: str, pid: str, pattern: str | None, names: list[str], cap: int) 
         page = [lines[h[0]].strip() for h in heads if h[0] <= i and h[3] == "page"][-1:]
         return " ".join(page + found) or "(before the first heading)"
 
-    if not pattern and not names:
+    if not pattern and not names and not listing:
         listed = [k for k, h in enumerate(heads) if h[3] == "head"]
         if pdf and len(listed) < 3:
             listed = [k for k, h in enumerate(heads) if h[3] == "page"]
@@ -548,6 +674,9 @@ def show(topic: str, pid: str, pattern: str | None, names: list[str], cap: int) 
             spans += [(heads[k][0], ends[k]) for k, s in enumerate(score) if s == best]
         spans = sorted(set(spans), key=lambda s: (s[0], -s[1]))
         spans = [s for j, s in enumerate(spans) if not any(a <= s[0] and s[1] <= b for a, b in spans[:j])]
+
+    if listing:
+        return list_tables(pid, lines, spans, pdf, cap, where)
 
     budget, printed = cap * 4, 0
     if not rx:
@@ -596,8 +725,11 @@ def show_main(argv: list[str]) -> int:
     names: list[str]
     pos: list[str]
     names, cap, pos, it = [], str(CAP), [], iter(argv)
+    listing = "--tables" in argv
     for a in it:
         key, eq, value = a.partition("=")
+        if a == "--tables":
+            continue
         if key in ("--section", "--max"):
             value = value if eq else next(it, "")
             if key == "--section":
@@ -613,13 +745,20 @@ def show_main(argv: list[str]) -> int:
         print(
             "usage: uv run python -m deeper_research.fulltext show <topic> <paper-id> [<pattern>] "
             "[--section <name>]... "
+            "[--max <tokens>]\n"
+            "       uv run python -m deeper_research.fulltext show <topic> <paper-id> --tables [--section <name>]... "
             "[--max <tokens>]"
+        )
+        return 2
+    if listing and len(pos) == 3:
+        print(
+            "error: --tables lists the tables and captions of the text, or of the --section named; it takes no pattern"
         )
         return 2
     if not ID.match(pos[1]):
         print(f"error: expected a paper ID such as 2408.03314 or CorpusId:6628106; got {pos[1]!r}")
         return 2
-    return show(pos[0], pos[1], pos[2] if len(pos) == 3 else None, names, int(cap))
+    return show(pos[0], pos[1], pos[2] if len(pos) == 3 else None, names, int(cap), listing)
 
 
 # --- fetching -------------------------------------------------------------------------------------

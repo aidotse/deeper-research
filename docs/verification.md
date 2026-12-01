@@ -27,6 +27,10 @@ stands for `uv run python -m deeper_research.fulltext show <topic> <id>`):
 3. `R --section <name>` prints whole sections by heading, such as `--section Method`. Read the sections where authors
    state what limits their result even when no one asks: `Limitations`, `Discussion` and `Conclusion`. A pattern only
    finds what you already suspect; these sections are where the caveats you did not suspect live.
+4. `R --tables` lists every table and caption, under its heading, with each table's headers and row labels. Run it
+   before writing `datasets / models` (below), since the models and datasets the results report are named there; with
+   `--section`, it lists one section's, such as a long appendix. Its labels are cut and joined, so quote the text
+   itself, at the line number it gives.
 
 Output is capped (`--max`, 6000 tokens by default). Grep on the file works too. In PDF text, words are often hyphenated
 across line breaks, so search for word stems, and the "sections" are its pages and the lines that look like headings.
@@ -52,7 +56,9 @@ Then check every cell:
 - `datasets / models` — the actual evaluation setup, not models or datasets named in passing. Take it from the results
   and their tables, appendix tables included, as well as from the setup section: a setup section often lists fewer
   models or datasets than the results report. Where the two disagree, list what the results report, and say that the
-  setup names fewer.
+  setup names fewer. Before writing the cell, list the paper's tables and captions with `R --tables`, and check every
+  model and dataset they name: a model the setup leaves out is often named only there, in an appendix table's rows or
+  a caption.
 - `metric` and `result` — the headline number, its baseline and its comparison condition.
 - every declared dimension — re-derived from the body text, **not** copied from the row's existing prose. Reading a
   classification out of an unverified summary and then marking it verified launders a guess into a fact. A value
@@ -73,6 +79,8 @@ trace back to its text cannot be reviewed or audited. One bullet per piece of ev
 ```text
 # Evidence: <id>
 
+Tables: 95 tables and captions listed; not in the setup: DeepSeek-V3 (Table 8, Tables 14 and 15)
+
 - `method summary` — full-text, 3 Method — "<the sentence that says what the paper does>"
 - `result`, `evidence` — full-text, 4 Results — "<the sentence with the headline number> ... <its condition>"
 ```
@@ -87,8 +95,10 @@ trace back to its text cannot be reviewed or audited. One bullet per piece of ev
   sentence. The parts must appear in the paper in the order given, each within about a page of the one before. A
   sentence or two is enough; this is a pointer for a reviewer, not a copy of the paper.
 
-The file opens with `# Evidence: <id>`, the row's own ID. The `method summary` must rest on a full-text quote, since the
-abstract can carry a number but never the method.
+The file opens with `# Evidence: <id>`, the row's own ID, then one line, not a bullet, on the tables:
+`Tables: <N> tables and captions listed; not in the setup: <the models and datasets they name that the setup does
+not> | none`, where N is the count `R --tables` prints. The `method summary` must rest on a full-text quote, since the abstract can carry a
+number but never the method.
 
 `deeper_research/check.py` requires the file for every row not `abstract`-sourced, and finds every `full-text` quote in
 the fetched full text, ignoring case, punctuation and line breaks, with words hyphenated across a line break joined

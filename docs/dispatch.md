@@ -207,10 +207,10 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     `abstract` whose full text the fetch now finds); the papers the batch fetch could not fetch; for a PDF-sourced paper
     whose reference list the fetch left in the text, the list's line range, from which the agent quotes nothing
     (`docs/tooling.md`, "Full text"); the log's `Dimensions` line. The agent follows `docs/verification.md`, reading the
-    fetched full texts through `deeper_research/fulltext.py show`; it does not fetch. Writes: the rows' cells and
-    `source`, and each row's evidence file. Returns, under `Log:`, its `Corrections to existing rows`, and under
-    `Open work:`, its rows still needing verification, with why; and the uncheckable rows, for the main session to offer
-    their roles to Selection.
+    fetched full texts through `deeper_research/fulltext.py show`, and listing each paper's tables with `--tables`
+    before writing its `datasets / models`; it does not fetch. Writes: the rows' cells and `source`, and each row's
+    evidence file. Returns, under `Log:`, its `Corrections to existing rows`, and under `Open work:`, its rows still
+    needing verification, with why; and the uncheckable rows, for the main session to offer their roles to Selection.
     - Read: `docs/verification.md`, "Verification"; `docs/tooling.md`, "Full text"; `docs/formats.md`, "3. Coreset", "1.
         Retrieval log" and "5. Open work"; `docs/external_services.md`, "Tools, and when to use each".
 - **Coverage test** (step 7), once per round. Hand over: the round's number; the path of `coverage-<R>.md`, which

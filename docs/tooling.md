@@ -412,7 +412,15 @@ fetched file by section, so that an agent reads only what it needs:
 - with no pattern, the outline: every heading, with the size of its section in tokens;
 - with a pattern, a case-insensitive regular expression, each matching passage under its section heading;
 - with `--section`, whole sections whose heading starts with the name, section numbers optional; with a pattern too, it
-    searches only those.
+    searches only those;
+- with `--tables` (`show <topic> <id> --tables [--section <name>]... [--max <tokens>]`), every table and caption in
+    order, of the whole text or of the sections named, each under its heading with its line number. In HTML text: each
+    caption, and each table's header rows and row labels, taken from the first column whose cells are mostly names, not
+    numbers; numeric labels are counted, with the first and last, rather than listed. In PDF text, which keeps a table's
+    cells but not its columns: the lines that open as captions do ("Table 3:", "TABLE II", "Fig. 2", "Table A.1:"), each
+    followed until its sentence ends. The models and datasets a paper's results report are named there, often more than
+    its setup section lists (`docs/verification.md`, `What "verify" means`). Its labels are cut and joined, so it is a
+    map, not a source: quote the text at the line it gives.
 
 Passages are printed verbatim, so they can be quoted, with the file's line numbers, to read on from. Output is capped at
 `--max` tokens, 6000 by default, with a note when cut. PDF text has no markup: its sections are its pages (`page 3`) and
