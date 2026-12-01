@@ -166,6 +166,32 @@ def test_progress_inference_and_recorded_halts(check: Check) -> None:
         "g2.lines" in fails(out),
         out,
     )
+    check("before G4, sound evidence is not reported", "g4.evidence" not in fails(out), out)
+
+    # 4a a verified row's evidence is checked before G4 is required: a quote that is not verbatim fails the plain check
+    f = build()
+    resub(S, r"^- \*\*Ended:\*\*.*\n", "")
+    resub(S, r"^- \*\*Coverage test:\*\*.*\n.*\n", "")
+    OUT.unlink()
+    sub(
+        G / "evidence" / (f["verified"][0].replace("/", "_").replace(":", "_") + ".md"),
+        "improves accuracy by two points",
+        "raises accuracy by two points",
+    )
+    code, out = run()
+    check(
+        "before G4, a quote that is not verbatim fails the plain check",
+        code == 1 and "required G0–G3" in head(out) and "g4.evidence" in fails(out),
+        out,
+    )
+    sub(S, "- **Halts:** none", "- **Halts:** H10 — too many rows left abstract — user decided to stop, 2026-10-09")
+    S.write_text(S.read_text().replace("- **Halts:**", "- **Ended:** halted (H10)\n- **Halts:**", 1))
+    code, out = run()
+    check(
+        "a pass ended at a halt before G4 is not failed on its evidence",
+        "ended at H10" in head(out) and "g4.evidence" not in fails(out),
+        out,
+    )
 
     # 5 H13 recorded satisfies review
     build()

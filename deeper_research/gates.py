@@ -1483,6 +1483,9 @@ REQUIREMENTS: dict[int, list[tuple[str, Callable[[Ctx], str | None]]]] = {
         ("g5.end-lines", r_end_lines),
     ],
 }
+# The G4 requirements on a verified row's own evidence, which the plain check runs before G4 is required: each is
+# the fault of the agent that verified the row, and holds from the moment the row is `full-text`.
+EARLY_G4 = ("g4.evidence", "g4.dissent-evidence")
 
 
 # --- history: compared with the last commit -------------------------------------------------------
@@ -1656,6 +1659,15 @@ def run(c: Ctx, target: int | None = None, status: bool = False) -> tuple[list[s
                 notes.append(f"{rid} waived (log `Waivers`): {problem}")
             elif problem:
                 failures.append(f"G{g} {rid}: {problem}")
+    # A verified row's evidence is checked from the moment it is written, not only at G4, so that the plain check
+    # after a Verification dispatch fails on the agent that wrote it (docs/dispatch.md, "After every dispatch"). A pass
+    # the user ended at a halt needs only the gates it declared (docs/gates.md), so it is spared.
+    if 4 not in required and not stop:
+        for rid, problem, waived in results[4]:
+            if rid in EARLY_G4 and problem and waived:
+                notes.append(f"{rid} waived (log `Waivers`): {problem}")
+            elif rid in EARLY_G4 and problem:
+                failures.append(f"G4 {rid}: {problem}")
     if status:
         print()
         for gi, (gate_id, name) in enumerate(GATES):
