@@ -517,8 +517,29 @@ The corrected cells hold at 91% for the third iteration. `2505.19046`'s `metric`
 
 ### Fixes
 
-Pending the user's decision on `E120`, on the system's behaviour; `E121` is a one-sentence pointer in the docs, also
-on the spec.
+The user took both recommendations on 2026-12-01: for `E120`, a tool and a brief step rather than a brief step alone,
+or accepting the miss as variance left to the judgement audit.
+
+- `E120` — `deeper_research/fulltext.py`: `show <topic> <id> --tables` lists every table and caption under its
+  heading, with each HTML table's header rows and its column of row labels, numeric labels counted with their range,
+  and PDF captions in the common styles followed to the end of their sentence; with `--section`, one section's.
+  `docs/verification.md`: the reader's fourth use, and the `datasets / models` rule, run it before writing the cell;
+  each evidence file opens with a `Tables:` line, the count listed and the models and datasets the setup does not
+  name, a plain line that the gates' evidence parser skips. `docs/dispatch.md`, the Verification brief, and
+  `docs/tooling.md`, "Full text". A system call: any paper whose setup lists fewer models or datasets than its tables
+  is at risk, and a prose rule alone did not hold. On `2503.02879`, the listing shows Table 8's rows: GPT-3.5,
+  GPT-4o-mini, Gemini-1.5-flash, DeepSeek-V3, Gemini 3 Pro.
+- `E121` — `docs/formats.md`, after the marker's definition for outputs: a survey cell may carry `[abstract-only]` on a
+  number stated only in the abstract, pointing to `docs/verification.md`; an output citing the claim marks it itself.
+
+`E120` in `2459cb9`, with 34 tests in the new `tests/test_fulltext_tables.py`; `E121` in `27e8516`. An independent
+review of the code found the listing's first form hid names in the very tables it was for, and all of it was acted on:
+labels such as `o3`, `C4`, `T5` and `F1` were counted as numbers; a bare `|` row split tables, 107 items for
+`2506.08945` where 47 are right (and in `passages` too); spanning and second header rows, and names outside the first
+column, were missed; PDF captions printed one line only, in fewer styles; the cap had no way to page. Not acted on: the
+review's point that nothing enforces the `Tables:` line, which would be a gate change, the user's call, to raise if a
+skipped step recurs. Doc sizes: `docs/verification.md` 11422 → 12349 B, `docs/tooling.md` 43677 → 44573 B,
+`docs/dispatch.md` 23877 → 23965 B, `docs/formats.md` 43184 → 43480 B.
 
 ### Result
 
