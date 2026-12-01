@@ -289,6 +289,11 @@ What some lines need, beyond their form:
     `Coverage test` line.
 - `Demotions` — absent until a row is demoted: on a later pass, or when step 5 or Revise replaces a row. Until then
     there is no line, not even `none` (the user's decision, 2026-11-25).
+- `Corrections to existing rows` — written at step 5, once its verification agents have returned, from the entries they
+    return, or as `none` when none of them corrected a row that was already verified and the line is not there yet, so
+    that a pass with no corrections says so. A merge, at any step, or a correction at Revise, adds an entry, and the
+    first entry replaces the `none`. A draft rewritten by verification is not a correction (`docs/verification.md`,
+    "Outcomes").
 - `Coverage test` — one line per round, printed from the round's sheet and pasted as printed: `deeper_research/check.py`
     compares it with the sheet, up to `new clusters:`. "What it changed" names the target and the claim, such as "Gaps:
     <the new gap>" or "Assumptions: <which one>, revised". Only the IDs that open an entry are counted, and there must
