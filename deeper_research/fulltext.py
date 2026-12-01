@@ -47,6 +47,7 @@ retries, exits non-zero.
 
 import datetime
 import io
+import itertools
 import re
 import sys
 import time
@@ -86,14 +87,30 @@ REFS_HEAD = re.compile(
     r"works cited)\s*:?$",
     re.I,
 )
-# What a list of references looks like: numbered entries such as [12], a year that ends a sentence ("2022." or
-# "(2022)."), as in an entry and seldom in a body sentence, which cites as "(Wei et al., 2022)", and venue words.
-REF_MARK = re.compile(r"^\[\d{1,3}\]|\b(?:19|20)\d\d[a-z]?\)?\.|arXiv preprint|In Proceedings|\bdoi\b", re.M)
+# What a list of references looks like: numbered entries such as [12]; a year that ends a sentence, as "2022.",
+# which an entry has and a body sentence seldom does, since it cites as "(Wei et al., 2022)." or "Wei et al. (2022)."
+# with the year inside the parentheses; arXiv identifiers; and venue and locator words, as IEEE style's "vol. 3",
+# "pp. 1–9" and "[Online]", ACL style's "pages 1–10", and a journal's volume, issue and pages, as "55(12):1–38".
+REF_MARK = re.compile(
+    r"^\[\d{1,3}\]|\b(?:19|20)\d\d[a-z]?\.|arXiv preprint|arXiv:\s?\d{4}\.\d|"
+    r"[Ii]n Proceedings|\bdoi\b|\[Online\]|\bvol\.\s?\d|\bpp\.\s?\d|\bpages\s\d+\s?[–-]\s?\d|\b\d+\(\d+\):\s?\d",
+    re.M,
+)
+REF_WINDOW = 40  # the lines after a heading in which to count reference marks
+REF_START = 8  # the fewest marks in REF_WINDOW lines after a references heading that make it the list's heading
+REF_GAP = 8  # the most lines with text and no reference mark inside a list; more, and the list has ended
+HEAD_CLEAR = 5  # the lines of prose after a lettered heading that must hold no reference mark
 APPENDIX_HEAD = re.compile(
     r"^(?:[A-Z]\.?\s+)?(?:appendix|appendices|a\s?ppendix|supplementary materials?|"
     r"supplemental materials?)\b[^.]{0,80}$",
     re.I,
 )
+# An appendix headed by its letter alone, as "A Proofs" or "B. PLE as Bayesian Estimation": a capital, then a title
+# that does not start with an initial, as the entry "A. A. Rusu, D. Rao, ..." does, and has no comma, no sentence
+# break and no final full stop. A wrapped title or a page's running head can look the same, so drop_bibliography
+# also asks that no reference mark follow it closely.
+LETTER_HEAD = re.compile(r"^[A-Z]\.?\s+(?![A-Z]\.)(?!.*\.\s)[A-Z][^,]{2,80}(?<!\.)$")
+PAGE_NUMBER = re.compile(r"^\d{1,4}$")
 PAGE = re.compile(r"^\[page (\d+)\]$")
 # A section heading in PDF text, a guess: a short numbered title on its own line ("3 Method", "4.2 Ablations"), or one
 # of the unnumbered headings most papers share.
@@ -243,30 +260,101 @@ def pdf_text(body: bytes) -> tuple[str, str] | None:
     return text.strip() + "\n", note
 
 
-def drop_bibliography(text: str) -> tuple[str, str]:
-    """Cut the bibliography out of PDF text. Returns the text and a note on what was cut.
+def prose(s: str) -> bool:
+    """Whether a stripped line with text could be a sentence.
 
-    The cut starts at the last references heading that a list of references follows, so that a line that merely
-    reads "References" in the body does not count. It ends at the first appendix heading after it, or else at the end
-    of the text. Page markers inside the cut are kept, so that the pages after it keep their numbers.
+    It could unless it is a page marker, a page number, or a line of an author list, which has three or more commas,
+    as a sentence seldom does.
+    """
+    return not PAGE.match(s) and not PAGE_NUMBER.match(s) and s.count(",") < 3
+
+
+def ref_marks(lines: list[str], i: int) -> int:
+    """The reference marks in the REF_WINDOW lines after line i."""
+    return len(REF_MARK.findall("\n".join(lines[i + 1 : i + 1 + REF_WINDOW])))
+
+
+def list_end(lines: list[str], start: int) -> int:
+    """The line after the last entry of the list of references that starts at line `start`.
+
+    The list runs on while every REF_GAP lines with text hold a reference mark. Blank lines, page markers and page
+    numbers do not count, nor do lines with three or more commas, which is what the lines of a long author list look
+    like and a sentence seldom does. Its end is the line after the last line with a mark, so an entry's last line,
+    such as a URL with no mark of its own, may be left after the cut.
+    """
+    last, gap = start, 0
+    for j in range(start + 1, len(lines)):
+        s = lines[j].strip()
+        if REF_MARK.search(s):
+            last, gap = j, 0
+        elif s and prose(s):
+            gap += 1
+            if gap > REF_GAP:
+                break
+    return last + 1
+
+
+def clear_after(lines: list[str], j: int) -> bool:
+    """Whether the HEAD_CLEAR lines after line j that count hold no reference mark, as a heading's would.
+
+    A line with a mark counts, and any other line as in list_end, so that a long author list after a running head is
+    passed over to the marks of its entry.
+    """
+    after = (s for ln in lines[j + 1 :] if (s := ln.strip()) and (REF_MARK.search(s) or prose(s)))
+    return not any(REF_MARK.search(s) for s in itertools.islice(after, HEAD_CLEAR))
+
+
+def cut_list(lines: list[str], start: int) -> tuple[int, str]:
+    """Where the cut of the list of references headed at line `start` ends, and the note on it.
+
+    It ends at the first appendix heading after the heading: one that names itself, such as "Appendix" or
+    "Supplementary material", or a lettered one, such as "A Proofs", that no reference mark follows closely. A heading
+    counts only up to REF_WINDOW lines past where the list's marks stop, so that a heading of a later appendix does not
+    take an unheaded first one with it. With no such heading, the cut ends at the list's last entry, and the note asks
+    for a check by hand, since the last lines of an entry may be left, or text with marks after the list taken.
+    """
+    last = list_end(lines, start)
+    head = next(
+        (
+            j
+            for j in range(start + 1, min(len(lines), last + REF_WINDOW))
+            if APPENDIX_HEAD.match(s := lines[j].strip()) or (LETTER_HEAD.match(s) and clear_after(lines, j))
+        ),
+        None,
+    )
+    if head is not None:
+        return head, f"bibliography cut, lines {start + 1}-{head}; kept from {lines[head].strip()!r}"
+    rest = [s for ln in lines[last:] if (s := ln.strip()) and not PAGE.match(s) and not PAGE_NUMBER.match(s)]
+    where = f"kept from {rest[0]!r}" if rest else "it ends the text"
+    return last, (
+        f"bibliography cut, lines {start + 1}-{last}, to its last entry: no appendix heading follows, so check by hand "
+        f"that only the list was cut; {where}"
+    )
+
+
+def drop_bibliography(text: str) -> tuple[str, str]:
+    """Cut the bibliographies out of PDF text. Returns the text and a note on what was cut.
+
+    A cut starts at each references heading that a list of references follows, so that a line that merely reads
+    "References" in the body does not count; a heading inside a list already cut, as one repeated at the top of a
+    page, starts none. Where each cut ends is cut_list's. Page markers inside a cut are kept, so that the pages after
+    it keep their numbers.
     """
     lines = text.split("\n")
-    heads = [
-        i
-        for i, ln in enumerate(lines)
-        if REFS_HEAD.match(ln.strip()) and len(REF_MARK.findall("\n".join(lines[i + 1 : i + 40]))) >= 8
-    ]
+    heads = [i for i, ln in enumerate(lines) if REFS_HEAD.match(ln.strip()) and ref_marks(lines, i) >= REF_START]
     if not heads:
         return text, "no bibliography heading found, nothing cut"
-    start = heads[-1]
-    end = next((j for j in range(start + 1, len(lines)) if APPENDIX_HEAD.match(lines[j].strip())), len(lines))
-    pages = [ln for ln in lines[start:end] if PAGE.match(ln.strip())]
-    note = (
-        f"bibliography cut, lines {start + 1}-{end}; kept from {lines[end].strip()!r}"
-        if end < len(lines)
-        else f"bibliography cut, lines {start + 1}-{end}, with everything after it: no appendix heading follows"
-    )
-    return "\n".join(lines[:start] + ["[bibliography removed]"] + pages + lines[end:]), note
+    out: list[str]
+    notes: list[str]
+    out, notes, pos = [], [], 0
+    for start in heads:
+        if start < pos:
+            continue
+        end, note = cut_list(lines, start)
+        out += lines[pos:start] + ["[bibliography removed]"] + [ln for ln in lines[start:end] if PAGE.match(ln.strip())]
+        notes.append(note)
+        pos = end
+    return "\n".join(out + lines[pos:]), "; ".join(notes)
 
 
 def from_pdf(aid: str) -> tuple[str, str, str, str | None] | None:
