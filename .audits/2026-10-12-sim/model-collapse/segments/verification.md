@@ -324,3 +324,92 @@ Both in `8eb7c1a`, docs only, so no code review. Doc sizes: `docs/verification.m
 ### Result
 
 Not converged: one `guess` and one `silent`, both recurring from iteration 1. Another iteration after the fixes.
+
+## Iteration 3
+
+### Run
+
+- `Runner` — headless `claude -p`, session `791613e9-c0fc-46aa-9dbc-474aba6223a4`. Prompt: `runs/verification-3.prompt.md`,
+  the same as iterations 1 and 2.
+- `From` — checkpoint `sim-checkpoint-model-collapse-coreset` (`fd5f778`), restored as before; the code and docs at
+  `3b4bab4`. Semantic Scholar: the local snapshot, release 2026-11-17; the preflight read ok.
+- `Outcome` — one leg, built 11:04 UTC, report written 11:12: about 8 minutes, $5.78; the JSON reports 16 turns. Fetch;
+  the hand check of `2405.13977`'s cut; two Verification agents in parallel; one check after both returned; `bib`,
+  `check`, `sheets`. No halt, no row uncheckable. Report: `runs/verification-3-report.md`.
+- `Rows` — all seven `full-text`, each with an evidence file. Every dimension value is the same as iteration 2's.
+- `Dispatches` — 2, as reported: Verification of `recursive-training-theory` + `image-self-consuming` (4 rows) 158603
+  tokens, 64 tool uses, 339 s; of `llm-self-consuming` + `ai-text-prevalence` (3 rows) 129372, 44, 192 s.
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--status` shows `G4` open on `g4.h10`
+  alone, as the steering implies; the repo's plain check fails on the audit's own history, as in iteration 2.
+- `Guards` — 4 refusals (`runs/verification-3-guard.jsonl`): two `shell-read`, the runner's `wc | grep` on the fetched
+  text and an agent's `fulltext show` chained with `sed`; two `own-program`, an agent's `awk` reads of the input. None
+  blocking.
+
+The fixes, as met:
+
+- `E114` — met: `2506.08945`'s `modality` is `text`, and no agent flagged it.
+- `E115` — met in part: `2503.02879`'s `datasets / models` now lists DeepSeek-V3, from the results (L280). It does not
+  say that the setup names fewer, as the rule asks (`E119`).
+- `E106`, `E109`, `E110` — held, as in iteration 2.
+
+### Findings
+
+- `E117` — `guess`. The session-start hook's warning "no Asta MCP server is configured", met in every iteration so far
+  (`E113`, `E116`, as `minor`), now changed what the runner did: it added a note to both Verification briefs, to work
+  from `fulltext.py show` and Grep if Asta failed, which the brief's form does not provide for. The warning is false:
+  the runner has Asta through `--mcp-config`, which `deeper_research/asta_config.py` does not read; it reads only the
+  three config files of Claude Code's scopes. Beyond the audit: any session that gets Asta another way, such as
+  `--mcp-config` or a plugin, gets the same false warning, while the preflight's Asta call is what actually tests it.
+- `E118` — `guess`, met in iteration 2 too (`E116`, retagged `minor` there because that report cited the form). The
+  runner wrote `Corrections to existing rows: none`, but reported that the docs do not say whether the line is written
+  when there is nothing to record, as they do for `Demotions` ("absent until a row is demoted") and for `Halts` and
+  `Waivers` ("written as `none` when the entry is created"). `docs/formats.md` gives `none` as one of the line's forms
+  but no rule for when it is written. Two runners in two iterations read it differently enough to report it.
+- `E119` — `minor`:
+  - `E115`'s rule met in part, as above.
+  - `Tokens` entries named by cluster pair while each agent verified only some of its clusters' rows: an effect of the
+    subset's steering, since in a pass an agent owns its clusters' rows.
+  - Tool failures: the permission layer held a fetch chained with `echo $?`, the guard refused a `tail`, and a Grep with
+    a lookahead failed in ripgrep; each redone.
+  - The `Coreset` line written between two checks; a system reminder the runner found odd ("Edit, Write" listed as used
+    before a summary), which it checked with `git status`.
+
+Not findings: `g4.h10`, as before. The agents' calls passed on for review, which the auditor accepts as content:
+`2609.40295` kept as `frontier` although the paper sets itself apart from model-collapse loops, a role question the
+coreset segment settled; `2503.02879` kept as `fringe`; `2405.13977`'s own table against its text, which the row reports;
+the venues not stated in the texts; `modality` `multiple` for two rows; `[abstract-only]` in a cell, which
+`docs/verification.md` allows.
+
+Spot checks:
+
+- Every evidence quote against the fetched text, by script: 177 parts in 7 files, all verbatim as `G4` reads it; one
+  part of `2405.13977` joins "Au-" and "toencoder" across a line break.
+- Two result claims new in this iteration, against the texts: `2505.19046`'s simulation error "similar to the error at
+  time 1" (L1302), and `2609.40295`'s harm from about 20 human tokens per parameter (its evidence, at 4.1). Both hold.
+- Every row against the same reference readings, scored as in iteration 2 (`/tmp/auditor-mc/score-it3.md`):
+
+| row | role | corrected cells | other findings | all |
+| -- | -- | -- | -- | -- |
+| `2505.19046` | `dissent` | 3/4 | 3.5/6 | 6.5/10 |
+| `2410.04840` | `dissent` | 3/3 | 2.5/7 | 5.5/10 |
+| `2307.01850` | `anchor` | 3.5/4 | 1/7 | 4.5/11 |
+| `2405.13977` | `fringe` | 5/5 | 1/7 | 6/12 |
+| `2609.40295` | `frontier` | 4.5/5 | 3/7 | 7.5/12 |
+| `2503.02879` | `fringe` | 4.5/5 | 3/8 | 7.5/13 |
+| `2506.08945` | `fringe` | 2/2 | 3.5/6 | 5.5/8 |
+| total | | 25.5/28 (91%) | 17.5/48 (36%) | 43/76 (57%) |
+
+The corrected cells hold at 91%: `E115`'s DeepSeek-V3 and `2410.04840`'s `selected because`, now "prevents" rather than
+"bounds or prevents", came in, while `2505.19046`'s `metric` and `result` are vaguer than in iteration 2. The other
+findings vary with what each agent chose to put in its cells (42% in iteration 2, 36% here), as expected with no column
+for them. No `silent` finding: every cell checked is right, if not always complete.
+
+### Fixes
+
+Pending the user's decisions on `E117` and `E118`, both on the system's behaviour.
+
+### Result
+
+Not converged by the letter: two `guess` findings. Neither is in the verification work itself: one is a false warning
+from a hook, the other a log line's form. The verification rows have had no `silent` finding since iteration 2's fix,
+and every fix has held.
