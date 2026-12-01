@@ -545,3 +545,83 @@ skipped step recurs. Doc sizes: `docs/verification.md` 11422 → 12349 B, `docs/
 
 Not converged: one `silent` finding, recurring for the third time despite a rule, and one `guess`. Every other fix has
 held, including iteration 3's two.
+
+## Iteration 5
+
+### Run
+
+- `Runner` — headless `claude -p`, session `78419d59-626a-41a5-b0e3-ac279afeecae`. Prompt:
+  `runs/verification-5.prompt.md`, the same as iterations 1–4.
+- `From` — checkpoint `sim-checkpoint-model-collapse-coreset` (`fd5f778`), restored as before; the code and docs at
+  `09e2ce5`. Semantic Scholar: the local snapshot, release 2026-11-17; the preflight read ok.
+- `Outcome` — one leg, built 16:45 UTC, report written 16:55: about 10 minutes, $6.84; the runner waited on its agents
+  with a wakeup, and the JSON's last turn is that wakeup's. Fetch; the hand check of `2405.13977`'s cut; two
+  Verification agents in parallel; one check after both returned; `bib`, `check`, `sheets`. No halt, no row
+  uncheckable. Report: `runs/verification-5-report.md`.
+- `Rows` — all seven `full-text`, each with an evidence file. Dimension values as in iterations 2–4.
+- `Dispatches` — 2, as reported: Verification of `recursive-training-theory` + `image-self-consuming` (4 rows) 183808
+  tokens, 64 tool uses, 462 s; of `llm-self-consuming` + `ai-text-prevalence` (3 rows) 155535, 60, 297 s.
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files. `--gate G4` in the runner's copy fails
+  on `g4.h10` alone, as the steering implies.
+- `Guards` — 3 refusals (`runs/verification-5-guard.jsonl`): two `own-program`, an agent's `awk` reads of the input; one
+  `shell-read`, the runner's `grep | cut` on the survey. None blocking.
+
+The fixes, as met:
+
+- `E120` — met. Every evidence file opens with its `Tables:` line, and each names what only the tables and captions
+  show: for `2503.02879`, Google-T5, DeepSeek-V3 as a queried model and Gemini 3 Pro as a rewriter, all now in its
+  `datasets / models`; for `2307.01850`, the appendix's WGAN-GP, mixtures and Glow runs; for `2506.08945`, the
+  validation models GPT-4.1, o3, Claude Sonnet 4 and DeepSeek-V3. The cell does not say that the setup names fewer;
+  the evidence line does.
+- `E121` — met: no report of the marker in `2410.04840`'s cell.
+- `E117`, `E118`, `E114`, `E106`, `E109`, `E110` — held.
+
+### Findings
+
+- `E123` — `minor`:
+  - Reported as `guess` and retagged, as in iterations 2–4: effects of the subset's steering (`g4.h10` at 73%; the
+    other 19 rows' Open work entries left as they were; an agent's read-only `check --gate G4`), and the fetch's exit
+    status, not seen because the permission layer refuses `$?`, taken from the printed summary lines. The agents'
+    judgement calls passed on (`2609.40295`'s frontier slot, two `modality` values, `2410.04840`'s `evidence`, two
+    venues `UNVERIFIED`) are content, as before.
+  - An agent's report: arXiv HTML glues a footnote number to its word ("models66"), so a quote across it cannot match
+    `G4`'s whole-word reading, and the agent ended its quote before it. The quote passes; the cost is a shorter quote.
+    It would recur on any topic whose papers have footnotes; a fix belongs in the HTML conversion, if ever.
+  - Tool failures and reads: the permission layer and the guard refused `$?`, a log redirect into `graphs/`, `head` on
+    a fetched text and a variable assignment, each redone; the runner read the harness's saved fetch printout outside
+    the copy; the copy is on `master`, which the runner noted and left.
+
+Not findings: `g4.h10`, as before.
+
+Spot checks:
+
+- Every evidence quote against the fetched text: 179 parts in 7 files, all verbatim as `G4` reads it (`G4` in the copy
+  fails on `g4.h10` alone); my script misses one part of `2405.13977`, "itera-" and "tions" across a line break, which
+  `G4` joins.
+- New claims against the texts: `2410.04840`'s Figure 8 caption, "evaluated on the TinyStories test set" (L298);
+  `2506.08945`'s 6.2% for experienced users (L45); `2505.19046`'s collapse within log log(n+1) iterations (L257). All
+  hold.
+- Every row against the same reference readings (`/tmp/auditor-mc/score-it5.md`):
+
+| row | role | corrected cells | other findings | all |
+| -- | -- | -- | -- | -- |
+| `2505.19046` | `dissent` | 4/4 | 3.5/6 | 7.5/10 |
+| `2410.04840` | `dissent` | 2.5/3 | 4.5/7 | 7/10 |
+| `2307.01850` | `anchor` | 3.5/4 | 2/7 | 5.5/11 |
+| `2405.13977` | `fringe` | 5/5 | 1/7 | 6/12 |
+| `2609.40295` | `frontier` | 4.5/5 | 3/7 | 7.5/12 |
+| `2503.02879` | `fringe` | 4.5/5 | 3/8 | 7.5/13 |
+| `2506.08945` | `fringe` | 2/2 | 5/6 | 7/8 |
+| total | | 26/28 (93%) | 22/48 (46%) | 48/76 (63%) |
+
+The corrected cells are the highest yet, at 93%: `2503.02879`'s `datasets / models` is complete for the first time.
+The other findings hold at 46%. No `silent` finding: every cell checked is right.
+
+### Fixes
+
+None: no `guess` or `silent` finding.
+
+### Result
+
+Converged on the subset: no `blocker`, `guess` or `silent` finding, and every fix since iteration 1 held. The
+confirmation run, on all 26 rows to `--gate G4`, waits on the user.
