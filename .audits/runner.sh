@@ -84,7 +84,10 @@ run)
   # without the user's settings, proxy and other MCP servers, and with the guards on (see the usage above). Headless
   # `claude -p` stops background agents still running 10 minutes after the last turn; a runner that waits on its agents
   # needs it to wait as long as they take (the user's decision, 2026-11-25), within LIMIT_TIME.
+  # DEEPER_RESEARCH_MCP_CONFIG names that file for deeper_research/asta_config.py, which the session-start hook and the
+  # preflight run: the copy is not this repo's path, so its local scope in ~/.claude.json does not apply there.
   timeout "$LIMIT_TIME" env -u ANTHROPIC_BASE_URL DEEPER_RESEARCH_PASS=1 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 \
+    DEEPER_RESEARCH_MCP_CONFIG="$MCP" \
     claude -p --output-format json --max-turns "$LIMIT_TURNS" "${RESUME[@]}" \
     --setting-sources project,local --mcp-config "$MCP" --strict-mcp-config \
     --allowedTools "$ALLOWED" < "$PROMPT" > "$OUT" || CODE=$?

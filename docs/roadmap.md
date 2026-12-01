@@ -113,9 +113,9 @@ input for the rerun.
 
 The template's coverage gate is 80 %; `pyproject.toml` sets `fail_under = 49`, the coverage measured when the gate
 suites moved to pytest (subprocess runs included, through `patch = ["subprocess"]`). `gates`, `expand`, `screen` and
-`check` are above 80 %; `asta_config`, `bib`, `fulltext`, `match`, `pool`, `preflight`, `recursive` and `sheets` have no
-tests at all, mostly because they call outside services. Raise the gate as tests are added, with the network calls faked
-as `test_behaviour.py` already does for `expand` and `fringe`.
+`check` are above 80 %, and `asta_config` is tested; `bib`, `fulltext`, `match`, `pool`, `preflight`, `recursive` and
+`sheets` have no tests at all, mostly because they call outside services. Raise the gate as tests are added, with the
+network calls faked as `test_behaviour.py` already does for `expand` and `fringe`.
 
 ### Function complexity
 

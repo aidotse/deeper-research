@@ -63,10 +63,15 @@ The shell expands `$ASTA_API_KEY` when the server is added, so the key is stored
 environment in later sessions. To change the key, remove the server (`claude mcp remove asta`) and add it again.
 
 `uv run python -m deeper_research.asta_config` reports whether the Asta server is configured with a key, without
-printing the key. `.claude/settings.json` runs it at session start, and warns if there is no server or no key; the
-warning says that without a key Asta answers at lower anonymous rate limits, which has not been tested. A pass does not
-run without a key (see "Preflight"). `.claude/settings.json` also pre-approves `mcp__asta__*`. `survey-pass` has Asta in
-its tool list.
+printing the key. It reads the config files `claude mcp add` writes to, in Claude Code's order: local scope
+(`~/.claude.json`, under the path of the checkout it runs in), then `.mcp.json`, then user scope. It does not read other
+sources Claude Code may use, such as plugins, `CLAUDE_CONFIG_DIR` or managed settings. A session started with
+`claude --mcp-config <file>`, as the audit runner's is, names that file in `DEEPER_RESEARCH_MCP_CONFIG`, and then only
+that file is read; otherwise a server added only there is not found, and the preflight halts. A worktree or a copy of
+the repo at another path does not match the local scope of the original path, so add Asta at user scope to use one.
+`.claude/settings.json` runs it at session start, and warns if there is no server or no key; the warning says that
+without a key Asta answers at lower anonymous rate limits, which has not been tested. A pass does not run without a key
+(see "Preflight"). `.claude/settings.json` also pre-approves `mcp__asta__*`. `survey-pass` has Asta in its tool list.
 
 ### Tools, and when to use each
 
