@@ -43,8 +43,8 @@ Use `n/a` where a dimension genuinely does not apply, rather than leaving it bla
   different regimes.
 
 - **`modality`** — values: `text`, `image`, `toy`, `multiple`, or `n/a`. What the main experiments or the theory model:
-  `toy` is a simple statistical model such as Gaussians or linear regression, and `multiple` is more than one of the
-  others.
+  `text` includes source code; `toy` is a simple statistical model such as Gaussians or linear regression, and
+  `multiple` is more than one of the others.
 
 ## Clustering
 

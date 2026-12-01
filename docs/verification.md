@@ -49,7 +49,10 @@ Then check every cell:
 
 - `method name` — the paper actually calls it that.
 - `method summary` — what the paper does and how, including the assumptions or setup the result depends on.
-- `datasets / models` — the actual evaluation setup, not models or datasets named in passing.
+- `datasets / models` — the actual evaluation setup, not models or datasets named in passing. Take it from the results
+  and their tables, appendix tables included, as well as from the setup section: a setup section often lists fewer
+  models or datasets than the results report. Where the two disagree, list what the results report, and say that the
+  setup names fewer.
 - `metric` and `result` — the headline number, its baseline and its comparison condition.
 - every declared dimension — re-derived from the body text, **not** copied from the row's existing prose. Reading a
   classification out of an unverified summary and then marking it verified launders a guess into a fact. A value
