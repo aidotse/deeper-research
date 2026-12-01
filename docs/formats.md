@@ -473,6 +473,10 @@ explaining the marker in those terms, and saying what was missing if the pass co
 "When a pass ends"). Run `uv run python -m deeper_research.check <topic>` before treating an output as finished: it
 lists every `abstract`-sourced paper the output cites.
 
+A survey cell may carry the marker too, even in a `full-text` row, on a number the authors state only in the abstract
+(`docs/verification.md`, "Recording the evidence"). That is the row's marker, not an output's: an output that cites the
+claim marks it again itself, right after the paper's ID.
+
 ## `graphs/<topic>/`
 
 The working files of a pass: everything the scripts compute that is too large, or too numeric, for the survey. Scripts
