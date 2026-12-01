@@ -310,7 +310,16 @@ Against iteration 1's 86%, 34% and 53%: the corrected cells gained `2609.40295`'
 
 ### Fixes
 
-Pending the user's decisions: `E114` is a call on the input's definitions, `E115` one on the verification rules.
+The user took both recommendations on 2026-12-01, and ruled that calls which only shape the example topic, such as
+the input's definitions, are the auditor's from now on; calls on the system's behaviour stay the user's.
+
+- `E114` — `inputs/model-collapse.md`, `modality`: `text` includes source code. A topic call.
+- `E115` — `docs/verification.md`, "What verify means": `datasets / models` is taken from the results and their
+  tables, appendix tables included, as well as from the setup section, and says where the setup names fewer. A system
+  call: any paper whose setup lists fewer models than its results is at risk, whatever the topic.
+
+Both in `8eb7c1a`, docs only, so no code review. Doc sizes: `docs/verification.md` 11144 → 11422 B,
+`inputs/model-collapse.md` 4221 → 4250 B.
 
 ### Result
 
