@@ -235,7 +235,7 @@ things:
 | `pool` | 1–2: orientation, expansion and screening, the pool, the fringe candidates | `--gate G1` |
 | `clusters` | 3: clustering, targeted expansion, naming | `--gate G2` |
 | `coreset` | 4: selection, bridges, fringe selection | `--gate G3` |
-| `verification` | 5: the full texts, verification, replacing uncheckable rows | `--gate G4` |
+| `verification` | 5: the full texts, verification, replacing uncheckable rows and selection errors | `--gate G4` |
 | `output` | 6: the output | the plain `deeper_research/check.py <topic>`, after the "Write the output" row |
 | `coverage` | 7: the coverage rounds, Revise, the judgement audits | `--gate G5` |
 

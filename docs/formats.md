@@ -118,7 +118,8 @@ One top-level bullet per field, in the form `` - `field`: value ``. Any of:
     moving along the computed levels, before naming; a level below `τ` is flagged in the report.
 - `expect` — themes the user expects to see as clusters. A missing one triggers a targeted expansion of that region, and
     halts the pass (`H7`) if it is still missing.
-- `exclude` — themes to treat as out of scope. Applied at screening, in step 2.
+- `exclude` — themes to treat as out of scope. Applied at screening, in step 2, and to the coreset again at
+    verification, on the full text (`docs/verification.md`, `role`).
 - `alignment` — themes to rate, overriding the agent's reading of the `Topic`, separated by `;`, each ending in `high`,
     `medium` or `low`, for example `` - `alignment`: process reward models — `high`; agents — `low`  ``.
 - `review` — `before coreset` to halt for review at step 3 (`H13`). By default the clusters are reviewed with the
@@ -288,7 +289,8 @@ What some lines need, beyond their form:
     by ID in what was searched instead. A `dissent` row a coverage round added has no entry here; its trace is the
     `Coverage test` line.
 - `Demotions` — absent until a row is demoted: on a later pass, or when step 5 or Revise replaces a row. Until then
-    there is no line, not even `none` (the user's decision, 2026-11-25).
+    there is no line, not even `none` (the user's decision, 2026-11-25). A `dissent` selection error that no paper
+    replaces is demoted too, its entry reading `not replaced` for `replaced by <id>`.
 - `Corrections to existing rows` — written at step 5, once its verification agents have returned, from the entries they
     return, or as `none` when none of them corrected a row that was already verified and the line is not there yet, so
     that a pass with no corrections says so. A merge, at any step, or a correction at Revise, adds an entry, and the
@@ -386,6 +388,7 @@ What is known to be outstanding, so that work survives a session ending mid-pass
 - **Clusters not yet reviewed by the user:** <ids>
 - **Empty roles:** <cluster id> — <role> — <what was searched>
 - **Rows needing verification:** <id> — <why it is not yet verified>
+- **Selection errors:** <id> — <role> in <cluster id> — <why, in the full text's words>
 - **Coverage-test candidates not yet assessed:** <id>
 - **Probes requested:** "<question>" — <status>
 - **Papers that could not enter the pool:** <title or ID> — <why: not in Semantic Scholar, no SPECTER2 embedding, or no abstract>
@@ -405,6 +408,9 @@ What goes under each heading:
 - `Empty roles` — a role a cluster's alignment requires that selection could not fill, with what was searched.
 - `Rows needing verification` — every coreset row still `abstract`-sourced, with why: not yet verified, or no full text
     could be fetched. Selection lists its new rows here; verification removes the ones it verifies.
+- `Selection errors` — a `dissent` row that does not contradict its cluster, or a row whose paper the input's `exclude`
+    covers, found by verification (`docs/verification.md`, `role`). Removed once step 5 has settled it
+    (`docs/process.md`, "Step 5: characterise and verify").
 - `Coverage-test candidates not yet assessed` — sampled candidates a coverage round did not reach.
 - `Probes requested` — a probe the user asked for, with its status.
 - `Papers that could not enter the pool` — a paper judged in scope that Semantic Scholar does not know, that has no

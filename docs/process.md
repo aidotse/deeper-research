@@ -90,8 +90,8 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 4 | Fringe | `survey-pass` "Fringe selection", once | `fringe-sheet.md`; its papers' abstracts through Asta; the coreset rows | `fringe` rows; Open work: their `Rows needing verification` | `deeper_research/check.py` passes |
 | 4 | Gate `G3` | main: `uv run python -m deeper_research.check <topic> --gate G3` | — | `Gates` | passes |
 | 5 | Fetch the full texts | main: `uv run python -m deeper_research.fulltext <topic> --abstract` | — | `graphs/<topic>/fulltext/` | exit 0; the papers it could not fetch are listed, and their rows are uncheckable; every PDF-sourced paper's bibliography cut is checked by hand (`docs/tooling.md`, "Full text") |
-| 5 | Characterise and verify | `survey-pass` "Verification", one per at most four rows of a block of at most two clusters, in parallel | the fetched full texts, through `deeper_research/fulltext.py show` and Grep; snippet search to find passages | every cell and `source`; `graphs/<topic>/evidence/<id>.md` per row; `Log:` `Corrections to existing rows`; `Open work:` the rows still needing verification, with why | every row verified, corrected, or uncheckable (`docs/verification.md`, "Outcomes") |
-| 5 | Replace uncheckable rows, if any, except `fringe` | `survey-pass` "Selection", for the clusters that have one | the uncheckable rows and their roles | a verifiable paper in each role, the old row demoted (`Log:` `Demotions`); or `Open work:` that no verifiable paper fills it, and the row stays | the new rows have been through the fetch and verification rows again. Over 20% of rows still uncheckable halts the pass (`H10`) |
+| 5 | Characterise and verify | `survey-pass` "Verification", one per at most four rows of a block of at most two clusters, in parallel | the fetched full texts, through `deeper_research/fulltext.py show` and Grep; snippet search to find passages | every cell and `source`; `graphs/<topic>/evidence/<id>.md` per row; `Log:` `Corrections to existing rows`; `Open work:` the rows still needing verification, with why; `Selection errors` | every row verified, corrected, or uncheckable (`docs/verification.md`, "Outcomes") |
+| 5 | Replace uncheckable rows and selection errors, if any | `survey-pass` "Selection", for the clusters with an uncheckable row other than `fringe`, or a `dissent` selection error; main: `H12` for a row the input's `exclude` covers | the uncheckable rows and the `Selection errors`, with their roles | a verifiable paper in each role, the old row demoted (`Log:` `Demotions`); or `Open work:` that no verifiable paper fills it: an uncheckable row stays, a `dissent` selection error is demoted; for an `exclude` one, `Halts`, then as for an uncheckable row if the user takes the paper out, else the row stays ("Step 5: characterise and verify"); the settled `Selection errors` items removed | the new rows have been through the fetch and verification rows again, and `Selection errors` is empty. Over 20% of rows still uncheckable halts the pass (`H10`) |
 | 5 | Bibliography, checks and sheets | main: `uv run python -m deeper_research.bib <topic>`, then `uv run python -m deeper_research.check <topic>`, then `uv run python -m deeper_research.sheets <topic>` | — | `bib/<topic>.bib`; `Coreset`, from the check's row count; the sheets, for step 7 | all exit 0 |
 | 5 | Gate `G4` | main: `uv run python -m deeper_research.check <topic> --gate G4` | — | `Gates` | passes |
 | 6 | Write the output | main | the Clusters and Coreset sections, never the pool, printed by `uv run python -m deeper_research.check <topic> --print Clusters` and `--print Coreset`; the evidence files of the rows each claim rests on | `outputs/<topic>.md` | `deeper_research/check.py <topic>` passes, and every claim matches the rows it cites |
@@ -706,10 +706,10 @@ take a role: one added to the pool after step 3 is a late paper, and is assigned
 roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How coverage is achieved").
 
 - `anchor` — what the cluster is built on. One per cluster: the paper most cited by the other pool papers, its in-degree
-    within the pool, unless step 5 finds it uncheckable and a verifiable paper takes its place. Where the cluster holds
-    both sides of a debate, the other side is not a second anchor (the user's decision, 2026-11-25). It may still fill
-    another role, such as `dissent`, on that role's own test; otherwise it stays a pool paper, for the coverage test to
-    weigh. `deeper_research/check.py` fails a cluster with two anchors.
+    within the pool, unless step 5 finds it uncheckable, or the user takes it out of scope (`H12`), and a verifiable
+    paper takes its place. Where the cluster holds both sides of a debate, the other side is not a second anchor (the
+    user's decision, 2026-11-25). It may still fill another role, such as `dissent`, on that role's own test; otherwise
+    it stays a pool paper, for the coverage test to weigh. `deeper_research/check.py` fails a cluster with two anchors.
 - `frontier` — where the cluster currently stands: its strongest recent result. `Recent` means published in the last 12
     months, or, in a cluster with nothing that recent, among its most recent papers. `Strongest` is judged in this
     order: a frontier candidate from the `Orientation` line, since WebSearch found the field discussing it; then impact,
@@ -782,6 +782,28 @@ A row whose paper has no fetchable full text is uncheckable. Its role is offered
 session dispatches Selection again for that cluster. If no verifiable paper fills the role, the row stays, marked as
 needing verification (`docs/verification.md`, "Outcomes"). A `fringe` row is not replaced, since by definition no other
 paper carries its idea.
+
+Verification can also find a selection error (`docs/verification.md`, `role`), reported under Open work's
+`Selection errors`. There are two kinds:
+
+- A `dissent` row that does not contradict its cluster. The main session dispatches Selection once for that cluster's
+    dissent. The old row is demoted whether or not a paper replaces it. If none does, no other `dissent` row is left in
+    the cluster, and its alignment requires one, the role goes under `Empty roles`. A replacement that verification
+    again finds in error is demoted without another dispatch. In Revise, a paper the coverage round counted is not
+    demoted: it takes the role step 7's list would give it other than `dissent`, `frontier` at the least ("Step 7: the
+    coverage test").
+- A row, in any role, whose paper the input's `exclude` covers. The paper should leave the pool, which needs the user's
+    permission: the pass halts (`H12`), with the full text's words as the argument. The halt also asks for the waiver of
+    `g3.fringe-quota` if deleting a `fringe` row would leave fewer than five, and says if a coverage round counted the
+    paper, whose verdict is then judged again. If the user agrees, the paper leaves the pool. Its role, unless `fringe`,
+    is offered to Selection once, as for an uncheckable row; if no paper fills it and the cluster's alignment requires
+    it, it goes under `Empty roles`, a bridge as `<cluster id> — bridge:<cluster id> — <what was searched>`. If the user
+    does not agree, the row stays.
+
+The main session removes an item from `Selection errors` once it is settled. Why only these two: anchor and frontier
+rows are chosen by citation counts and recency, and bridge and fringe rows mainly by the graph and the fringe score,
+which the full text does not change; selection reads abstracts and verification the full text, so on any topic some
+dissents and some scope calls will turn out wrong (the user's decision, 2026-12-02, after the audit's finding `E127`).
 
 ## Stage 3: output and coverage test
 

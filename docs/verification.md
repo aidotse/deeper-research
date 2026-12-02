@@ -64,9 +64,13 @@ Then check every cell:
   classification out of an unverified summary and then marking it verified launders a guess into a fact. A value
   applies only where its definition fits the paper's main setting; where none fits, the cell is `n/a`.
 - `role` and `selected because` — still true in the light of the body text. A paper selected as dissent that turns out
-  to agree with its cluster is a selection error, not a characterisation detail. A partial dissent is not one: it
-  contradicts only part of the central claim, or the claim in one setting, and its `selected because` says which part
-  and what it leaves standing. Check that part against the body text. For a dissent row, find the claim
+  to agree with its cluster is a selection error, not a characterisation detail. So is a paper, in any role, that the
+  input's `exclude` covers. These are the only two: the other roles rest mainly on citation counts, recency, the graph
+  or the fringe score, which the full text does not change. Verify the row's cells all the same, since it stays until
+  the error is settled, and report it under `Selection errors` in Open work, with the full text's words that show it
+  (`docs/process.md`, step 5, says what follows). A partial dissent is not a selection error: it contradicts only part
+  of the central claim, or the claim in one setting, and its `selected because` says which part and what it leaves
+  standing. Check that part against the body text. For a dissent row, find the claim
   `selected because` quotes in the full text, and record it as evidence for `selected because`. If the full text words
   it differently from the abstract, quote the full text's words in both places.
 
@@ -105,7 +109,7 @@ the fetched full text, ignoring case, punctuation and line breaks, with words hy
 (`docs/gates.md`, `G4`). A quote it cannot find there is a paraphrase, which is a claim presented as retrieved. Evidence
 marked `snippet` fails. A correction replaces the evidence it corrects.
 
-Four rules decide the edge cases:
+Five rules decide the edge cases:
 
 - **A cell may be less informative, but never unsupported.** If the paper's numbers appear only inside figure images,
   which no text source contains, the cell says so and reports only what the text supports, such as the direction of an
@@ -115,6 +119,11 @@ Four rules decide the edge cases:
   result.
 - **Author-stated limitations travel with the claim.** If the authors restrict their result to one model family, one
   domain or a synthetic setting, the row says so.
+- **A condition in the evidence travels into the cell.** Before writing a cell, reread the quotes recorded for it. Every
+  condition they put on a claim the cell states appears in the cell, as strongly as the paper puts it and no more: a
+  regime or assumption, a threshold, a probability, a "can" or "may", a restriction to some data. A cell may leave a
+  result out, but not the condition of a result it states. Why: agents that quoted a condition still dropped it from
+  the cell (the user's decision, 2026-12-02, after the audit's finding `E128`).
 - **Asta returning nothing is evidence about the index, not about the paper.**
 
 ### Outcomes
@@ -136,6 +145,9 @@ Each row ends in exactly one of three states:
   `[abstract-only]` (`docs/formats.md`). Re-check on a later pass, since open-access copies appear over time. This
   should be rare for arXiv papers, and is common for papers without one. If more than 20% of rows end here, the pass
   halts (`H10` in `docs/process.md`, "When a pass ends").
+
+A verified row may also be a selection error (`role`, above). It ends verified all the same, and is reported under
+`Selection errors` besides.
 
 `source` ratchets upward. It is never lowered to express doubt; doubt belongs in the row's text and in the log.
 
