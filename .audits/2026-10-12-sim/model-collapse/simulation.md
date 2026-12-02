@@ -20,8 +20,7 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-12-02: the user's decisions on `verification`'s iteration 6 findings `E127`, a path for selection
-errors found at verification, and `E128`, conditions still dropped at four rows per agent; then iteration 7 on the same
+Next, as of 2026-12-02: `verification`'s iteration 7, with `E127`'s and `E128`'s fixes (`5c5e4e8`), on the same
 ten-row subset, from `sim-checkpoint-model-collapse-coreset`, on the local snapshot (`segments/verification.md`). `coreset` converged
 in its iteration 4: 26 rows, `G3` passed, every role and dissent quote right, and its two runner-reported guesses
 retagged `minor` under the user's ruling that a guess whose report cites and follows the settling rule was findable

@@ -840,4 +840,27 @@ confirmation run (`2605.29267` 4.5, `2509.25135` 2.5, `2606.13732` 4), other fin
 
 ### Fixes
 
-Pending the user's decisions on `E127` and `E128`.
+The user took both recommendations on 2026-12-02, and then, on review, a narrower `E127`:
+
+- `E127` — two kinds of selection error only, since the other roles rest mainly on citation counts, recency, the graph
+  or the fringe score, which the full text does not change. A `dissent` row that does not contradict its cluster:
+  Selection once for the role, the old row demoted either way, `Empty roles` if none is found and the alignment needs
+  one; in Revise, a counted paper is not demoted but takes another role. A row the input's `exclude` covers: `H12`, the
+  user's call, with the `g3.fringe-quota` waiver and the coverage re-judgement asked for with it. Verification reports
+  both under a new Open work heading, `Selection errors`, and is handed the `exclude` lines; so is Selection. The first
+  design, approved first, covered any role and demoted out-of-scope rows into the pool; an independent review found it
+  failing `g4.counted-rows` in Revise and the fringe quota, re-proposing excluded papers through the coverage draw, and
+  asking verification to judge roles it cannot. The narrower design was reviewed again; one point left: a dissent
+  demoted without replacement raises the `abstract` share toward `H10`, minor.
+- `E128` — `docs/verification.md`, a fifth edge-case rule, "A condition in the evidence travels into the cell", and the
+  Verification brief's step: before writing each cell, reread its quotes and carry every condition they put on a claim
+  into the cell.
+
+Both in `5c5e4e8`, docs only. Doc sizes: `docs/verification.md` 12349 → 13500 B, `docs/process.md` 89979 → 92455 B,
+`docs/dispatch.md` 24533 → 25478 B, `docs/formats.md` 43523 → 44125 B, `docs/audits.md` 36080 → 36101 B. On this
+subset, `2509.25135` may now meet `H12`, if its agent judges the `exclude` to cover it; `2609.40295`'s frontier
+slot is no longer a selection error.
+
+### Result
+
+Not converged: one `silent` finding, recurring, and one `guess`. The segment iterates on the same ten rows.
