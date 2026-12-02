@@ -87,9 +87,10 @@ block is a usage error, and the message lists the ones there are.
 ## Preflight
 
 `uv run python -m deeper_research.preflight` runs the preflight checks that need no agent: the Graph API, with the
-Semantic Scholar key, which it requires, the arXiv API and HTML, `uv`, and the Asta key. It prints their part of the
-log's `Preflight` line, and exits 1 on any failure, which halts the pass (`H1`). The Asta tools and WebSearch are
-checked by the agent (`docs/external_services.md`, "Preflight").
+Semantic Scholar key, which it requires, the arXiv HTML pages, `uv`, and the Asta key. It prints their part of the log's
+`Preflight` line, and exits 1 on any failure, which halts the pass (`H1`). It also tries the arXiv API, and notes a
+failure there without failing: only `deeper_research/bib.py` uses the API, and it falls back to the abstract pages. The
+Asta tools and WebSearch are checked by the agent (`docs/external_services.md`, "Preflight").
 
 ## Input
 
@@ -430,7 +431,9 @@ the lines that look like headings, and a heading such as "B Additional results" 
 
 `uv run python -m deeper_research.bib <topic>` regenerates `bib/<topic>.bib` from the coreset: from the arXiv API, or
 from Semantic Scholar for a paper without an arXiv ID. It takes each row's paper from the first link in the row, as
-`deeper_research/check.py` does. See `docs/formats.md`.
+`deeper_research/check.py` does. Where the arXiv API fails after its retries, or leaves a paper out, it reads that
+paper's entry from its arXiv abstract page instead, and prints how many; a paper whose page cannot be read either is
+listed as unresolved, and the script exits 1. See `docs/formats.md`.
 
 ## Coverage
 

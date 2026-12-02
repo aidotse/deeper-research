@@ -221,7 +221,11 @@ Agents reach arXiv papers through Asta: Semantic Scholar indexes arXiv, and `sni
 papers' body text. Two scripts go to arXiv directly, for what Asta lacks:
 
 - `deeper_research/bib.py` fetches bibliography metadata from the API, `https://export.arxiv.org/api/query`. The API
-    returns metadata only: title, authors, abstract, dates.
+    returns metadata only: title, authors, abstract, dates. Where it fails after its retries, as when it refuses a host
+    (403), or leaves a paper out, the paper's entry is read from its abstract page, `https://arxiv.org/abs/<id>`, whose
+    citation metadata is arXiv's own, and the script says how many. For the 24 arXiv papers of the first audit, the
+    entries were the same either way, so neither the pass nor the preflight stops on the API alone. If a page fails
+    after its retries, the site itself is failing: no more pages are tried, and the papers left are reported unresolved.
 - `deeper_research/fulltext.py` fetches a paper's full text from its HTML rendering, `https://arxiv.org/html/<id>`,
     falling back to the PDF. It is the source every verified row quotes. See `docs/verification.md`.
 
@@ -289,7 +293,7 @@ reachable.
 | `get_citations` answers | the same ID, with `limit` 1 |
 | WebSearch answers | one query |
 | Graph API reachable | `uv run python -m deeper_research.preflight`; 200 or 429 both pass; no Semantic Scholar key fails, without a request, and so does a key it refuses |
-| arXiv reachable | `uv run python -m deeper_research.preflight`: the API and the HTML pages |
+| arXiv reachable | `uv run python -m deeper_research.preflight`: the HTML pages, which the full texts need; the API only as a note, since `deeper_research/bib.py` falls back to the abstract pages without it |
 | `uv` installed | `uv run python -m deeper_research.preflight`; every script runs through `uv run` (`docs/tooling.md`) |
 | Asta key set | `uv run python -m deeper_research.preflight`, which runs `deeper_research/asta_config.py` |
 

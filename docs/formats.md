@@ -440,8 +440,9 @@ the selection, not the field. If a share is wanted, it has to be measured on a r
 BibTeX for every coreset row; the pool has no bib entries. Regenerate it with
 `uv run python -m deeper_research.bib <topic>` rather than assembling it by hand, so that the survey and the
 bibliography cannot drift apart. The script keeps existing entries verbatim, so citation keys stay stable. It fetches
-only missing IDs, from the arXiv API, or from Semantic Scholar for a paper without an arXiv ID, and drops entries whose
-papers have left the coreset. An entry carries `eprint` for an arXiv paper and `corpusid` for any other.
+only missing IDs, from the arXiv API, or its abstract pages where the API fails, or from Semantic Scholar for a paper
+without an arXiv ID, and drops entries whose papers have left the coreset. An entry carries `eprint` for an arXiv paper
+and `corpusid` for any other.
 
 ## `outputs/<topic>.md`
 
