@@ -202,10 +202,15 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     paper's computed cluster; Open work: their `Rows needing verification`. Returns: the near misses.
     - Read: `docs/process.md`, "Step 4: select" and "The fringe score"; `docs/formats.md`, "3. Coreset" and "5. Open
         work"; `docs/external_services.md`, "Tools, and when to use each".
-- **Verification** (step 5), one agent per block of at most two clusters, in parallel. Hand over: the block's cluster
-    ids, and which rows: all, or only those still `abstract` (in step 7's Revise, the new rows and any row still
-    `abstract` whose full text the fetch now finds); the papers the batch fetch could not fetch; for a PDF-sourced paper
-    whose reference list the fetch left in the text, the list's line range, from which the agent quotes nothing
+- **Verification** (step 5), one agent per at most four rows, in parallel: the rows of a block of at most two clusters,
+    split into as many agents as it needs, each taking whole rows of one block, in table order. Why four: agents
+    verifying twelve rows each spent half the tokens per row of agents verifying three or four, and dropped the
+    conditions papers' claims hold under (the user's decision, 2026-12-02, after the audit's finding `E124`). Its
+    `Tokens` entry names its block and its rows' place, such as `Verification c1+c2 rows 5-8`. Hand over: the block's
+    cluster ids, and which rows: the four or fewer it takes of all, or of only those still `abstract` (at step 5's
+    replacement of uncheckable rows, the new rows only; in step 7's Revise, the new rows and any row still `abstract`
+    whose full text the fetch now finds); the papers the batch fetch could not fetch; for a PDF-sourced paper whose
+    reference list the fetch left in the text, the list's line range, from which the agent quotes nothing
     (`docs/tooling.md`, "Full text"); the log's `Dimensions` line. The agent follows `docs/verification.md`, reading the
     fetched full texts through `deeper_research/fulltext.py show`, and listing each paper's tables with `--tables`
     before writing its `datasets / models`; it does not fetch. Writes: the rows' cells and `source`, and each row's
