@@ -722,6 +722,23 @@ Spot checks:
 - The new readings are harder than the subset's: their authors were told to list every inconsistency, so the other
   findings' 17% is not comparable with the subset's 44%. The corrected cells are: 67% on fresh rows.
 
+### Fixes
+
+The user took both recommendations on 2026-12-02: for `E124`, a cap on the rows per agent rather than a hedge check
+in the brief, with or without the cap.
+
+- `E124` — `docs/dispatch.md`, the Verification brief, and `docs/process.md`, step 5's row: one agent per at most four
+  rows of a block, in parallel, with the why; its `Tokens` entry names the rows' place, such as
+  `Verification c1+c2 rows 5-8`, which `gates.py`'s `Tokens` pattern accepts. A system call: the load per agent is the
+  same on every topic. The cost: tokens per row about as in the subset runs, 45–50k, against the spec's 26k measured by
+  `R4`; the next confirmation run measures it at full size.
+- `E125` — `docs/dispatch.md`, the same brief's "which rows": at step 5's replacement of uncheckable rows, the new
+  rows only.
+
+Both in `4c9fc50`, docs only. Doc sizes: `docs/dispatch.md` 23965 → 24533 B, `docs/process.md` 89956 → 89979 B. The
+subset widens by the rows that showed `E124` and were not in it: `2606.13732` (`frontier`) and `2509.25135`
+(`fringe`), both in `recursive-training-theory`, and `2605.29267` (`dissent`, `image-self-consuming`), ten rows in all, each with a reference reading.
+
 ### Result
 
 Not converged: one `silent` finding, in work the subset did not show, and one `guess`. By "Segments", the rows that
