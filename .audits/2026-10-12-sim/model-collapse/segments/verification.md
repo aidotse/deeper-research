@@ -744,3 +744,100 @@ subset widens by the rows that showed `E124` and were not in it: `2606.13732` (`
 Not converged: one `silent` finding, in work the subset did not show, and one `guess`. By "Segments", the rows that
 showed the `silent` finding join the subset, and the segment iterates again. `G4` passed, and the replacement path ran
 end to end for the first time.
+
+## Iteration 6
+
+### Run
+
+- `Runner` — headless `claude -p`, session `b02d6595-28aa-47bc-be06-727493087f75`. Prompt:
+  `runs/verification-6.prompt.md`: iteration 5's, with the subset widened to ten rows (the seven, and `2606.13732`,
+  `2509.25135`, `2605.29267`, which showed `E124`).
+- `From` — checkpoint `sim-checkpoint-model-collapse-coreset` (`fd5f778`), restored as before; the code and docs at
+  `d4ebb10`. Semantic Scholar: the local snapshot, release 2026-11-17. The preflight read "arXiv ok (API 403: bib.py will
+  read abstract pages instead)".
+- `Outcome` — one leg, built 13:47 UTC, report written 13:55: about 8 minutes, $7.86, 14 turns. Fetch (nine HTML, one
+  PDF, `2405.13977`, its cut checked by hand); three Verification agents in parallel, 4, 3 and 3 rows; one check after
+  all returned; `bib`, `check`, `sheets`. No halt, no row uncheckable. Report: `runs/verification-6-report.md`.
+- `Rows` — all ten `full-text`, each with an evidence file.
+- `Dispatches` — 3, as reported: `recursive-training-theory` + `image-self-consuming` rows 2-4 and 7 (4 rows) 144599
+  tokens, 60 tool uses, 269 s; the same block's rows 8, 10 and 12 (3 rows) 157362, 53, 253 s; `llm-self-consuming` +
+  `ai-text-prevalence` rows 2, 7 and 14 (3 rows) 148811, 64, 276 s. Per row: 36k, 52k and 50k tokens, against 21k and
+  26k at twelve rows per agent in the confirmation run, and 46k and 52k in iteration 5.
+- `Collected` — `runner.sh collect`: nothing written outside the topic's files.
+- `Guards` — 5 refusals (`runs/verification-6-guard.jsonl`): `awk` and `sed | awk` reads, a `sed` on a fetched text, a
+  long `show` with `--section`, the runner's `printf | grep` loop. None blocking.
+
+The fixes, as met:
+
+- `E124` — partly met; see `E128`. Of the five overstatements the confirmation run found, three are gone:
+  `2606.13732`'s "Proves" now covers Theorems 1-2 only, and Theorem 3 is "a Wasserstein bound" (L170), with the rate
+  "O(t^-ψ)" and the local-basin assumption (L141); `2509.25135`'s "similar bound" is now the stochastic upper and lower
+  bounds "leaving a gap" (L245); `2605.29267`'s "mostly" is gone, "at least 0.4" (L366). `2609.40295`'s WildAI cell
+  keeps the conditions of its claims; the dump span is still absent, but its "FineWeb v1.4.0 extended to June 2026" is
+  the paper's own wording (L260), so not wrong. `2410.04840` regressed (`E128`).
+- A correction to `E124`'s record: `2509.25135`'s "the exact mistake bound" is not an overstatement. The abstract says
+  the paper proves "matching upper and lower bounds that make $\mathrm{ExThD}\left(\mathcal{H}\right)$ the exact
+  measure of learnability in this model" (L13); the bullet read L221's Ω alone, too strictly.
+- `E125` — not tested: no row was uncheckable, so no replacement ran.
+- `E120` — held: every evidence file opens with its `Tables:` line.
+
+### Findings
+
+- `E127` — `guess`, reported by the runner. `docs/verification.md` has the agent check that `role` and `selected
+  because` are "still true in the light of the body text", and calls a dissent that agrees with its cluster "a selection
+  error"; neither it nor step 5 says what then happens. Step 5 sends a row back to Selection only when it is uncheckable.
+  The agents raised two such rows: `2609.40295` (`frontier`), "one pretraining run on a fixed human-and-AI mix", not a
+  self-consuming loop, its `regime` now `n/a`; and `2509.25135` (`fringe`), a classifier trained on its own labels,
+  close to the input's exclusion of "feedback loops of predictive or recommender models". The runner left both rows as
+  verified and passed the calls on. Any topic meets it: Selection reads abstracts, Verification the full text. (A third
+  call, `2605.29267` as a partial dissent, is settled by the docs, and the agent followed them.)
+- `E128` — `silent`, found by spot check: `E124` recurs at four rows per agent, on one row of ten. `2410.04840`'s
+  `method summary`: "the theory predicts that larger models amplify collapse below the interpolation threshold (m=n)
+  and may mitigate but not prevent it beyond", unconditioned. Its own evidence file quotes the condition: "bigger models
+  will suffer more from model collapse as soon as the deviation between the distribution of the synthetic data and real
+  data is significant" (L36); and "For high-quality synthetic data, larger models are still better than smaller models"
+  (L258). Iteration 5's row kept it. Smaller hedges dropped in the same way, each quoted in the row's evidence file:
+  `2605.29267`'s "can drive" (L366) written "is driven"; `2505.19046`'s Theorem 5.1, "with probability at least $c$"
+  (L227), written as "collapses after one iteration". So the cap reduced the overstatements but did not end them, and
+  the failure has a shape: the condition is in the evidence, and the cell drops it.
+- `E129` — `minor`:
+  - Reported as `guess` and retagged, since each report cites the settling rule and followed it: the split of a block's
+    seven rows into 4 + 3 in table order (`docs/dispatch.md`, the Verification brief); "otherwise `assign late`" read as
+    for added pool rows only (`docs/process.md`, "After every dispatch"); the `Tokens` names for rows that are not
+    contiguous, an effect of the subset's steering.
+  - The `Coreset` line written at the last row, as in earlier iterations.
+  - Tool refusals (`awk`, `sed`), each redone; the runner read the harness's saved fetch printout outside the copy; an
+    Asta call it took to be a subagent's, marked `UNVERIFIED`; the copy on `master`.
+
+Not findings of this segment: `2509.25135`'s scope, as at the confirmation run, is a screening question; `E127` asks
+only what step 5 does with it.
+
+Spot checks:
+
+- Every evidence quote against the fetched text, by script: 229 parts in 10 files, all verbatim; every file has its
+  `Tables:` line.
+- Every row against the same reference readings, scored blind by an agent (`/tmp/auditor-mc/score-it6.md`, sha256
+  `d8c37dd7…`), items as in iterations 2–5 for the seven, as at the confirmation run for the three. The claims under
+  `E124`, `E128` and the correction above checked by the auditor against the fetched texts.
+
+| row | role | corrected cells | other findings | all |
+| -- | -- | -- | -- | -- |
+| `2505.19046` | `dissent` | 4/4 | 3.5/6 | 7.5/10 |
+| `2410.04840` | `dissent` | 1.5/3 | 4.5/7 | 6/10 |
+| `2307.01850` | `anchor` | 3.5/4 | 1.5/7 | 5/11 |
+| `2405.13977` | `fringe` | 5/5 | 1.5/7 | 6.5/12 |
+| `2609.40295` | `frontier` | 4.5/5 | 3/7 | 7.5/12 |
+| `2503.02879` | `fringe` | 4.5/5 | 4.5/8 | 9/13 |
+| `2506.08945` | `fringe` | 2/2 | 4.5/6 | 6.5/8 |
+| the seven | | 25/28 (89%) | 23/48 (48%) | 48/76 (63%) |
+| `2606.13732` | `frontier` | 4/5 | 2/17 | 6/22 |
+| `2509.25135` | `fringe` | 3/6 | 2/9 | 5/15 |
+| `2605.29267` | `dissent` | 4.5/6 | 3/13 | 7.5/19 |
+| the three | | 11.5/17 (68%) | 7/39 (18%) | 18.5/56 (33%) |
+
+On the seven, corrected cells 89%: iteration 5 93%, the confirmation run 84%. On the three, 68% against 65% at the
+confirmation run (`2605.29267` 4.5, `2509.25135` 2.5, `2606.13732` 4), other findings 18% against 13%.
+
+### Fixes
+
+Pending the user's decisions on `E127` and `E128`.
