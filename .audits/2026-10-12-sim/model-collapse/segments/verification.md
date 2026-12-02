@@ -625,3 +625,105 @@ None: no `guess` or `silent` finding.
 
 Converged on the subset: no `blocker`, `guess` or `silent` finding, and every fix since iteration 1 held. The
 confirmation run, on all 26 rows to `--gate G4`, waits on the user.
+
+## Confirmation run
+
+### Run
+
+- `Runner` — headless `claude -p`, session `e001ec84-26ae-40e5-a8ae-23337bc33081`. Prompt:
+  `runs/verification-confirm.prompt.md`: iteration 5's, with the subset's steering removed and the stopping row moved to
+  Gate `G4`. From checkpoint `sim-checkpoint-model-collapse-coreset` (`fd5f778`); the code and docs at `a41ab16`.
+  Semantic Scholar: the local snapshot. The auditor's own preflight before the launch failed on arXiv: the arXiv API
+  answered 403 to this host, the site's pages 200. The run was launched anyway, since the API is used only by `bib.py`
+  for entries not already in the bib.
+- `First leg` — 25 turns, about 19 minutes, $13.10. Fetch of all 26 rows: 24 fetched, the two `CorpusId` rows without
+  an open-access PDF in the snapshot. Two Verification agents, 12 rows each; then, for the first time in any run, step
+  5's "Replace uncheckable rows": a Selection agent replaced the `frontier` `CorpusId:288823387` with `2608.10715` and
+  demoted it (`Demotions`); the `fringe` `CorpusId:286833714` stays, as the docs say. Then `bib.py` crashed twice on the
+  API's 403, and the runner recorded `H3`, `pending`.
+- `Decision` — the user's, 2026-12-02: fix `bib.py` and resume. `afc88e8`: `bib.py` reads a paper's arXiv abstract page
+  where the API fails or leaves it out (byte-identical entries for the bib's 24 arXiv papers), and the preflight passes
+  arXiv on its pages, noting an API failure. Two independent reviews: the first moved the fallback off Semantic Scholar's
+  records, which dropped authors (one paper with 6 of its 10); the second found a report number read as the
+  journal-ref, no check that a page is the paper's, and a site outage that could run past the step's 10 minutes, all
+  fixed. Deviation, recorded: the fixed `bib.py`, `preflight.py` and their docs were copied into the runner's copy
+  before the resume, rather than rebuilding it, which would have lost the first leg.
+- `Second leg` — resumed by `runs/verification-confirm-resume.prompt.md`: 19 turns, about 3 minutes, $15.14 cumulative.
+  `H3` decided in `Halts`; `bib` read `2608.10715` from its abstract page; one Verification agent verified it; `bib`,
+  `check`, `sheets`; Gate `G4` passed. 25 of 26 rows `full-text`, the one left the unfetchable `fringe` row (4%).
+- `Dispatches` — 4, as reported: Verification of `recursive-training-theory` + `image-self-consuming` (12 rows) 256553
+  tokens, 132 tool uses, 643 s; of `llm-self-consuming` + `ai-text-prevalence` (12 rows) 317820, 130, 655 s; Selection
+  for the replacement 59562, 22, 189 s; Verification of `2608.10715` 73985, 19, 89 s.
+- `Collected` — `runner.sh collect`: outside the topic's files, only the files the auditor copied in. The repo's plain
+  check fails on the audit's own history, as in iterations 2–5.
+- `Guards` — 7 refusals over the two legs (`runs/verification-confirm-guard.jsonl`, `-2-guard.jsonl`), none blocking.
+- `Reports` — `runs/verification-confirm-report.md`, rewritten by the second leg to cover both.
+
+### Findings
+
+- `E124` — `silent`, found by the spot checks, in work the subset iterations did not show at this size. Cells state
+  the papers' claims more strongly than the papers do, or drop the condition a claim holds under:
+  - `2606.13732`'s `method summary` puts "a verifier with a global reference would be a remedy" inside a "Proves"
+    sentence; the paper: "Theorem 3 suggests that access to ground truth could theoretically preclude mode collapse"
+    (L170); and "at a power-law rate", where Theorem 2 is an upper bound, O(t^-ψ) (L141).
+  - `2509.25135`'s `selected because`: "the exact mistake bound", where the body has Ω(ExThD) (L221); its `method
+    summary`: "a similar bound" for stochastic adversaries, where the body leaves "a multiplicative gap of d_vc" (L245).
+  - `2605.29267`'s `result`: "trained mostly on the other's conflicting curated data (share ≥ 0.4)"; the paper: "a
+    large volume of preference-conflicting samples ( λ ≥ 0.4 )" (L366).
+  - `2410.04840`'s `method summary`: "larger models amplify collapse up to the interpolation threshold", unconditioned;
+    the paper ties it to synthetic data that deviates significantly (L36), and "For high-quality synthetic data, larger
+    models are still better than smaller models" (L258). Iteration 5's row kept the condition.
+  - `2609.40295`'s `datasets / models`: "WildAI (July 2025 to June 2026 Common Crawl ...)"; WildAI also draws on "the
+    16 released FineWeb dumps, CC-MAIN-2024-10 to CC-MAIN-2025-26" (L272), the extension being 5.9M of 96.04M documents.
+  Each was checked by the auditor against the fetched text. The rule is already in `docs/verification.md` ("Author-stated
+  limitations travel with the claim"). What differs from the subset runs is the load: 12 rows per agent, against 3–4,
+  and about 21k and 26k tokens per row, against 46k and 52k in iteration 5. On the same seven rows the corrected cells
+  fell from 93% to 84% (below). That the load is the cause is `UNVERIFIED`: a hypothesis the next iteration can test.
+- `E125` — `guess`. The Verification brief's "which rows" gives "all, or only those still `abstract`", and Revise's
+  form; nothing for step 5's replacement rows, where "only those still `abstract`" would include an unfetchable `fringe`
+  row. The runner scoped the dispatch to the new row alone, which was right. Any topic with an uncheckable row meets it.
+- `E126` — `minor`:
+  - Reported as `guess` and retagged, since each report cites the settling rule and followed it: the log lines' order,
+    from the `docs/formats.md` template; the halt's decision, in the form the docs give.
+  - Open work's `Rows needing verification`, written for all 26 rows at step 4, replaced whole by what the agents
+    returned rather than entry by entry: the result is what the docs ask for.
+  - The replacement frontier chosen as an `Orientation` candidate (3 citations) over a higher-rate paper outside the
+    list: Selection's rule, followed. A reference resolved by author and year only, marked `UNVERIFIED` by the agent.
+  - Tool refusals (`$?`, a redirect into `graphs/`, `awk` and `sed` reads), each redone; the copy on `master`.
+- `H3`, a `blocker` in the harness, fixed in `afc88e8` (above).
+
+Not findings of this segment: the runner passed on two `fringe` rows that retrain models that are not generative,
+`2002.05715` and `2509.25135`, and two weak dissents. The input excludes "feedback loops of predictive or recommender
+models"; whether these two fall under it is a screening question, the `pool` and `coreset` segments' work, kept for the
+whole-pass confirmation run.
+
+Spot checks:
+
+- Every evidence quote against the fetched text, by script: 25 files, all verbatim; every file has its `Tables:` line.
+- Five rows from outside the subset against reference readings written blind while the run went on (hashes in
+  `/tmp/auditor-mc/conf/C.sha256`, taken at 08:23 UTC, before any evidence file existed): drawn by script,
+  `random.Random(20261202)` then `random.Random(20261203)` after the two `CorpusId` rows turned out unfetchable.
+  Their quotes were checked by script against the texts, the parsing misses by hand. Scored as before
+  (`/tmp/auditor-mc/score-confirm.md`):
+
+| row | role | corrected cells | other findings | all |
+| -- | -- | -- | -- | -- |
+| `2305.17493` | `anchor` | 3/5 | 3.5/13 | 6.5/18 |
+| `2605.29267` | `dissent` | 4.5/6 | 3/13 | 7.5/19 |
+| `2605.01130` | `dissent` | 4/5 | 3.5/17 | 7.5/22 |
+| `2606.13732` | `frontier` | 4/5 | 1/17 | 5/22 |
+| `2509.25135` | `fringe` | 2.5/6 | 1/9 | 3.5/15 |
+| total | | 18/27 (67%) | 12/69 (17%) | 30/96 (31%) |
+
+- The seven subset rows, as this run wrote them, against the same readings and items as iterations 2–5
+  (`/tmp/auditor-mc/score-confirm-subset.md`): corrected cells 23.5/28 (84%, iteration 5: 93%), other findings 21/48
+  (44%, 46%), all 44.5/76 (59%, 63%). The rows are shorter: Corollary 1's plateau, Theorem 5.2's 3/8, the 0.23
+  false-positive rate and the Gemini 3 rewrites, all in iteration 5's rows, are gone.
+- The new readings are harder than the subset's: their authors were told to list every inconsistency, so the other
+  findings' 17% is not comparable with the subset's 44%. The corrected cells are: 67% on fresh rows.
+
+### Result
+
+Not converged: one `silent` finding, in work the subset did not show, and one `guess`. By "Segments", the rows that
+showed the `silent` finding join the subset, and the segment iterates again. `G4` passed, and the replacement path ran
+end to end for the first time.
