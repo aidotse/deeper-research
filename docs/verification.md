@@ -64,9 +64,10 @@ Then check every cell:
   classification out of an unverified summary and then marking it verified launders a guess into a fact. A value
   applies only where its definition fits the paper's main setting; where none fits, the cell is `n/a`.
 - `role` and `selected because` — still true in the light of the body text. A paper selected as dissent that turns out
-  to agree with its cluster is a selection error, not a characterisation detail. So is a paper, in any role, that the
-  input's `exclude` covers. These are the only two: the other roles rest mainly on citation counts, recency, the graph
-  or the fringe score, which the full text does not change. Verify the row's cells all the same, since it stays until
+  to agree with its cluster is a selection error, not a characterisation detail: what a dissent contradicts must be
+  something the cluster's central claim states, or an assumption that claim rests on (`docs/process.md`, "Step 4:
+  select", `dissent`). A paper, in any role, that the input's `exclude` covers is a selection error too. These are the
+  only two: the other roles rest mainly on citation counts, recency, the graph or the fringe score, which the full text does not change. Verify the row's cells all the same, since it stays until
   the error is settled, and report it under `Selection errors` in Open work, with the full text's words that show it
   (`docs/process.md`, step 5, says what follows). Report it there only, not in the row's cells: the cells describe the
   paper, and the row may stay (the user's decision, 2026-12-03, after the audit's finding `E131`). Its `role` and

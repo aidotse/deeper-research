@@ -201,7 +201,7 @@ One entry per pass, in date order. An entry's lines keep the order below, so a l
   (<n> of <matched>), ...; <u> unique, not put on the sheet: already in the pool <n>, rejected earlier <n>,
   already on the sheet <n>, another record <n>, not found <n>, no abstract <n>; <n> without a paper ID; screened <m>: in scope <y>, rejected <z>[; targeted,
   <id> | "<theme>" (<why>): <its traversals, queries and counts, as above>; ...]
-- **Errored queries:** none | "<query>" (429, failed after 3 retries; retried at the end of the step: ok | failed)
+- **Errored queries:** none | "<query>" (429, failed after 3 retries; retried at the end of the step: ok | failed[; rerun after H2: ok | failed])
 - **Recency window:** YYYY-MM-DD to YYYY-MM-DD, the day the recency queries ran; applied to the recency queries only
 - **Reconciliation:** expansion | fringe, rows <a>–<b>: none | "<scope question>" -> in | out | undecided (in),
   rows changed: <#>, ... | none; ...
@@ -282,12 +282,19 @@ What some lines need, beyond their form:
 - `Recency window` — it ends on the day the recency queries ran. A paper is inside it by its first arXiv version's date,
     where it has one, and otherwise by Semantic Scholar's publication date (`docs/process.md`, "Step 1: orient").
 - `Errored queries` — `none` until a query errors; the first entry replaces the `none`. Asta's "Title match not found"
-    is an empty result, not an error (`docs/external_services.md`, "Rate limits and errors").
-- `Dissent searches` — one entry per searched cluster, separated by `;` or `|`, so neither may appear inside "what was
-    searched", and the arrow is `->`, not `→`; an entry the check cannot read counts as missing. Every ID after `found:`
-    must be a `dissent` row of that cluster, or be named in `Demotions`; a paper that could not enter the pool is named
-    by ID in what was searched instead. A `dissent` row a coverage round added has no entry here; its trace is the
-    `Coverage test` line.
+    is an empty result, not an error (`docs/external_services.md`, "Rate limits and errors"). Any step's errored query
+    goes here, not only Orient's: the agent returns it under `Log:`, and the main session writes it ("After every
+    dispatch"). A call that could not be sent, because the server never connected, is quoted as the call it would have
+    been, with the error, such as `(connection failed; retried at the end of the step: failed)`. A query rerun after the
+    user decides `H2` keeps `failed` and adds the rerun's outcome, `; rerun after H2: ok | failed`; a failed rerun is a
+    new `H2`. The bracket after the query holds no parentheses of its own; the query's text is kept as sent.
+- `Dissent searches` — one entry per search, separated by `;` or `|`, so neither may appear inside "what was searched",
+    and the arrow is `->`, not `→`; an entry the check cannot read counts as missing. Every ID after `found:` must be a
+    `dissent` row of that cluster, or be named in `Demotions`; a paper that could not enter the pool is named by ID in
+    what was searched instead. A `dissent` row a coverage round added has no entry here; its trace is the
+    `Coverage test` line. A later search for a cluster already searched, such as step 5's replacement of a `dissent`
+    selection error, is a second entry for that cluster, whose "what was searched" begins with its step, such as
+    `recursive-training-theory: step 5 replacement, forward citations of ... -> none found`.
 - `Demotions` — absent until a row is demoted: on a later pass, or when step 5 or Revise replaces a row. Until then
     there is no line, not even `none` (the user's decision, 2026-11-25). A `dissent` selection error that no paper
     replaces is demoted too, its entry reading `not replaced` for `replaced by <id>`.

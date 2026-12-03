@@ -52,7 +52,7 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 
 | step | operation | run by | reads | writes | done when |
 | -- | -- | -- | -- | -- | -- |
-| any | After every dispatch | main: `uv run python -m deeper_research.bib <topic>` if the coreset changed; if pool rows were added, `uv run python -m deeper_research.pool <topic>` while the pass is at step 3 or before, or has returned to it, and after a coverage round that proposes a cluster; otherwise `uv run python -m deeper_research.assign late <topic>` ("Late papers"), and on `RECLUSTER:` return to step 3; after Naming, `uv run python -m deeper_research.assign clusters <topic>`; then `uv run python -m deeper_research.check <topic>` | the agent's report | `Tokens`, one entry appended; the `Pool` line the fetch printed; the `Late papers` line, if `late` assigned any; `Coreset`, from the check's row count, if the coreset changed and step 5 has written the line; a parallel agent's `Log:` and `Open work:` lines | the check exits 0, apart from the open work of a return to step 3 ("Returning to step 3") or of Revise (step 7), and, after a targeted expansion's Screening dispatches, its rows not yet added, until `add-expand` runs. A failure the agent cannot fix halts the pass (`H9`) |
+| any | After every dispatch | main: `uv run python -m deeper_research.bib <topic>` if the coreset changed: a row added or removed, or a row's ID changed, not other cells edited; if pool rows were added, `uv run python -m deeper_research.pool <topic>` while the pass is at step 3 or before, or has returned to it, and after a coverage round that proposes a cluster; otherwise `uv run python -m deeper_research.assign late <topic>` ("Late papers"), and on `RECLUSTER:` return to step 3; after Naming, `uv run python -m deeper_research.assign clusters <topic>`; then `uv run python -m deeper_research.check <topic>` | the agent's report | `Tokens`, one entry appended; the `Pool` line the fetch printed; the `Late papers` line, if `late` assigned any; `Coreset`, from the check's row count, if the coreset changed and step 5 has written the line; a parallel agent's `Log:` and `Open work:` lines | the check exits 0, apart from the open work of a return to step 3 ("Returning to step 3") or of Revise (step 7), and, after a targeted expansion's Screening dispatches, its rows not yet added, until `add-expand` runs. A failure the agent cannot fix halts the pass (`H9`) |
 | any | On a halt | main | a report or printout starting `STOP:` | `Halts`: the halt, with `pending`, then the user's decision in its place | the user has decided; see "When a pass ends" |
 | any | On a requirement the user may waive | main and user | the failing requirement | `Waivers` | the user has decided; an agent never waives anything (`docs/gates.md`) |
 | any | Probe, on request | `survey-pass` "Probe" | the question; the coreset rows closest to it | Pool rows, as late papers; `Probes` | as the brief |
@@ -91,7 +91,7 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 4 | Gate `G3` | main: `uv run python -m deeper_research.check <topic> --gate G3` | — | `Gates` | passes |
 | 5 | Fetch the full texts | main: `uv run python -m deeper_research.fulltext <topic> --abstract` | — | `graphs/<topic>/fulltext/` | exit 0; the papers it could not fetch are listed, and their rows are uncheckable; every PDF-sourced paper's bibliography cut is checked by hand (`docs/tooling.md`, "Full text") |
 | 5 | Characterise and verify | `survey-pass` "Verification", one per at most four rows of a block of at most two clusters, in parallel | the fetched full texts, through `deeper_research/fulltext.py show` and Grep; snippet search to find passages | every cell and `source`; `graphs/<topic>/evidence/<id>.md` per row; `Log:` `Corrections to existing rows`; `Open work:` the rows still needing verification, with why; `Selection errors` | every row verified, corrected, or uncheckable (`docs/verification.md`, "Outcomes") |
-| 5 | Check conditions | `survey-pass` "Condition check", one per block of at most two clusters, in parallel, once all Verification agents have returned, on the rows they just verified or corrected | each row's cells and its evidence file, not the full text | the cells, a dropped condition added; `Log:` `Corrections to existing rows`, for a row `full-text` before | every row handed over checked; `deeper_research/check.py` passes. Nothing is committed between the Verification dispatches and this row |
+| 5 | Check conditions | `survey-pass` "Condition check", one per block of at most two clusters, in parallel, once all Verification agents have returned, on the rows they just verified or corrected | each row's cells and its evidence file, not the full text | the cells, a dropped condition added or a contradicted claim fixed; `Log:` `Corrections to existing rows`, for a row `full-text` before | every row handed over checked; `deeper_research/check.py` passes. Nothing is committed between the Verification dispatches and this row |
 | 5 | Replace uncheckable rows and selection errors, if any | `survey-pass` "Selection", for the clusters with an uncheckable row other than `fringe`, or a `dissent` selection error; main: `H12` for a row the input's `exclude` covers | the uncheckable rows and the `Selection errors`, with their roles | a verifiable paper in each role, the old row demoted (`Log:` `Demotions`); or `Open work:` that no verifiable paper fills it: an uncheckable row stays, a `dissent` selection error is demoted; for an `exclude` one, `Halts`, then as for an uncheckable row if the user takes the paper out, else the row stays ("Step 5: characterise and verify"); the settled `Selection errors` items removed | the new rows have been through the fetch, verification and condition-check rows again, and `Selection errors` is empty. Over 20% of rows still uncheckable halts the pass (`H10`) |
 | 5 | Bibliography, checks and sheets | main: `uv run python -m deeper_research.bib <topic>`, then `uv run python -m deeper_research.check <topic>`, then `uv run python -m deeper_research.sheets <topic>` | — | `bib/<topic>.bib`; `Coreset`, from the check's row count; the sheets, for step 7 | all exit 0 |
 | 5 | Gate `G4` | main: `uv run python -m deeper_research.check <topic> --gate G4` | — | `Gates` | passes |
@@ -140,8 +140,8 @@ A halt is not always a fault. `no structure`, for example, is a finding about th
 **Halt: services and scripts.**
 
 - `H1` — a preflight check fails (step 0). A Graph API 429 counts as reachable: it means busy, and the scripts retry.
-- `H2` — an Asta or WebSearch call still errors after the retry at the end of its step (`docs/external_services.md`,
-    "Rate limits and errors").
+- `H2` — an Asta or WebSearch call still errors after the retry at the end of its step, including when the Asta server
+    never connects, so no call can be sent (`docs/external_services.md`, "Rate limits and errors").
 - `H3` — a script or tool call fails, or writes what the spec forbids, and no allowed action repairs it: a service
     error, a crash with a Python traceback, a call Claude Code's permission check denies, or a sheet row that may not be
     judged. A script that fails on the network after its own retries is first run once more, which resumes it or redoes
@@ -722,22 +722,25 @@ roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How
     frontier candidate, the rate, or the tie-break.
 - `dissent` — a paper that contradicts the cluster's central claim, the second sentence of its definition, breaks an
     assumption that claim depends on, or reports a negative result against it. Not dissent: a paper that names a
-    limitation and then fixes it, or one that disagrees on a detail the central claim does not depend on. A paper that
-    contradicts only part of the claim, or the claim in one setting, is dissent if its `selected because` says which
-    part it contradicts and what it leaves standing. A cluster may have more than one dissent row, each contradicting a
-    different part (the user's decision, 2026-11-25). Dissent needs a dedicated search for each high-alignment cluster.
-    Search the forward citations of the cluster's anchor and frontier papers, and run relevance queries phrased as
-    challenges: "fails to", "does not", "revisiting", "limits of", "rethinking", etc. Quote, in `selected because`, the
-    paper's claim that contradicts the cluster. Record each search in the `Dissent searches` line, naming every dissent
-    row it found. A dissent paper must be a pool paper computed into that cluster. One found outside the pool is
-    returned to the main session, which adds it, assigns it as a late paper, and dispatches Selection again for its
-    cluster; one computed into another cluster cannot be this cluster's dissent, though it may make a `bridge`. A paper
-    outside the pool with no abstract cannot be screened, as in orientation ("Screening for scope"): the main session
-    records it in Open work's `Papers that could not enter the pool`, with `no abstract` as the reason, and the slot
-    stays as searched. The `Dissent searches` entry names it by ID in what was searched, not after `found:`. If the
-    search found no other dissent, the entry ends `-> none found`, and the main session records the empty slot under
-    `Empty roles`. If a search finds no dissent, record that the slot is empty and what was searched. An empty dissent
-    slot is information about the cluster, not a failure.
+    limitation and then fixes it, or one that disagrees on a detail the central claim does not depend on. The test is
+    the sentence's own words: what a paper contradicts must be something that sentence states, or an assumption it rests
+    on. A claim the cluster's papers make that the sentence does not state is a detail, however central to some of them
+    (the user's decision, 2026-12-03, after the audit's finding `E134`). A paper that contradicts only part of the
+    claim, or the claim in one setting, is dissent if its `selected because` says which part it contradicts and what it
+    leaves standing. A cluster may have more than one dissent row, each contradicting a different part (the user's
+    decision, 2026-11-25). Dissent needs a dedicated search for each high-alignment cluster. Search the forward
+    citations of the cluster's anchor and frontier papers, and run relevance queries phrased as challenges: "fails to",
+    "does not", "revisiting", "limits of", "rethinking", etc. Quote, in `selected because`, the paper's claim that
+    contradicts the cluster. Record each search in the `Dissent searches` line, naming every dissent row it found. A
+    dissent paper must be a pool paper computed into that cluster. One found outside the pool is returned to the main
+    session, which adds it, assigns it as a late paper, and dispatches Selection again for its cluster; one computed
+    into another cluster cannot be this cluster's dissent, though it may make a `bridge`. A paper outside the pool with
+    no abstract cannot be screened, as in orientation ("Screening for scope"): the main session records it in Open
+    work's `Papers that could not enter the pool`, with `no abstract` as the reason, and the slot stays as searched. The
+    `Dissent searches` entry names it by ID in what was searched, not after `found:`. If the search found no other
+    dissent, the entry ends `-> none found`, and the main session records the empty slot under `Empty roles`. If a
+    search finds no dissent, record that the slot is empty and what was searched. An empty dissent slot is information
+    about the cluster, not a failure.
 - `bridge` — a paper that connects two clusters, for example by applying one cluster's method to another's question.
     Written `bridge:<other-cluster-id>`, in the block of the cluster the paper was computed into, which must be one of
     the two. It is optional, but bridges are where the Landscape's structure becomes visible. Where the clustering
@@ -772,11 +775,12 @@ clusters; report the count and the reason.
 Characterise and verify every selected paper. See `docs/verification.md`.
 
 Once the Verification agents have returned, a Condition check agent reads each row they wrote against its own evidence
-file, and adds to a cell any condition the cell's quotes put on a claim that the cell drops (`docs/verification.md`, "A
-condition in the evidence travels into the cell"). It reads only the row and the evidence, not the paper, so it is
-cheap, and it is a second reader: Verification agents that had the rule, and had quoted the condition, still dropped it
-from the cell, in three iterations running (the user's decision, 2026-12-03, after the audit's finding `E130`). It
-cannot add a condition nobody quoted; that is verification's work.
+file. It adds to a cell any condition the cell's quotes put on a claim that the cell drops (`docs/verification.md`, "A
+condition in the evidence travels into the cell"), and rewrites any part of a cell that one of the row's quotes
+contradicts. It reads only the row and the evidence, not the paper, so it is cheap, and it is a second reader:
+Verification agents that had the rule, and had quoted the condition, still dropped it from the cell, in three iterations
+running (the user's decision, 2026-12-03, after the audit's finding `E130`). It cannot add a condition nobody quoted;
+that is verification's work.
 
 Every verified row quotes the paper's own full text, fetched by `deeper_research/fulltext.py`. The main session fetches
 every coreset row's full text in one batch before it dispatches verification, with
