@@ -979,3 +979,89 @@ B, `docs/dispatch.md` 25478 → 27338 B, `docs/audits.md` 36101 → 36122 B.
 ### Result
 
 Not converged: one `silent` finding, recurring a third time, and one `guess`. The segment iterates on the same ten rows.
+
+## Iteration 8
+
+### Run
+
+- `Runner` — headless `claude -p`, session `4b152d6a-d68f-4e4c-bbe3-208ca7f86c3a`, three legs. Prompt:
+  `runs/verification-8.prompt.md`, iteration 7's. From checkpoint `sim-checkpoint-model-collapse-coreset` (`fd5f778`),
+  restored as before; the code and docs at `c8dee89`. Semantic Scholar: the local snapshot.
+- `First leg` — 9 turns, $9.88. Fetch; three Verification agents, 4, 3 and 3 rows; two Condition check agents, one per
+  block, the step's first run; then two selection errors: `2509.25135` (`exclude`), and, for the first time, a `dissent`
+  error, `2605.29267`. `H12`, `pending`.
+- `Second leg` — `runs/verification-8-resume.prompt.md`: the user's decision of 2026-12-03 on the same row and question,
+  applied again by the auditor and marked as such. 12 turns, $11.71 cumulative. One Selection agent for
+  `image-self-consuming`'s `dissent`: it demoted `2605.29267`, searched the cluster's pool abstracts and the web, and
+  returned `STOP: H2`, Asta answering 429 for the whole session.
+- `Decision` — the user's, 2026-12-03: Asta answers again (the auditor checked with one title search); rerun its half.
+- `Third leg` — `runs/verification-8-resume-2.prompt.md`: 9 turns, $15.53 cumulative. The Asta half rerun, no error, no
+  replacement; `bib`, `check`, `sheets`, all exit 0; `Coreset: 25 rows`.
+- `Dispatches` — 7, as reported: Verification 150891 (4 rows, 45 tool uses, 276 s), 172128 (3, 61, 317 s), 147920 (3,
+  57, 256 s); Condition check 67411 (7 rows, 20, 90 s), 56228 (3, 18, 78 s); Selection 75469 (31, 205 s, `H2`), 156481
+  rerun (36, 1220 s). Verification per row: 38k, 57k, 49k; the Condition check about 12k per row.
+- `Collected` — nothing written outside the topic's files. `Guards` — 9 refusals (`runs/verification-8-guard.jsonl`,
+  `-3-guard.jsonl`), none blocking. `Report` — `runs/verification-8-report.md`, covering the three legs.
+
+The fixes, as met:
+
+- `E130` — the Condition check ran and added conditions to six rows. `2410.04840`'s model-size claim now carries "the
+  synthetic distribution deviates significantly" (L36), the fourth iteration's first; `2509.25135`'s "similar bound" and
+  `2609.40295`'s WildAI overstatement are gone. It also flagged seven phrases no quote backs; the three the runner and
+  the three the scorer checked are supported. What it cannot reach: `E133`.
+- `E131` — met: no selection error was written into a row's cells.
+- `E127` — both kinds now exercised; the `dissent` path ran end to end, demotion without replacement, with the other
+  dissent `2311.12202` left, so no `Empty roles` entry.
+
+### Findings
+
+- `E133` — `silent`, found by spot check. Cells state what neither their evidence nor the full text does, or drop a
+  condition no quote carries: `2410.04840`'s `datasets / models`, "GPT-2 models 12, 18 (166M) and 24 (204M) layers
+  trained on mix", where the size runs are "trained on synthetic data only (i.e $p_{2}=1$ )" (L298), a quote in its own
+  evidence file; its plateau "unless synthetic proportion vanishes", without L164's "if tr Δ remains bounded away from
+  zero", a condition no quote now carries; `2509.25135`'s `result` "n/a" for a paper whose results are bounds. The
+  Condition check compares a cell's conditions with its quotes, not its claims, and cannot add what was never quoted.
+  With rows rewritten each run, which items a row carries keeps shifting: on the seven rows, 41/76 (54%; about 43/76 had it been scored as
+  leniently as iteration 7), against 48/76 in iterations 5–7 (`/tmp/auditor-mc/score-it8.md`).
+- `E134` — `guess`, reported by the runner: the line between a partial dissent and a paper that "disagrees on a detail
+  the central claim does not depend on". `2605.29267` was kept as a partial dissent in iterations 5–7 and demoted here,
+  on the same text. The auditor's call: the demotion is right. The cluster's central claim is that real data or curation
+  keeps the loop stable; the paper leaves that standing, "cross-model interactions will not disrupt such convergence,
+  provided that a sufficient amount of real data is included" (L139), and contradicts curation's benefit to alignment.
+  The reference reading says the same. But agents decide it differently from run to run; any topic with a `high` cluster
+  meets it.
+- `E135` — `guess`, reported by the runner, the log's forms for a step 5 Asta failure: `Errored queries` is Orient's
+  line, with no form for "failed, halted, rerun ok"; `Dissent searches` takes one entry per cluster, with no form for a
+  step 5 replacement search; `H2` or `H3` when no call could be sent; whether "the coreset changed" covers cell edits,
+  for `bib.py`; what the Selection brief's step 5 "instead" replaces. Each check-accepted; any topic whose Asta fails
+  at step 5 meets them.
+- `E136` — `minor`: `Tokens` names for rows not contiguous, an effect of the steering; tool refusals (`$?`,
+  `${PIPESTATUS[0]}`, a redirect into `graphs/`, `sed`), each redone; the copy on `master`; the agents' `jq` reads of
+  `pool.json`, which the docs allow.
+
+Spot checks:
+
+- Every evidence quote against the fetched text, by script: 264 parts in 10 files, all verbatim; every file has its
+  `Tables:` line.
+- The nine rows still in the coreset, scored blind by an agent (`/tmp/auditor-mc/score-it8.md`, sha256 `7cb611f8…`),
+  with a check of each cell against its evidence. The claims under `E133` and `E134` checked by the auditor against the
+  fetched texts.
+
+| row | role | corrected cells | other findings | all |
+| -- | -- | -- | -- | -- |
+| `2505.19046` | `dissent` | 2.5/4 | 3.5/6 | 6/10 |
+| `2410.04840` | `dissent` | 1.5/3 | 3/7 | 4.5/10 |
+| `2307.01850` | `anchor` | 4/4 | 1.5/7 | 5.5/11 |
+| `2405.13977` | `fringe` | 5/5 | 1.5/7 | 6.5/12 |
+| `2609.40295` | `frontier` | 4/5 | 2.5/7 | 6.5/12 |
+| `2503.02879` | `fringe` | 4/5 | 2.5/8 | 6.5/13 |
+| `2506.08945` | `fringe` | 2/2 | 3.5/6 | 5.5/8 |
+| the seven | | 23/28 (82%) | 18/48 (38%) | 41/76 (54%) |
+| `2606.13732` | `frontier` | 4/5 | 1.5/17 | 5.5/22 |
+| `2509.25135` | `fringe` | 2/6 | 1.5/9 | 3.5/15 |
+
+The scorer read three items more strictly than iteration 7's (about 2 points). `2605.29267`, demoted, is not scored.
+
+### Fixes
+
+Pending the user's decision on how the segment converges (`E133`), and on `E134` and `E135`.
