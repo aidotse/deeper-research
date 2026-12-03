@@ -864,3 +864,97 @@ slot is no longer a selection error.
 ### Result
 
 Not converged: one `silent` finding, recurring, and one `guess`. The segment iterates on the same ten rows.
+
+## Iteration 7
+
+### Run
+
+- `Runner` — headless `claude -p`. Prompt: `runs/verification-7.prompt.md`, iteration 6's. From checkpoint
+  `sim-checkpoint-model-collapse-coreset` (`fd5f778`), restored as before; the code and docs at `ec7f365`. Semantic
+  Scholar: the local snapshot.
+- `Interrupted attempt` — session `62613787-e6a5-4529-9073-8a7a3f55f033`, 14:25 UTC: the account's usage limit stopped it
+  after the fetch, as its Verification agents started, $1.91. No evidence file written. Not resumed, since agents
+  stopped mid-row would leave gaps and skew the tokens per row; the copy was rebuilt from a fresh restore. Kept as
+  `runs/verification-7-interrupted.json` and `-interrupted-guard.jsonl`.
+- `First leg` — session `b78f34c4-68eb-473c-b863-10f5a98e5099`, 18:11 UTC; the preflight's arXiv API answered 200 for
+  the first time since 2026-12-02. 12 turns, $7.98. Fetch (nine HTML, one PDF, cut checked by hand); three Verification
+  agents in parallel, 4, 3 and 3 rows; one check after all returned; then step 5's replacement row met a selection
+  error of the `exclude` kind, `2509.25135`, and the runner recorded `H12`, `pending`, as `E127`'s fix asks.
+- `Decision` — the user's, 2026-12-03: `2509.25135` stays. The `exclude` for feedback loops of predictive models aims at
+  performative prediction; here the learner trains on its own earlier outputs, and the paper sets itself apart from
+  performative prediction (L37). The user also kept scope calls as halts for the user, in a simulation too.
+- `Second leg` — `runs/verification-7-resume.prompt.md`: 9 turns, $9.16 cumulative. `Halts` decided; the
+  `Selection errors` item removed, the row staying; `bib`, `check`, `sheets`, all exit 0; `Coreset: 26 rows`.
+- `Dispatches` — 3, as reported: `recursive-training-theory` + `image-self-consuming`, 4 rows, 168580 tokens, 65 tool
+  uses, 366 s; the same block, 3 rows, 143958, 58, 235 s; `llm-self-consuming` + `ai-text-prevalence`, 3 rows, 143546,
+  48, 234 s. Per row: 42k, 48k and 48k.
+- `Collected` — nothing written outside the topic's files. `Guards` — 7 refusals in the first leg
+  (`runs/verification-7-guard.jsonl`), `sed`, `awk` and `cat` reads, none blocking; the second leg's log repeats them.
+- `Report` — `runs/verification-7-report.md`, covering both legs.
+
+The fixes, as met:
+
+- `E127` — met: the verifying agent reported `2509.25135` under `Selection errors`, the runner halted on `H12` and,
+  after the decision, settled the item. The `dissent` path was not exercised: no agent reported a `dissent` row as an
+  error. A residue: `E131`.
+- `E128` — partly met. `2505.19046`'s Theorem 5.1 now carries "with constant probability" (L227), and `2605.29267`'s
+  "can drive" sentence is gone. `2410.04840` repeats; see `E130`.
+- `E120` — held: every evidence file has its `Tables:` line.
+
+### Findings
+
+- `E130` — `silent`, recurring (`E124`, `E128`): `2410.04840`'s `method summary` reads "larger models can amplify
+  collapse, while beyond the interpolation threshold may mitigate but not entirely prevent it". Its own evidence file
+  quotes the condition for that cell: "bigger models will suffer more from model collapse as soon as the deviation
+  between the distribution of the synthetic data and real data is significant" (L36). So the rule added for `E128`,
+  read by the agent, did not change this cell. Lesser drops, each checked: `2509.25135`'s "a similar bound for
+  intersection-closed classes against stochastic adversaries", the abstract's own words, while the body leaves "a
+  multiplicative gap" (L245); `2605.29267`'s share of "its data" from the other model, where λ is the fraction of the
+  cross-model synthetic data (L360). The shape is as before: the condition is in the evidence, and the cell, compressed,
+  leaves it out.
+- `E131` — `guess`, reported by the runner. `2509.25135`'s `selected because` still ends "the row may fall under the
+  input's exclude for feedback loops of predictive models (reported as a selection error)", after the user kept it.
+  Nothing says whether a selection error belongs in the row's cells, nor what happens to that text when the row stays.
+  Any topic with a kept `exclude` row meets it.
+- `E132` — `minor`:
+  - Reported as `guess` and retagged, since each report cites the settling rule and followed it, or is an effect of
+    the steering: the 4 + 3 split of one block; `Tokens` names for rows not contiguous; `[abstract-only]` in a survey
+    cell, which `docs/verification.md` ("The abstract is the paper's own text") allows, though the runner looked in
+    `docs/formats.md`; stopping at `H12` before the next row, as the prompt says.
+  - Content calls, the auditor's, passed on by the runner: `2605.29267` kept as a partial dissent, its
+    `selected because` saying what it contradicts and what it leaves standing, as `docs/verification.md` asks;
+    `2609.40295` outside the `exclude` clause on synthetic data used once, since its main finding is how the trained
+    models' fit to human text shifts, the clause's own exception. Both stand.
+  - Tool refusals (`$?`, a compound command, `sed`, `awk`), each redone; the copy on `master`; a system note about
+    tools used "before a summary", which the runner checked against the disk.
+
+Spot checks:
+
+- Every evidence quote against the fetched text, by script: 255 parts in 10 files, all verbatim; every file has its
+  `Tables:` line.
+- Every row against the same reference readings, scored blind by an agent (`/tmp/auditor-mc/score-it7.md`, sha256
+  `08c875db…`), with a check of each cell against its own evidence for dropped conditions. The claims under `E130` and
+  `E131` checked by the auditor against the fetched texts and the evidence files.
+
+| row | role | corrected cells | other findings | all |
+| -- | -- | -- | -- | -- |
+| `2505.19046` | `dissent` | 3/4 | 3.5/6 | 6.5/10 |
+| `2410.04840` | `dissent` | 2/3 | 5/7 | 7/10 |
+| `2307.01850` | `anchor` | 3.5/4 | 1.5/7 | 5/11 |
+| `2405.13977` | `fringe` | 5/5 | 1.5/7 | 6.5/12 |
+| `2609.40295` | `frontier` | 4.5/5 | 4/7 | 8.5/12 |
+| `2503.02879` | `fringe` | 4.5/5 | 3.5/8 | 8/13 |
+| `2506.08945` | `fringe` | 2/2 | 4.5/6 | 6.5/8 |
+| the seven | | 24.5/28 (88%) | 23.5/48 (49%) | 48/76 (63%) |
+| `2606.13732` | `frontier` | 4/5 | 2/17 | 6/22 |
+| `2509.25135` | `fringe` | 2.5/6 | 1/9 | 3.5/15 |
+| `2605.29267` | `dissent` | 5/6 | 3/13 | 8/19 |
+| the three | | 11.5/17 (68%) | 6/39 (15%) | 17.5/56 (31%) |
+
+The seven score 63% for the third iteration running, while which items each row carries shifts from run to run:
+`2505.19046`'s `metric` and `result` now read "n/a for the theorems" and lost Theorem 5.2's 3/8, which iteration 6 had;
+`2410.04840`'s `selected because` is right for the first time, contradicting only "prevents".
+
+### Fixes
+
+Pending the user's decisions on `E130` and `E131`.
