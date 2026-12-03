@@ -68,9 +68,11 @@ Then check every cell:
   input's `exclude` covers. These are the only two: the other roles rest mainly on citation counts, recency, the graph
   or the fringe score, which the full text does not change. Verify the row's cells all the same, since it stays until
   the error is settled, and report it under `Selection errors` in Open work, with the full text's words that show it
-  (`docs/process.md`, step 5, says what follows). A partial dissent is not a selection error: it contradicts only part
-  of the central claim, or the claim in one setting, and its `selected because` says which part and what it leaves
-  standing. Check that part against the body text. For a dissent row, find the claim
+  (`docs/process.md`, step 5, says what follows). Report it there only, not in the row's cells: the cells describe the
+  paper, and the row may stay (the user's decision, 2026-12-03, after the audit's finding `E131`). Its `role` and
+  `selected because` stay as Selection wrote them until the error is settled. A partial dissent is not a selection
+  error: it contradicts only part of the central claim, or the claim in one setting, and its `selected because` says
+  which part and what it leaves standing. Check that part against the body text. For a dissent row, find the claim
   `selected because` quotes in the full text, and record it as evidence for `selected because`. If the full text words
   it differently from the abstract, quote the full text's words in both places.
 
@@ -123,7 +125,8 @@ Five rules decide the edge cases:
   condition they put on a claim the cell states appears in the cell, as strongly as the paper puts it and no more: a
   regime or assumption, a threshold, a probability, a "can" or "may", a restriction to some data. A cell may leave a
   result out, but not the condition of a result it states. Why: agents that quoted a condition still dropped it from
-  the cell (the user's decision, 2026-12-02, after the audit's finding `E128`).
+  the cell (the user's decision, 2026-12-02, after the audit's finding `E128`). A Condition check agent reads every
+  verified row against its evidence afterwards for the same rule (`docs/process.md`, step 5).
 - **Asta returning nothing is evidence about the index, not about the paper.**
 
 ### Outcomes
@@ -135,7 +138,8 @@ Each row ends in exactly one of three states:
   so it is not logged as a correction.
 - **Corrected** — a row that was already verified, in this pass or an earlier one, turns out wrong in a cell. Fix the
   cell in place, replace the evidence it rested on, and log the old and new text under `Corrections to existing rows`.
-  Corrections of verified rows are never silent.
+  Corrections of verified rows are never silent. A Condition check's edit to such a row is a correction too; its edit to
+  a row verified for the first time in the same step is not (`docs/dispatch.md`, "Condition check").
 - **Uncheckable** — no full text could be fetched: for an arXiv paper, neither HTML nor PDF; for any other, no
   open-access PDF that `deeper_research/fulltext.py` can fetch. Snippets alone do not verify a row. Leave `source` as
   `abstract`, end its `selected because` with `(uncheckable: <why>)`, and list it under "Rows needing verification" in
@@ -153,7 +157,7 @@ A verified row may also be a selection error (`role`, above). It ends verified a
 
 **Verifying the whole coreset** is this operation applied to every row of the coreset. It is safe to run at any time:
 verified rows are cheap to re-check and cannot be made worse, and the operation is resumable. Dispatch it in disjoint
-cluster blocks.
+cluster blocks, each followed by a Condition check (`docs/dispatch.md`).
 
 ## Probes
 

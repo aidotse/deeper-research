@@ -1,6 +1,6 @@
 ---
 name: survey-pass
-description: Judgement work for a coreset survey — orientation, screening for scope, naming computed clusters, selecting papers for roles, dissent searches, verification, coverage-test judgements, the judgement audits, and probes. Use for work where a mistake leaves no trace.
+description: Judgement work for a coreset survey — orientation, screening for scope, naming computed clusters, selecting papers for roles, dissent searches, verification, condition checks, coverage-test judgements, the judgement audits, and probes. Use for work where a mistake leaves no trace.
 tools:
   - mcp__asta__*
   - WebSearch

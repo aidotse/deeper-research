@@ -227,6 +227,22 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     errors (`docs/process.md`, step 5).
     - Read: `docs/verification.md`, "Verification"; `docs/tooling.md`, "Full text"; `docs/formats.md`, "3. Coreset", "1.
         Retrieval log" and "5. Open work"; `docs/external_services.md`, "Tools, and when to use each".
+- **Condition check** (step 5), once all the Verification agents of the step have returned, one agent per block of at
+    most two clusters, in parallel. Its `Tokens` entry names its block, such as `Condition check c1+c2`. Hand over: the
+    block's cluster ids; the rows the Verification agents just verified or corrected, not the uncheckable ones; and, of
+    those, the rows whose `source` was already `full-text` before (corrected rows, or rows re-verified on a later pass).
+    For each row, the agent reads the row's cells and its evidence file, `graphs/<topic>/evidence/<id>.md`, and not the
+    full text. It checks four cells, `method summary`, `datasets / models`, `metric` and `result`, and
+    `selected because` outside any quoted claim, which is never edited; never a dimension or `method name`. For each, it
+    finds every condition the full-text quotes recorded for that cell put on a claim the cell states: a regime or
+    assumption, a threshold, a probability, a "can" or "may", a restriction to some data. Where the cell states the
+    claim without it, or more strongly than the quote, it adds the condition, in the quote's words without quotation
+    marks, and changes nothing else; never a literal `|`, which would split the table row. It adds no claim, and no
+    condition that only an `abstract`-sourced quote carries. On a row verified for the first time, its edits are part of
+    the verification. On a row already `full-text` before, each edit is a correction (`docs/verification.md`,
+    "Outcomes"). Writes: the cells it changes. Returns: per row, each condition added, with its cell and the evidence
+    bullet it rests on, by its cells and section, or `none`; and under `Log:`, its `Corrections to existing rows`.
+    - Read: `docs/verification.md`, "Recording the evidence" and "Outcomes"; `docs/formats.md`, "3. Coreset".
 - **Coverage test** (step 7), once per round. Hand over: the round's number; the path of `coverage-<R>.md`, which
     `deeper_research/coverage.py draw` has written; the pass's `Recency window`, which the fresh query extends to today.
     The agent runs the recency query and records it with `deeper_research/coverage.py query`, whatever it found; adds up

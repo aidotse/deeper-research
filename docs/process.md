@@ -91,7 +91,8 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 4 | Gate `G3` | main: `uv run python -m deeper_research.check <topic> --gate G3` | — | `Gates` | passes |
 | 5 | Fetch the full texts | main: `uv run python -m deeper_research.fulltext <topic> --abstract` | — | `graphs/<topic>/fulltext/` | exit 0; the papers it could not fetch are listed, and their rows are uncheckable; every PDF-sourced paper's bibliography cut is checked by hand (`docs/tooling.md`, "Full text") |
 | 5 | Characterise and verify | `survey-pass` "Verification", one per at most four rows of a block of at most two clusters, in parallel | the fetched full texts, through `deeper_research/fulltext.py show` and Grep; snippet search to find passages | every cell and `source`; `graphs/<topic>/evidence/<id>.md` per row; `Log:` `Corrections to existing rows`; `Open work:` the rows still needing verification, with why; `Selection errors` | every row verified, corrected, or uncheckable (`docs/verification.md`, "Outcomes") |
-| 5 | Replace uncheckable rows and selection errors, if any | `survey-pass` "Selection", for the clusters with an uncheckable row other than `fringe`, or a `dissent` selection error; main: `H12` for a row the input's `exclude` covers | the uncheckable rows and the `Selection errors`, with their roles | a verifiable paper in each role, the old row demoted (`Log:` `Demotions`); or `Open work:` that no verifiable paper fills it: an uncheckable row stays, a `dissent` selection error is demoted; for an `exclude` one, `Halts`, then as for an uncheckable row if the user takes the paper out, else the row stays ("Step 5: characterise and verify"); the settled `Selection errors` items removed | the new rows have been through the fetch and verification rows again, and `Selection errors` is empty. Over 20% of rows still uncheckable halts the pass (`H10`) |
+| 5 | Check conditions | `survey-pass` "Condition check", one per block of at most two clusters, in parallel, once all Verification agents have returned, on the rows they just verified or corrected | each row's cells and its evidence file, not the full text | the cells, a dropped condition added; `Log:` `Corrections to existing rows`, for a row `full-text` before | every row handed over checked; `deeper_research/check.py` passes. Nothing is committed between the Verification dispatches and this row |
+| 5 | Replace uncheckable rows and selection errors, if any | `survey-pass` "Selection", for the clusters with an uncheckable row other than `fringe`, or a `dissent` selection error; main: `H12` for a row the input's `exclude` covers | the uncheckable rows and the `Selection errors`, with their roles | a verifiable paper in each role, the old row demoted (`Log:` `Demotions`); or `Open work:` that no verifiable paper fills it: an uncheckable row stays, a `dissent` selection error is demoted; for an `exclude` one, `Halts`, then as for an uncheckable row if the user takes the paper out, else the row stays ("Step 5: characterise and verify"); the settled `Selection errors` items removed | the new rows have been through the fetch, verification and condition-check rows again, and `Selection errors` is empty. Over 20% of rows still uncheckable halts the pass (`H10`) |
 | 5 | Bibliography, checks and sheets | main: `uv run python -m deeper_research.bib <topic>`, then `uv run python -m deeper_research.check <topic>`, then `uv run python -m deeper_research.sheets <topic>` | — | `bib/<topic>.bib`; `Coreset`, from the check's row count; the sheets, for step 7 | all exit 0 |
 | 5 | Gate `G4` | main: `uv run python -m deeper_research.check <topic> --gate G4` | — | `Gates` | passes |
 | 6 | Write the output | main | the Clusters and Coreset sections, never the pool, printed by `uv run python -m deeper_research.check <topic> --print Clusters` and `--print Coreset`; the evidence files of the rows each claim rests on | `outputs/<topic>.md` | `deeper_research/check.py <topic>` passes, and every claim matches the rows it cites |
@@ -770,6 +771,13 @@ clusters; report the count and the reason.
 
 Characterise and verify every selected paper. See `docs/verification.md`.
 
+Once the Verification agents have returned, a Condition check agent reads each row they wrote against its own evidence
+file, and adds to a cell any condition the cell's quotes put on a claim that the cell drops (`docs/verification.md`, "A
+condition in the evidence travels into the cell"). It reads only the row and the evidence, not the paper, so it is
+cheap, and it is a second reader: Verification agents that had the rule, and had quoted the condition, still dropped it
+from the cell, in three iterations running (the user's decision, 2026-12-03, after the audit's finding `E130`). It
+cannot add a condition nobody quoted; that is verification's work.
+
 Every verified row quotes the paper's own full text, fetched by `deeper_research/fulltext.py`. The main session fetches
 every coreset row's full text in one batch before it dispatches verification, with
 `uv run python -m deeper_research.fulltext <topic> --abstract`. Why one batch: arXiv asks for three seconds between
@@ -819,7 +827,8 @@ The survey is mostly its Pool table, so read only the two sections the output re
 20k tokens. Write each claim from the rows it cites, and check it against them. Where a claim turns on a detail, such as
 a number, its condition or a limitation, check it against the row's evidence file, `graphs/<topic>/evidence/<id>.md`.
 That is a local read, so it needs no outside call. A row whose evidence does not bear out the claim is a matter for
-verification: dispatch "Verification" for that row, rather than writing the claim from memory.
+verification: dispatch "Verification" for that row, then "Condition check" for it, rather than writing the claim from
+memory.
 
 ### Step 7: the coverage test
 
