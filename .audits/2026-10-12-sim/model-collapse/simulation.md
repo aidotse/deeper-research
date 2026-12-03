@@ -20,9 +20,8 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-12-03: the user's decision on how `verification` converges, after iteration 8's `E133` (cells still
-stating what their evidence does not, with scores no longer rising), and on `E134` and `E135`; then the next run on the
-ten-row subset, from `sim-checkpoint-model-collapse-coreset`, on the local snapshot (`segments/verification.md`). `coreset` converged
+Next, as of 2026-12-03: `verification`'s second confirmation run, all 26 rows to `--gate G4`, with iteration 8's
+fixes (`cb9c49a`), once the user approves its cost; by the user's decision, no further subset iterations, from `sim-checkpoint-model-collapse-coreset`, on the local snapshot (`segments/verification.md`). `coreset` converged
 in its iteration 4: 26 rows, `G3` passed, every role and dissent quote right, and its two runner-reported guesses
 retagged `minor` under the user's ruling that a guess whose report cites and follows the settling rule was findable
 (`segments/coreset.md`). Its four iterations fixed a lifted ceiling on background agents (`E86`), one anchor per

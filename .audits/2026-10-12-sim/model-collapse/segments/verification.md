@@ -1064,4 +1064,29 @@ The scorer read three items more strictly than iteration 7's (about 2 points). `
 
 ### Fixes
 
-Pending the user's decision on how the segment converges (`E133`), and on `E134` and `E135`.
+The user took all three recommendations on 2026-12-03:
+
+- `E133` — convergence: no further subset iterations. The segment's bar becomes no `silent` finding the system's own
+  checks could catch; the residual rate of single-agent verification is measured by step 7's judgement audits at
+  `coverage`. One change first: the Condition check also reads `method summary`, `datasets / models`, `metric` and
+  `result` against all the row's quotes, and rewrites a part of a cell that a quote contradicts about the same
+  setting, recording the cell on that evidence bullet. Not `selected because`, so a selection error stays out of the
+  cells (`E131`); not a setup section naming fewer models, so the `datasets / models` rule stands.
+- `E134` — the dissent test, `docs/process.md` and `docs/verification.md`: what a dissent contradicts must be something
+  the central-claim sentence states, or an assumption it rests on; a claim the cluster's papers make that the sentence
+  does not state is a detail.
+- `E135` — the log's forms: any step's errored query in `Errored queries`, returned under `Log:`, with
+  `; rerun after H2: ok | failed`, which `r_errored` already reads; a later dissent search a second entry for its
+  cluster, its step named, which `dissent_searches` already reads; `H2` for a server that never connects; "the coreset
+  changed" as a row added, removed, or its ID changed.
+
+An independent review of the first draft found a `then` form for `Dissent searches` that `dissent_searches` misreads
+(a traversed anchor counted as found), the widened check able to write a selection error into `selected because` and
+to shrink a `datasets / models` cell to the setup's list, and the evidence left without the rewritten cell; all fixed
+before the commit, not reviewed a second time. In `cb9c49a`, docs only. Doc sizes: `docs/verification.md` 14121 → 14310
+B, `docs/process.md` 93666 → 94237 B, `docs/dispatch.md` 27338 → 28301 B, `docs/formats.md` 44125 → 45051 B.
+
+### Result
+
+Not converged on the subset, and not iterated further, by the user's decision: the confirmation run on all 26 rows to
+`--gate G4` follows, with these fixes.
