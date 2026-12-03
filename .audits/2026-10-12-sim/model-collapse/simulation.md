@@ -20,9 +20,8 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-12-03: the user's decisions on `verification`'s iteration 7 findings `E130`, conditions still
-dropped from cells, and `E131`, a selection error's note left in a kept row; then iteration 8 on the same ten-row
-subset, from `sim-checkpoint-model-collapse-coreset`, on the local snapshot (`segments/verification.md`). `coreset` converged
+Next, as of 2026-12-03: `verification`'s iteration 8, with the Condition check and `E131`'s fix (`c6afc68`), on the
+same ten-row subset, from `sim-checkpoint-model-collapse-coreset`, on the local snapshot (`segments/verification.md`). `coreset` converged
 in its iteration 4: 26 rows, `G3` passed, every role and dissent quote right, and its two runner-reported guesses
 retagged `minor` under the user's ruling that a guess whose report cites and follows the settling rule was findable
 (`segments/coreset.md`). Its four iterations fixed a lifted ceiling on background agents (`E86`), one anchor per

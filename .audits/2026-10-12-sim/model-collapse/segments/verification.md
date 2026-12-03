@@ -957,4 +957,25 @@ The seven score 63% for the third iteration running, while which items each row 
 
 ### Fixes
 
-Pending the user's decisions on `E130` and `E131`.
+The user took both recommendations on 2026-12-03:
+
+- `E130` — a second reader rather than another rule for the same agent: a new step 5 row and brief, "Condition check",
+  one `survey-pass` agent per block once all Verification agents have returned. It reads each newly verified row's
+  `method summary`, `datasets / models`, `metric`, `result` and `selected because` (outside a dissent's quoted claim)
+  against the row's own evidence file, not the full text, and adds any condition a full-text quote carries that the
+  cell drops. On a row verified for the first time its edits are part of verification; on a row already `full-text`
+  they are corrections, logged, which `gates.py`'s history check would otherwise fail. Run wherever rows are verified:
+  replacement rows, Revise, step 6's re-verification, verifying the whole coreset. Nothing is committed between the
+  two rows. It cannot add a condition nobody quoted.
+- `E131` — `docs/verification.md`: a selection error is reported under Open work's `Selection errors` only, never in
+  the row's cells; the row's `role` and `selected because` stay as Selection wrote them until it is settled.
+
+An independent review of the first draft found the edits colliding with corrections and the history check, dimension
+cells the check rejects, a dissent's quoted claim that `g4.dissent-evidence` reads, two verifying paths without the new
+row, and ambiguous wording; all fixed before the commit, not reviewed a second time. Both in `c6afc68`, docs and the
+`survey-pass` agent's description. Doc sizes: `docs/verification.md` 13500 → 14121 B, `docs/process.md` 92455 → 93666
+B, `docs/dispatch.md` 25478 → 27338 B, `docs/audits.md` 36101 → 36122 B.
+
+### Result
+
+Not converged: one `silent` finding, recurring a third time, and one `guess`. The segment iterates on the same ten rows.
