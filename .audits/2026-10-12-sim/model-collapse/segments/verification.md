@@ -1090,3 +1090,110 @@ B, `docs/process.md` 93666 → 94237 B, `docs/dispatch.md` 27338 → 28301 B, `d
 
 Not converged on the subset, and not iterated further, by the user's decision: the confirmation run on all 26 rows to
 `--gate G4` follows, with these fixes.
+
+## Second confirmation run
+
+### Run
+
+- `Runner` — headless `claude -p`, session `b18787d9-612e-4dc6-978f-04924de7e706`. Prompt:
+  `runs/verification-confirm2.prompt.md`, the first confirmation run's. From checkpoint
+  `sim-checkpoint-model-collapse-coreset` (`fd5f778`), restored as before; the code and docs at `10658c9`. Semantic
+  Scholar: the local snapshot.
+- `First leg` — stopped by the account's usage limit at 18:40 UTC, while six of its seven Verification agents were
+  running; $11.92. Kept as `runs/verification-confirm2-stopped.json`.
+- `Second leg` — `runs/verification-confirm2-resume.prompt.md`: the auditor's note that the stop was the usage limit,
+  not a halt, pointing to the docs' rule for a stopped agent; no other steering. 8 turns, $27.52 cumulative. The
+  runner found each stopped agent's work on disk, kept it, and re-dispatched each scope with its state: rows not
+  started, rows half done (evidence written, row still a draft), quotes failing `g4.evidence`. Then two Condition check
+  agents; step 5's replacement row: `2608.10715` replaced the uncheckable `frontier` `CorpusId:288823387`, as at the
+  first confirmation run, and `2510.07226`, a `dissent` selection error, was demoted, not replaced; `bib`, `check`,
+  `sheets`; Gate `G4` passed. 25 rows, 24 `full-text`, the unfetchable `fringe` `CorpusId:286833714` left (4%). No
+  halt: no row was reported as an `exclude` case this time.
+- `Dispatches` — 18: six Verification agents `stopped: unreported`; seven Verification agents that finished, 116751 (2
+  rows), and the six replacements 70617, 104474, 98576, 113644, 131254, 119002; Condition check 92095 and 111114;
+  Selection 124887 (1123 s); Verification and Condition check of `2608.10715`, 75698 and 52812. Tokens per row cannot
+  be measured: the stopped agents' counts are lost. The Condition check: about 8k per row.
+- `Collected` — nothing written outside the topic's files. `Guards` — 16 refusals over the two legs
+  (`runs/verification-confirm2-guard.jsonl`), none blocking. `Report` — `runs/verification-confirm2-report.md`.
+
+The fixes, as met:
+
+- The stopped-agent rule (`docs/dispatch.md`, "Rules for the main session"), first used: met. Every stopped scope was
+  finished by a new agent, and `G4` passed on the result.
+- `E133` — in part: it8's `2410.04840` GPT-2 contradiction is fixed ("trained on synthetic data only"), but the
+  Condition check missed a contradiction in `2606.13732` (`E137`).
+- `E134` — not met: `2605.29267` is a `dissent` row again (`E137`).
+- `E127`, `E131`, `E135` — `2510.07226`'s demotion, checked by the auditor, is right: the cluster's central claim is
+  that LLM text is a "measurable and rising share", and the paper finds its presence "rapidly growing" (L11), its own
+  estimate "very conservative" (L300). No selection error in a cell; no step 5 Asta failure.
+
+### Findings
+
+- `E137` — `silent`, found by spot check: errors the system's own checks are written to catch, missed.
+  - `2606.13732`'s `result`: "selection baselines mitigate collapse in IID scenarios but lag behind Random in non-IID
+    ones", while the same cell gives CelebA's CenterMatch 87 and CovMatch 92 against Random 96, from a quote in its
+    own evidence (Table 2, L329-L331; L349, "achieve better results on face generation"). The Condition check reads
+    for exactly this.
+  - `2605.29267` kept as a partial dissent, its own `selected because` saying it contradicts curation "not the loop's
+    stability, which it finds intact", where the central claim is that curation "keeps the loop stable": not dissent
+    under `E134`'s test, rewritten as "keeps the loop on course" to fit it.
+  - `2410.04840`'s "larger models can amplify collapse" without the condition its evidence quotes (L36), back after
+    iteration 8 had it.
+  Each is a rule the agent had and did not apply, once in twelve rows or so, a different row each run.
+- `E138` — `silent`, found by spot check: errors no quote bears on, which the Condition check cannot reach.
+  `2609.40295`'s `datasets / models`, "83.31B tokens 2025-26 FineWeb-filtered Common Crawl": WildAI starts at
+  CC-MAIN-2024-10, and its July 2025 to June 2026 part is 4.6B tokens (L272), new in this run; the quoted sentence
+  (L260) is the paper's own ambiguous one. Others, minor: `2605.01130`'s continual-DPO rise stated for every trait
+  (L170, L448); `2606.13732`'s K-means beating Random on all three datasets (L327), not stated.
+- `E139` — `guess`, reported by the runner. The Condition check returned phrases no quote supports, and items no
+  Open work heading fits ("before retraining" in `2506.08945`, supported by L276 but not quoted), and no row of step 5
+  takes them; the runner left them. And verifiers raised four borderline `exclude` questions (`2410.04840`,
+  `2609.40295`, `2606.12260`, `2608.10715`) without reporting selection errors, while iterations 7 and 8 reported
+  `2509.25135` and this run did not: when a doubt becomes a selection error is left to each agent.
+- `E140` — `minor`:
+  - Reported as `guess` and retagged, each settled by a rule the report cites or by the result: "block" in the split,
+    the brief's two-cluster block, as its `Tokens` example shows; the uncheckable rows handed over within the splits;
+    edits to rows a stopped agent had marked `full-text`, not corrections, since the history check compares with the
+    last commit, where they were drafts; log lines held until the parallel agents returned; agents running alone told
+    to return their lines.
+  - The `G4` gate dated 2026-12-03 in a pass dated 2026-11-12, as the check asks; the Selection agent's "STOP: none"
+    first line; tool refusals (`$?`, `sed`), each redone; one `grep` the guard did not refuse; the copy on `master`.
+
+Not findings of this segment: `2002.05715` and `2509.25135`, not reported this time, stay the whole-pass screening
+question.
+
+Spot checks:
+
+- Every evidence quote against the fetched text, by script: 714 parts in 25 files, all verbatim; every file has its
+  `Tables:` line. `G4` passed in the runner's copy; in the repo, the plain check fails on the audit's own history, as
+  before.
+- Twelve rows against the reference readings, scored blind by an agent (`/tmp/auditor-mc/score-confirm2.md`, sha256
+  `5637c2fa…`), with iteration 7's reading where iteration 8's was stricter, and a check of each cell against its
+  quotes and the full text. The claims under `E137` and `E138`, and the demotion of `2510.07226`, checked by the
+  auditor against the fetched texts.
+
+| row | role | corrected cells | other findings | all |
+| -- | -- | -- | -- | -- |
+| `2505.19046` | `dissent` | 4/4 | 3.5/6 | 7.5/10 |
+| `2410.04840` | `dissent` | 2.5/3 | 4/7 | 6.5/10 |
+| `2307.01850` | `anchor` | 4/4 | 1.5/7 | 5.5/11 |
+| `2405.13977` | `fringe` | 5/5 | 1.5/7 | 6.5/12 |
+| `2609.40295` | `frontier` | 4/5 | 3/7 | 7/12 |
+| `2503.02879` | `fringe` | 4.5/5 | 2.5/8 | 7/13 |
+| `2506.08945` | `fringe` | 2/2 | 3.5/6 | 5.5/8 |
+| the seven | | 26/28 (93%) | 19.5/48 (41%) | 45.5/76 (60%) |
+| `2305.17493` | `anchor` | 2.5/5 | 2/13 | 4.5/18 |
+| `2605.29267` | `dissent` | 4.5/6 | 3/13 | 7.5/19 |
+| `2605.01130` | `dissent` | 4/5 | 4/17 | 8/22 |
+| `2606.13732` | `frontier` | 4/5 | 2/17 | 6/22 |
+| `2509.25135` | `fringe` | 2.5/6 | 2/9 | 4.5/15 |
+| the five | | 17.5/27 (65%) | 13/69 (19%) | 30.5/96 (32%) |
+
+Against the first confirmation run: the seven's corrected cells 93% (84% then), all items 60% (59%); the five's
+corrected cells 65% (67%), all items 32% (31%). At full size the subset's quality now holds, where at the first
+confirmation run it fell; the five rows read fresh then are where they were.
+
+### Result
+
+Pending the user's decision: by the bar set at iteration 8, no `silent` finding the system's own checks could catch,
+not converged (`E137`).
