@@ -379,9 +379,12 @@ for byte. When a new topic gets a survey, add its line to `docs/maps.md`.
 `uv run python -m deeper_research.fulltext <topic> <id> [<id> ...]` fetches papers' full text from arXiv into
 `graphs/<topic>/fulltext/<id>.txt` (a slash or colon in the ID becomes `_`), for verification: every verified row quotes
 it (`docs/verification.md`). `--abstract` fetches every coreset row still `abstract`-sourced: the main session runs it
-once before dispatching verification (`docs/process.md`, step 5), since requests are spaced three seconds apart and
-parallel fetches would break that. On `reasoning-legacy`, 27 papers took 90 seconds, at 9–68k tokens per paper, all from
-HTML.
+once before dispatching verification (`docs/process.md`, step 5), since requests to arxiv.org are spaced 15 seconds
+apart across every process on the machine, as its robots.txt asks, and parallel fetches would wait on each other. About
+26 papers should take 7 minutes, an estimate (UNVERIFIED). A fetch that would run past the time a step has stops before
+its next paper, prints `rerun:` with the papers left, and exits 4: running the same command again continues, since it
+skips what it fetched today, under `--refresh` too, and what it found unfetchable today (in the fulltext directory's
+`.failed`); a run always fetches at least one paper. Each request times out after 60 seconds.
 
 The text is arXiv's HTML rendering flattened to plain text: markdown headings per section, `[caption]` lines for figure
 and table captions, tables one row per line with cells separated by `|`, and equations as their LaTeX source. Where
@@ -433,7 +436,9 @@ the lines that look like headings, and a heading such as "B Additional results" 
 from Semantic Scholar for a paper without an arXiv ID. It takes each row's paper from the first link in the row, as
 `deeper_research/check.py` does. Where the arXiv API fails after its retries, or leaves a paper out, it reads that
 paper's entry from its arXiv abstract page instead, and prints how many; a paper whose page cannot be read either is
-listed as unresolved, and the script exits 1. See `docs/formats.md`.
+listed as unresolved, and the script exits 1. The pages are read 15 seconds apart, as arxiv.org's robots.txt asks, and
+none is tried once the time a step has is nearly spent: the script then prints `rerun:` and exits 4, and running it
+again reads only the entries still missing. See `docs/formats.md`.
 
 ## Coverage
 

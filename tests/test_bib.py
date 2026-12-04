@@ -45,6 +45,7 @@ def pages(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
     monkeypatch.setattr(bib, "request", fake_request)
     monkeypatch.setattr("deeper_research.bib.time.sleep", lambda s: None)
+    monkeypatch.setattr(bib, "arxiv_site_turn", lambda: None)
     return asked
 
 
@@ -155,3 +156,20 @@ def test_entry_from_a_page() -> None:
         "  note          = {Published in ICLR DATA-FM Workshop, 2025}",
         "}",
     ]
+
+
+def test_pages_stop_before_the_deadline(monkeypatch: pytest.MonkeyPatch, pages: list[str]) -> None:
+    """Once the time a step has is nearly spent, no more pages are tried, and the problem says to run bib again."""
+    left = iter([10_000.0, 10.0])
+    monkeypatch.setattr(bib, "time_left", lambda: next(left))
+    out, problems = bib.fetch_abs(["2608.10710", "2608.10712", "2608.10714"])
+    assert len(pages) == 2 and list(out) == ["2608.10710", "2608.10712"]
+    assert problems == ["time budget reached; 1 more pages not tried: run bib again to continue"]
+
+
+def test_pages_take_arxivs_turn(monkeypatch: pytest.MonkeyPatch, pages: list[str]) -> None:
+    """Every abstract page waits arxiv.org's turn, the first included, since a run before may just have sent one."""
+    turns: list[int] = []
+    monkeypatch.setattr(bib, "arxiv_site_turn", lambda: turns.append(1))
+    bib.fetch_abs(["2608.10710", "2608.10712"])
+    assert len(turns) == 2

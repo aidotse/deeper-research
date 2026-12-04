@@ -39,11 +39,13 @@ to read on from. PDF text has no markup: its sections are its pages (`page 3`)
 and the lines that look like headings.
 
 No model is involved, so nothing is paraphrased: an agent reads the outline, the
-sections and passages a claim turns on, and quotes them. Requests are spaced
-three seconds apart, following arXiv's etiquette, and carry no key or user
+sections and passages a claim turns on, and quotes them. Requests to arxiv.org are
+spaced 15 seconds apart, as its robots.txt asks, others 3, and carry no key or user
 identifier. Existing files are kept unless --refresh is passed. A paper with no fetchable
 full text is listed in a note, and the exit status stays 0; a failure of arXiv itself, after
-retries, exits non-zero.
+retries, exits non-zero. A fetch that would run past the time a step has stops before
+the next paper, lists the papers left and exits 4: running the same command again
+continues where it stopped, since fetched files are kept.
 """
 
 import datetime
@@ -59,10 +61,16 @@ from pathlib import Path
 from typing import cast
 
 from deeper_research.check import ARXIV_ONLY, ID, ROOT, row_id, sections, table_rows
-from deeper_research.net import get_json, request
+from deeper_research.net import MIN_RETRIES, arxiv_site_turn, get_json, request, time_left
 
 HEADERS = {"User-Agent": "deeper-research fulltext tool"}
-PAUSE = 3
+PAUSE = 3  # between requests to hosts other than arxiv.org, which keeps its own clock (net.arxiv_site_turn)
+RERUN = 4  # the exit status of a fetch stopped by its time budget
+TIMEOUT = 60  # seconds for one request; arXiv's pages and PDFs answer in seconds
+# The longest one URL can take before net.request gives up near the deadline: the attempts it always makes, each up to
+# TIMEOUT, and the waits between them (5 and 10 s); with arxiv.org's 15 s turn, the margin a new paper needs.
+WORST_FETCH = (MIN_RETRIES + 1) * TIMEOUT + 15
+FAILED = ".failed"  # in the fulltext directory: the papers found unfetchable, one `<id> <date>` per line
 
 # Elements whose content is navigation, styling or bibliography, not the paper.
 SKIP_TAGS = {"script", "style", "nav", "header", "footer", "button", "svg", "noscript"}
@@ -221,7 +229,9 @@ class Text(HTMLParser):
 def get(url: str) -> tuple[int, str, bytes]:
     """Return (status, final URL, body), retrying transient failures; a 404 returns status 404 and an empty body."""
     try:
-        return request(url, headers=HEADERS, attempts=4, wait=lambda a: 5 * 2**a)
+        if url.startswith("https://arxiv.org/"):
+            arxiv_site_turn()
+        return request(url, headers=HEADERS, attempts=4, wait=lambda a: 5 * 2**a, timeout=TIMEOUT)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return 404, url, b""
@@ -790,23 +800,43 @@ def main(argv: list[str]) -> int:  # noqa: C901
     today = datetime.date.today().isoformat()
     failed: list[str]
     failed, first = [], True
+    marks = out / FAILED
+    gone = {ln.split()[0] for ln in (marks.read_text().splitlines() if marks.exists() else []) if f" {today}" in ln}
+    todo = []
     for aid in dict.fromkeys(ids):
         path = file_of(topic, aid)
-        if path.exists() and "--refresh" not in argv:
+        # A rerun the same day takes only what is still to do, under --refresh too: never a file it fetched today,
+        # nor a paper it found unfetchable today, so that each run makes progress.
+        done = path.exists() and ("--refresh" not in argv or f"fetched: {today}" in path.read_text()[:200])
+        if aid in gone:
+            failed.append(aid)
+            print(f"missing  {aid}: found unfetchable earlier today")
+        elif done:
             print(f"cached   {aid}")
-            continue
-        if not first:
+        else:
+            todo.append(aid)
+    for n, aid in enumerate(todo):
+        path = file_of(topic, aid)
+        if not first and time_left() < WORST_FETCH:
+            left = todo[n:]
+            print(
+                f"rerun:   time budget reached; {len(left)} paper(s) not fetched yet: {left}. Run the same command "
+                "again: what this run fetched, or found unfetchable, is not fetched again today."
+            )
+            return RERUN
+        if not first and not ARXIV_ONLY.match(aid):
             time.sleep(PAUSE)
         first = False
         if ARXIV_ONLY.match(aid):
             got = from_html(aid)
             if got is None:
-                time.sleep(PAUSE)
                 got = from_pdf(aid)
         else:
             got = from_open_access(aid)
         if got is None:
             failed.append(aid)
+            with marks.open("a") as f:
+                f.write(f"{aid} {today}\n")
             print(f"missing  {aid}: " + ("no HTML or PDF on arXiv" if ARXIV_ONLY.match(aid) else "no open-access PDF"))
             continue
         url, kind, text, note = got

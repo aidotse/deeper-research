@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from deeper_research.check import ARXIV_ID, ROOT, bib_ids, link, row_id, sections, table_rows
-from deeper_research.net import TRANSIENT, get_json, request
+from deeper_research.net import ARXIV_API_PAUSE, MIN_RETRIES, TRANSIENT, arxiv_site_turn, get_json, request, time_left
 
 API = "https://export.arxiv.org/api/query?max_results=100&id_list="
 NS = {"a": "http://www.w3.org/2005/Atom", "x": "http://arxiv.org/schemas/atom"}
@@ -135,20 +135,30 @@ def parse_abs(page: str, aid: str) -> dict[str, Any] | None:
     }
 
 
+PAGE_TIMEOUT = 60  # seconds for one abstract page
+RERUN = 4  # the exit status of a run stopped by its time budget, as deeper_research/fulltext.py's
+# The longest one page can take before net.request gives up near the deadline: the attempts it always makes, each up
+# to PAGE_TIMEOUT, and the waits between them (10 and 20 s); with arxiv.org's 15 s turn, the margin a page needs.
+WORST_PAGE = (MIN_RETRIES + 1) * PAGE_TIMEOUT + 30 + 15
+
+
 def fetch_abs(ids: list[str]) -> tuple[dict[str, dict[str, Any]], list[str]]:
-    """Metadata for arXiv papers from their abstract pages, one request each, three seconds apart, and what failed.
+    """Metadata for arXiv papers from their abstract pages, one request each, 15 seconds apart, and what failed.
 
     A page that is missing or refused (an HTTP error) leaves its paper out, for `main` to report as unresolved. A page
     that still fails after its retries means the site itself is failing: no more pages are tried, so the script ends
-    within the time a step has, rather than retrying page after page.
+    within the time a step has, rather than retrying page after page. Nor is a page tried once the time a step has is
+    nearly spent: running the script again fetches only the entries still missing.
     """
     out: dict[str, dict[str, Any]] = {}
     problems: list[str] = []
     for n, aid in enumerate(ids):
-        if n:
-            time.sleep(3)  # arXiv etiquette: one request every 3 seconds
+        if n and time_left() < WORST_PAGE:
+            problems.append(f"time budget reached; {len(ids) - n} more pages not tried: run bib again to continue")
+            break
+        arxiv_site_turn()  # arxiv.org's robots.txt: 15 s between requests, across runs
         try:
-            _, _, body = request(ABS + aid, headers={"User-Agent": "deeper-research bib tool"}, timeout=60)
+            _, _, body = request(ABS + aid, headers={"User-Agent": "deeper-research bib tool"}, timeout=PAGE_TIMEOUT)
         except urllib.error.HTTPError as e:
             problems.append(f"{aid}: HTTP {e.code}")
             continue
@@ -177,7 +187,7 @@ def fetch_arxiv(ids: list[str]) -> tuple[dict[str, dict[str, Any]], str | None, 
         except urllib.error.URLError as e:  # an HTTPError, such as a 403, or a GaveUpError
             failed = f"HTTP {e.code}" if isinstance(e, urllib.error.HTTPError) else str(e.reason)
             break
-        time.sleep(3)  # arXiv API etiquette: one request every 3 seconds
+        time.sleep(ARXIV_API_PAUSE)  # arXiv API etiquette: one request every 3 seconds
     pages, problems = fetch_abs([x for x in ids if x not in out])
     out.update(pages)
     return out, failed, len(pages), problems
@@ -250,7 +260,10 @@ def entry(aid: str, meta: dict[str, Any], key: str) -> str:
 
 
 def main(topic: str) -> int:
-    """Write the topic's bib file, fetching only the entries it lacks; return 1 if any had no metadata, else 0."""
+    """Write the topic's bib file, fetching only the entries it lacks.
+
+    Returns RERUN if the time budget stopped the abstract pages, 1 if any entry had no metadata, else 0.
+    """
     path = ROOT / "bib" / f"{topic}.bib"
     ids = survey_ids(topic)
     have = existing_entries(path)
@@ -286,6 +299,9 @@ def main(topic: str) -> int:
     print(
         f"bib: {len(ids) - len(unresolved)} entries ({len(missing) - len(unresolved)} fetched, {len(dropped)} dropped)"
     )
+    if any(p.startswith("time budget reached") for p in problems):
+        print(f"rerun:   {len(unresolved)} entries not fetched yet; run bib again, which fetches only these")
+        return RERUN
     if unresolved:
         print(f"FAIL  no metadata returned for: {unresolved}")
         return 1

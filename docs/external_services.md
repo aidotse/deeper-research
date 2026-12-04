@@ -229,8 +229,9 @@ papers' body text. Two scripts go to arXiv directly, for what Asta lacks:
 - `deeper_research/fulltext.py` fetches a paper's full text from its HTML rendering, `https://arxiv.org/html/<id>`,
     falling back to the PDF. It is the source every verified row quotes. See `docs/verification.md`.
 
-Both space their requests three seconds apart, following arXiv's etiquette, and retry transient failures: a 429, a 500,
-502, 503 or 504, a dropped connection or a timeout (and for the API, a 406).
+Requests to arxiv.org, the HTML, PDF and abstract pages, are spaced 15 seconds apart, as its robots.txt asks of
+crawlers; requests to the export API, three seconds, as its own terms ask. Both scripts retry transient failures: a 429,
+a 500, 502, 503 or 504, a dropped connection or a timeout (and for the API, a 406).
 
 Do not use WebFetch to read a paper for verification. WebFetch does not return a page verbatim: it passes the page
 through a model with a prompt and returns that model's answer. A paraphrase cannot support a claim that has to be

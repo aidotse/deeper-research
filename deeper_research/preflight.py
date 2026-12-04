@@ -86,6 +86,7 @@ def main() -> int:
     """Run the checks, print one line each and the log's summary, and return 1 if any failed, else 0."""
     checks = [graph_check()]
     api = status(f"https://export.arxiv.org/api/query?id_list={PAPER}")
+    net.arxiv_site_turn()  # arxiv.org's robots.txt: 15 s between requests, shared with the fetch scripts
     html = status(f"https://arxiv.org/html/{PAPER}")
     # 404: no HTML for this paper, but the site answers. The full texts need the site; only the bibliography uses the
     # API, and it falls back to the site's abstract pages where the API fails (deeper_research/bib.py): a note.
