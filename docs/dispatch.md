@@ -263,16 +263,19 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
 - **Output check** (step 6), once for each writing of the output: after step 6, and after each Revise. Its `Tokens`
     entry is `Output check`, or `Output check round <R>` after Revise. Hand over: the output's path, and Open work's
     `Unbacked phrases`, if any. The agent reads `outputs/<topic>.md`, the coreset and the log
-    (`deeper_research/check.py <topic> --print Coreset` and `--print "Retrieval log"`), and the evidence files of the
-    rows each sentence cites, `graphs/<topic>/evidence/<id>.md`, reading a full text only where a row and its evidence
-    leave a sentence undecided. It edits nothing. It returns each problem with one verdict:
-    - `overstated` or `contradicted` — a sentence stronger than its cited rows, or against them;
+    (`deeper_research/check.py <topic> --print Coreset` and `--print "Retrieval log"`), the plain check's printout, for
+    the counts the legend may take from it, and the evidence files of the rows each sentence cites,
+    `graphs/<topic>/evidence/<id>.md`, reading a full text only where a row and its evidence leave a sentence undecided.
+    It edits nothing. It returns each problem with one verdict:
+    - `overstated` or `contradicted` — a sentence stronger than its cited rows, or against them; `contradicted` also for a
+        sentence that places a cited row in a cluster other than the one whose `Coreset` section holds it (a `bridge:<id>`
+        row belongs to both);
     - `unbacked` — a sentence the row's cell says, but no evidence quote of the row bears out, or that rests on an
         `Unbacked phrases` item;
     - `uncited` — a sentence about a specific paper or its result that cites no ID; a synthesis across a cluster that
         names no paper is not one;
     - `unmarked` — a claim resting on an `abstract` row without the `[abstract-only]` marker;
-    - `uncounted` — a count in the legend that no log line holds;
+    - `uncounted` — a count in the legend that neither a log line nor the check's printout holds;
     - `absence` — a claim that work does not exist; "not represented in the coreset" is allowed. Returns: per problem, the
         clause at issue and the row's words that show it, a few words each, with the ID and its cell or evidence line,
         quoted so the main session can find them, an exception to `survey-pass`'s rule against returning content; or

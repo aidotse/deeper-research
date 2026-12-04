@@ -951,6 +951,33 @@ def r_assigned(c: Ctx) -> str | None:
     )
 
 
+def r_seeds(c: Ctx) -> str | None:
+    """Every input seed is in the pool, or in Open work as unable to enter it; each with a cluster is a coreset row.
+
+    A seed named by its CorpusId is matched to the pool record that carries that CorpusId (docs/process.md, step 4,
+    "Sizing"; docs/formats.md, "Paper IDs").
+    """
+    # local: import cycle with expand, which imports gates
+    from deeper_research.expand import orientation_parts  # noqa: PLC0415
+
+    alias = {r["corpus"]: pid for pid, r in c.records.items() if isinstance(r, dict) and r.get("corpus")}
+    seeds = [alias.get(i, i) for i in orientation_parts(c.line("Orientation"))[0]]
+    unseen = c.ow("Papers that could not enter the pool")
+    absent = sorted(i for i in seeds if i not in c.pool and i not in unseen)
+    out = sorted(i for i in seeds if c.pool_cluster.get(i) and i not in c.coreset_ids)
+    problems = []
+    if absent:
+        problems.append(
+            f"input seeds neither in the pool nor in Open work's `Papers that could not enter the pool`: {absent}"
+        )
+    if out:
+        problems.append(
+            "input seeds with a cluster that are not coreset rows (each joins, in its role or as an extra frontier): "
+            f"{out}"
+        )
+    return "; ".join(problems) or None
+
+
 def r_dimension_columns(c: Ctx) -> str | None:
     """One Coreset column per dimension, declared or proposed, and no other extra column."""
     if not c.rows:
@@ -1462,6 +1489,7 @@ REQUIREMENTS: dict[int, list[tuple[str, Callable[[Ctx], str | None]]]] = {
         ("g3.fringe-quota", r_fringe_quota),
         ("g3.cells", r_cells),
         ("g3.assigned", r_assigned),
+        ("g3.seeds", r_seeds),
         ("g3.dimension-columns", r_dimension_columns),
     ],
     4: [

@@ -477,8 +477,9 @@ assumptions the work in the coreset makes, ranks them by likelihood and feasibil
 informative dissent papers coreset-wide. Likelihood is how strongly the coreset's evidence supports an assumption
 against its dissent rows, judged by how direct and how general that evidence is, never by counting rows; an `abstract`
 row counts, marked. Feasibility is how directly it could be tested with the methods the coreset's papers already use.
-Rank the most likely first, break ties by the most feasible, and say so in the section (the user's decision, 2026-12-04,
-after the audit's finding `E143`). After the targets, always include these two sections:
+Rank the most likely first, and break ties by the most feasible; on a full tie, keep the order in which the output first
+names them, and mark them tied. State this basis in the section (the user's decision, 2026-12-04, after the audit's
+finding `E143`). After the targets, always include these two sections:
 
 - `Questions` — candidate research questions, with the coreset papers each builds on. The `fringe` rows are the first
     place to look for them.
@@ -498,7 +499,8 @@ paper's fetched full text: it was drafted from the abstract or from search snipp
 marker that follows no cited ID fails the check, since it qualifies nothing. Every output opens with a short legend,
 above its first `##` heading, which holds three things only: the marker, explained in those terms; what was missing if
 the pass continued past a halt (`docs/process.md`, "When a pass ends"); and whether the output precedes the coverage
-test, or which round's Revise it follows. A count it gives is copied from a log line, which it names (the user's
+test, or which round's Revise it follows. A count it gives is copied from a log line, or from
+`deeper_research/check.py`'s printout, such as its count of `abstract`-sourced rows, and names its source (the user's
 decision, 2026-12-04, after the audit's finding `E144`). Run `uv run python -m deeper_research.check <topic>` before
 treating an output as finished: it lists every `abstract`-sourced paper the output cites.
 

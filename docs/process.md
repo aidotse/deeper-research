@@ -769,9 +769,10 @@ takes `anchor`, `frontier` or `dissent` only where that role's own test picks it
 `frontier` row, on top of the roles above, its `selected because` saying it is an input seed; such a row never stands in
 for a role this section requires, the extra frontier of a divided cluster included. A seed without a cluster goes under
 Open work's `Papers that could not enter the pool`, with that reason. At step 5, an uncheckable seed row is not
-replaced, as for a `fringe` row; a seed the input's `exclude` covers goes to the user, as any such row (`H12`). Why: the
-user named it, so the output must be able to cite it (the user's decision, 2026-12-04, after the audit's finding
-`E142`).
+replaced, as for a `fringe` row; a seed row that loses its role, as a `dissent` selection error or in Revise, stays as
+an extra `frontier`, its `selected because` updated; a seed the input's `exclude` covers goes to the user, as any such
+row (`H12`). Why: the user named it, so the output must be able to cite it (the user's decision, 2026-12-04, after the
+audit's finding `E142`).
 
 The number of clusters is not chosen; it is the stable level found in step 3. Where the level below it splits a
 high-alignment cluster into two or more sub-clusters with a clusterwise score of at least 0.6, the cluster counts as
@@ -836,7 +837,11 @@ dissents and some scope calls will turn out wrong (the user's decision, 2026-12-
 Write the output in the main session, from the Clusters section and the coreset rows alone, never from the pool. Its
 analyses and format are in `docs/formats.md`. A claim that needs a paper not yet in the coreset needs that paper added
 first: to the pool with `deeper_research/assign.py add` if it is not there, as a late paper (see "Late papers"), then to
-the coreset in a role, verified.
+the coreset in a role, verified. Its role comes from a "Selection" dispatch for its cluster; then step 5's "Fetch the
+full texts", "Characterise and verify" and "Check conditions" rows run for the new row, and step 5's "Bibliography,
+checks and sheets" row, so that step 7's sheets hold it. Each dispatch's `Tokens` entry names its step and paper, such
+as `Selection <cluster id> step 6 2404.01413`, a `CorpusId:N` written `CorpusId N`, since an entry's name holds no
+colon.
 
 The survey is mostly its Pool table, so read only the two sections the output rests on, with
 `uv run python -m deeper_research.check <topic> --print Clusters` and `--print Coreset`. A coreset of 50 rows is about
