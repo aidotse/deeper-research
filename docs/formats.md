@@ -227,6 +227,7 @@ One entry per pass, in date order. An entry's lines keep the order below, so a l
 - **Late papers:** none | YYYY-MM-DD: N assigned to their nearest cluster (<id> -> <cluster id>, ...); late since the
   last full clustering: M of P (X%) | YYYY-MM-DD: reclustered (<why>); remap: <the `changes:` line of
   `deeper_research/cluster.py`'s printout>
+- **Output check:** N problems returned, F fixed, R rejected (<problem>: <why>; ...) | none returned[; round R: ...]
 - **Coverage test:** round R: K of N sampled candidates changed the output (<id>: <what it changed>, ...); new
   clusters: none | none (proposed <which>, not formed) | <which>
 - **Judgement audit:** re-verification: A of C cells agree, P partly, D differ, over N rows (seed S); faithfulness: F of
@@ -298,6 +299,8 @@ What some lines need, beyond their form:
 - `Demotions` — absent until a row is demoted: on a later pass, or when step 5 or Revise replaces a row. Until then
     there is no line, not even `none` (the user's decision, 2026-11-25). A `dissent` selection error that no paper
     replaces is demoted too, its entry reading `not replaced` for `replaced by <id>`.
+- `Output check` — written at step 6 from the Output check agent's return, and extended after each Revise's check with
+    `; round R: ...`. A rejected problem gives the main session's reason; a fixed one needs none.
 - `Corrections to existing rows` — written at step 5, once its verification agents have returned, from the entries they
     return, or as `none` when none of them corrected a row that was already verified and the line is not there yet, so
     that a pass with no corrections says so. A merge, at any step, or a correction at Revise, adds an entry, and the
@@ -471,7 +474,11 @@ interpretation, salience and qualitative judgement belong.
 It has one section per target (see `Coreset Spec` above): by default `Landscape`, `Assumptions` and `Gaps`. Build each
 as a canonical summary and analysis of the coreset. For example, `Assumptions` gives a representative summary of the
 assumptions the work in the coreset makes, ranks them by likelihood and feasibility, and links back to the most
-informative dissent papers coreset-wide. After the targets, always include these two sections:
+informative dissent papers coreset-wide. Likelihood is how strongly the coreset's evidence supports an assumption
+against its dissent rows, judged by how direct and how general that evidence is, never by counting rows; an `abstract`
+row counts, marked. Feasibility is how directly it could be tested with the methods the coreset's papers already use.
+Rank the most likely first, break ties by the most feasible, and say so in the section (the user's decision, 2026-12-04,
+after the audit's finding `E143`). After the targets, always include these two sections:
 
 - `Questions` — candidate research questions, with the coreset papers each builds on. The `fringe` rows are the first
     place to look for them.
@@ -488,10 +495,12 @@ Outputs must carry their provenance. Every coreset row should be verified, so th
 cites has been checked against body text. Where a row could not be — its `source` is `abstract` — every claim resting on
 it is marked `[abstract-only]`, right after the paper's ID. The marker means the claim was not checked against the
 paper's fetched full text: it was drafted from the abstract or from search snippets (the user's decision, 2026-11-25). A
-marker that follows no cited ID fails the check, since it qualifies nothing. Every output opens with a short legend
-explaining the marker in those terms, and saying what was missing if the pass continued past a halt (`docs/process.md`,
-"When a pass ends"). Run `uv run python -m deeper_research.check <topic>` before treating an output as finished: it
-lists every `abstract`-sourced paper the output cites.
+marker that follows no cited ID fails the check, since it qualifies nothing. Every output opens with a short legend,
+above its first `##` heading, which holds three things only: the marker, explained in those terms; what was missing if
+the pass continued past a halt (`docs/process.md`, "When a pass ends"); and whether the output precedes the coverage
+test, or which round's Revise it follows. A count it gives is copied from a log line, which it names (the user's
+decision, 2026-12-04, after the audit's finding `E144`). Run `uv run python -m deeper_research.check <topic>` before
+treating an output as finished: it lists every `abstract`-sourced paper the output cites.
 
 A survey cell may carry the marker too, even in a `full-text` row, on a number the authors state only in the abstract
 (`docs/verification.md`, "Recording the evidence"). That is the row's marker, not an output's: an output that cites the

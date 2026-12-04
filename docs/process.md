@@ -96,6 +96,7 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 5 | Bibliography, checks and sheets | main: `uv run python -m deeper_research.bib <topic>`, then `uv run python -m deeper_research.check <topic>`, then `uv run python -m deeper_research.sheets <topic>` | — | `bib/<topic>.bib`; `Coreset`, from the check's row count; the sheets, for step 7 | all exit 0 |
 | 5 | Gate `G4` | main: `uv run python -m deeper_research.check <topic> --gate G4` | — | `Gates` | passes |
 | 6 | Write the output | main | the Clusters and Coreset sections, never the pool, printed by `uv run python -m deeper_research.check <topic> --print Clusters` and `--print Coreset`; the evidence files of the rows each claim rests on | `outputs/<topic>.md` | `deeper_research/check.py <topic>` passes, and every claim matches the rows it cites |
+| 6 | Check the output | `survey-pass` "Output check", once per writing of the output, then main | the output; the coreset rows and evidence files of the IDs each sentence cites; the log; Open work's `Unbacked phrases` | the output, each returned problem fixed or rejected; `Log:` `Output check` | every returned problem fixed, or rejected with why in `Output check`; `deeper_research/check.py <topic>` passes |
 | 7 | Draw the coverage sample | main: `uv run python -m deeper_research.coverage draw <topic> <R>`, R being the round's number | — | `coverage-<R>.md`: ten pool papers drawn from the worst covered, with the seed and the coreset's radius | exit 0 |
 | 7 | Coverage test | `survey-pass` "Coverage test" | the output; `coverage-<R>.md`; a fresh recency query over the pass's `Recency window`, extended to the day of the round; the candidates' abstracts, through Asta | the sheet's verdicts and its recency-query rows, by `deeper_research/coverage.py judge`; the recency query, by `deeper_research/coverage.py query`, whatever it found; Pool rows, by `deeper_research/assign.py add`, for each recency candidate that changed a target or belongs to a proposed cluster; `Coverage test`, pasted as `deeper_research/coverage.py line` prints it | `deeper_research/coverage.py line` prints the line, which it does only once every candidate has a verdict and the recency query is recorded |
 | 7 | Late papers | main: the `uv run python -m deeper_research.assign late <topic>` that "After every dispatch" runs after the Coverage test is this row; it is not run again. Not run when the round proposed a cluster | — | the Pool's `cluster` column; `clusters.json`; `Pool`; `Late papers` | exit 0. On `RECLUSTER:` (exit 3), or when the round proposed a cluster, return to step 3 ("Returning to step 3") |
@@ -763,6 +764,15 @@ more papers it has:
 - `medium` — anchor and frontier.
 - `low` — anchor only. That is enough for the Landscape to be honest about the cluster existing.
 
+Every seed the input names that is in the pool and has a cluster joins the coreset, whatever its cluster's alignment. It
+takes `anchor`, `frontier` or `dissent` only where that role's own test picks it. Otherwise it joins as an extra
+`frontier` row, on top of the roles above, its `selected because` saying it is an input seed; such a row never stands in
+for a role this section requires, the extra frontier of a divided cluster included. A seed without a cluster goes under
+Open work's `Papers that could not enter the pool`, with that reason. At step 5, an uncheckable seed row is not
+replaced, as for a `fringe` row; a seed the input's `exclude` covers goes to the user, as any such row (`H12`). Why: the
+user named it, so the output must be able to cite it (the user's decision, 2026-12-04, after the audit's finding
+`E142`).
+
 The number of clusters is not chosen; it is the stable level found in step 3. Where the level below it splits a
 high-alignment cluster into two or more sub-clusters with a clusterwise score of at least 0.6, the cluster counts as
 internally divided and gets the extra frontier or bridge. Expect roughly two to four rows per cluster, plus the topic's
@@ -838,6 +848,14 @@ bears it out, remove the item; if not, the row is a matter for verification, as 
 re-verified row no longer carries the phrase unquoted. A row whose evidence does not bear out the claim is a matter for
 verification: dispatch "Verification" for that row, then "Condition check" for it, rather than writing the claim from
 memory.
+
+Once the output is written, an Output check agent reads it as a second reader: every sentence that cites a row against
+that row's cells and evidence file, and every sentence about a specific paper or result that cites none. It returns each
+problem with the row's words; the main session fixes each, in the output or, where the row itself is wrong, through
+verification as above, or rejects it, saying why in the log's `Output check` line. It runs once for each writing of the
+output: after step 6, and again after each Revise. Why: the writer's own check against the rows left one sentence in
+four with a clause wrong or overstated, and nothing else reads the output before step 7's sample, which measures rather
+than fixes (the user's decision, 2026-12-04, after the audit's finding `E141`).
 
 ### Step 7: the coverage test
 

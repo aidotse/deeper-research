@@ -236,7 +236,7 @@ things:
 | `clusters` | 3: clustering, targeted expansion, naming | `--gate G2` |
 | `coreset` | 4: selection, bridges, fringe selection | `--gate G3` |
 | `verification` | 5: the full texts, verification, the condition check, replacing uncheckable rows and selection errors | `--gate G4` |
-| `output` | 6: the output | the plain `deeper_research/check.py <topic>`, after the "Write the output" row |
+| `output` | 6: the output | the plain `deeper_research/check.py <topic>`, after the "Check the output" row |
 | `coverage` | 7: the coverage rounds, Revise, the judgement audits | `--gate G5` |
 
 A segment ends at a gate by default. A gate passes only when every record its steps should leave exists

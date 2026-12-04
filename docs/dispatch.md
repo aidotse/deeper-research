@@ -11,7 +11,8 @@ work items its rows in the order of operations list, and the lines parallel agen
 subagents' contexts and never enter the main session.
 
 - `survey-pass` runs on a capable model and does work whose mistakes leave no trace: orientation, naming the computed
-    clusters, selecting roles, dissent searches, verification, the coverage-test judgements, and probes.
+    clusters, selecting roles, dissent searches, verification, checking the output, the coverage-test judgements, and
+    probes.
 - `survey-screen` runs on the same model and does the screening sheets' judgements for scope. It is `survey-pass`
     without the outside services: no Asta, WebSearch or WebFetch, so that it judges each row from the sheet alone, and
     every agent in parallel ranges from the same evidence.
@@ -20,9 +21,10 @@ subagents' contexts and never enter the main session.
     Pool metadata is filled by `deeper_research/pool.py`, not by an agent.
 
 **`surveys/` → `outputs/` runs in the main session.** Reading a finished survey and writing the analysis is not
-delegated. The main session also owns cluster review. When step 3 halts for review, or when the output is presented, it
-shows the user the `Clusters` table and the viewer, and records their review in the log. A change the user asks for is
-dispatched as an incremental pass (`docs/process.md`, "Changing the clusters after a pass").
+delegated; only the Output check, a second reader, is. The main session also owns cluster review. When step 3 halts for
+review, or when the output is presented, it shows the user the `Clusters` table and the viewer, and records their review
+in the log. A change the user asks for is dispatched as an incremental pass (`docs/process.md`, "Changing the clusters
+after a pass").
 
 ## Rules for the main session
 
@@ -170,31 +172,32 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     uncheckable row other than `fringe`, a `dissent` selection error, or a row the user took out of scope (`H12`). Hand
     over: the block's cluster ids and their alignment, and the lines of the `deeper_research/check.py` printout for
     those clusters (pool size, roles filled, in-degree leaders); the frontier candidates of the `Orientation` line,
-    pasted; the log's `Dimensions` line; the input's `exclude` lines; in step 5, the rows whose roles it is to fill,
-    with why, instead; in step 7's Revise, each paper the coverage round counted, with what it changed and its proposed
-    role. The agent fills anchor, frontier and dissent per "Sizing" (`docs/process.md`, step 4), one anchor per cluster,
-    and the extra frontier or bridge for a `high` cluster whose `Sub-clusters at the next finer level` line on
-    `naming-sheet.md` ends `(internally divided)`; without that mark, the cluster is not divided. A dissent row's
-    `selected because` quotes the claim that contradicts the cluster's central claim; for a partial dissent, it also
-    says which part it contradicts and what it leaves standing. The agent drafts every cell, dimensions included, from
-    the abstract. Where the abstract does not settle a cell, it may draft from Asta snippets of the paper. Every draft
-    row has `source` `abstract`, and verification re-derives its cells from the full text. A dimension value applies
-    only where its definition fits; otherwise the cell is `n/a`. On a later pass, it keeps every verified row that still
-    fills a role, and demotes the rest. In step 5, it looks for another paper to take the uncheckable row's or the
-    selection error's role, preferring one with an arXiv ID (its ID is one, or
-    `jq '.papers["<id>"].arxiv' graphs/<topic>/pool.json` gives one), since those are the papers whose full text can
-    most surely be fetched; the main session's next batch fetch settles it. It demotes the old row if it finds one. A
-    `dissent` selection error marked `(unsure: ...)` it first judges by the dissent test, and keeps the row if it
-    passes, saying so in its `Dissent searches` entry (`docs/process.md`, step 5). A confirmed `dissent` selection
-    error's row it demotes either way, and if it finds no paper, no other `dissent` row is left in the cluster and its
-    alignment requires one, it returns the role under `Empty roles`. In Revise, it never demotes a paper the coverage
-    round counted: one found not to dissent takes the role step 7's list would give it other than `dissent`, `frontier`
-    at the least. At any step, it passes over a paper the input's `exclude` covers. Writes: Coreset rows, in its blocks
-    only. Returns, under `Log:`, its parts of `Dissent searches` and `Demotions`, and under `Open work:`, its empty
-    roles and its new rows, for `Rows needing verification`; and, under `For the pool:`, dissent papers it found outside
-    the pool, which the main session adds and assigns before dispatching Selection again for their cluster, or, for one
-    with no abstract, records under Open work's `Papers that could not enter the pool`, and under `Empty roles` if the
-    search found no other dissent.
+    pasted; the input's seeds in the block's clusters, from the `Orientation` line, which each join the coreset, in a
+    role only where its test picks them, else as an extra `frontier` ("Sizing"); the log's `Dimensions` line; the
+    input's `exclude` lines; in step 5, the rows whose roles it is to fill, with why, instead; in step 7's Revise, each
+    paper the coverage round counted, with what it changed and its proposed role. The agent fills anchor, frontier and
+    dissent per "Sizing" (`docs/process.md`, step 4), one anchor per cluster, and the extra frontier or bridge for a
+    `high` cluster whose `Sub-clusters at the next finer level` line on `naming-sheet.md` ends `(internally divided)`;
+    without that mark, the cluster is not divided. A dissent row's `selected because` quotes the claim that contradicts
+    the cluster's central claim; for a partial dissent, it also says which part it contradicts and what it leaves
+    standing. The agent drafts every cell, dimensions included, from the abstract. Where the abstract does not settle a
+    cell, it may draft from Asta snippets of the paper. Every draft row has `source` `abstract`, and verification
+    re-derives its cells from the full text. A dimension value applies only where its definition fits; otherwise the
+    cell is `n/a`. On a later pass, it keeps every verified row that still fills a role, and demotes the rest. In step
+    5, it looks for another paper to take the uncheckable row's or the selection error's role, preferring one with an
+    arXiv ID (its ID is one, or `jq '.papers["<id>"].arxiv' graphs/<topic>/pool.json` gives one), since those are the
+    papers whose full text can most surely be fetched; the main session's next batch fetch settles it. It demotes the
+    old row if it finds one. A `dissent` selection error marked `(unsure: ...)` it first judges by the dissent test, and
+    keeps the row if it passes, saying so in its `Dissent searches` entry (`docs/process.md`, step 5). A confirmed
+    `dissent` selection error's row it demotes either way, and if it finds no paper, no other `dissent` row is left in
+    the cluster and its alignment requires one, it returns the role under `Empty roles`. In Revise, it never demotes a
+    paper the coverage round counted: one found not to dissent takes the role step 7's list would give it other than
+    `dissent`, `frontier` at the least. At any step, it passes over a paper the input's `exclude` covers. Writes:
+    Coreset rows, in its blocks only. Returns, under `Log:`, its parts of `Dissent searches` and `Demotions`, and under
+    `Open work:`, its empty roles and its new rows, for `Rows needing verification`; and, under `For the pool:`, dissent
+    papers it found outside the pool, which the main session adds and assigns before dispatching Selection again for
+    their cluster, or, for one with no abstract, records under Open work's `Papers that could not enter the pool`, and
+    under `Empty roles` if the search found no other dissent.
     - Read: `docs/process.md`, "Step 4: select" and "Sizing", on a later pass "Rules for re-runs", and in Revise "Step 7:
         the coverage test"; `docs/formats.md`, "3. Coreset", "1. Retrieval log" and "5. Open work";
         `docs/external_services.md`, "Tools, and when to use each" and "Rate limits and errors".
@@ -257,6 +260,25 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     and none already listed; and under `Log:`, its `Corrections to existing rows`.
     - Read: `docs/verification.md`, "Recording the evidence", "Outcomes" and its `datasets / models` bullet;
         `docs/formats.md`, "3. Coreset" and "5. Open work".
+- **Output check** (step 6), once for each writing of the output: after step 6, and after each Revise. Its `Tokens`
+    entry is `Output check`, or `Output check round <R>` after Revise. Hand over: the output's path, and Open work's
+    `Unbacked phrases`, if any. The agent reads `outputs/<topic>.md`, the coreset and the log
+    (`deeper_research/check.py <topic> --print Coreset` and `--print "Retrieval log"`), and the evidence files of the
+    rows each sentence cites, `graphs/<topic>/evidence/<id>.md`, reading a full text only where a row and its evidence
+    leave a sentence undecided. It edits nothing. It returns each problem with one verdict:
+    - `overstated` or `contradicted` — a sentence stronger than its cited rows, or against them;
+    - `unbacked` — a sentence the row's cell says, but no evidence quote of the row bears out, or that rests on an
+        `Unbacked phrases` item;
+    - `uncited` — a sentence about a specific paper or its result that cites no ID; a synthesis across a cluster that
+        names no paper is not one;
+    - `unmarked` — a claim resting on an `abstract` row without the `[abstract-only]` marker;
+    - `uncounted` — a count in the legend that no log line holds;
+    - `absence` — a claim that work does not exist; "not represented in the coreset" is allowed. Returns: per problem, the
+        clause at issue and the row's words that show it, a few words each, with the ID and its cell or evidence line,
+        quoted so the main session can find them, an exception to `survey-pass`'s rule against returning content; or
+        `none`.
+    - Read: `docs/formats.md`, "`outputs/<topic>.md`" and "1. Retrieval log"; `docs/verification.md`, "Recording the
+        evidence"; `docs/process.md`, "Step 6: write the output".
 - **Coverage test** (step 7), once per round. Hand over: the round's number; the path of `coverage-<R>.md`, which
     `deeper_research/coverage.py draw` has written; the pass's `Recency window`, which the fresh query extends to today.
     The agent runs the recency query and records it with `deeper_research/coverage.py query`, whatever it found; adds up
