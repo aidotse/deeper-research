@@ -69,4 +69,25 @@ Not findings: the survey's own inconsistency the checker found, `H5`'s "0.75 rou
 
 ### Fixes
 
-Pending the user's decisions on `E141`–`E144`.
+The user took all four recommendations on 2026-12-04:
+
+- `E141` — a step 6 row and brief, "Output check": a fresh `survey-pass` agent reads every sentence against the rows it
+  cites, their evidence and the log, and returns each problem by verdict (`overstated`, `contradicted`, `unbacked`,
+  `uncited`, `unmarked`, `uncounted`, `absence`); the main session fixes or rejects each, logged in a new `Output check`
+  line. It runs after step 6 and again after each Revise. The `output` segment now ends after this row.
+- `E142` — every input seed in the pool with a cluster joins the coreset at step 4: in `anchor`, `frontier` or
+  `dissent` only where that role's own test picks it, else as an extra `frontier`, never standing in for a required
+  role; a seed without a cluster goes under `Papers that could not enter the pool`; an uncheckable seed is not replaced.
+  A step 4 rule: this segment's checkpoint predates it, so the runner will meet the missing seed again here; the
+  whole-pass run tests it.
+- `E143` — `Assumptions`: most likely first, by how direct and general the evidence is, never by counting rows; ties by
+  feasibility, the most testable with the coreset's methods first.
+- `E144` — the legend: above the first `##`, holding the marker, what each halt left missing, and whether the output
+  precedes the coverage test or which Revise it follows; any count copied from a named log line. `E145`'s place rule
+  with it.
+
+An independent review of the draft found a seed able to stand in for a required frontier, seeds with no cluster,
+seed rows demoted at step 5, the check leaving no trace and no way to reject a false flag, its rerun after Revise
+unclear, verdicts missing for half its problems, and the ranking's direction unstated; all fixed before the commit, not
+reviewed a second time. In `68f7a89`, docs only. Doc sizes: `docs/process.md` 94921 → 96958 B, `docs/dispatch.md`
+28868 → 30908 B, `docs/formats.md` 45651 → 46719 B, `docs/audits.md` 36122 B, unchanged.
