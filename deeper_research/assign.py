@@ -40,7 +40,8 @@ remap       After a recluster, moves each named cluster's `computed` id to the n
             `previous`), clears the ids of clusters that did not match, and lists new clusters still to be named.
             Until it has run, `clusters` refuses, so that old names cannot land on new clusters.
 reject      Records a candidate screened out of scope, with a one-line reason, in graphs/<topic>/rejected.md: the trace
-            of a judgement that would otherwise leave none (docs/gates.md). Used in orientation (step 1); expansion
+            of a judgement that would otherwise leave none (docs/gates.md). Used in orientation (step 1) and for a
+            coverage round's recency results (step 7); expansion
             judges on its sheet, and add-expand copies its rejections here; the fringe routes keep theirs on their own
             sheet. Refuses a paper already in the pool, and another record of one: a paper whose Semantic Scholar
             record shares an arXiv or corpus ID with a pool paper, or whose title is the same by check.same_title.
@@ -560,7 +561,8 @@ def remap(topic: str) -> int:
 
 REJECTED_HEADER = """# Rejected candidates: {topic}
 
-Candidates screened out of scope, one row per judgement: in orientation, by `deeper_research/assign.py reject`; in \
+Candidates screened out of scope, one row per judgement: in orientation and the coverage test's recency results, \
+by `deeper_research/assign.py reject`; in \
 expansion and
 targeted expansions, copied from `expand-screen.md` by `deeper_research/assign.py add-expand`. The fringe routes' \
 judgements are in

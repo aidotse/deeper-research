@@ -27,7 +27,9 @@ header records the date, the seed, the eligible set and the radius. It refuses t
 `Coreset Spec`, as deeper_research/inputs.py reads them), or `new cluster`; the reason is one sentence, stating the
 claim it changes. A verdict given again replaces the earlier one, and says so. With --recency, each line instead adds a
 candidate from the fresh recency query, as a row drawn as `recency query`, and carries the paper's title as a fourth
-field; its ID must be a paper ID (docs/formats.md, "Paper IDs"). It refuses the whole batch on any bad line.
+field; its ID must be a paper ID (docs/formats.md, "Paper IDs") already in the pool, which deeper_research/assign.py
+add enters it into first, so that a counted candidate can become a coreset row. It refuses the whole batch on any bad
+line.
 
 `query` records the round's fresh recency query in the sheet's header, whether or not it found anything: the query as
 run, its window, and how many results it returned. Run it again to replace it.
@@ -300,6 +302,17 @@ def judge(topic: str, r: int, recency: bool) -> int:  # noqa: C901
     targets = read_targets(topic)[0]
     path, text = read_sheet(topic, r)
     rows = sheet(text)
+    survey = ROOT / "surveys" / f"{topic}.md"
+    secs = sections(survey.read_text()) if recency and survey.exists() else {}
+    pool = {row_id(ln) for h, _, _, ln in table_rows(secs.get("Pool", "")) if h and h[0] == "paper"}
+    # Not new: a coreset row, a paper the clustering assigned (so one the draw could reach), or one an earlier sheet
+    # judged. A recency candidate is a result this dispatch added to the pool (docs/process.md, step 7).
+    clusters = ROOT / "graphs" / topic / "clusters.json"
+    known = (
+        {row_id(ln) for h, _, _, ln in table_rows(secs.get("Coreset", "")) if h and h[0] == "paper"}
+        | set(json.loads(clusters.read_text()).get("assignment", {}) if recency and clusters.exists() else {})
+        | (earlier(topic, r) if recency else set())
+    )
     by_id = {row["id"]: row for row in rows}
     given: dict[str, tuple[str, str, str | None]]
     problems: list[str]
@@ -320,6 +333,17 @@ def judge(topic: str, r: int, recency: bool) -> int:  # noqa: C901
             problems.append(
                 f'line {k}: {pid!r} is not a paper ID (docs/formats.md, "Paper IDs"); a candidate '
                 "without one cannot join the pool, so draw another"
+            )
+        elif recency and pid in known:
+            problems.append(
+                f"line {k}: {pid} is not new: a coreset row, a pool paper the clustering assigned, or a paper an "
+                "earlier round judged; skip it and take the next result (docs/process.md, step 7)"
+            )
+        elif recency and pid not in pool:
+            problems.append(
+                f"line {k}: {pid} is not in the pool; add it with `deeper_research/assign.py add` first, and if it "
+                "cannot enter, note it under Open work's `Papers that could not enter the pool` and take the next "
+                "result (docs/process.md, step 7)"
             )
         elif recency and pid in by_id:
             problems.append(f"line {k}: {pid} is already on the sheet; judge it without --recency")

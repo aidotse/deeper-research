@@ -284,17 +284,22 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
         evidence"; `docs/process.md`, "Step 6: write the output".
 - **Coverage test** (step 7), once per round. Hand over: the round's number; the path of `coverage-<R>.md`, which
     `deeper_research/coverage.py draw` has written; the pass's `Recency window`, which the fresh query extends to today.
-    The agent runs the recency query and records it with `deeper_research/coverage.py query`, whatever it found; adds up
-    to five of its candidates with `deeper_research/coverage.py judge --recency`, each with its title; judges every
-    candidate against the output with `deeper_research/coverage.py judge`; and adds every recency candidate that changed
-    a target, or belongs to a proposed cluster, with `deeper_research/assign.py add` (drawn candidates are pool papers
-    already). Writes: the sheet's verdicts, recency rows and query; Pool rows; `Coverage test`, pasted as
+    The agent runs the recency query through Asta, with its date filter, asking for `externalIds` so that each result
+    resolves to its canonical ID (`docs/formats.md`, "Paper IDs"), and records it with
+    `deeper_research/coverage.py   query`, whatever it found. Taking the results in rank order until five candidates are
+    on the sheet, it skips one already a coreset row, a pool paper or on an earlier sheet; records one out of scope with
+    `deeper_research/assign.py reject`; adds one in scope to the pool with `deeper_research/assign.py add`; and notes
+    one that cannot enter the pool under Open work's `Papers that could not enter the pool` (`docs/process.md`, step 7).
+    It adds the five or fewer pool-entered candidates to the sheet with `deeper_research/coverage.py judge --recency`,
+    each with its title, and judges every candidate against the output with `deeper_research/coverage.py judge` (drawn
+    candidates are pool papers already). Writes: the sheet's verdicts, recency rows and query; Pool rows; rejections, in
+    `rejected.md`; Open work: `Papers that could not enter the pool`; `Coverage test`, pasted as
     `deeper_research/coverage.py line` prints it. Returns: each proposed new cluster, with its region, for a targeted
     expansion; the bound the line's printout gives.
     - Read: `docs/process.md`, "Step 7: the coverage test", "Screening for scope" and "Late papers"; `docs/formats.md`,
-        "`Coreset Spec`", "1. Retrieval log" and "The coverage sheet"; `docs/external_services.md`, "WebSearch and
-        WebFetch", "Tools, and when to use each" and "Rate limits and errors"; `docs/tooling.md`, "Pool table" and
-        "Coverage".
+        "`Coreset Spec`", "Paper IDs", "1. Retrieval log", "5. Open work" and "The coverage sheet";
+        `docs/external_services.md`, "Tools, and when to use each" and "Rate limits and errors"; `docs/tooling.md`, "Pool
+        table" and "Coverage".
 - **Re-verification** (step 7), once, by a fresh agent. Hand over: the path of `reverify.md`, which
     `deeper_research/audit.py reverify` has written; the log's `Dimensions` line. Nothing else: not the survey, the rows
     or their evidence, which would unblind it. The agent reads each sampled paper's full text through

@@ -459,7 +459,8 @@ such distance.
 - `uv run python -m deeper_research.coverage judge <topic> <R>` reads `<id><TAB><verdict><TAB><reason>` lines on stdin:
     `no change`, `changes <target>` or `new cluster`, the target being one of the input's. A verdict given again
     replaces the earlier one, and the printout says so. With `--recency`, each line adds a candidate from the recency
-    query as a row of its own, and carries the paper's title as a fourth field. A bad line refuses the whole batch.
+    query as a row of its own, and carries the paper's title as a fourth field; it refuses a paper not yet in the pool,
+    which `deeper_research/assign.py add` enters first. A bad line refuses the whole batch.
 - `uv run python -m deeper_research.coverage query <topic> <R> "<query>" "<window>" <n>` records the round's recency
     query and its number of results in the sheet's header; run again, it replaces it.
 - `uv run python -m deeper_research.coverage line <topic> <R>` prints the round's `Coverage test` line, counted from the

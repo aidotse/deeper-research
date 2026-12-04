@@ -35,6 +35,7 @@ from tests.gates import (
     T,
     build,
     first_row,
+    jset,
     no_declared_dimensions,
     resub,
     run,
@@ -1329,5 +1330,23 @@ def test_second_coverage_round(check: Check) -> None:
         code == 1 and "differs from its sheet" in out,
         out[-600:],
     )
-    r = cov("judge", T, "2", "--recency", stdin="2609.31121\tno change\tit restates what the output says\n")
+    r = cov("judge", T, "2", "--recency", stdin="2609.31121\tno change\tit restates what the output says\tA title\n")
+    check(
+        "a recency candidate outside the pool is refused, with what to do",
+        r.returncode == 1 and "not in the pool" in r.stderr and "assign.py add" in r.stderr,
+        r.stderr,
+    )
+    old, new = sorted(set(f["a"]) - set(f["rows"]) - set(drawn) - first)[:2]
+    r = cov("judge", T, "2", "--recency", stdin=f"{old}\tno change\tit restates what the output says\tA title\n")
+    check(
+        "a recency candidate the clustering already placed is refused as not new",
+        r.returncode == 1 and "not new" in r.stderr,
+        r.stderr,
+    )
+    # A paper this dispatch added: in the Pool table, with no cluster yet, as `assign add` leaves it.
+    resub(S, rf"(^\| \[[^\n]*\]\({re.escape(chk.link(new))}\) \| [^|]* \| ){f['names'][f['a'][new]]}( \|)", r"\1\2")
+    jset("clusters.json", lambda d: d["assignment"].pop(new))
+    r = cov("judge", T, "2", "--recency", stdin=f"{new}\tno change\tit restates what the output says\t\n")
     check("a recency candidate needs its title", r.returncode == 1 and "title" in r.stderr, r.stderr)
+    r = cov("judge", T, "2", "--recency", stdin=f"{new}\tno change\tit restates what the output says\tA title\n")
+    check("a new pool paper is accepted as a recency candidate", r.returncode == 0, r.stdout + r.stderr)

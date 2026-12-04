@@ -98,7 +98,7 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 6 | Write the output | main | the Clusters and Coreset sections, never the pool, printed by `uv run python -m deeper_research.check <topic> --print Clusters` and `--print Coreset`; the evidence files of the rows each claim rests on | `outputs/<topic>.md` | `deeper_research/check.py <topic>` passes, and every claim matches the rows it cites |
 | 6 | Check the output | `survey-pass` "Output check", once per writing of the output, then main | the output; the coreset rows and evidence files of the IDs each sentence cites; the log; Open work's `Unbacked phrases` | the output, each returned problem fixed or rejected; `Log:` `Output check` | every returned problem fixed, or rejected with why in `Output check`; `deeper_research/check.py <topic>` passes |
 | 7 | Draw the coverage sample | main: `uv run python -m deeper_research.coverage draw <topic> <R>`, R being the round's number | — | `coverage-<R>.md`: ten pool papers drawn from the worst covered, with the seed and the coreset's radius | exit 0 |
-| 7 | Coverage test | `survey-pass` "Coverage test" | the output; `coverage-<R>.md`; a fresh recency query over the pass's `Recency window`, extended to the day of the round; the candidates' abstracts, through Asta | the sheet's verdicts and its recency-query rows, by `deeper_research/coverage.py judge`; the recency query, by `deeper_research/coverage.py query`, whatever it found; Pool rows, by `deeper_research/assign.py add`, for each recency candidate that changed a target or belongs to a proposed cluster; `Coverage test`, pasted as `deeper_research/coverage.py line` prints it | `deeper_research/coverage.py line` prints the line, which it does only once every candidate has a verdict and the recency query is recorded |
+| 7 | Coverage test | `survey-pass` "Coverage test" | the output; `coverage-<R>.md`; a fresh recency query over the pass's `Recency window`, extended to the day of the round; the candidates' abstracts, through Asta | the sheet's verdicts and its recency-query rows, by `deeper_research/coverage.py judge`; the recency query, by `deeper_research/coverage.py query`, whatever it found; Pool rows, by `deeper_research/assign.py add`, for each in-scope recency result, before it goes on the sheet; rejections, by `deeper_research/assign.py reject`, for each out of scope; Open work: `Papers that could not enter the pool`, for a result that cannot; `Coverage test`, pasted as `deeper_research/coverage.py line` prints it | `deeper_research/coverage.py line` prints the line, which it does only once every candidate has a verdict and the recency query is recorded |
 | 7 | Late papers | main: the `uv run python -m deeper_research.assign late <topic>` that "After every dispatch" runs after the Coverage test is this row; it is not run again. Not run when the round proposed a cluster | — | the Pool's `cluster` column; `clusters.json`; `Pool`; `Late papers` | exit 0. On `RECLUSTER:` (exit 3), or when the round proposed a cluster, return to step 3 ("Returning to step 3") |
 | 7 | Revise | `survey-pass` "Selection" for the clusters of the papers the round counted, then step 5's rows from the fetch on, then step 6, all without their gate rows. Verification takes the new rows, and any row still `abstract` whose full text the fetch now finds. Bridges and Fringe selection do not rerun. After a return to step 3, the step 4–6 rows also run for every new, renamed or retired cluster and every cluster whose rows moved. It runs on a converging round too, when K is 1 | as there; Selection is handed each counted paper, with its change and its role (below) | rows in roles, verified; the output, revised | `deeper_research/check.py` passes again: it fails until every counted paper is a coreset row verified from the full text, or marked uncheckable |
 | 7 | Draw the judgement audits, once a round has converged and its Revise is done | main: `uv run python -m deeper_research.audit reverify <topic>`, then `uv run python -m deeper_research.audit trace <topic>` | — | `reverify.md`; `faithfulness.md` | exit 0 |
@@ -632,10 +632,10 @@ carry the names over with `deeper_research/assign.py remap` (see "Late papers").
 
 #### Late papers
 
-A late paper is one that reaches the pool after step 3: a coverage-test candidate that changed the output, a probe's
-find, or a paper an output needs for a new claim. (Papers from a targeted expansion are not late: the recluster that
-follows it places them.) It has no cluster, and nobody may give it one by hand. Late papers are added to the Pool table
-like any other (`deeper_research/assign.py add`), with an empty `cluster` cell; those rows are the queue.
+A late paper is one that reaches the pool after step 3: an in-scope result of a coverage round's recency query, a
+probe's find, or a paper an output needs for a new claim. (Papers from a targeted expansion are not late: the recluster
+that follows it places them.) It has no cluster, and nobody may give it one by hand. Late papers are added to the Pool
+table like any other (`deeper_research/assign.py add`), with an empty `cluster` cell; those rows are the queue.
 `deeper_research/check.py` lists them.
 
 The queue is processed in batches, never paper by paper: after each dispatch that adds pool rows after step 3, and
@@ -876,11 +876,19 @@ directly:
     measure the clustering uses. Those are the papers the coreset is likeliest to leave out. The script writes them to
     the round's sheet, `graphs/<topic>/coverage-<R>.md`, with the coreset's radius: how far the worst-covered pool
     paper is from its nearest row. The agent then adds up to five candidates from a fresh recency query, run as in step
-    1 (WebSearch, limited to the pass's `Recency window`, extended to the day of the round), since new work is what the
-    pool cannot yet hold. Record the query with `deeper_research/coverage.py query`, whatever it found, so that a round
-    without recency candidates shows the query ran; on a quiet topic it may find none. A candidate with no paper ID
-    cannot join the pool or the coreset, so take the next result in its place, and note it in Open work's
-    `Papers that could not enter the pool`.
+    1 (Asta `search_papers_by_relevance`, its date filter set to the pass's `Recency window`, extended to the day of
+    the round), since new work is what the pool cannot yet hold. Record the query with
+    `deeper_research/coverage.py query`, whatever it found, so that a round without recency candidates shows the query
+    ran; on a quiet topic it may find none. Take the results in Asta's rank order until five candidates are on the
+    sheet, and leave the rest unscreened. Skip a result that is not new: already a coreset row, a pool paper, or on an
+    earlier round's sheet. Screen each other result for scope from its abstract ("Screening for scope"): one out of
+    scope is recorded with `deeper_research/assign.py reject`; one in scope enters the pool with
+    `deeper_research/assign.py add` before it goes on the sheet, so that every candidate the round may count can become
+    a coreset row. A result that cannot enter the pool, because Semantic Scholar does not know it, it has no SPECTER2
+    embedding or no paper ID, or it has no abstract to screen, is not a candidate: note it in Open work's
+    `Papers that could not enter the pool`. Each result skipped, rejected or noted lets the next take its place. Why:
+    the newest papers are the ones an index is likeliest to lack, and a counted candidate that cannot become a row
+    leaves Revise unable to finish (the user's decision, 2026-12-04, after the audit's finding `E150`).
 2. For each candidate, read its abstract through Asta, and snippets where the abstract leaves the verdict open. Ask two
     questions. Does it belong to a cluster not yet in the Clusters table? Would it change a claim in one of the
     coreset's targets — a landscape axis, an assumption, a gap, or an answer to a question the input's `Coreset Spec`

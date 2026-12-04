@@ -430,9 +430,9 @@ What goes under each heading:
 - `Coverage-test candidates not yet assessed` — sampled candidates a coverage round did not reach.
 - `Probes requested` — a probe the user asked for, with its status.
 - `Papers that could not enter the pool` — a paper judged in scope that Semantic Scholar does not know, that has no
-    SPECTER2 embedding, or that has no ID at all; and an orientation candidate or a dissent paper from Selection not
-    screened, for want of an abstract (`docs/process.md`, "Screening for scope" and "Step 4: select"). A candidate of a
-    screening sheet without one is counted by its collector instead.
+    SPECTER2 embedding, or that has no ID at all; and an orientation candidate, a dissent paper from Selection or a
+    coverage round's recency result not screened, for want of an abstract (`docs/process.md`, "Screening for scope" and
+    "Step 4: select"). A candidate of a screening sheet without one is counted by its collector instead.
 
 ### Analytic dimensions
 
@@ -567,7 +567,7 @@ with `deeper_research/coverage.py judge`, and records the recency query in the h
 | -- | -- |
 | `paper` | title, linked by its ID |
 | `drawn as` | `worst-covered` or `recency query` (`docs/process.md`, step 7) |
-| `distance` | how far the paper is from its nearest coreset row; empty for a recency candidate, which is not yet in the pool |
+| `distance` | how far the paper is from its nearest coreset row; empty for a recency candidate, which entered the pool after the draw, as a late paper |
 | `nearest row` | that row's paper ID |
 | `verdict` | `no change`, `changes <target>`, or `new cluster` |
 | `reason` | one sentence: the claim it would change and how, or why it changes nothing |
