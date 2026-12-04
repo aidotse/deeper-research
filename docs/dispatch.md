@@ -184,15 +184,17 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     selection error's role, preferring one with an arXiv ID (its ID is one, or
     `jq '.papers["<id>"].arxiv' graphs/<topic>/pool.json` gives one), since those are the papers whose full text can
     most surely be fetched; the main session's next batch fetch settles it. It demotes the old row if it finds one. A
-    `dissent` selection error's row it demotes either way, and if it finds no paper, no other `dissent` row is left in
-    the cluster and its alignment requires one, it returns the role under `Empty roles`. In Revise, it never demotes a
-    paper the coverage round counted: one found not to dissent takes the role step 7's list would give it other than
-    `dissent`, `frontier` at the least. At any step, it passes over a paper the input's `exclude` covers. Writes:
-    Coreset rows, in its blocks only. Returns, under `Log:`, its parts of `Dissent searches` and `Demotions`, and under
-    `Open work:`, its empty roles and its new rows, for `Rows needing verification`; and, under `For the pool:`, dissent
-    papers it found outside the pool, which the main session adds and assigns before dispatching Selection again for
-    their cluster, or, for one with no abstract, records under Open work's `Papers that could not enter the pool`, and
-    under `Empty roles` if the search found no other dissent.
+    `dissent` selection error marked `(unsure: ...)` it first judges by the dissent test, and keeps the row if it
+    passes, saying so in its `Dissent searches` entry (`docs/process.md`, step 5). A confirmed `dissent` selection
+    error's row it demotes either way, and if it finds no paper, no other `dissent` row is left in the cluster and its
+    alignment requires one, it returns the role under `Empty roles`. In Revise, it never demotes a paper the coverage
+    round counted: one found not to dissent takes the role step 7's list would give it other than `dissent`, `frontier`
+    at the least. At any step, it passes over a paper the input's `exclude` covers. Writes: Coreset rows, in its blocks
+    only. Returns, under `Log:`, its parts of `Dissent searches` and `Demotions`, and under `Open work:`, its empty
+    roles and its new rows, for `Rows needing verification`; and, under `For the pool:`, dissent papers it found outside
+    the pool, which the main session adds and assigns before dispatching Selection again for their cluster, or, for one
+    with no abstract, records under Open work's `Papers that could not enter the pool`, and under `Empty roles` if the
+    search found no other dissent.
     - Read: `docs/process.md`, "Step 4: select" and "Sizing", on a later pass "Rules for re-runs", and in Revise "Step 7:
         the coverage test"; `docs/formats.md`, "3. Coreset", "1. Retrieval log" and "5. Open work";
         `docs/external_services.md`, "Tools, and when to use each" and "Rate limits and errors".
@@ -249,9 +251,12 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     time, its edits are part of the verification. On a row already `full-text` before, each edit is a correction
     (`docs/verification.md`, "Outcomes"). Writes: the cells it changes, and the evidence bullets it adds a cell to.
     Returns: per row, each condition added and each contradiction fixed, with its cell and the evidence bullet it rests
-    on, by its cells and section, or `none`; and under `Log:`, its `Corrections to existing rows`.
+    on, by its cells and section, or `none`; under `Open work:`, its `Unbacked phrases`: a number, a named setting,
+    model or dataset, or a comparison, in `method summary`, `datasets / models`, `metric` or `result`, that no full-text
+    quote of the row supports, nor an `abstract` one for a number marked `[abstract-only]`, which it leaves in place,
+    and none already listed; and under `Log:`, its `Corrections to existing rows`.
     - Read: `docs/verification.md`, "Recording the evidence", "Outcomes" and its `datasets / models` bullet;
-        `docs/formats.md`, "3. Coreset".
+        `docs/formats.md`, "3. Coreset" and "5. Open work".
 - **Coverage test** (step 7), once per round. Hand over: the round's number; the path of `coverage-<R>.md`, which
     `deeper_research/coverage.py draw` has written; the pass's `Recency window`, which the fresh query extends to today.
     The agent runs the recency query and records it with `deeper_research/coverage.py query`, whatever it found; adds up

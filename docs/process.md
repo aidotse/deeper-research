@@ -91,7 +91,7 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 4 | Gate `G3` | main: `uv run python -m deeper_research.check <topic> --gate G3` | — | `Gates` | passes |
 | 5 | Fetch the full texts | main: `uv run python -m deeper_research.fulltext <topic> --abstract` | — | `graphs/<topic>/fulltext/` | exit 0; the papers it could not fetch are listed, and their rows are uncheckable; every PDF-sourced paper's bibliography cut is checked by hand (`docs/tooling.md`, "Full text") |
 | 5 | Characterise and verify | `survey-pass` "Verification", one per at most four rows of a block of at most two clusters, in parallel | the fetched full texts, through `deeper_research/fulltext.py show` and Grep; snippet search to find passages | every cell and `source`; `graphs/<topic>/evidence/<id>.md` per row; `Log:` `Corrections to existing rows`; `Open work:` the rows still needing verification, with why; `Selection errors` | every row verified, corrected, or uncheckable (`docs/verification.md`, "Outcomes") |
-| 5 | Check conditions | `survey-pass` "Condition check", one per block of at most two clusters, in parallel, once all Verification agents have returned, on the rows they just verified or corrected | each row's cells and its evidence file, not the full text | the cells, a dropped condition added or a contradicted claim fixed; `Log:` `Corrections to existing rows`, for a row `full-text` before | every row handed over checked; `deeper_research/check.py` passes. Nothing is committed between the Verification dispatches and this row |
+| 5 | Check conditions | `survey-pass` "Condition check", one per block of at most two clusters, in parallel, once all Verification agents have returned, on the rows they just verified or corrected | each row's cells and its evidence file, not the full text | the cells, a dropped condition added or a contradicted claim fixed; `Open work:` `Unbacked phrases`; `Log:` `Corrections to existing rows`, for a row `full-text` before | every row handed over checked; `deeper_research/check.py` passes. Nothing is committed between the Verification dispatches and this row |
 | 5 | Replace uncheckable rows and selection errors, if any | `survey-pass` "Selection", for the clusters with an uncheckable row other than `fringe`, or a `dissent` selection error; main: `H12` for a row the input's `exclude` covers | the uncheckable rows and the `Selection errors`, with their roles | a verifiable paper in each role, the old row demoted (`Log:` `Demotions`); or `Open work:` that no verifiable paper fills it: an uncheckable row stays, a `dissent` selection error is demoted; for an `exclude` one, `Halts`, then as for an uncheckable row if the user takes the paper out, else the row stays ("Step 5: characterise and verify"); the settled `Selection errors` items removed | the new rows have been through the fetch, verification and condition-check rows again, and `Selection errors` is empty. Over 20% of rows still uncheckable halts the pass (`H10`) |
 | 5 | Bibliography, checks and sheets | main: `uv run python -m deeper_research.bib <topic>`, then `uv run python -m deeper_research.check <topic>`, then `uv run python -m deeper_research.sheets <topic>` | — | `bib/<topic>.bib`; `Coreset`, from the check's row count; the sheets, for step 7 | all exit 0 |
 | 5 | Gate `G4` | main: `uv run python -m deeper_research.check <topic> --gate G4` | — | `Gates` | passes |
@@ -799,11 +799,13 @@ Verification can also find a selection error (`docs/verification.md`, `role`), r
 `Selection errors`. There are two kinds:
 
 - A `dissent` row that does not contradict its cluster. The main session dispatches Selection once for that cluster's
-    dissent. The old row is demoted whether or not a paper replaces it. If none does, no other `dissent` row is left in
-    the cluster, and its alignment requires one, the role goes under `Empty roles`. A replacement that verification
-    again finds in error is demoted without another dispatch. In Revise, a paper the coverage round counted is not
-    demoted: it takes the role step 7's list would give it other than `dissent`, `frontier` at the least ("Step 7: the
-    coverage test").
+    dissent. For an item marked `(unsure: ...)`, Selection first applies the dissent test to the row; if the row does
+    contradict the central claim, it stays, and Selection's `Dissent searches` entry for the cluster says so
+    (`<cluster id>: step 5 review of <id>, kept: <why> -> found: <id>`). Otherwise the old row is demoted whether or not
+    a paper replaces it. If none does, no other `dissent` row is left in the cluster, and its alignment requires one,
+    the role goes under `Empty roles`. A replacement that verification again finds in error is demoted without another
+    dispatch. In Revise, a paper the coverage round counted is not demoted: it takes the role step 7's list would give
+    it other than `dissent`, `frontier` at the least ("Step 7: the coverage test").
 - A row, in any role, whose paper the input's `exclude` covers. The paper should leave the pool, which needs the user's
     permission: the pass halts (`H12`), with the full text's words as the argument. The halt also asks for the waiver of
     `g3.fringe-quota` if deleting a `fringe` row would leave fewer than five, and says if a coverage round counted the
@@ -830,7 +832,10 @@ The survey is mostly its Pool table, so read only the two sections the output re
 `uv run python -m deeper_research.check <topic> --print Clusters` and `--print Coreset`. A coreset of 50 rows is about
 20k tokens. Write each claim from the rows it cites, and check it against them. Where a claim turns on a detail, such as
 a number, its condition or a limitation, check it against the row's evidence file, `graphs/<topic>/evidence/<id>.md`.
-That is a local read, so it needs no outside call. A row whose evidence does not bear out the claim is a matter for
+That is a local read, so it needs no outside call. A phrase listed under Open work's `Unbacked phrases` has no quote
+behind it: before a claim rests on it, check it in the full text, with `deeper_research/fulltext.py show`. If the text
+bears it out, remove the item; if not, the row is a matter for verification, as below, and the item goes once the
+re-verified row no longer carries the phrase unquoted. A row whose evidence does not bear out the claim is a matter for
 verification: dispatch "Verification" for that row, then "Condition check" for it, rather than writing the claim from
 memory.
 

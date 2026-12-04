@@ -395,7 +395,8 @@ What is known to be outstanding, so that work survives a session ending mid-pass
 - **Clusters not yet reviewed by the user:** <ids>
 - **Empty roles:** <cluster id> — <role> — <what was searched>
 - **Rows needing verification:** <id> — <why it is not yet verified>
-- **Selection errors:** <id> — <role> in <cluster id> — <why, in the full text's words>
+- **Selection errors:** <id> — <role> in <cluster id> — <why, in the full text's words>[ (unsure: <the doubt>)]
+- **Unbacked phrases:** <id> — <cell> — "<phrase>"
 - **Coverage-test candidates not yet assessed:** <id>
 - **Probes requested:** "<question>" — <status>
 - **Papers that could not enter the pool:** <title or ID> — <why: not in Semantic Scholar, no SPECTER2 embedding, or no abstract>
@@ -417,7 +418,12 @@ What goes under each heading:
     could be fetched. Selection lists its new rows here; verification removes the ones it verifies.
 - `Selection errors` — a `dissent` row that does not contradict its cluster, or a row whose paper the input's `exclude`
     covers, found by verification (`docs/verification.md`, `role`). Removed once step 5 has settled it
-    (`docs/process.md`, "Step 5: characterise and verify").
+    (`docs/process.md`, "Step 5: characterise and verify"). A verifier that is unsure whether a row is one reports it,
+    marked `(unsure: <the doubt>)`, so a doubt never goes unrecorded; step 5 says how it is settled.
+- `Unbacked phrases` — a phrase in a verified row's cell that no recorded quote supports, returned by the Condition
+    check (`docs/dispatch.md`), not listed twice. A `<` or `>` in a phrase is written as a word, `below` or `above`.
+    Step 6 settles each before a claim rests on it, and removes the item (`docs/process.md`, "Step 6: write the
+    output").
 - `Coverage-test candidates not yet assessed` — sampled candidates a coverage round did not reach.
 - `Probes requested` — a probe the user asked for, with its status.
 - `Papers that could not enter the pool` — a paper judged in scope that Semantic Scholar does not know, that has no

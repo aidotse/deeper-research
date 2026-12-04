@@ -67,9 +67,11 @@ Then check every cell:
   to agree with its cluster is a selection error, not a characterisation detail: what a dissent contradicts must be
   something the cluster's central claim states, or an assumption that claim rests on (`docs/process.md`, "Step 4:
   select", `dissent`). A paper, in any role, that the input's `exclude` covers is a selection error too. These are the
-  only two: the other roles rest mainly on citation counts, recency, the graph or the fringe score, which the full text does not change. Verify the row's cells all the same, since it stays until
-  the error is settled, and report it under `Selection errors` in Open work, with the full text's words that show it
-  (`docs/process.md`, step 5, says what follows). Report it there only, not in the row's cells: the cells describe the
+  only two: the other roles rest mainly on citation counts, recency, the graph or the fringe score, which the full text
+  does not change. When unsure whether a row is one, report it all the same, marked `(unsure: <the doubt>)`: Selection
+  or the user settles it, and a doubt left in a report alone is lost. Verify the row's cells all the same, since it
+  stays until the error is settled, and report it under `Selection errors` in Open work, with the full text's words
+  that show it (`docs/process.md`, step 5, says what follows). Report it there only, not in the row's cells: the cells describe the
   paper, and the row may stay (the user's decision, 2026-12-03, after the audit's finding `E131`). Its `role` and
   `selected because` stay as Selection wrote them until the error is settled. A partial dissent is not a selection
   error: it contradicts only part of the central claim, or the claim in one setting, and its `selected because` says
