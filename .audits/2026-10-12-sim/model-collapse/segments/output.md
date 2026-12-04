@@ -147,4 +147,31 @@ The fixes, as met:
 
 ### Fixes
 
-Pending the user's decisions on `E146`–`E148`.
+The user took all three recommendations on 2026-12-04, `E147`'s both parts:
+
+- `E146` — the Output check also flags a sentence that places a cited row in a cluster other than its `Coreset`
+  section's (a `bridge:<id>` row belongs to both), as `contradicted`. The rest is recorded as the measured residual,
+  about three sentences in ten with one clause off, one of them inherited from its row, which step 7's faithfulness
+  audit measures at `coverage`. No further output iteration, by the user's decision.
+- `E147` — code, `a5d9d52`: `g3.seeds` in `deeper_research/gates.py`, which fails when an input seed in the
+  `Orientation` line is neither in the pool nor under `Papers that could not enter the pool`, or has a cluster and is
+  not a coreset row; a seed named by its CorpusId is matched to the pool record carrying it. Two fault variants and a
+  passing case in `tests/gates/test_faults.py`; `uv run poe test` 338 passed. On this survey: passes now, and fails the
+  `verification` checkpoint, where `2404.01413` was missing. Docs: a step 6 addition runs Selection, step 5's rows and
+  its "Bibliography, checks and sheets" row, with a `Tokens` form whose name holds no colon; a seed row that loses its
+  role stays as an extra `frontier`.
+- `E148` — a legend count may come from `deeper_research/check.py`'s printout, which the Output check now reads; a full
+  tie in the ranking keeps the order in which the output first names the assumptions, marked tied.
+
+An independent review of the draft found a `Tokens` example a CorpusId would break (`g5.end-lines`), seeds in another
+ID form or missing from the pool passing silently, a demoted seed failing the gate with no way out, the cluster test
+flagging bridge rows, and the check unable to see the printout it was to trust; all fixed before the commit, not
+reviewed a second time. Doc sizes: `docs/process.md` 96958 → 97539 B, `docs/dispatch.md` 30908 → 31195 B,
+`docs/formats.md` 46719 → 46916 B, `docs/gates.md` 12882 → 12985 B.
+
+### Result
+
+Converged, by the user's decision of 2026-12-04, after one tweak and with a measured residual (`E146`): the plain check
+passes, every finding has its fix in the spec, and the misses that remain are no worse in kind than iteration 1's. The
+checkpoint is iteration 2's survey and output, tagged `sim-checkpoint-model-collapse-output`: 26 rows, the seed
+`2404.01413` among them. `E147`'s and `E148`'s fixes are untested in a run; the whole-pass run tests them.
