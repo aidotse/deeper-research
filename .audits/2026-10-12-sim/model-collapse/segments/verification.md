@@ -1142,7 +1142,8 @@ The fixes, as met:
   Each is a rule the agent had and did not apply, once in twelve rows or so, a different row each run.
 - `E138` — `silent`, found by spot check: errors no quote bears on, which the Condition check cannot reach.
   `2609.40295`'s `datasets / models`, "83.31B tokens 2025-26 FineWeb-filtered Common Crawl": WildAI starts at
-  CC-MAIN-2024-10, and its July 2025 to June 2026 part is 4.6B tokens (L272), new in this run; the quoted sentence
+  CC-MAIN-2024-10, and its July 2025 to June 2026 part is 4.6B tokens (L272), the same error as at the first
+  confirmation run ("July 2025 to June 2026 Common Crawl"), not new; the quoted sentence
   (L260) is the paper's own ambiguous one. Others, minor: `2605.01130`'s continual-DPO rise stated for every trait
   (L170, L448); `2606.13732`'s K-means beating Random on all three datasets (L327), not stated.
 - `E139` — `guess`, reported by the runner. The Condition check returned phrases no quote supports, and items no
@@ -1193,7 +1194,28 @@ Against the first confirmation run: the seven's corrected cells 93% (84% then), 
 corrected cells 65% (67%), all items 32% (31%). At full size the subset's quality now holds, where at the first
 confirmation run it fell; the five rows read fresh then are where they were.
 
+### Fixes
+
+The user's decision, 2026-12-04: converge with the residuals, on the condition that the misses had not grown in
+severity. The auditor compared each scored row's worst miss with the first confirmation run's (`score-confirm.md`,
+`score-confirm-subset.md`, against `score-confirm2.md`): `2606.13732`'s "Proves … a remedy", then the most substantive,
+fixed, its new miss a milder overgeneralisation over one dataset; `2609.40295`'s WildAI span the same at both;
+`2410.04840`'s dropped model-size condition the same, its "bounds or prevents" fixed; `2509.25135`'s "similar bound"
+fixed, "exact" the same; `2505.19046`'s and `2305.17493`'s minor overstatements fixed. About four moderate misses then,
+about two and two milder now: not grown.
+
+- `E137`, `E138` — recorded as the residual of single-agent verification, about one moderate miss in twelve rows, a
+  different row each run; step 7's judgement audits measure it at `coverage`.
+- `E139` — `0f76b04`: the Condition check returns `Unbacked phrases`, a new Open work heading, which step 6 settles in
+  the full text before a claim rests on one; a verifier reports a doubtful selection error marked `(unsure: ...)`, and
+  Selection first applies the dissent test to such a row, keeping it with a `Dissent searches` entry if it passes. An
+  independent review found doubts with no path but demotion or a halt, no owner for the new items, an underspecified
+  return and a missing `writes` entry, all fixed in the same commit. Untested in a run: the whole-pass confirmation
+  run will exercise it. Doc sizes: `docs/verification.md` 14310 → 14482 B, `docs/process.md` 94237 → 94921 B,
+  `docs/dispatch.md` 28301 → 28868 B, `docs/formats.md` 45051 → 45651 B.
+
 ### Result
 
-Pending the user's decision: by the bar set at iteration 8, no `silent` finding the system's own checks could catch,
-not converged (`E137`).
+Converged, by the user's decision of 2026-12-04: `G4` passes on all 26 rows, every fix since iteration 1 is in the spec,
+and the misses that remain are no more severe than at the first confirmation run. The segment closes with a measured
+residual (`E137`, `E138`) and `E139`'s fix untested in a run.
