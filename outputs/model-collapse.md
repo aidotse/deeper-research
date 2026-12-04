@@ -1,7 +1,7 @@
 # Model collapse: when recursive training degrades a model, and when it does not
 
-This is an analysis of the coreset of `surveys/model-collapse.md` against `inputs/model-collapse.md`. The coreset has 26
-rows (the log's `Coreset` line), drawn from a pool of 284 papers in scope (the log's `Pool` line).
+This is an analysis of the coreset of `surveys/model-collapse.md` against `inputs/model-collapse.md`. The coreset has 27
+rows (the log's `Coreset` line), drawn from a pool of 288 papers in scope (the log's `Pool` line).
 
 **Legend.**
 
@@ -14,7 +14,10 @@ rows (the log's `Coreset` line), drawn from a pool of 284 papers in scope (the l
     the least settled part of the map. Second, the input expected a cluster for mitigations of model collapse, and none
     formed (`H7`): by the user's decision, mitigations are carried across the other clusters rather than standing as
     one. Two earlier halts on network failures (`H3`) were resumed by rerunning the scripts, and left nothing missing.
-- This output precedes the coverage test (step 7). No coverage round has yet tested it.
+- This output was revised after coverage round 1 (the log's `Coverage test` line). One of the round's 14 candidates
+    changed it: 2606.05168, which now joins the coreset as a `bridge` row and changes the `Prevalence and theory` item
+    under `Gaps`. The round is a sampled test, so it bounds how much the coreset misses rather than proving that it
+    misses nothing.
 
 ## Landscape
 
@@ -30,7 +33,8 @@ The coreset falls into four clusters. Each is described here by what its papers 
 - `llm-self-consuming` holds experiments that train language models on text that earlier models wrote, and measure what
     is lost: diversity, calibration, behavioural traits.
 - `ai-text-prevalence` holds measurements of how much text in the wild is already LLM-generated or LLM-modified: peer
-    reviews (2403.07183), biomedical papers (2608.10715), source code (2506.08945) and Wikipedia (2503.02879).
+    reviews (2403.07183), biomedical papers (2608.10715) and source code (2506.08945). A `fringe` row in
+    `llm-self-consuming` makes a similar estimate for Wikipedia (2503.02879).
 
 The split between the first two clusters is worth unpacking. It does not follow theory against experiment. The survey's
 clustering rationale reads it as following which line of work a paper builds on: the curse-of-recursion and accumulation
@@ -47,10 +51,12 @@ Three axes actually separate the coreset's papers.
 - `The modality` matters less than one would expect. The same regime tends to give the same direction of result on text,
     images and toys. The exceptions are flagged below.
 
-Where are the bridges and tensions? The coreset has no `bridge` row. The tensions run inside clusters rather than
-between them, and each cluster holds dissent rows against its own central claim. The sharpest tension is between
-accumulation results that look bounded (2404.01413, 2505.19046) and results where kept real data only slows the decline
-(2307.01850, 2311.16822) or leaves a plateau above the real-only baseline (2410.04840). It is taken up under `Gaps`.
+Where are the bridges and tensions? The coreset has one `bridge` row, 2606.05168, between `recursive-training-theory`
+and `ai-text-prevalence`. It calibrates an epidemic-style contamination model of collapse on public AI-text prevalence
+data, and is taken up under `Gaps`. Each cluster holds dissent rows against its own central claim. The sharpest tension,
+though, runs between clusters. It is between accumulation results that look bounded (2404.01413, 2505.19046) and results
+where kept real data only slows the decline (2307.01850, 2311.16822) or leaves a plateau above the real-only baseline
+(2410.04840). It is taken up under `Gaps`.
 
 ## Conditions
 
@@ -101,8 +107,8 @@ details of the loop instead.
 - `Which diversity measure you pick decides the sign.` Across nine generations of GPT-2 fine-tuned on its own samples,
     word-type richness and evenness turn from loss to gain at different training temperatures (2611.08892). At
     untruncated temperature 1 and a 13,000-word budget, generation 9 has 24% fewer word types than generation 0, yet a
-    higher collision entropy. Held-out cross-perplexity is 3.8 times worse at the common-length budget. So "the
-    distribution narrows" can be true on one measure and false on another, in the same run.
+    higher collision entropy. Held-out cross-perplexity is 3.8 times worse. So "the distribution narrows" can be true on
+    one measure and false on another, in the same run.
 
 ### Accumulating synthetic data alongside the real data
 
@@ -169,10 +175,11 @@ Here the evidence is the most mixed. Several rows find that selection can cause 
     score locally concave around a biased target drives the mean to that target and the covariance to zero (2606.13732).
     In its simulations, accumulation delays this collapse but cannot fully neutralise the drift. Its proposed remedy, a
     proxy reference built across data silos, gives lower FID than random selection for DDPMs on CIFAR-10, STL-10 and
-    CelebA, after 10 iterations with a non-IID reference set.
+    CelebA, after 10 iterations with an ExDir (1,0.1) reference set.
 - `Human curation can backfire between models.` With two self-consuming models that consume each other's curated data,
-    raising one model's curated share can lower its own alignment at the converged point, once it takes enough of its
-    synthetic data from the other model (2605.29267). That paper finds the loop's stability intact when the real-data
+    raising one model's curated share does not necessarily improve its own alignment at the converged point, once it
+    takes enough of its synthetic data from the other model (2605.29267). Its authors say cross-model interactions can
+    dampen or even invert the benefit of curation. That paper finds the loop's stability intact when the real-data
     fraction is above a threshold. What backfires is alignment, not stability.
 - `Filtering low-quality samples did not help in one image test.` In the fully synthetic condition, removing low-quality
     generated faces each iteration collapsed at the same rate (2311.12202). That control was not run with real data in
@@ -228,7 +235,7 @@ it.
 
 The most informative dissent rows, coreset-wide, are 2505.19046 (where accumulation's guarantee ends), 2410.04840 (why a
 fixed synthetic share can still cost something), 2611.01059 (what in the loop actually causes drift), 2606.13732 (why
-curation can cause collapse) and 2409.01754 (why vocabulary-based prevalence estimates may overstate).
+curation can cause collapse) and 2409.01754 (why a rise in LLM-associated words may not mark generated text).
 
 ## Gaps
 
@@ -278,8 +285,14 @@ connections not represented in the coreset. They describe the coreset, not the w
 These are suggested as probes, not claims about the field.
 
 - `Prevalence and theory.` The measured AI share of web tokens (2609.40295) and the theory of accumulation with a
-    vanishing real fraction (2505.19046) or a fixed synthetic share (2410.04840) bear on each other directly. A paper
-    that feeds a measured share into the theory is not represented in the coreset.
+    vanishing real fraction (2505.19046) or a fixed synthetic share (2410.04840) bear on each other directly. The
+    connection is now represented, but only in part. 2606.05168 models data corpora and AI models as two populations in
+    a phenomenological mean-field SIR/SIRS model. It calibrates the model by log-linear regression on six public AI-text
+    prevalence data points from 2023 to 2025. One of them, about 74% for 2025-04, is a projected estimate, not an
+    independent measurement. All three of its scenarios give R0 above 1. Its authors call the calibration scenario-based
+    and illustrative, and its numbers conditional scenario outputs, not ecosystem measurements. The catch is that this
+    is an epidemic model, not the accumulation theory of 2505.19046 or 2410.04840. A paper that feeds a measured share
+    into that accumulation theory is still not represented in the coreset.
 - `Prevalence of generated images.` The image loops (2307.01850, 2311.12202) have no counterpart in the coreset that
     measures how many generated images are in web-scale image data. That is not represented in the coreset, though the
     cluster's definition names early studies of generated images re-entering datasets.
@@ -291,7 +304,8 @@ so its closest prior art in the coreset is named.
 
 1. `What synthetic share in a real web mix turns accumulation from harmless to harmful over generations?` Closest prior
     art: 2609.40295 (the measured share and its single-run effect), 2505.19046 and 2410.04840 (the theory of a
-    vanishing or fixed share).
+    vanishing or fixed share), and 2606.05168 (an illustrative calibration of a contamination model on prevalence
+    data).
 2. `Does the benefit-then-harm trajectory of self-distillation appear in language-model loops?` A few rounds of
     self-distillation may reduce over-fitting, and more may lead to under-fitting (2002.05715). Closest prior art in
     language models: 2611.01059, where accuracy barely moves over five rounds, and 2605.01130, where traits mostly

@@ -61,3 +61,66 @@ enter the pool`. `coverage.py judge --recency` refuses a paper not in the pool, 
 papers now include in-scope recency results. Not resumed: the stuck sheet row cannot be removed, so iteration 2 runs
 from the checkpoint. Doc sizes: `docs/process.md` 97906 → 98987 B, `docs/dispatch.md` 31195 → 31757 B,
 `docs/formats.md` 46916 → 46977 B, `docs/tooling.md` 45646 → 45742 B.
+
+## Iteration 2
+
+### Run
+
+- `Runner` — headless `claude -p`, session `3e728506-89ae-41f1-b8e3-9a3d5d7e9dda`. Prompt: `runs/coverage-2.prompt.md`,
+  iteration 1's. From the checkpoint above; the code and docs at `8421dc9`.
+- `First leg` — 89 turns, about 51 minutes, $12.26; stopped by the account's usage limit during the judgement audits.
+  Kept as `runs/coverage-2-stopped.json`.
+- `Resume` — the auditor's first note, copied from `verification`'s, named Verification agents as stopped; stopped by
+  the auditor after the runner's first command, a read (its transcript holds no other tool call). The second note,
+  `runs/coverage-2-resume.prompt.md`, says so and gives the real state; 14 turns, $14.95 cumulative.
+- `Rows` — `coverage draw` round 1; a Coverage test dispatch: the recency query through Asta, four results new and in
+  scope entered the pool, the in-scope `CorpusId:296284183` noted under `Papers that could not enter the pool`, the
+  out-of-scope rejected. 1 of 14 changed the output (`2606.05168`, Gaps): converged. Revise: Selection, Verification
+  and a Condition check for `2606.05168`, joining as `bridge:ai-text-prevalence`, 27 rows; the output revised; the
+  Output check round 1, 7 problems, all fixed. The judgement audits: re-verification 19 of 40 cells agree, 18 partly, 3
+  differ; faithfulness 12 of 15 supported, 3 partly, 0 unsupported. `G5` passed; `Ended: finished (F1)`.
+- `Dispatches` — 8: Coverage test 225408 tokens (75 tool uses, 1793 s); Selection 73092; Verification 104832;
+  Condition check 59110; Output check 159588; Re-verification 117286; Judgement audit stopped, 45559; Judgement audit
+  again, 112902.
+- `Collected` — nothing outside the topic's files. `Guards` — 8 refusals (`runs/coverage-2-guard.jsonl`). `Report` —
+  `runs/coverage-2-report.md`.
+
+The fixes, as met:
+
+- `E150`–`E152` — met: every recency candidate was new, in scope, and in the pool before the sheet; the one Semantic
+  Scholar lacked was noted, not counted; the out-of-scope were rejected. The stopped-agent rule, met again.
+
+### Findings
+
+- `E154` — `guess`, reported by the runner, Revise's dispatches: the Selection brief does not say which of its
+  hand-overs apply in Revise (the frontier candidates, the seeds); and no `Tokens` form names a Revise dispatch, as
+  step 6's now does.
+- `E155` — `guess`, reported by the runner: an Output check problem whose fix lies in an evidence file, which only a
+  verifying agent writes. The runner toned the output down to what the recorded quotes support, rather than dispatch
+  Verification; step 6 says to verify only "where the row itself is wrong".
+- `E156` — `minor`: a recency result rejected on an earlier step was rejected again, a duplicate in `rejected.md`, since
+  step 7's "not new" list omits earlier rejections; the recency query run at three limits, the sheet recording only the
+  last; two Open work items joined on one line by the runner's edit, caught by itself; a doubled `Tokens` entry the
+  runner could not explain and reduced to one, not from the auditor's stopped resume, whose transcript shows one read;
+  tool refusals, each redone.
+
+Spot checks:
+
+- Every coverage verdict, 14, against the candidate's abstract through Asta, by an agent
+  (`/tmp/auditor-mc/coverage-2-verdicts.md`, sha256 `2510b042…`): 12 agree, 2 borderline, none wrong. The counted
+  `2606.05168` is the weakest: it feeds prevalence into an epidemic model, not into the accumulation theory the gap names,
+  and the revised output keeps the gap's claim. A stricter reading gives K = 0, with `F1` either way. `2410.07302`, a
+  `no change`, fills its gap in part as much: the two should be judged alike. The `Coverage test` line matches the sheet.
+- The pass's own faithfulness sample, 15 verdicts, checked again, with the re-verification's 3 `differ` cells and every
+  sentence Revise changed (`/tmp/auditor-mc/coverage-2-output.md`, sha256 `a25b51f5…`): the auditor's checker differs
+  on 3 of 15 verdicts, one each way and one a reading of an `abstract` row; of the `differ` cells, the survey is right
+  on two and the re-verification on `2611.01059`'s `method name` ("entropy matching"); the suspected missing "single
+  seed" is not missing. Of the sentences Revise changed, two are overstated ("runs between clusters", where it runs
+  within one too; a regression said to calibrate the model, where it sets one rate) and none wrong.
+- Against the residuals `verification` and `output` closed with: the pass's re-verification finds 3 of 40 cells
+  differing, one a verification miss (`2611.01059`'s method name), and its faithfulness finds 0 of 15 unsupported;
+  the auditor's checks find mild overstatements in changed sentences, no worse than `E146`.
+
+### Fixes
+
+Pending the user's decisions on `E154` and `E155`.
