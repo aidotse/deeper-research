@@ -91,3 +91,60 @@ seed rows demoted at step 5, the check leaving no trace and no way to reject a f
 unclear, verdicts missing for half its problems, and the ranking's direction unstated; all fixed before the commit, not
 reviewed a second time. In `68f7a89`, docs only. Doc sizes: `docs/process.md` 94921 → 96958 B, `docs/dispatch.md`
 28868 → 30908 B, `docs/formats.md` 45651 → 46719 B, `docs/audits.md` 36122 B, unchanged.
+
+## Iteration 2
+
+### Run
+
+- `Runner` — headless `claude -p`, session `95722250-12d4-486e-a698-d298d42792e9`. Prompt: `runs/output-2.prompt.md`,
+  iteration 1's with the stopping row moved to "Check the output". From the checkpoint above; the code and docs at
+  `b4625c3`. 69 turns, $7.65, no halt, no outside call.
+- `Seed` — finding `2404.01413` outside the coreset, the runner used step 6's rule that a paper the output needs is
+  added and verified first, and the new "Sizing" rule for its role: Selection, the fetch, Verification and a Condition
+  check, one row; it joined as an extra `frontier`, "an input seed". 26 rows. Its 40 quote parts are verbatim.
+- `Output` — 329 lines; the Output check returned 20 problems, all fixed, none rejected (`Output check: 20 problems
+  returned, 20 fixed, 0 rejected`). The plain check: `OK`.
+- `Dispatches` — 4: Selection 95168 tokens (21 tool uses, 365 s); Verification 93670 (26, 163 s); Condition check 62181
+  (14, 93 s); Output check 160610 (45, 246 s).
+- `Collected` — nothing outside the topic's files. `Guards` — 6 refusals (`runs/output-2-guard.jsonl`): `cat` on the
+  input, a `$?`, an empty heredoc sent by mistake. `Report` — `runs/output-2-report.md`.
+
+The fixes, as met:
+
+- `E141` — the Output check ran and fixed 20 problems; the sample below still finds three. In part.
+- `E142` — met in effect: the runner found and followed the seed rule, from step 6, since this checkpoint predates it.
+- `E143` — met: the ranking states its basis. `E144` — met: the legend holds the three things, each count from a named
+  log line (one sentence beyond them, from the `Clustering rationale`).
+
+### Findings
+
+- `E146` — `silent`, found by spot check: of ten cited sentences drawn at random (`random.Random(20261205)` over 76;
+  `/tmp/auditor-mc/output-2-sample.md`), checked by an agent (`/tmp/auditor-mc/output-2-check.md`, sha256 `fffd68a6…`),
+  seven are faithful and three are not:
+  - "`ai-text-prevalence` holds measurements … Wikipedia (2503.02879)": that row sits in `llm-self-consuming`. The
+    Output check reads rows, not which block they sit in.
+  - "perplexity goes from 20 to 28 points (2305.17493)": the paper, "losing some performance – from $20$ to $28$
+    perplexity points" (L263), a loss of 20 to 28 points, not a value; the row has the same reading, so this is
+    verification's residual (`E138`), which no output check can catch.
+  - "built on large-sample expansions (2305.17493)": only its Gaussian case is; the row has it right. Overstated.
+  Outside the sample, from the full read: "2404.01413 proves" the replace result, which the paper credits to Dohmatob et
+  al. (L198). Against iteration 1's four of ten, three; the kinds are no worse: a misplaced row, a misread number from
+  its row, two overgeneralisations. The auditor checked the misplacement and the perplexity reading against the survey
+  and the text.
+- `E147` — `guess`, reported by the runner, a step 6 addition to the coreset: no step says the sheets are rewritten,
+  which step 7 reads, so the runner borrowed step 5's row; no form for the `Tokens` names of step 6's dispatches; and no
+  gate checks that every input seed is a coreset row, the runner suggesting one for `G3`. Any topic whose output needs a
+  paper the coreset lacks meets the first two.
+- `E148` — `guess`, reported by the runner: the legend's count rule names log lines only, while "one coreset row is in
+  that state" lives in Open work and the coreset; the runner removed the count. And the ranking's tie-break can leave a
+  tie: two assumptions both `medium` likelihood, `high` feasibility, ordered without a reason.
+- `E149` — `minor`: reported as `guess` and retagged, each settled by the rule its report cites: `Unbacked phrases` left
+  when no claim rests on them (`docs/formats.md`, the heading); a flagged sentence deleted rather than reworded; the
+  `Output check` line without a bracket when none was rejected (its form puts reasons only for rejected problems). Also:
+  `2404.01413`'s `regime` `accumulate`, where the input's `mixed` fits a paper whose main result compares regimes, as
+  `2307.01850`'s and `2311.16822`'s rows read it, a topic definition the auditor settles: `mixed`, noted for the
+  whole-pass run; tool refusals, each redone; the clusters still unreviewed by the user, as the run had none.
+
+### Fixes
+
+Pending the user's decisions on `E146`–`E148`.
