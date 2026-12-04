@@ -20,7 +20,10 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-12-04: the `coverage` segment, from checkpoint `sim-checkpoint-model-collapse-output`; `output` converged with a
+Next, as of 2026-12-04: the `coverage` segment, from checkpoint `sim-checkpoint-model-collapse-output`. Decided on
+2026-12-04 between segments, the user's call on the auditor's deferred harness question: requests to arxiv.org's pages
+spaced 15 s apart across runs, as its robots.txt asks, with a time budget and resumable reruns (`0967fd0`), reviewed
+independently; `output` converged with a
 measured residual (`segments/output.md`); `verification` converged with a measured residual, its checkpoint
 `sim-checkpoint-model-collapse-verification`. `coreset` converged
 in its iteration 4: 26 rows, `G3` passed, every role and dissent quote right, and its two runner-reported guesses
