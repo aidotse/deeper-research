@@ -123,4 +123,19 @@ Spot checks:
 
 ### Fixes
 
-Pending the user's decisions on `E154` and `E155`.
+The user took the recommendation on 2026-12-07 (`f2e4b8a`, docs only, not reviewed independently, given its size):
+
+- `E154` — Revise's Selection gets step 4's hand-overs but the frontier candidates and seeds, plus each counted paper;
+  a `Tokens` entry in step 5, 6 or 7 names the step and paper, such as `Selection <cluster id> Revise 1 <id>`.
+- `E155` — an Output check problem needing a quote the evidence lacks tones the output down to what is quoted; only a
+  claim a target turns on is worth a Verification dispatch for that row.
+- `E156` — a recency result already in `rejected.md` is skipped as not new.
+
+Doc sizes: `docs/process.md` 98987 → 99306 B, `docs/dispatch.md` 31757 → 31997 B.
+
+### Result
+
+Converged, by the user's decision of 2026-12-07: `G5` passed and the pass ended (`F1`); every spot check found no wrong
+verdict, and the misses in the sentences Revise changed are no worse than `output`'s residual (`E146`). The checkpoint
+is iteration 2's end, tagged `sim-checkpoint-model-collapse-coverage`. With this, every segment has converged; the
+whole-pass confirmation run follows (`docs/audits.md`, "Confirmation runs").
