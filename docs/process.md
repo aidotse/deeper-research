@@ -860,10 +860,13 @@ memory.
 Once the output is written, an Output check agent reads it as a second reader: every sentence that cites a row against
 that row's cells and evidence file, and every sentence about a specific paper or result that cites none. It returns each
 problem with the row's words; the main session fixes each, in the output or, where the row itself is wrong, through
-verification as above, or rejects it, saying why in the log's `Output check` line. It runs once for each writing of the
-output: after step 6, and again after each Revise. Why: the writer's own check against the rows left one sentence in
-four with a clause wrong or overstated, and nothing else reads the output before step 7's sample, which measures rather
-than fixes (the user's decision, 2026-12-04, after the audit's finding `E141`).
+verification as above, or rejects it. Where a sentence needs a quote the row's evidence lacks, the output is toned down
+to what the evidence holds; only a claim a target turns on is worth a "Verification" dispatch for that row, to record
+the quote (the user's decision, 2026-12-07, after the audit's finding `E155`). A rejected problem's reason goes in the
+log's `Output check` line. It runs once for each writing of the output: after step 6, and again after each Revise. Why:
+the writer's own check against the rows left one sentence in four with a clause wrong or overstated, and nothing else
+reads the output before step 7's sample, which measures rather than fixes (the user's decision, 2026-12-04, after the
+audit's finding `E141`).
 
 ### Step 7: the coverage test
 
@@ -880,9 +883,9 @@ directly:
     the round), since new work is what the pool cannot yet hold. Record the query with
     `deeper_research/coverage.py query`, whatever it found, so that a round without recency candidates shows the query
     ran; on a quiet topic it may find none. Take the results in Asta's rank order until five candidates are on the
-    sheet, and leave the rest unscreened. Skip a result that is not new: already a coreset row, a pool paper, or on an
-    earlier round's sheet. Screen each other result for scope from its abstract ("Screening for scope"): one out of
-    scope is recorded with `deeper_research/assign.py reject`; one in scope enters the pool with
+    sheet, and leave the rest unscreened. Skip a result that is not new: already a coreset row, a pool paper, on an
+    earlier round's sheet, or in `rejected.md`. Screen each other result for scope from its abstract ("Screening for
+    scope"): one out of scope is recorded with `deeper_research/assign.py reject`; one in scope enters the pool with
     `deeper_research/assign.py add` before it goes on the sheet, so that every candidate the round may count can become
     a coreset row. A result that cannot enter the pool, because Semantic Scholar does not know it, it has no SPECTER2
     embedding or no paper ID, or it has no abstract to screen, is not a candidate: note it in Open work's
