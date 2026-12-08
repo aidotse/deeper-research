@@ -102,11 +102,20 @@ A second launch, made only to check the trust setting, was denied by the auditor
 | `verification` | converged, with a measured residual (`E137`, `E138`), by the user's decision of 2026-12-04 (`segments/verification.md`) | 8 + 2 confirmations | it. 1: `E106`–`E113` (5 `guess`, 1 `silent`, 2 `minor`; `E112` retagged); it. 2: `E114`–`E116` (1 `guess`, 1 `silent`, 1 `minor`; both recurring); it. 3: `E117`–`E119` (2 `guess`, 1 `minor`; none in the verification work); it. 4: `E120`–`E122` (1 `silent`, recurring a third time, 1 `guess`, 1 `minor`); it. 5: `E123` (1 `minor`); confirmation: `E124`–`E126` (1 `silent`, 1 `guess`, 1 `minor`), and `H3` (a `blocker` in the harness, fixed); it. 6: `E127`–`E129` (1 `guess`, 1 `silent`, recurring, 1 `minor`); it. 7: `E130`–`E132` (1 `silent`, recurring, 1 `guess`, 1 `minor`), and `H12` (the user's, the `exclude` path's first use); it. 8: `E133`–`E136` (1 `silent`, 2 `guess`, 1 `minor`), `H12` again and `H2` (Asta 429, rerun); confirmation 2: `E137`–`E140` (2 `silent`, 1 `guess`, 1 `minor`) | it. 1: `docs/tooling.md` 43073 → 43677 B, `docs/dispatch.md` 23521 → 23877 B, `docs/gates.md` 12469 → 12882 B, `docs/formats.md` 42541 → 42693 B, `docs/process.md` 89860 → 89956 B, `inputs/model-collapse.md` 4121 → 4221 B; `deeper_research/fulltext.py` (`7ada81a`), `deeper_research/gates.py` (`704b5c0`); it. 2: `docs/verification.md` 11144 → 11422 B, `inputs/model-collapse.md` 4221 → 4250 B; it. 3: `docs/external_services.md` 24341 → 25015 B, `docs/formats.md` 42693 → 43184 B, `docs/roadmap.md` 37202 → 37216 B; `deeper_research/asta_config.py`, `.audits/runner.sh` (`b438188`); it. 4: `docs/verification.md` 11422 → 12349 B, `docs/tooling.md` 43677 → 44573 B, `docs/dispatch.md` 23877 → 23965 B, `docs/formats.md` 43184 → 43480 B; `deeper_research/fulltext.py` (`2459cb9`) | — |
 | `output` | converged, with a measured residual (`E146`), by the user's decision of 2026-12-04 (`segments/output.md`) | 2 | it. 1: `E141`–`E145` (1 `silent`, 3 `guess`, 1 `minor`); it. 2: `E146`–`E149` (1 `silent`, 2 `guess`, 1 `minor`) | it. 1: `docs/process.md` 94921 → 96958 B, `docs/dispatch.md` 28868 → 30908 B, `docs/formats.md` 45651 → 46719 B; it. 2: `docs/process.md` 96958 → 97539 B, `docs/dispatch.md` 30908 → 31195 B, `docs/formats.md` 46719 → 46916 B, `docs/gates.md` 12882 → 12985 B; `deeper_research/gates.py` (`a5d9d52`) | `sim-checkpoint-model-collapse-output` |
 | `coverage` | converged, by the user's decision of 2026-12-07 (`segments/coverage.md`) | 2 | it. 1: `E150`–`E153` (1 `blocker`, 2 `guess`, 1 `minor`), `H9`; it. 2: `E154`–`E156` (2 `guess`, 1 `minor`) | it. 1: `docs/process.md` 97906 → 98987 B, `docs/dispatch.md` 31195 → 31757 B, `docs/formats.md` 46916 → 46977 B, `docs/tooling.md` 45646 → 45742 B; `deeper_research/coverage.py` (`b083727`); it. 2: `docs/process.md` 98987 → 99306 B, `docs/dispatch.md` 31757 → 31997 B | `sim-checkpoint-model-collapse-coverage` |
-| `output` | not started | 0 | — | — | — |
-| `coverage` | not started | 0 | — | — | — |
 
 Starting state for `plan`: commit `e02faa0` (the input), with no `surveys/`, `outputs/`, `bib/` or `graphs/` files for
 the topic.
+
+## Whole-pass confirmation
+
+Approved by the user on 2026-12-07: one blind runner over the whole pass, from step 0 through `G5`, on the local
+snapshot, pausing at each segment's end for the review (`runs/whole-1.prompt.md`). It started on 2026-12-08 from the
+code and docs at `7515019`, on the branch `audit/model-collapse-confirm`. Each segment's record is under
+"Whole-pass confirmation" in its `segments/<segment>.md`, and its end is tagged `sim-confirm-model-collapse-<segment>`.
+
+| segment | result | findings | tag |
+| -- | -- | -- | -- |
+| `plan` | clean: `G0` passed, no halt | `minor` only | `sim-confirm-model-collapse-plan` |
 
 ## Found ahead of their segment
 
