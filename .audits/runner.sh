@@ -14,7 +14,8 @@
 #                                       user hooks, such as rtk's) and no ANTHROPIC_BASE_URL (so no proxy, such as
 #                                       headroom), and with no MCP server but Asta. It runs with DEEPER_RESEARCH_PASS=1, so the pass's guards
 #                                       (deeper_research/guard.py) hold for the main session too. It refuses to
-#                                       start without S2_API_KEY.
+#                                       start without S2_API_KEY, unless S2_LOCAL names a local snapshot of
+#                                       Semantic Scholar, which needs no key (docs/external_services.md).
 #   runner.sh collect <topic> [<log>]   after a run: list every file the runner wrote or deleted in the copy, and
 #                                       every refusal of the guards; then copy the topic's files back into the repo
 #                                       (survey, output, bib, graphs), and the guards' log to <log> if given.
@@ -55,7 +56,19 @@ run)
   RESUME=()
   if [ -n "${4:-}" ]; then RESUME=(--resume "$4"); fi
   [ -d "$SCRATCH/.git" ] || { echo "no scratch copy at $SCRATCH: run build first" >&2; exit 1; }
-  [ -n "${S2_API_KEY:-}" ] || { echo "S2_API_KEY is not set: export it in ~/.profile (docs/external_services.md)" >&2; exit 1; }
+  # The scripts need the key only for the live API; with S2_LOCAL set, deeper_research/net.py sends nothing there.
+  # As in net.py: a blank S2_LOCAL counts as unset, and any other value must be an http or https URL. Checked here, a
+  # bad value stops the launch, rather than the paid session at its first script.
+  S2_BASE="$(printf '%s' "${S2_LOCAL:-}" | tr -d '[:space:]')"
+  case "$S2_BASE" in
+  "")
+    [ -n "${S2_API_KEY:-}" ] ||
+      { echo "S2_API_KEY is not set: export it in ~/.profile, or set S2_LOCAL (docs/external_services.md)" >&2; exit 1; }
+    echo "Semantic Scholar: the live API"
+    ;;
+  http://* | https://*) echo "Semantic Scholar: the local snapshot at $S2_BASE" ;;
+  *) echo "S2_LOCAL=$S2_BASE: expected an http or https URL, such as http://127.0.0.1:8282" >&2; exit 1 ;;
+  esac
   mkdir -p "$(dirname "$OUT")"
   # Without user settings, the session loses the user-scope MCP servers, Asta among them: hand it Asta's entry from
   # ~/.claude.json (this repo's local scope first, then user scope), and no other server. The entry holds the key, so
@@ -71,7 +84,10 @@ run)
   # without the user's settings, proxy and other MCP servers, and with the guards on (see the usage above). Headless
   # `claude -p` stops background agents still running 10 minutes after the last turn; a runner that waits on its agents
   # needs it to wait as long as they take (the user's decision, 2026-11-25), within LIMIT_TIME.
+  # DEEPER_RESEARCH_MCP_CONFIG names that file for deeper_research/asta_config.py, which the session-start hook and the
+  # preflight run: the copy is not this repo's path, so its local scope in ~/.claude.json does not apply there.
   timeout "$LIMIT_TIME" env -u ANTHROPIC_BASE_URL DEEPER_RESEARCH_PASS=1 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 \
+    DEEPER_RESEARCH_MCP_CONFIG="$MCP" \
     claude -p --output-format json --max-turns "$LIMIT_TURNS" "${RESUME[@]}" \
     --setting-sources project,local --mcp-config "$MCP" --strict-mcp-config \
     --allowedTools "$ALLOWED" < "$PROMPT" > "$OUT" || CODE=$?

@@ -87,9 +87,10 @@ block is a usage error, and the message lists the ones there are.
 ## Preflight
 
 `uv run python -m deeper_research.preflight` runs the preflight checks that need no agent: the Graph API, with the
-Semantic Scholar key, which it requires, the arXiv API and HTML, `uv`, and the Asta key. It prints their part of the
-log's `Preflight` line, and exits 1 on any failure, which halts the pass (`H1`). The Asta tools and WebSearch are
-checked by the agent (`docs/external_services.md`, "Preflight").
+Semantic Scholar key, which it requires, the arXiv HTML pages, `uv`, and the Asta key. It prints their part of the log's
+`Preflight` line, and exits 1 on any failure, which halts the pass (`H1`). It also tries the arXiv API, and notes a
+failure there without failing: only `deeper_research/bib.py` uses the API, and it falls back to the abstract pages. The
+Asta tools and WebSearch are checked by the agent (`docs/external_services.md`, "Preflight").
 
 ## Input
 
@@ -378,9 +379,12 @@ for byte. When a new topic gets a survey, add its line to `docs/maps.md`.
 `uv run python -m deeper_research.fulltext <topic> <id> [<id> ...]` fetches papers' full text from arXiv into
 `graphs/<topic>/fulltext/<id>.txt` (a slash or colon in the ID becomes `_`), for verification: every verified row quotes
 it (`docs/verification.md`). `--abstract` fetches every coreset row still `abstract`-sourced: the main session runs it
-once before dispatching verification (`docs/process.md`, step 5), since requests are spaced three seconds apart and
-parallel fetches would break that. On `reasoning-legacy`, 27 papers took 90 seconds, at 9–68k tokens per paper, all from
-HTML.
+once before dispatching verification (`docs/process.md`, step 5), since requests to arxiv.org are spaced 15 seconds
+apart across every process on the machine, as its robots.txt asks, and parallel fetches would wait on each other. About
+26 papers should take 7 minutes, an estimate (UNVERIFIED). A fetch that would run past the time a step has stops before
+its next paper, prints `rerun:` with the papers left, and exits 4: running the same command again continues, since it
+skips what it fetched today, under `--refresh` too, and what it found unfetchable today (in the fulltext directory's
+`.failed`); a run always fetches at least one paper. Each request times out after 60 seconds.
 
 The text is arXiv's HTML rendering flattened to plain text: markdown headings per section, `[caption]` lines for figure
 and table captions, tables one row per line with cells separated by `|`, and equations as their LaTeX source. Where
@@ -390,10 +394,17 @@ open-access PDF Semantic Scholar lists for it, if that link serves a PDF; publis
 refuse. No model is involved, so the text is verbatim. Existing files are kept; `--refresh` refetches.
 
 The bibliography is dropped, so that a search for a claim's terms cannot hit a reference title, and no quote can come
-from one. In HTML it is its own element. In PDF text, it is cut from the last `References` or `Bibliography` heading
-that a list of references follows, up to an `Appendix` or `Supplementary material` heading if one comes after it, and a
-`[bibliography removed]` line marks the cut. An appendix headed otherwise, such as "A Proofs", is cut with the
-bibliography. This cut has been tested on synthetic text only, so check the first PDF-sourced paper by hand.
+from one. In HTML it is its own element. In PDF text, a cut starts at each `References` or `Bibliography` heading that a
+list of references follows, and a `[bibliography removed]` line marks it. It ends at the next appendix heading: one that
+names itself, such as `Appendix` or `Supplementary material`, or one headed by its letter, such as "A Proofs", that no
+reference closely follows. With no such heading, it ends after the list's last entry. The fetch prints a note for each
+paper: the lines cut, and the line kept after each cut, or `nothing cut`.
+
+PDF text has no markup, so the cut is a guess from how the lines look. The main session therefore checks every
+PDF-sourced paper by hand after the fetch: it reads the lines around each `[bibliography removed]` line, and for a paper
+with `nothing cut`, it looks for the list. Where a list, or part of one, is left in the text, it hands the line range to
+the Verification agent (`docs/dispatch.md`, "Verification"), which quotes nothing from those lines. The fetched file is
+never edited: it stays verbatim.
 
 A paper with no fetchable full text is listed in a note, and the exit status stays 0: it is the uncheckable outcome of
 `docs/verification.md`, not a failure. An unreadable PDF counts as not fetched. A failure of arXiv itself, after
@@ -405,7 +416,15 @@ fetched file by section, so that an agent reads only what it needs:
 - with no pattern, the outline: every heading, with the size of its section in tokens;
 - with a pattern, a case-insensitive regular expression, each matching passage under its section heading;
 - with `--section`, whole sections whose heading starts with the name, section numbers optional; with a pattern too, it
-    searches only those.
+    searches only those;
+- with `--tables` (`show <topic> <id> --tables [--section <name>]... [--max <tokens>]`), every table and caption in
+    order, of the whole text or of the sections named, each under its heading with its line number. In HTML text: each
+    caption, and each table's header rows and row labels, taken from the first column whose cells are mostly names, not
+    numbers; numeric labels are counted, with the first and last, rather than listed. In PDF text, which keeps a table's
+    cells but not its columns: the lines that open as captions do ("Table 3:", "TABLE II", "Fig. 2", "Table A.1:"), each
+    followed until its sentence ends. The models and datasets a paper's results report are named there, often more than
+    its setup section lists (`docs/verification.md`, `What "verify" means`). Its labels are cut and joined, so it is a
+    map, not a source: quote the text at the line it gives.
 
 Passages are printed verbatim, so they can be quoted, with the file's line numbers, to read on from. Output is capped at
 `--max` tokens, 6000 by default, with a note when cut. PDF text has no markup: its sections are its pages (`page 3`) and
@@ -415,7 +434,11 @@ the lines that look like headings, and a heading such as "B Additional results" 
 
 `uv run python -m deeper_research.bib <topic>` regenerates `bib/<topic>.bib` from the coreset: from the arXiv API, or
 from Semantic Scholar for a paper without an arXiv ID. It takes each row's paper from the first link in the row, as
-`deeper_research/check.py` does. See `docs/formats.md`.
+`deeper_research/check.py` does. Where the arXiv API fails after its retries, or leaves a paper out, it reads that
+paper's entry from its arXiv abstract page instead, and prints how many; a paper whose page cannot be read either is
+listed as unresolved, and the script exits 1. The pages are read 15 seconds apart, as arxiv.org's robots.txt asks, and
+none is tried once the time a step has is nearly spent: the script then prints `rerun:` and exits 4, and running it
+again reads only the entries still missing. See `docs/formats.md`.
 
 ## Coverage
 
@@ -436,7 +459,8 @@ such distance.
 - `uv run python -m deeper_research.coverage judge <topic> <R>` reads `<id><TAB><verdict><TAB><reason>` lines on stdin:
     `no change`, `changes <target>` or `new cluster`, the target being one of the input's. A verdict given again
     replaces the earlier one, and the printout says so. With `--recency`, each line adds a candidate from the recency
-    query as a row of its own, and carries the paper's title as a fourth field. A bad line refuses the whole batch.
+    query as a row of its own, and carries the paper's title as a fourth field; it refuses a paper not yet in the pool,
+    which `deeper_research/assign.py add` enters first. A bad line refuses the whole batch.
 - `uv run python -m deeper_research.coverage query <topic> <R> "<query>" "<window>" <n>` records the round's recency
     query and its number of results in the sheet's header; run again, it replaces it.
 - `uv run python -m deeper_research.coverage line <topic> <R>` prints the round's `Coverage test` line, counted from the

@@ -118,7 +118,8 @@ One top-level bullet per field, in the form `` - `field`: value ``. Any of:
     moving along the computed levels, before naming; a level below `τ` is flagged in the report.
 - `expect` — themes the user expects to see as clusters. A missing one triggers a targeted expansion of that region, and
     halts the pass (`H7`) if it is still missing.
-- `exclude` — themes to treat as out of scope. Applied at screening, in step 2.
+- `exclude` — themes to treat as out of scope. Applied at screening, in step 2, and to the coreset again at
+    verification, on the full text (`docs/verification.md`, `role`).
 - `alignment` — themes to rate, overriding the agent's reading of the `Topic`, separated by `;`, each ending in `high`,
     `medium` or `low`, for example `` - `alignment`: process reward models — `high`; agents — `low`  ``.
 - `review` — `before coreset` to halt for review at step 3 (`H13`). By default the clusters are reviewed with the
@@ -200,7 +201,7 @@ One entry per pass, in date order. An entry's lines keep the order below, so a l
   (<n> of <matched>), ...; <u> unique, not put on the sheet: already in the pool <n>, rejected earlier <n>,
   already on the sheet <n>, another record <n>, not found <n>, no abstract <n>; <n> without a paper ID; screened <m>: in scope <y>, rejected <z>[; targeted,
   <id> | "<theme>" (<why>): <its traversals, queries and counts, as above>; ...]
-- **Errored queries:** none | "<query>" (429, failed after 3 retries; retried at the end of the step: ok | failed)
+- **Errored queries:** none | "<query>" (429, failed after 3 retries; retried at the end of the step: ok | failed[; rerun after H2: ok | failed])
 - **Recency window:** YYYY-MM-DD to YYYY-MM-DD, the day the recency queries ran; applied to the recency queries only
 - **Reconciliation:** expansion | fringe, rows <a>–<b>: none | "<scope question>" -> in | out | undecided (in),
   rows changed: <#>, ... | none; ...
@@ -226,6 +227,7 @@ One entry per pass, in date order. An entry's lines keep the order below, so a l
 - **Late papers:** none | YYYY-MM-DD: N assigned to their nearest cluster (<id> -> <cluster id>, ...); late since the
   last full clustering: M of P (X%) | YYYY-MM-DD: reclustered (<why>); remap: <the `changes:` line of
   `deeper_research/cluster.py`'s printout>
+- **Output check:** N problems returned, F fixed, R rejected (<problem>: <why>; ...) | none returned[; round R: ...]
 - **Coverage test:** round R: K of N sampled candidates changed the output (<id>: <what it changed>, ...); new
   clusters: none | none (proposed <which>, not formed) | <which>
 - **Judgement audit:** re-verification: A of C cells agree, P partly, D differ, over N rows (seed S); faithfulness: F of
@@ -281,14 +283,29 @@ What some lines need, beyond their form:
 - `Recency window` — it ends on the day the recency queries ran. A paper is inside it by its first arXiv version's date,
     where it has one, and otherwise by Semantic Scholar's publication date (`docs/process.md`, "Step 1: orient").
 - `Errored queries` — `none` until a query errors; the first entry replaces the `none`. Asta's "Title match not found"
-    is an empty result, not an error (`docs/external_services.md`, "Rate limits and errors").
-- `Dissent searches` — one entry per searched cluster, separated by `;` or `|`, so neither may appear inside "what was
-    searched", and the arrow is `->`, not `→`; an entry the check cannot read counts as missing. Every ID after `found:`
-    must be a `dissent` row of that cluster, or be named in `Demotions`; a paper that could not enter the pool is named
-    by ID in what was searched instead. A `dissent` row a coverage round added has no entry here; its trace is the
-    `Coverage test` line.
+    is an empty result, not an error (`docs/external_services.md`, "Rate limits and errors"). Any step's errored query
+    goes here, not only Orient's: the agent returns it under `Log:`, and the main session writes it ("After every
+    dispatch"). A call that could not be sent, because the server never connected, is quoted as the call it would have
+    been, with the error, such as `(connection failed; retried at the end of the step: failed)`. A query rerun after the
+    user decides `H2` keeps `failed` and adds the rerun's outcome, `; rerun after H2: ok | failed`; a failed rerun is a
+    new `H2`. The bracket after the query holds no parentheses of its own; the query's text is kept as sent.
+- `Dissent searches` — one entry per search, separated by `;` or `|`, so neither may appear inside "what was searched",
+    and the arrow is `->`, not `→`; an entry the check cannot read counts as missing. Every ID after `found:` must be a
+    `dissent` row of that cluster, or be named in `Demotions`; a paper that could not enter the pool is named by ID in
+    what was searched instead. A `dissent` row a coverage round added has no entry here; its trace is the
+    `Coverage test` line. A later search for a cluster already searched, such as step 5's replacement of a `dissent`
+    selection error, is a second entry for that cluster, whose "what was searched" begins with its step, such as
+    `recursive-training-theory: step 5 replacement, forward citations of ... -> none found`.
 - `Demotions` — absent until a row is demoted: on a later pass, or when step 5 or Revise replaces a row. Until then
-    there is no line, not even `none` (the user's decision, 2026-11-25).
+    there is no line, not even `none` (the user's decision, 2026-11-25). A `dissent` selection error that no paper
+    replaces is demoted too, its entry reading `not replaced` for `replaced by <id>`.
+- `Output check` — written at step 6 from the Output check agent's return, and extended after each Revise's check with
+    `; round R: ...`. A rejected problem gives the main session's reason; a fixed one needs none.
+- `Corrections to existing rows` — written at step 5, once its verification agents have returned, from the entries they
+    return, or as `none` when none of them corrected a row that was already verified and the line is not there yet, so
+    that a pass with no corrections says so. A merge, at any step, or a correction at Revise, adds an entry, and the
+    first entry replaces the `none`. A draft rewritten by verification is not a correction (`docs/verification.md`,
+    "Outcomes").
 - `Coverage test` — one line per round, printed from the round's sheet and pasted as printed: `deeper_research/check.py`
     compares it with the sheet, up to `new clusters:`. "What it changed" names the target and the claim, such as "Gaps:
     <the new gap>" or "Assumptions: <which one>, revised". Only the IDs that open an entry are counted, and there must
@@ -301,7 +318,9 @@ What some lines need, beyond their form:
     and its scope if it ran on part of the work, such as `Selection c1+c2`, without commas or colons, then the tokens,
     without thousands separators, for example `Preflight: 4k, Orient: 81k, Selection c1+c2: 64200`. A dispatch stopped
     before it finished, such as by a usage limit, is listed as `<brief> stopped: <tokens>`, or
-    `<brief> stopped: unreported` if no count came back, so that the line shows it understates the pass's spend.
+    `<brief> stopped: unreported` if no count came back, so that the line shows it understates the pass's spend. A
+    resumed agent's count covers its whole transcript, its earlier runs included, so its new count replaces its entry
+    rather than adding another.
 - `Halts` and `Waivers` are written as `none` when the entry is created, so that a pass that met neither says so. A
     halt's `<what happened>` is one sentence: the failure as printed, and the rows or steps it left undone, which go
     here rather than in Open work (`docs/process.md`, "When a pass ends").
@@ -379,6 +398,8 @@ What is known to be outstanding, so that work survives a session ending mid-pass
 - **Clusters not yet reviewed by the user:** <ids>
 - **Empty roles:** <cluster id> — <role> — <what was searched>
 - **Rows needing verification:** <id> — <why it is not yet verified>
+- **Selection errors:** <id> — <role> in <cluster id> — <why, in the full text's words>[ (unsure: <the doubt>)]
+- **Unbacked phrases:** <id> — <cell> — "<phrase>"
 - **Coverage-test candidates not yet assessed:** <id>
 - **Probes requested:** "<question>" — <status>
 - **Papers that could not enter the pool:** <title or ID> — <why: not in Semantic Scholar, no SPECTER2 embedding, or no abstract>
@@ -398,12 +419,20 @@ What goes under each heading:
 - `Empty roles` — a role a cluster's alignment requires that selection could not fill, with what was searched.
 - `Rows needing verification` — every coreset row still `abstract`-sourced, with why: not yet verified, or no full text
     could be fetched. Selection lists its new rows here; verification removes the ones it verifies.
+- `Selection errors` — a `dissent` row that does not contradict its cluster, or a row whose paper the input's `exclude`
+    covers, found by verification (`docs/verification.md`, `role`). Removed once step 5 has settled it
+    (`docs/process.md`, "Step 5: characterise and verify"). A verifier that is unsure whether a row is one reports it,
+    marked `(unsure: <the doubt>)`, so a doubt never goes unrecorded; step 5 says how it is settled.
+- `Unbacked phrases` — a phrase in a verified row's cell that no recorded quote supports, returned by the Condition
+    check (`docs/dispatch.md`), not listed twice. A `<` or `>` in a phrase is written as a word, `below` or `above`.
+    Step 6 settles each before a claim rests on it, and removes the item (`docs/process.md`, "Step 6: write the
+    output").
 - `Coverage-test candidates not yet assessed` — sampled candidates a coverage round did not reach.
 - `Probes requested` — a probe the user asked for, with its status.
 - `Papers that could not enter the pool` — a paper judged in scope that Semantic Scholar does not know, that has no
-    SPECTER2 embedding, or that has no ID at all; and an orientation candidate or a dissent paper from Selection not
-    screened, for want of an abstract (`docs/process.md`, "Screening for scope" and "Step 4: select"). A candidate of a
-    screening sheet without one is counted by its collector instead.
+    SPECTER2 embedding, or that has no ID at all; and an orientation candidate, a dissent paper from Selection or a
+    coverage round's recency result not screened, for want of an abstract (`docs/process.md`, "Screening for scope" and
+    "Step 4: select"). A candidate of a screening sheet without one is counted by its collector instead.
 
 ### Analytic dimensions
 
@@ -433,8 +462,9 @@ the selection, not the field. If a share is wanted, it has to be measured on a r
 BibTeX for every coreset row; the pool has no bib entries. Regenerate it with
 `uv run python -m deeper_research.bib <topic>` rather than assembling it by hand, so that the survey and the
 bibliography cannot drift apart. The script keeps existing entries verbatim, so citation keys stay stable. It fetches
-only missing IDs, from the arXiv API, or from Semantic Scholar for a paper without an arXiv ID, and drops entries whose
-papers have left the coreset. An entry carries `eprint` for an arXiv paper and `corpusid` for any other.
+only missing IDs, from the arXiv API, or its abstract pages where the API fails, or from Semantic Scholar for a paper
+without an arXiv ID, and drops entries whose papers have left the coreset. An entry carries `eprint` for an arXiv paper
+and `corpusid` for any other.
 
 ## `outputs/<topic>.md`
 
@@ -444,7 +474,12 @@ interpretation, salience and qualitative judgement belong.
 It has one section per target (see `Coreset Spec` above): by default `Landscape`, `Assumptions` and `Gaps`. Build each
 as a canonical summary and analysis of the coreset. For example, `Assumptions` gives a representative summary of the
 assumptions the work in the coreset makes, ranks them by likelihood and feasibility, and links back to the most
-informative dissent papers coreset-wide. After the targets, always include these two sections:
+informative dissent papers coreset-wide. Likelihood is how strongly the coreset's evidence supports an assumption
+against its dissent rows, judged by how direct and how general that evidence is, never by counting rows; an `abstract`
+row counts, marked. Feasibility is how directly it could be tested with the methods the coreset's papers already use.
+Rank the most likely first, and break ties by the most feasible; on a full tie, keep the order in which the output first
+names them, and mark them tied. State this basis in the section (the user's decision, 2026-12-04, after the audit's
+finding `E143`). After the targets, always include these two sections:
 
 - `Questions` — candidate research questions, with the coreset papers each builds on. The `fringe` rows are the first
     place to look for them.
@@ -461,10 +496,17 @@ Outputs must carry their provenance. Every coreset row should be verified, so th
 cites has been checked against body text. Where a row could not be — its `source` is `abstract` — every claim resting on
 it is marked `[abstract-only]`, right after the paper's ID. The marker means the claim was not checked against the
 paper's fetched full text: it was drafted from the abstract or from search snippets (the user's decision, 2026-11-25). A
-marker that follows no cited ID fails the check, since it qualifies nothing. Every output opens with a short legend
-explaining the marker in those terms, and saying what was missing if the pass continued past a halt (`docs/process.md`,
-"When a pass ends"). Run `uv run python -m deeper_research.check <topic>` before treating an output as finished: it
-lists every `abstract`-sourced paper the output cites.
+marker that follows no cited ID fails the check, since it qualifies nothing. Every output opens with a short legend,
+above its first `##` heading, which holds three things only: the marker, explained in those terms; what was missing if
+the pass continued past a halt (`docs/process.md`, "When a pass ends"); and whether the output precedes the coverage
+test, or which round's Revise it follows. A count it gives is copied from a log line, or from
+`deeper_research/check.py`'s printout, such as its count of `abstract`-sourced rows, and names its source (the user's
+decision, 2026-12-04, after the audit's finding `E144`). Run `uv run python -m deeper_research.check <topic>` before
+treating an output as finished: it lists every `abstract`-sourced paper the output cites.
+
+A survey cell may carry the marker too, even in a `full-text` row, on a number the authors state only in the abstract
+(`docs/verification.md`, "Recording the evidence"). That is the row's marker, not an output's: an output that cites the
+claim marks it again itself, right after the paper's ID.
 
 ## `graphs/<topic>/`
 
@@ -525,7 +567,7 @@ with `deeper_research/coverage.py judge`, and records the recency query in the h
 | -- | -- |
 | `paper` | title, linked by its ID |
 | `drawn as` | `worst-covered` or `recency query` (`docs/process.md`, step 7) |
-| `distance` | how far the paper is from its nearest coreset row; empty for a recency candidate, which is not yet in the pool |
+| `distance` | how far the paper is from its nearest coreset row; empty for a recency candidate, which entered the pool after the draw, as a late paper |
 | `nearest row` | that row's paper ID |
 | `verdict` | `no change`, `changes <target>`, or `new cluster` |
 | `reason` | one sentence: the claim it would change and how, or why it changes nothing |

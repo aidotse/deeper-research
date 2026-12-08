@@ -63,10 +63,15 @@ The shell expands `$ASTA_API_KEY` when the server is added, so the key is stored
 environment in later sessions. To change the key, remove the server (`claude mcp remove asta`) and add it again.
 
 `uv run python -m deeper_research.asta_config` reports whether the Asta server is configured with a key, without
-printing the key. `.claude/settings.json` runs it at session start, and warns if there is no server or no key; the
-warning says that without a key Asta answers at lower anonymous rate limits, which has not been tested. A pass does not
-run without a key (see "Preflight"). `.claude/settings.json` also pre-approves `mcp__asta__*`. `survey-pass` has Asta in
-its tool list.
+printing the key. It reads the config files `claude mcp add` writes to, in Claude Code's order: local scope
+(`~/.claude.json`, under the path of the checkout it runs in), then `.mcp.json`, then user scope. It does not read other
+sources Claude Code may use, such as plugins, `CLAUDE_CONFIG_DIR` or managed settings. A session started with
+`claude --mcp-config <file>`, as the audit runner's is, names that file in `DEEPER_RESEARCH_MCP_CONFIG`, and then only
+that file is read; otherwise a server added only there is not found, and the preflight halts. A worktree or a copy of
+the repo at another path does not match the local scope of the original path, so add Asta at user scope to use one.
+`.claude/settings.json` runs it at session start, and warns if there is no server or no key; the warning says that
+without a key Asta answers at lower anonymous rate limits, which has not been tested. A pass does not run without a key
+(see "Preflight"). `.claude/settings.json` also pre-approves `mcp__asta__*`. `survey-pass` has Asta in its tool list.
 
 ### Tools, and when to use each
 
@@ -216,12 +221,17 @@ Agents reach arXiv papers through Asta: Semantic Scholar indexes arXiv, and `sni
 papers' body text. Two scripts go to arXiv directly, for what Asta lacks:
 
 - `deeper_research/bib.py` fetches bibliography metadata from the API, `https://export.arxiv.org/api/query`. The API
-    returns metadata only: title, authors, abstract, dates.
+    returns metadata only: title, authors, abstract, dates. Where it fails after its retries, as when it refuses a host
+    (403), or leaves a paper out, the paper's entry is read from its abstract page, `https://arxiv.org/abs/<id>`, whose
+    citation metadata is arXiv's own, and the script says how many. For the 24 arXiv papers of the first audit, the
+    entries were the same either way, so neither the pass nor the preflight stops on the API alone. If a page fails
+    after its retries, the site itself is failing: no more pages are tried, and the papers left are reported unresolved.
 - `deeper_research/fulltext.py` fetches a paper's full text from its HTML rendering, `https://arxiv.org/html/<id>`,
     falling back to the PDF. It is the source every verified row quotes. See `docs/verification.md`.
 
-Both space their requests three seconds apart, following arXiv's etiquette, and retry transient failures: a 429, a 500,
-502, 503 or 504, a dropped connection or a timeout (and for the API, a 406).
+Requests to arxiv.org, the HTML, PDF and abstract pages, are spaced 15 seconds apart, as its robots.txt asks of
+crawlers; requests to the export API, three seconds, as its own terms ask. Both scripts retry transient failures: a 429,
+a 500, 502, 503 or 504, a dropped connection or a timeout (and for the API, a 406).
 
 Do not use WebFetch to read a paper for verification. WebFetch does not return a page verbatim: it passes the page
 through a model with a prompt and returns that model's answer. A paraphrase cannot support a claim that has to be
@@ -284,7 +294,7 @@ reachable.
 | `get_citations` answers | the same ID, with `limit` 1 |
 | WebSearch answers | one query |
 | Graph API reachable | `uv run python -m deeper_research.preflight`; 200 or 429 both pass; no Semantic Scholar key fails, without a request, and so does a key it refuses |
-| arXiv reachable | `uv run python -m deeper_research.preflight`: the API and the HTML pages |
+| arXiv reachable | `uv run python -m deeper_research.preflight`: the HTML pages, which the full texts need; the API only as a note, since `deeper_research/bib.py` falls back to the abstract pages without it |
 | `uv` installed | `uv run python -m deeper_research.preflight`; every script runs through `uv run` (`docs/tooling.md`) |
 | Asta key set | `uv run python -m deeper_research.preflight`, which runs `deeper_research/asta_config.py` |
 

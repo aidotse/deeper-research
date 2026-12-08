@@ -35,6 +35,7 @@ from tests.gates import (
     T,
     build,
     first_row,
+    jset,
     no_declared_dimensions,
     resub,
     run,
@@ -164,6 +165,32 @@ def test_progress_inference_and_recorded_halts(check: Check) -> None:
     check(
         "safety net: coreset rows without a Gates entry still require G2 (missing rationale caught)",
         "g2.lines" in fails(out),
+        out,
+    )
+    check("before G4, sound evidence is not reported", "g4.evidence" not in fails(out), out)
+
+    # 4a a verified row's evidence is checked before G4 is required: a quote that is not verbatim fails the plain check
+    f = build()
+    resub(S, r"^- \*\*Ended:\*\*.*\n", "")
+    resub(S, r"^- \*\*Coverage test:\*\*.*\n.*\n", "")
+    OUT.unlink()
+    sub(
+        G / "evidence" / (f["verified"][0].replace("/", "_").replace(":", "_") + ".md"),
+        "improves accuracy by two points",
+        "raises accuracy by two points",
+    )
+    code, out = run()
+    check(
+        "before G4, a quote that is not verbatim fails the plain check",
+        code == 1 and "required G0–G3" in head(out) and "g4.evidence" in fails(out),
+        out,
+    )
+    sub(S, "- **Halts:** none", "- **Halts:** H10 — too many rows left abstract — user decided to stop, 2026-10-09")
+    S.write_text(S.read_text().replace("- **Halts:**", "- **Ended:** halted (H10)\n- **Halts:**", 1))
+    code, out = run()
+    check(
+        "a pass ended at a halt before G4 is not failed on its evidence",
+        "ended at H10" in head(out) and "g4.evidence" not in fails(out),
         out,
     )
 
@@ -1303,5 +1330,23 @@ def test_second_coverage_round(check: Check) -> None:
         code == 1 and "differs from its sheet" in out,
         out[-600:],
     )
-    r = cov("judge", T, "2", "--recency", stdin="2609.31121\tno change\tit restates what the output says\n")
+    r = cov("judge", T, "2", "--recency", stdin="2609.31121\tno change\tit restates what the output says\tA title\n")
+    check(
+        "a recency candidate outside the pool is refused, with what to do",
+        r.returncode == 1 and "not in the pool" in r.stderr and "assign.py add" in r.stderr,
+        r.stderr,
+    )
+    old, new = sorted(set(f["a"]) - set(f["rows"]) - set(drawn) - first)[:2]
+    r = cov("judge", T, "2", "--recency", stdin=f"{old}\tno change\tit restates what the output says\tA title\n")
+    check(
+        "a recency candidate the clustering already placed is refused as not new",
+        r.returncode == 1 and "not new" in r.stderr,
+        r.stderr,
+    )
+    # A paper this dispatch added: in the Pool table, with no cluster yet, as `assign add` leaves it.
+    resub(S, rf"(^\| \[[^\n]*\]\({re.escape(chk.link(new))}\) \| [^|]* \| ){f['names'][f['a'][new]]}( \|)", r"\1\2")
+    jset("clusters.json", lambda d: d["assignment"].pop(new))
+    r = cov("judge", T, "2", "--recency", stdin=f"{new}\tno change\tit restates what the output says\t\n")
     check("a recency candidate needs its title", r.returncode == 1 and "title" in r.stderr, r.stderr)
+    r = cov("judge", T, "2", "--recency", stdin=f"{new}\tno change\tit restates what the output says\tA title\n")
+    check("a new pool paper is accepted as a recency candidate", r.returncode == 0, r.stdout + r.stderr)

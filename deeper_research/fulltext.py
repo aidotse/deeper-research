@@ -19,11 +19,12 @@ Semantic Scholar lists for it, if there is one; otherwise it cannot be fetched,
 and its row stays uncheckable.
 
 The bibliography is dropped, so that a search for a claim's terms cannot hit a
-reference title. In HTML it is its own element. In PDF text it is cut from the
-last `References` or `Bibliography` heading that a list of references follows,
-up to an `Appendix` or `Supplementary material` heading if one comes after it;
-an appendix headed otherwise ("A Proofs") is cut with the bibliography. A line
-`[bibliography removed]` marks the cut, and the page markers inside it are kept.
+reference title. In HTML it is its own element. In PDF text a cut starts at each
+`References` or `Bibliography` heading that a list of references follows, and
+ends at the next appendix heading, named ("Appendix") or lettered ("A Proofs"),
+or else after the list's last entry, with a note asking for a check by hand. A
+line `[bibliography removed]` marks each cut, and the page markers inside it are
+kept.
 
 `show` reads a fetched file by section, so that an agent reads only the parts it
 needs. With no pattern it prints the outline: every heading with the size of its
@@ -38,15 +39,18 @@ to read on from. PDF text has no markup: its sections are its pages (`page 3`)
 and the lines that look like headings.
 
 No model is involved, so nothing is paraphrased: an agent reads the outline, the
-sections and passages a claim turns on, and quotes them. Requests are spaced
-three seconds apart, following arXiv's etiquette, and carry no key or user
+sections and passages a claim turns on, and quotes them. Requests to arxiv.org are
+spaced 15 seconds apart, as its robots.txt asks, others 3, and carry no key or user
 identifier. Existing files are kept unless --refresh is passed. A paper with no fetchable
 full text is listed in a note, and the exit status stays 0; a failure of arXiv itself, after
-retries, exits non-zero.
+retries, exits non-zero. A fetch that would run past the time a step has stops before
+the next paper, lists the papers left and exits 4: running the same command again
+continues where it stopped, since fetched files are kept.
 """
 
 import datetime
 import io
+import itertools
 import re
 import sys
 import time
@@ -57,10 +61,16 @@ from pathlib import Path
 from typing import cast
 
 from deeper_research.check import ARXIV_ONLY, ID, ROOT, row_id, sections, table_rows
-from deeper_research.net import get_json, request
+from deeper_research.net import MIN_RETRIES, arxiv_site_turn, get_json, request, time_left
 
 HEADERS = {"User-Agent": "deeper-research fulltext tool"}
-PAUSE = 3
+PAUSE = 3  # between requests to hosts other than arxiv.org, which keeps its own clock (net.arxiv_site_turn)
+RERUN = 4  # the exit status of a fetch stopped by its time budget
+TIMEOUT = 60  # seconds for one request; arXiv's pages and PDFs answer in seconds
+# The longest one URL can take before net.request gives up near the deadline: the attempts it always makes, each up to
+# TIMEOUT, and the waits between them (5 and 10 s); with arxiv.org's 15 s turn, the margin a new paper needs.
+WORST_FETCH = (MIN_RETRIES + 1) * TIMEOUT + 15
+FAILED = ".failed"  # in the fulltext directory: the papers found unfetchable, one `<id> <date>` per line
 
 # Elements whose content is navigation, styling or bibliography, not the paper.
 SKIP_TAGS = {"script", "style", "nav", "header", "footer", "button", "svg", "noscript"}
@@ -86,14 +96,30 @@ REFS_HEAD = re.compile(
     r"works cited)\s*:?$",
     re.I,
 )
-# What a list of references looks like: numbered entries such as [12], a year that ends a sentence ("2022." or
-# "(2022)."), as in an entry and seldom in a body sentence, which cites as "(Wei et al., 2022)", and venue words.
-REF_MARK = re.compile(r"^\[\d{1,3}\]|\b(?:19|20)\d\d[a-z]?\)?\.|arXiv preprint|In Proceedings|\bdoi\b", re.M)
+# What a list of references looks like: numbered entries such as [12]; a year that ends a sentence, as "2022.",
+# which an entry has and a body sentence seldom does, since it cites as "(Wei et al., 2022)." or "Wei et al. (2022)."
+# with the year inside the parentheses; arXiv identifiers; and venue and locator words, as IEEE style's "vol. 3",
+# "pp. 1–9" and "[Online]", ACL style's "pages 1–10", and a journal's volume, issue and pages, as "55(12):1–38".
+REF_MARK = re.compile(
+    r"^\[\d{1,3}\]|\b(?:19|20)\d\d[a-z]?\.|arXiv preprint|arXiv:\s?\d{4}\.\d|"
+    r"[Ii]n Proceedings|\bdoi\b|\[Online\]|\bvol\.\s?\d|\bpp\.\s?\d|\bpages\s\d+\s?[–-]\s?\d|\b\d+\(\d+\):\s?\d",
+    re.M,
+)
+REF_WINDOW = 40  # the lines after a heading in which to count reference marks
+REF_START = 8  # the fewest marks in REF_WINDOW lines after a references heading that make it the list's heading
+REF_GAP = 8  # the most lines with text and no reference mark inside a list; more, and the list has ended
+HEAD_CLEAR = 5  # the lines of prose after a lettered heading that must hold no reference mark
 APPENDIX_HEAD = re.compile(
     r"^(?:[A-Z]\.?\s+)?(?:appendix|appendices|a\s?ppendix|supplementary materials?|"
     r"supplemental materials?)\b[^.]{0,80}$",
     re.I,
 )
+# An appendix headed by its letter alone, as "A Proofs" or "B. PLE as Bayesian Estimation": a capital, then a title
+# that does not start with an initial, as the entry "A. A. Rusu, D. Rao, ..." does, and has no comma, no sentence
+# break and no final full stop. A wrapped title or a page's running head can look the same, so drop_bibliography
+# also asks that no reference mark follow it closely.
+LETTER_HEAD = re.compile(r"^[A-Z]\.?\s+(?![A-Z]\.)(?!.*\.\s)[A-Z][^,]{2,80}(?<!\.)$")
+PAGE_NUMBER = re.compile(r"^\d{1,4}$")
 PAGE = re.compile(r"^\[page (\d+)\]$")
 # A section heading in PDF text, a guess: a short numbered title on its own line ("3 Method", "4.2 Ablations"), or one
 # of the unnumbered headings most papers share.
@@ -203,7 +229,9 @@ class Text(HTMLParser):
 def get(url: str) -> tuple[int, str, bytes]:
     """Return (status, final URL, body), retrying transient failures; a 404 returns status 404 and an empty body."""
     try:
-        return request(url, headers=HEADERS, attempts=4, wait=lambda a: 5 * 2**a)
+        if url.startswith("https://arxiv.org/"):
+            arxiv_site_turn()
+        return request(url, headers=HEADERS, attempts=4, wait=lambda a: 5 * 2**a, timeout=TIMEOUT)
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return 404, url, b""
@@ -243,30 +271,101 @@ def pdf_text(body: bytes) -> tuple[str, str] | None:
     return text.strip() + "\n", note
 
 
-def drop_bibliography(text: str) -> tuple[str, str]:
-    """Cut the bibliography out of PDF text. Returns the text and a note on what was cut.
+def prose(s: str) -> bool:
+    """Whether a stripped line with text could be a sentence.
 
-    The cut starts at the last references heading that a list of references follows, so that a line that merely
-    reads "References" in the body does not count. It ends at the first appendix heading after it, or else at the end
-    of the text. Page markers inside the cut are kept, so that the pages after it keep their numbers.
+    It could unless it is a page marker, a page number, or a line of an author list, which has three or more commas,
+    as a sentence seldom does.
+    """
+    return not PAGE.match(s) and not PAGE_NUMBER.match(s) and s.count(",") < 3
+
+
+def ref_marks(lines: list[str], i: int) -> int:
+    """The reference marks in the REF_WINDOW lines after line i."""
+    return len(REF_MARK.findall("\n".join(lines[i + 1 : i + 1 + REF_WINDOW])))
+
+
+def list_end(lines: list[str], start: int) -> int:
+    """The line after the last entry of the list of references that starts at line `start`.
+
+    The list runs on while every REF_GAP lines with text hold a reference mark. Blank lines, page markers and page
+    numbers do not count, nor do lines with three or more commas, which is what the lines of a long author list look
+    like and a sentence seldom does. Its end is the line after the last line with a mark, so an entry's last line,
+    such as a URL with no mark of its own, may be left after the cut.
+    """
+    last, gap = start, 0
+    for j in range(start + 1, len(lines)):
+        s = lines[j].strip()
+        if REF_MARK.search(s):
+            last, gap = j, 0
+        elif s and prose(s):
+            gap += 1
+            if gap > REF_GAP:
+                break
+    return last + 1
+
+
+def clear_after(lines: list[str], j: int) -> bool:
+    """Whether the HEAD_CLEAR lines after line j that count hold no reference mark, as a heading's would.
+
+    A line with a mark counts, and any other line as in list_end, so that a long author list after a running head is
+    passed over to the marks of its entry.
+    """
+    after = (s for ln in lines[j + 1 :] if (s := ln.strip()) and (REF_MARK.search(s) or prose(s)))
+    return not any(REF_MARK.search(s) for s in itertools.islice(after, HEAD_CLEAR))
+
+
+def cut_list(lines: list[str], start: int) -> tuple[int, str]:
+    """Where the cut of the list of references headed at line `start` ends, and the note on it.
+
+    It ends at the first appendix heading after the heading: one that names itself, such as "Appendix" or
+    "Supplementary material", or a lettered one, such as "A Proofs", that no reference mark follows closely. A heading
+    counts only up to REF_WINDOW lines past where the list's marks stop, so that a heading of a later appendix does not
+    take an unheaded first one with it. With no such heading, the cut ends at the list's last entry, and the note asks
+    for a check by hand, since the last lines of an entry may be left, or text with marks after the list taken.
+    """
+    last = list_end(lines, start)
+    head = next(
+        (
+            j
+            for j in range(start + 1, min(len(lines), last + REF_WINDOW))
+            if APPENDIX_HEAD.match(s := lines[j].strip()) or (LETTER_HEAD.match(s) and clear_after(lines, j))
+        ),
+        None,
+    )
+    if head is not None:
+        return head, f"bibliography cut, lines {start + 1}-{head}; kept from {lines[head].strip()!r}"
+    rest = [s for ln in lines[last:] if (s := ln.strip()) and not PAGE.match(s) and not PAGE_NUMBER.match(s)]
+    where = f"kept from {rest[0]!r}" if rest else "it ends the text"
+    return last, (
+        f"bibliography cut, lines {start + 1}-{last}, to its last entry: no appendix heading follows, so check by hand "
+        f"that only the list was cut; {where}"
+    )
+
+
+def drop_bibliography(text: str) -> tuple[str, str]:
+    """Cut the bibliographies out of PDF text. Returns the text and a note on what was cut.
+
+    A cut starts at each references heading that a list of references follows, so that a line that merely reads
+    "References" in the body does not count; a heading inside a list already cut, as one repeated at the top of a
+    page, starts none. Where each cut ends is cut_list's. Page markers inside a cut are kept, so that the pages after
+    it keep their numbers.
     """
     lines = text.split("\n")
-    heads = [
-        i
-        for i, ln in enumerate(lines)
-        if REFS_HEAD.match(ln.strip()) and len(REF_MARK.findall("\n".join(lines[i + 1 : i + 40]))) >= 8
-    ]
+    heads = [i for i, ln in enumerate(lines) if REFS_HEAD.match(ln.strip()) and ref_marks(lines, i) >= REF_START]
     if not heads:
         return text, "no bibliography heading found, nothing cut"
-    start = heads[-1]
-    end = next((j for j in range(start + 1, len(lines)) if APPENDIX_HEAD.match(lines[j].strip())), len(lines))
-    pages = [ln for ln in lines[start:end] if PAGE.match(ln.strip())]
-    note = (
-        f"bibliography cut, lines {start + 1}-{end}; kept from {lines[end].strip()!r}"
-        if end < len(lines)
-        else f"bibliography cut, lines {start + 1}-{end}, with everything after it: no appendix heading follows"
-    )
-    return "\n".join(lines[:start] + ["[bibliography removed]"] + pages + lines[end:]), note
+    out: list[str]
+    notes: list[str]
+    out, notes, pos = [], [], 0
+    for start in heads:
+        if start < pos:
+            continue
+        end, note = cut_list(lines, start)
+        out += lines[pos:start] + ["[bibliography removed]"] + [ln for ln in lines[start:end] if PAGE.match(ln.strip())]
+        notes.append(note)
+        pos = end
+    return "\n".join(out + lines[pos:]), "; ".join(notes)
 
 
 def from_pdf(aid: str) -> tuple[str, str, str, str | None] | None:
@@ -375,8 +474,8 @@ def passages(lines: list[str], lo: int, hi: int, rx: re.Pattern[str], pdf: bool)
         j = i
         while j < hi and lines[j].strip():
             j += 1
-        table = lines[i].startswith("| ")
-        while table and j + 1 < hi and not lines[j].strip() and lines[j + 1].startswith("| "):
+        table = lines[i].startswith("|")
+        while table and j + 1 < hi and not lines[j].strip() and lines[j + 1].startswith("|"):
             # HTML tables come one row per line with blank lines between: the rows of one table are one block.
             j += 2
             while j < hi and lines[j].strip():
@@ -398,7 +497,133 @@ def passages(lines: list[str], lo: int, hi: int, rx: re.Pattern[str], pdf: bool)
     return out
 
 
-def show(topic: str, pid: str, pattern: str | None, names: list[str], cap: int) -> int:  # noqa: C901
+# A caption's opening in PDF text: "Table 3:", "TABLE II", "Tab. 3.", "Figure 3a:", "Fig 2 Caption", "Table A.1:",
+# "Supplementary Table 1:", "Extended Data Fig. 1 |", and pypdf's "T able 1:". Not "Table 1 shows", which is prose.
+PDF_CAPTION = re.compile(
+    r"^\s*(?:Supplementary\s+|Extended\s+Data\s+)?(?:T\s?able|TABLE|Tab\.|Figure|FIGURE|Fig\.?)\s*"
+    r"(?:[A-Z]\.?\d+|\d+|[IVXL]+)(?:\.\d+)?[a-z]?\s*(?:[:.|]|\s+(?=[A-Z])|$)"
+)
+# A label that is a number: it opens with a digit or a sign, and its only letters are a unit after it (12%, 0.95 ± 0.1,
+# 7B, 19.9M). A name with a digit in it, such as o3, C4, T5 or GPT-4, is not.
+NUMERIC = re.compile(r"^[-+−~<>≈±$(]*\d[\d\s.,%±+−×()/<>=~*^†‡–-]*(?:[KMBTkmb]|[KMGT]?B)?[\s%*†‡)]*$")
+CAPTION_LINES = 3  # lines a PDF caption is followed to, until its sentence ends
+
+
+def cells(row: str) -> list[str]:
+    """The cells of an HTML table row as `fulltext.py` writes it, `| a | b | c`; a bare `|` is a row of empty cells."""
+    return [c.strip() for c in row.strip().strip("|").split("|")]
+
+
+def labels(values: list[str], most: int = 40, width: int = 60) -> str:
+    """Join a table's labels, each cut to `width`; numeric ones are counted, with the first and last, not listed."""
+    kept = list(
+        dict.fromkeys(v if len(v) <= width else v[: width - 1] + "…" for v in values if v and not NUMERIC.match(v))
+    )
+    numbers = [v for v in values if v and NUMERIC.match(v)]
+    text = "; ".join(kept[:most]) + (f"; … {len(kept) - most} more" if len(kept) > most else "")
+    span = f": {numbers[0]} … {numbers[-1]}" if len(numbers) > 1 else f": {numbers[0]}" if numbers else ""
+    return " ".join(x for x in (text, f"(+{len(numbers)} numeric{span})" if numbers else "") if x)
+
+
+def summarise(rows: list[list[str]]) -> str:
+    """One table's headers and row labels.
+
+    The headers are the first row, with any spanning row above it (one whose first cell is empty) and any second header
+    row below it (likewise), up to three in all. The row labels are the first column whose body cells are mostly not
+    numbers, since a table's names are not always in its first column.
+    """
+    rows = [r for r in rows if any(r)]
+    if not rows:
+        return "table, empty"
+    h = 2 if not rows[0][0] and len(rows) > 1 else 1
+    while h < min(len(rows) - 1, 3) and not rows[h][0]:
+        h += 1
+    head, body = rows[:h], rows[h:]
+    width = max(len(r) for r in rows)
+    named = [
+        k
+        for k in range(width)
+        if sum(1 for r in body if k < len(r) and r[k] and not NUMERIC.match(r[k])) * 2 > len(body)
+    ]
+    col = named[0] if named else 0
+    columns = labels([c for r in head for c in r])
+    rowlabels = labels([r[col] if col < len(r) else "" for r in body])
+    where = f" (column {col + 1})" if col else ""
+    return f"table, {len(rows)} rows: columns: {columns or '(none)'} | rows{where}: {rowlabels or '(none)'}"
+
+
+def tables(lines: list[str], spans: list[tuple[int, int]], pdf: bool) -> list[tuple[int, str]]:
+    """List the tables and captions in spans of a text, in order: (line index, what to print).
+
+    HTML text: each `[caption]` line, and each table with its headers and row labels (`summarise`), since the models
+    and datasets a paper reports are usually named there. PDF text keeps no table columns: its captions are guessed
+    from lines that open as captions do (`PDF_CAPTION`), each followed until its sentence ends, up to CAPTION_LINES.
+    """
+    out: list[tuple[int, str]] = []
+    for lo, hi in spans:
+        i = lo
+        while i < hi:
+            line = lines[i]
+            if pdf and PDF_CAPTION.match(line):
+                text, j = line.strip(), i + 1
+                while j < min(hi, i + CAPTION_LINES) and lines[j].strip() and not text.endswith("."):
+                    if PDF_CAPTION.match(lines[j]):
+                        break
+                    text = text[:-1] + lines[j].strip() if text.endswith("-") else f"{text} {lines[j].strip()}"
+                    j += 1
+                out.append((i, text))
+            elif not pdf and line.startswith("[caption]"):
+                out.append((i, line.strip()))
+            elif not pdf and line.startswith("|"):
+                rows, j = [cells(line)], i + 1
+                # One row per line, blank lines between: the rows of one table are one run, as in `passages`.
+                while j < hi and (
+                    lines[j].startswith("|") or (not lines[j].strip() and j + 1 < hi and lines[j + 1].startswith("|"))
+                ):
+                    if lines[j].startswith("|"):
+                        rows.append(cells(lines[j]))
+                    j += 1
+                out.append((i, summarise(rows)))
+                i = j
+                continue
+            i += 1
+    return out
+
+
+def list_tables(  # noqa: PLR0913
+    pid: str, lines: list[str], spans: list[tuple[int, int]], pdf: bool, cap: int, where: Callable[[int], str]
+) -> int:
+    """Print a fetched paper's tables and captions, up to `cap` tokens, each under its heading; return 0."""
+    items = tables(lines, spans, pdf)
+    print(
+        f"{pid}: {len(items)} tables and captions, each with its first line number and heading; not verbatim, so quote "
+        "from the text itself; "
+        + (
+            "PDF text keeps no table columns, so these are the lines that open as captions do: the rows' text is still "
+            "there, so read around each, and search for a caption the PDF text broke differently"
+            if pdf
+            else "a table's columns are its header rows, its rows the first column of names"
+        )
+    )
+    shown: str | None = None
+    budget, printed = cap * 4, 0
+    for k, (i, text) in enumerate(items):
+        if printed and printed + len(text) > budget:
+            print(
+                f"\nnote: cut at about {cap:,} tokens; {len(items) - k} more from line {i + 1}, under {where(i)}. "
+                "Raise --max, or list a section with --section."
+            )
+            return 0
+        if where(i) != shown:
+            shown = where(i)
+            print(f"\n{shown}")
+            printed += len(shown) + 2
+        print(f"[line {i + 1}] {text}")
+        printed += len(text) + 1
+    return 0
+
+
+def show(topic: str, pid: str, pattern: str | None, names: list[str], cap: int, listing: bool = False) -> int:  # noqa: C901
     """Print a fetched paper's outline, sections or matching passages, up to `cap` tokens; return the exit status."""
     path = file_of(topic, pid)
     if not path.exists():
@@ -425,7 +650,7 @@ def show(topic: str, pid: str, pattern: str | None, names: list[str], cap: int) 
         page = [lines[h[0]].strip() for h in heads if h[0] <= i and h[3] == "page"][-1:]
         return " ".join(page + found) or "(before the first heading)"
 
-    if not pattern and not names:
+    if not pattern and not names and not listing:
         listed = [k for k, h in enumerate(heads) if h[3] == "head"]
         if pdf and len(listed) < 3:
             listed = [k for k, h in enumerate(heads) if h[3] == "page"]
@@ -459,6 +684,9 @@ def show(topic: str, pid: str, pattern: str | None, names: list[str], cap: int) 
             spans += [(heads[k][0], ends[k]) for k, s in enumerate(score) if s == best]
         spans = sorted(set(spans), key=lambda s: (s[0], -s[1]))
         spans = [s for j, s in enumerate(spans) if not any(a <= s[0] and s[1] <= b for a, b in spans[:j])]
+
+    if listing:
+        return list_tables(pid, lines, spans, pdf, cap, where)
 
     budget, printed = cap * 4, 0
     if not rx:
@@ -507,8 +735,11 @@ def show_main(argv: list[str]) -> int:
     names: list[str]
     pos: list[str]
     names, cap, pos, it = [], str(CAP), [], iter(argv)
+    listing = "--tables" in argv
     for a in it:
         key, eq, value = a.partition("=")
+        if a == "--tables":
+            continue
         if key in ("--section", "--max"):
             value = value if eq else next(it, "")
             if key == "--section":
@@ -524,13 +755,20 @@ def show_main(argv: list[str]) -> int:
         print(
             "usage: uv run python -m deeper_research.fulltext show <topic> <paper-id> [<pattern>] "
             "[--section <name>]... "
+            "[--max <tokens>]\n"
+            "       uv run python -m deeper_research.fulltext show <topic> <paper-id> --tables [--section <name>]... "
             "[--max <tokens>]"
+        )
+        return 2
+    if listing and len(pos) == 3:
+        print(
+            "error: --tables lists the tables and captions of the text, or of the --section named; it takes no pattern"
         )
         return 2
     if not ID.match(pos[1]):
         print(f"error: expected a paper ID such as 2408.03314 or CorpusId:6628106; got {pos[1]!r}")
         return 2
-    return show(pos[0], pos[1], pos[2] if len(pos) == 3 else None, names, int(cap))
+    return show(pos[0], pos[1], pos[2] if len(pos) == 3 else None, names, int(cap), listing)
 
 
 # --- fetching -------------------------------------------------------------------------------------
@@ -562,23 +800,43 @@ def main(argv: list[str]) -> int:  # noqa: C901
     today = datetime.date.today().isoformat()
     failed: list[str]
     failed, first = [], True
+    marks = out / FAILED
+    gone = {ln.split()[0] for ln in (marks.read_text().splitlines() if marks.exists() else []) if f" {today}" in ln}
+    todo = []
     for aid in dict.fromkeys(ids):
         path = file_of(topic, aid)
-        if path.exists() and "--refresh" not in argv:
+        # A rerun the same day takes only what is still to do, under --refresh too: never a file it fetched today,
+        # nor a paper it found unfetchable today, so that each run makes progress.
+        done = path.exists() and ("--refresh" not in argv or f"fetched: {today}" in path.read_text()[:200])
+        if aid in gone:
+            failed.append(aid)
+            print(f"missing  {aid}: found unfetchable earlier today")
+        elif done:
             print(f"cached   {aid}")
-            continue
-        if not first:
+        else:
+            todo.append(aid)
+    for n, aid in enumerate(todo):
+        path = file_of(topic, aid)
+        if not first and time_left() < WORST_FETCH:
+            left = todo[n:]
+            print(
+                f"rerun:   time budget reached; {len(left)} paper(s) not fetched yet: {left}. Run the same command "
+                "again: what this run fetched, or found unfetchable, is not fetched again today."
+            )
+            return RERUN
+        if not first and not ARXIV_ONLY.match(aid):
             time.sleep(PAUSE)
         first = False
         if ARXIV_ONLY.match(aid):
             got = from_html(aid)
             if got is None:
-                time.sleep(PAUSE)
                 got = from_pdf(aid)
         else:
             got = from_open_access(aid)
         if got is None:
             failed.append(aid)
+            with marks.open("a") as f:
+                f.write(f"{aid} {today}\n")
             print(f"missing  {aid}: " + ("no HTML or PDF on arXiv" if ARXIV_ONLY.match(aid) else "no open-access PDF"))
             continue
         url, kind, text, note = got

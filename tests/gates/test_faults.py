@@ -6,6 +6,7 @@ A requirement with several faults has one item per variant, numbered from its se
 if the baseline passes.
 """
 
+import json
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -132,6 +133,10 @@ F: dict[str, Callable[[Built], object]] = {
     "g3.fringe-quota": lambda f: S.write_text(S.read_text().replace(first_row("fringe") + "\n", "", 1)),
     "g3.cells": lambda f: sub(S, "| accuracy |", "|  |"),
     "g3.assigned": lambda f: blank_pool_cluster(f, f["rows"][0]),
+    "g3.seeds": lambda f: sub(
+        S, "seeds from the input: none", f"seeds from the input: {sorted(set(f['a']) - set(f['rows']))[0]}"
+    ),
+    "g3.seeds ": lambda f: sub(S, "seeds from the input: none", "seeds from the input: 2401.99999"),
     "g3.dimension-columns": no_declared_dimensions,
     "g4.evidence": lambda f: (G / "evidence" / (f["verified"][3].replace("/", "_").replace(":", "_") + ".md")).unlink(),
     "g4.evidence ": lambda f: sub(
@@ -237,3 +242,17 @@ def test_fault_is_caught(rid: str) -> None:
         + (f"  integrity: {other}" if other else "")
         + ("\n" + out[-1500:] if "Traceback" in out else "")
     )
+
+
+@pytest.mark.usefixtures("baseline")
+def test_seed_rows_pass() -> None:
+    """A coreset-row seed, one named by its CorpusId, and one recorded as unable to enter the pool pass `g3.seeds`."""
+    f = build()
+    corpus = json.loads((G / "pool.json").read_text())["papers"][f["rows"][1]]["corpus"]
+    sub(S, "seeds from the input: none", f"seeds from the input: {f['rows'][0]}, {corpus}, 2401.99999")
+    S.write_text(
+        S.read_text().rstrip("\n")
+        + "\n- **Papers that could not enter the pool:** 2401.99999 — not in Semantic Scholar\n"
+    )
+    _, out = run("--gate", "G5")
+    assert "g3.seeds" not in re.findall(r"FAIL  G\d (g\d\.[a-z0-9-]+)", out), out[-1500:]

@@ -7,10 +7,11 @@ Usage: uv run python -m deeper_research.preflight
 
 Prints one line per check and the matching part of the retrieval log's `Preflight` line, and exits 1 if any check
 fails, which halts the pass (H1). An unreachable service is tried twice, 90 s each, before it counts as failed. A
-Graph API 429 counts as reachable: it means busy, and the scripts retry. The Semantic Scholar key (S2_API_KEY) is
-required: with none set, the Graph API check fails without sending anything, and a key that Semantic Scholar refuses
-(401 or 403) fails it too. The Asta tools and WebSearch are checked by the `survey-pass` agent, since only an agent can
-call them.
+Graph API 429 counts as reachable: it means busy, and the scripts retry. arXiv passes on its HTML pages, which the full
+texts need; an arXiv API failure is a note, since only the bibliography uses it, and it falls back to those
+pages. The Semantic Scholar key (S2_API_KEY) is required: with none set, the Graph API check fails without sending
+anything, and a key that Semantic Scholar refuses (401 or 403) fails it too. The Asta tools and WebSearch are checked by
+the `survey-pass` agent, since only an agent can call them.
 
 Each request is one small GET or POST for a public paper. The Graph API request carries the Semantic Scholar key, and
 waits its turn as the scripts' requests do (deeper_research/net.py); no other key and no user identifier is sent.
@@ -85,9 +86,13 @@ def main() -> int:
     """Run the checks, print one line each and the log's summary, and return 1 if any failed, else 0."""
     checks = [graph_check()]
     api = status(f"https://export.arxiv.org/api/query?id_list={PAPER}")
+    net.arxiv_site_turn()  # arxiv.org's robots.txt: 15 s between requests, shared with the fetch scripts
     html = status(f"https://arxiv.org/html/{PAPER}")
-    ok = api == 200 and html in (200, 404)  # 404: no HTML for this paper, but the site answers
-    checks.append(("arXiv", ok, "ok" if ok else f"failed (API {api}, HTML {html})"))
+    # 404: no HTML for this paper, but the site answers. The full texts need the site; only the bibliography uses the
+    # API, and it falls back to the site's abstract pages where the API fails (deeper_research/bib.py): a note.
+    ok = html in (200, 404)
+    note = "" if api == 200 else f" (API {api}: bib.py will read abstract pages instead)"
+    checks.append(("arXiv", ok, f"ok{note}" if ok else f"failed (HTML {html}, API {api})"))
     uv = shutil.which("uv")
     # A fixed argument list: the `uv` found on PATH, asked for its version.
     version = (

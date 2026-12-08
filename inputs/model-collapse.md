@@ -38,12 +38,13 @@ Use `n/a` where a dimension genuinely does not apply, rather than leaving it bla
 - **`regime`** — values: `replace`, `accumulate`, `curated`, `mixed`, or `n/a`. How each generation's training data is
   built, in the paper's main setting: `replace` trains each generation only on the previous one's outputs; `accumulate`
   adds synthetic data to the real data kept from before; `curated` filters, verifies or reweights the synthetic data
-  before training; `mixed` compares several of these as its main result. This matters because the two sides of the
-  debate mostly study different regimes.
+  before training; `mixed` compares several of these as its main result; `n/a` trains no generations, such as a single
+  training run on a fixed mix of real and other data. This matters because the two sides of the debate mostly study
+  different regimes.
 
 - **`modality`** — values: `text`, `image`, `toy`, `multiple`, or `n/a`. What the main experiments or the theory model:
-  `toy` is a simple statistical model such as Gaussians or linear regression, and `multiple` is more than one of the
-  others.
+  `text` includes source code; `toy` is a simple statistical model such as Gaussians or linear regression, and
+  `multiple` is more than one of the others.
 
 ## Clustering
 

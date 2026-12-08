@@ -260,3 +260,16 @@ def test_local_snapshot_must_be_a_web_address(monkeypatch: pytest.MonkeyPatch) -
         net.s2_route(S2)
     monkeypatch.setenv(net.S2_LOCAL_ENV, " ")
     assert net.s2_route(S2) == S2
+
+
+def test_arxiv_site_turn_spaces_requests_across_runs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A request to arxiv.org waits until 15 s have passed since the last one, as recorded by any earlier run."""
+    clock = tmp_path / "arxiv.clock"
+    clock.write_text("1000.0")
+    slept: list[float] = []
+    monkeypatch.setattr(net, "ARXIV_CLOCK", clock)
+    monkeypatch.setattr("deeper_research.net.time.time", lambda: 1005.0)
+    monkeypatch.setattr("deeper_research.net.time.sleep", slept.append)
+    net.arxiv_site_turn()
+    assert slept == [10.0]
+    assert float(clock.read_text()) == 1005.0

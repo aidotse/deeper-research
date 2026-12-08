@@ -20,15 +20,22 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-11-26: `verification` iteration 1, from `sim-checkpoint-model-collapse-coreset`. `coreset` converged
+Next, as of 2026-12-07: every segment has converged; the whole-pass confirmation run, once the user approves its
+cost (`docs/audits.md`, "Confirmation runs"). Decided on
+2026-12-04 between segments, the user's call on the auditor's deferred harness question: requests to arxiv.org's pages
+spaced 15 s apart across runs, as its robots.txt asks, with a time budget and resumable reruns (`0967fd0`), reviewed
+independently; `output` converged with a
+measured residual (`segments/output.md`); `verification` converged with a measured residual, its checkpoint
+`sim-checkpoint-model-collapse-verification`. `coreset` converged
 in its iteration 4: 26 rows, `G3` passed, every role and dissent quote right, and its two runner-reported guesses
 retagged `minor` under the user's ruling that a guess whose report cites and follows the settling rule was findable
 (`segments/coreset.md`). Its four iterations fixed a lifted ceiling on background agents (`E86`), one anchor per
 cluster, partial dissents, `n/a` in every dimension, drafting from snippets, a guard on agent types, one stopped-agent
 rule, and a frontier tie-break. `clusters` converged in its iteration 3, after two code defects found and fixed
 (`E72`, `E76`); the halts `H5` and `H7` were decided as steering, at 4 clusters (`segments/clusters.md`). `pool` counts as converged on the harness's side, `E66` aside (`segments/pool.md`, iteration 7), and runs
-again on the lab's snapshot once one exists. Launch
-any leg only once the preflight's Graph API check reads `ok (key)` without `429`. The order of work stays: decisions; code and tests; an
+again on the lab's snapshot once one exists. On the live API, launch
+any leg only once the preflight's Graph API check reads `ok (key)` without `429`; with `S2_LOCAL` set, once it
+reads ok for the local snapshot. The order of work stays: decisions; code and tests; an
 independent review; the docs; then the next iteration from the segment's checkpoint. Scope
 calls are the auditor's, as steering (the user's ruling, 2026-11-13, `segments/pool.md`, iteration 4, "Fixes"). Iteration 3's lesson for steering stands: an auditor's edit to a sheet is checked by
 script over the whole sheet, not against the runner's list.
@@ -92,7 +99,9 @@ A second launch, made only to check the trust setting, was denied by the auditor
 | `pool` | converged, `E66` aside (the user, 2026-11-25) | 7 (it. 1 cut off by the usage limit) | it. 1: `E15`–`E20` (1 `blocker`, 4 `guess`, 1 `silent`); it. 2: `E21`–`E33` (1 `blocker`, 7 `guess`, 1 `silent`, 4 `minor`; `E22`, `E32` in the harness); it. 3: `E34`–`E45` (2 `blocker`, 6 `guess`, 1 `silent`, 3 `minor`; `E35` partly in the harness); it. 4: `E46`–`E52` (3 `guess`, 4 `minor`); it. 5: `E53`–`E59` (4 `guess`, 3 `minor`); it. 6: `E60`–`E65` (1 `blocker` from outside the harness, 2 `guess`, 3 `minor`); it. 7: `E66`–`E71` (1 `blocker` from outside the harness, 5 `minor`) | it. 1: the step 2 spec audit's (`.audits/2026-10-12-spec/disposition.md`); it. 2: `tools/expand.py`, bulk search (`0195322`); it. 3: `docs/tooling.md` 40951 → 41845 → 42190 B, `docs/process.md` 85577 → 85822 → 86810 B, `docs/formats.md` 41001 → 41047 B, `docs/external_services.md` 20491 → 20658 → 20798 B, `docs/dispatch.md` 21253 → 21360 B, `.claude/agents/survey-screen.md` 3420 → 3642 → 4021 B, `inputs/model-collapse.md` 3559 → 4121 B (`E34`–`E36`, then `E37`–`E45`) | `sim-checkpoint-model-collapse-pool` (`0ec407d`) |
 | `clusters` | converged | 3 | it. 1: `E72`–`E75` (1 `blocker`, a code defect; 3 `minor`); it. 2: `E76`–`E80` (1 `blocker`, a code defect; 4 `minor`); it. 3: `E81`–`E85` (5 `minor`) | it. 1: `docs/process.md` 87472 → 87715 B; `deeper_research/cluster.py`, `match.py`, `recursive.py` (`78e1994`); it. 2: `docs/tooling.md` 42545 → 42612 B, `deeper_research/screen.py` (`4fedb23`) | `sim-checkpoint-model-collapse-clusters` (`6a727ed`) |
 | `coreset` | converged | 4 | it. 1: `E86`–`E90` (1 `blocker` in the harness, 3 `guess`, 1 `minor`; `E89` retagged); it. 2: `E91`–`E97` (6 `guess`, 1 `minor`); it. 3: `E98`–`E102` (4 `guess`, 1 `minor`); it. 4: `E103`–`E105` (3 `minor`; `E103` and `E104` reported as `guess`, retagged by the user's ruling) | it. 1: `docs/process.md` 87715 → 88985 B, `docs/dispatch.md` 22183 → 22369 B, `docs/tooling.md` 42612 → 42650 B, `docs/formats.md` 41274 → 41416 B; `deeper_research/check.py` (`35b631b`); `.audits/runner.sh` (`530a57e`); it. 2: `docs/process.md` 88985 → 89442 B, `docs/dispatch.md` 22369 → 22820 B, `docs/formats.md` 41416 → 42440 B, `docs/verification.md` 10812 → 11144 B, `docs/coresets.md` 12395 → 12412 B, `docs/external_services.md` 21022 → 21082 B; `deeper_research/check.py` (`a269349`); it. 3: `docs/process.md` 89442 → 89860 B, `docs/dispatch.md` 22820 → 23521 B, `docs/tooling.md` 42650 → 42780 B; `deeper_research/guard.py`, `.claude/settings.json` (`93c0aee`); it. 4: `docs/audits.md` 35649 → 35868 B, `docs/formats.md` 42440 → 42489 B | `sim-checkpoint-model-collapse-coreset` |
-| `verification` | not started | 0 | — | — | — |
+| `verification` | converged, with a measured residual (`E137`, `E138`), by the user's decision of 2026-12-04 (`segments/verification.md`) | 8 + 2 confirmations | it. 1: `E106`–`E113` (5 `guess`, 1 `silent`, 2 `minor`; `E112` retagged); it. 2: `E114`–`E116` (1 `guess`, 1 `silent`, 1 `minor`; both recurring); it. 3: `E117`–`E119` (2 `guess`, 1 `minor`; none in the verification work); it. 4: `E120`–`E122` (1 `silent`, recurring a third time, 1 `guess`, 1 `minor`); it. 5: `E123` (1 `minor`); confirmation: `E124`–`E126` (1 `silent`, 1 `guess`, 1 `minor`), and `H3` (a `blocker` in the harness, fixed); it. 6: `E127`–`E129` (1 `guess`, 1 `silent`, recurring, 1 `minor`); it. 7: `E130`–`E132` (1 `silent`, recurring, 1 `guess`, 1 `minor`), and `H12` (the user's, the `exclude` path's first use); it. 8: `E133`–`E136` (1 `silent`, 2 `guess`, 1 `minor`), `H12` again and `H2` (Asta 429, rerun); confirmation 2: `E137`–`E140` (2 `silent`, 1 `guess`, 1 `minor`) | it. 1: `docs/tooling.md` 43073 → 43677 B, `docs/dispatch.md` 23521 → 23877 B, `docs/gates.md` 12469 → 12882 B, `docs/formats.md` 42541 → 42693 B, `docs/process.md` 89860 → 89956 B, `inputs/model-collapse.md` 4121 → 4221 B; `deeper_research/fulltext.py` (`7ada81a`), `deeper_research/gates.py` (`704b5c0`); it. 2: `docs/verification.md` 11144 → 11422 B, `inputs/model-collapse.md` 4221 → 4250 B; it. 3: `docs/external_services.md` 24341 → 25015 B, `docs/formats.md` 42693 → 43184 B, `docs/roadmap.md` 37202 → 37216 B; `deeper_research/asta_config.py`, `.audits/runner.sh` (`b438188`); it. 4: `docs/verification.md` 11422 → 12349 B, `docs/tooling.md` 43677 → 44573 B, `docs/dispatch.md` 23877 → 23965 B, `docs/formats.md` 43184 → 43480 B; `deeper_research/fulltext.py` (`2459cb9`) | — |
+| `output` | converged, with a measured residual (`E146`), by the user's decision of 2026-12-04 (`segments/output.md`) | 2 | it. 1: `E141`–`E145` (1 `silent`, 3 `guess`, 1 `minor`); it. 2: `E146`–`E149` (1 `silent`, 2 `guess`, 1 `minor`) | it. 1: `docs/process.md` 94921 → 96958 B, `docs/dispatch.md` 28868 → 30908 B, `docs/formats.md` 45651 → 46719 B; it. 2: `docs/process.md` 96958 → 97539 B, `docs/dispatch.md` 30908 → 31195 B, `docs/formats.md` 46719 → 46916 B, `docs/gates.md` 12882 → 12985 B; `deeper_research/gates.py` (`a5d9d52`) | `sim-checkpoint-model-collapse-output` |
+| `coverage` | converged, by the user's decision of 2026-12-07 (`segments/coverage.md`) | 2 | it. 1: `E150`–`E153` (1 `blocker`, 2 `guess`, 1 `minor`), `H9`; it. 2: `E154`–`E156` (2 `guess`, 1 `minor`) | it. 1: `docs/process.md` 97906 → 98987 B, `docs/dispatch.md` 31195 → 31757 B, `docs/formats.md` 46916 → 46977 B, `docs/tooling.md` 45646 → 45742 B; `deeper_research/coverage.py` (`b083727`); it. 2: `docs/process.md` 98987 → 99306 B, `docs/dispatch.md` 31757 → 31997 B | `sim-checkpoint-model-collapse-coverage` |
 | `output` | not started | 0 | — | — | — |
 | `coverage` | not started | 0 | — | — | — |
 
@@ -150,6 +159,46 @@ All on `claude-opus-5-5`. Dollar figures are list-price equivalents, as the runs
 - `coreset`, iteration 3, two legs split by the usage limit: $8.83 cumulative. Selection 176973 and 177352 tokens (54
   and 48 tool uses, 28 and 19 min); Fringe selection 84448 when stopped, 97527 on rerun. Coreset: 23 rows, 9 `fringe`.
   Across iterations 1–3, a Selection agent of two `high` clusters costs 153k–179k tokens and 18–28 min.
+- `verification`, iteration 1, on the subset of 7 rows, one leg of about 9 min on the local snapshot: $5.78.
+  Verification agents of two clusters each: 152164 tokens for 4 rows (54 tool uses, 4.6 min) and 121967 for 3 (44, 3.7
+  min); the second resumed for one quote, 126531 (4, 33 s). Tokens per row about 38k and 41k, against the spec's 26k
+  (`R6`), each an agent's final context with its fixed cost of about 18k. Full texts: 6 from arXiv HTML, 1 from PDF.
+  The `R4` replication, scored against whole readings of the 7 texts: 86% of the corrected cells, 34% of the other
+  findings, 53% in all (`segments/verification.md`, iteration 1); not comparable with `R4`'s 90%, since the runner
+  writes cells, not a findings file. The reference readings: 7 agents, 66626–119940 tokens, 2–3 min each.
+- `verification`, iteration 2, the same subset, one leg of about 8 min on the local snapshot: $5.97. Verification
+  agents: 167320 tokens for 4 rows (57 tool uses, 4.8 min) and 130110 for 3 (56, 4.5 min); about 42k and 43k per row.
+  Full texts as in iteration 1; the PDF's bibliography now cut. Scored against the same reference readings: 91% of the
+  corrected cells, 42% of the other findings, 60% in all; the items were listed again, so the comparison with
+  iteration 1 is approximate (`segments/verification.md`, iteration 2).
+- `verification`, iteration 3, the same subset, one leg of about 8 min: $5.78. Verification agents: 158603 tokens
+  for 4 rows (64 tool uses, 5.6 min) and 129372 for 3 (44, 3.2 min); about 40k and 43k per row. Scored as in
+  iteration 2: 91% of the corrected cells, 36% of the other findings, 57% in all.
+- `verification`, iteration 4, the same subset, one leg of about 9 min: $6.44. Verification agents: 158224 tokens
+  for 4 rows (60 tool uses, 5.2 min) and 142109 for 3 (64, 4.8 min); about 40k and 47k per row. Scored as before: 91%
+  of the corrected cells, 45% of the other findings, 62% in all.
+- `verification`, iteration 5, the same subset, one leg of about 10 min: $6.84. Verification agents: 183808 tokens
+  for 4 rows (64 tool uses, 7.7 min) and 155535 for 3 (60, 5.0 min); about 46k and 52k per row, up from about 40k and
+  47k with the tables step. Scored as before: 93% of the corrected cells, 46% of the other findings, 63% in all.
+- `verification`, confirmation, all 26 rows to `G4`, two legs around `H3`: $15.14, about 22 min. Verification agents:
+  256553 tokens for 12 rows (132 tool uses, 10.7 min) and 317820 for 12 (130, 10.9 min), about 21k and 26k per row, at
+  the spec's 26k but half the subset iterations'; the replacement row, 73985. Corrected cells: 84% on the subset's
+  rows (iteration 5: 93%), 67% on five fresh rows read blind.
+- `verification`, iteration 6, ten rows, under the cap of four rows per agent: $7.86, about 8 min. Verification
+  agents: 144599 tokens for 4 rows (60 tool uses, 4.5 min), 157362 for 3 (53, 4.2 min) and 148811 for 3 (64, 4.6 min);
+  about 36k, 52k and 50k per row, 45k on average, against 21k and 26k at twelve rows. Corrected cells: 89% on the
+  original seven, 68% on the three added rows (65% at the confirmation run).
+- `verification`, iteration 7, the same ten rows, with the condition rule: $9.16 over two legs around `H12`, about 9
+  min, and $1.91 for an attempt the usage limit stopped. Verification agents: 168580 tokens for 4 rows, 143958 for 3,
+  143546 for 3; about 42k, 48k and 48k per row. Corrected cells: 88% on the seven, 68% on the three; all items on the
+  seven 63%, as in iterations 5 and 6.
+- `verification`, iteration 8, the same ten rows, with the Condition check: $15.53 over three legs around `H12` and
+  `H2`. Verification agents: 150891 tokens for 4 rows, 172128 for 3, 147920 for 3, about 38k, 57k and 49k per row;
+  Condition check 67411 and 56228, about 12k per row; Selection 75469 and 156481. Corrected cells: 82% on the seven;
+  all items on the seven 54%, against 63% in iterations 5–7.
+- `verification`, second confirmation, all 26 rows to `G4`: $27.52 over two legs around a usage-limit stop, which
+  stopped six of seven Verification agents; tokens per row not measurable. Condition check about 8k per row. Corrected
+  cells 93% on the seven (84% at the first confirmation), 65% on the five read fresh (67%).
 - `The fixed cost of a dispatch`, a second figure: the Preflight dispatch of the step 0 refresh, 40755 tokens, 17 tool
   uses, 435 s.
 - `Tokens per dispatch`, what the figure means: the Agent tool's `subagent_tokens` is the agent's final context size,
