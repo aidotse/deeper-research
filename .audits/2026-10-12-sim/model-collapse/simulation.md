@@ -289,3 +289,12 @@ would show.
   reaches τ when its stability is within one standard error of it, the finest such level still chosen, and `H5` kept
   for a real miss; and `cluster.py` prints enough digits that the curve cannot contradict its verdict. Spec
   (`docs/process.md`, "Choosing the level") and code, with tests and an independent review.
+- `E158`, to fix after the whole-pass confirmation run (the user, 2026-12-09, on the auditor's recommendation): the
+  `H5` decision "3 clusters", made at level 3's 0.749, was kept by the runner after the `H7` expansion added 3 papers
+  and the recluster moved level 3 to 0.66 and level 4 to 0.70; the user then revised it to 4. The level is chosen once
+  and reused when the curve under it moves. The rule: every rerun of `cluster.py` chooses the level again from its own
+  curve (with `E157`); a user's level decision is recorded as a principle, such as "the most stable level", and
+  re-applied; a new `H5` only when the level so chosen differs from the one in use, showing both curves; and papers
+  leaving the pool (`H12`, merges) count toward the recluster threshold as additions do. Spec (`docs/process.md`,
+  "Choosing the level", "Cluster review", "Late papers"), `cluster.py` and `assign.py`, with tests and an independent
+  review.
