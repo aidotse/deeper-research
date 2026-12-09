@@ -283,3 +283,9 @@ would show.
   `feat/local`).
 - `Usage limit`: iterations 4 and 5 were each split by the account's 5-hour limit. A `pool` iteration costs about
   $20, so one per window at most.
+- `E157`, to fix after the whole-pass confirmation run (the user, 2026-12-09, on the auditor's recommendation): its
+  `H5` came at level 3's stability 0.7489 against τ 0.75, with a standard error of about 0.027, printed as "0.75" beside
+  "no level reaches 0.75" (`E82`, second time). Every `H5` on this topic has been such a near miss. The fix: a level
+  reaches τ when its stability is within one standard error of it, the finest such level still chosen, and `H5` kept
+  for a real miss; and `cluster.py` prints enough digits that the curve cannot contradict its verdict. Spec
+  (`docs/process.md`, "Choosing the level") and code, with tests and an independent review.
