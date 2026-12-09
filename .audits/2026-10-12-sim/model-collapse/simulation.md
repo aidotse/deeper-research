@@ -118,6 +118,7 @@ code and docs at `7515019`, on the branch `audit/model-collapse-confirm`. Each s
 | `plan` | clean: `G0` passed, no halt | `minor` only | `sim-confirm-model-collapse-plan` |
 | `pool` | clean: `G1` passed, no halt; one usage-limit stop, resumed | `E54` carried; small `guess`es; 0 of 20 sampled verdicts wrong | `sim-confirm-model-collapse-pool` |
 | `clusters` | `G2` passed after `H5` (decided, then revised to 4 clusters) and `H7` (go on) | `E157`, `E158` rules and `E159` code, for after the run; `E160` a weak central claim; 0 of 15 naming items wrong | `sim-confirm-model-collapse-clusters` |
+| `coreset` | `G3` passed, no halt; 24 rows; seed rule and `g3.seeds` met | `E54` recurring; `E161` frontier choices; 0 of 24 rows wrong (1 `wrong` by the blind agent, `weak` on the auditor's reading) | `sim-confirm-model-collapse-coreset` |
 
 ## Found ahead of their segment
 
