@@ -203,3 +203,78 @@ Spot checks:
 
 Converged: no `blocker`, `guess` or `silent` finding, and the spot checks found no wrong name or definition. The
 iteration's end state is the `clusters` checkpoint.
+
+## Whole-pass confirmation
+
+The confirmation run's third segment (`plan.md`, "Whole-pass confirmation", for the setup), continuing the same runner
+session from the pause after `G1`.
+
+### Run
+
+- `Runner` — session `d252e906-4a55-448b-a34a-d149b36d05b1`, three legs, all on the local snapshot:
+  - `runs/whole-1-go-2.prompt.md`: 31 turns, about 11 minutes. `cluster.py`: `no stable level`, 3 clusters (the best,
+    5 clusters, at 0.70); targeted expansion of the two thinnest regions, `2403.07183` ("LLM-assisted writing", 199
+    rows) and `2311.16822` ("language model collapse", 135 rows), 4 Screening agents and a Reconcile, 15 added; pool
+    293; recluster: level 3 at 0.7489, printed "0.75" beside "no level reaches 0.75"; coarsest level, `H5`. Naming: 3
+    clusters, `expect` theme missing. Report `runs/whole-1-clusters-h5-report.md`.
+  - `runs/whole-1-h5.prompt.md`, the user's decision (3 clusters): 28 turns, about 7 minutes. The `expect` theme's
+    expansion, "mitigating model collapse", 9 rows, 3 added; pool 296; recluster: level 3 fell to 0.66, level 4 0.70;
+    the runner kept 3 by the decision and flagged the changed premise; Naming: `H7`. Report
+    `runs/whole-1-clusters-h7-report.md`.
+  - `runs/whole-1-h7.prompt.md`, the user's decisions (`H5` revised to 4 clusters, the most stable level, by the slider;
+    `H7` go on, the theme carried across clusters): 15 turns, about 6 minutes. `--level 4`, `remap`, Naming of the new
+    `c4`; `G2` passed (checked again by the auditor in the copy). Report `runs/whole-1-clusters-report.md`.
+- The session's cost through `G2`, $37.00 cumulative.
+- `Clusters` — `llm-self-consuming-loops` 99 (0.82, `high`), `ai-text-prevalence` 81 (0.85, `medium`),
+  `recursive-training-theory` 66 (0.64, `high`), `self-consuming-generative-models` 50 (0.59, `high`): the same four
+  lines of work as the iterated runs' 4-cluster level.
+- `Dispatches` — 9: targeted Screening 74718, 86824, 74886, 49396 and 29768; Reconcile 100966 and 62446; Naming 91385,
+  75172 and 104861.
+- `Collected` — nothing outside the topic's files. `Guards` — refusals of a redirect into `graphs/` and of chained reads,
+  each redone (`runs/whole-1-clusters-guard.jsonl`).
+
+The halts, as the user decided them, 2026-12-09:
+
+- `H5` — 3 clusters, the most stable level; then, after the `H7` expansion moved the curve, revised to 4 clusters, the
+  most stable level after it, logged as a manual override.
+- `H7` — go on without a mitigations cluster; the theme's papers sit in `recursive-training-theory`, `c4` and
+  `llm-self-consuming-loops`. As in the iterated runs.
+
+### Findings
+
+- `E157` — `guess`, a rule: `H5` came at 0.7489 against τ 0.75, a standard error of about 0.027 away, and the curve
+  printed it as 0.75 (`E82`, again). The user's decision: a level reaches τ within one standard error of it; print
+  enough digits. To fix after the run (`simulation.md`, "Pending and watch").
+- `E158` — `guess`, a rule, reported by the runner: a level decision is reused after a recluster that changed the
+  curve beneath it. The user's decision: every recluster chooses the level again, a user's level decision is kept as a
+  principle, a new `H5` only when the chosen level changes, and removals count toward a recluster as additions do. To
+  fix after the run.
+- `E159` — `silent` in the code, reported by the runner as `UNVERIFIED`: `match.py` labels `c4` `reshuffled`, "drawn
+  from several old clusters, none of them a majority", though all 50 of its papers came from the old
+  `recursive-training-theory`, whose other 66 papers matched `c3`. `split` is checked only for an old cluster that
+  matched nothing (`deeper_research/match.py`, the `split` loop), so a part split off a matched cluster falls through
+  to `reshuffled` (`fresh` 0). No effect here: Naming named `c4` as new either way. To fix after the run.
+- `E160` — `silent`, the Naming agent's: `c4`'s central claim ends in a disjunction, "stays stable, or converges toward
+  what the curation rewards", which few outcomes could contradict, and step 4's dissent test is judged against it. The
+  `c3`–`c4` boundary rests on citation lineage that neither definition states. Watch in `coreset`: whether `c4`'s
+  dissent search finds a paper that contradicts its claim.
+- `minor`, as the runner reported them: the region theme phrases and the `expect` phrase chosen as papers write them;
+  `add-expand` run twice to see its printout; a revised decision kept with the first in one `Halts` entry; the
+  `Clusters` line `reviewed by user` beside a new cluster under Open work's `Clusters not yet reviewed by the user`;
+  part of the `cluster.py` printout handed to Naming from the naming sheet rather than the printout.
+
+Spot checks:
+
+- Every cluster's name and definition, against the papers in its section of the naming sheet, judged blind by an agent
+  from the input, the sheet and the Clusters table (`/tmp/auditor-mc/whole/clusters-blind.md`): 4 clusters, 15 items,
+  0 wrong, 6 `weak`. The `weak` ones: every boundary (a crowd-worker prevalence paper, `2306.07899`, in
+  `llm-self-consuming-loops`; the `c3`–`c4` line); `c3`'s central claim states one side of a debate its own members
+  contest (`2410.04840`), the kind a `dissent` row exists to show; and `c4`'s claim (`E160`). Every name and rating
+  holds.
+- The borderline papers of the iterated runs: `2002.05715` is in `self-consuming-generative-models`, `2509.25135` in
+  `recursive-training-theory`; whether either is selected is `coreset`'s.
+
+### Result
+
+No `blocker`. The findings are rules and a code label, recorded for after the run, and one weak central claim to watch.
+Tagged `sim-confirm-model-collapse-clusters`.
