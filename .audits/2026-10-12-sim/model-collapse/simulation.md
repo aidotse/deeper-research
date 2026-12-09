@@ -116,6 +116,7 @@ code and docs at `7515019`, on the branch `audit/model-collapse-confirm`. Each s
 | segment | result | findings | tag |
 | -- | -- | -- | -- |
 | `plan` | clean: `G0` passed, no halt | `minor` only | `sim-confirm-model-collapse-plan` |
+| `pool` | clean: `G1` passed, no halt; one usage-limit stop, resumed | `E54` carried; small `guess`es; 0 of 20 sampled verdicts wrong | `sim-confirm-model-collapse-pool` |
 
 ## Found ahead of their segment
 
