@@ -1219,3 +1219,89 @@ about two and two milder now: not grown.
 Converged, by the user's decision of 2026-12-04: `G4` passes on all 26 rows, every fix since iteration 1 is in the spec,
 and the misses that remain are no more severe than at the first confirmation run. The segment closes with a measured
 residual (`E137`, `E138`) and `E139`'s fix untested in a run.
+
+## Whole-pass confirmation
+
+The confirmation run's fifth segment (`plan.md`, "Whole-pass confirmation", for the setup), continuing the same runner
+session from the pause after `G3`.
+
+### Run
+
+- `Runner` — session `d252e906-4a55-448b-a34a-d149b36d05b1`, four legs:
+  - `runs/whole-1-go-4.prompt.md`: 15 turns, stopped by the usage limit with six Verification agents running
+    (`runs/whole-1-verification.json`).
+  - `runs/whole-1-verification-resume.prompt.md`: 39 turns, stopped by the usage limit again, in step 5's replacements
+    (`runs/whole-1-verification-2.json`).
+  - `runs/whole-1-verification-resume-2.prompt.md`: 10 turns, ended at `H12` (`runs/whole-1-verification-3.json`;
+    report `runs/whole-1-verification-h12-report.md`).
+  - `runs/whole-1-h12.prompt.md`, the user's decisions: 31 turns, `G4` passed (checked again by the auditor in the
+    copy) (`runs/whole-1-verification-4.json`; report `runs/whole-1-verification-report.md`).
+  - The session's cost through `G4`, $78.35 cumulative.
+- `Rows` — the fetch, 22 HTML and 2 PDF, both PDF cuts checked by hand, no `rerun:`; six Verification agents of 4 rows,
+  all stopped, then re-dispatched with what was on disk (3 rows finished, 4 partly); all 24 `full-text`; 4 `Selection
+  errors`, all `(unsure: …)`; two Condition checks, conditions added to 14 rows, 45 `Unbacked phrases`; Selection once
+  for `2611.01059`, demoted, replaced by `2611.08892`, verified and condition-checked (one Condition check stopped,
+  re-dispatched); `H12` for the other three. After the decisions: `2501.10476` removed; 23 rows; `G4` passed.
+- `Dispatches` — Verification stopped 94053, 84471 and four `unreported`; again 134905, 133862, 158776, 146192, 157719,
+  143943; Condition check 100321 and 99321; Selection 115307; Verification of the replacement 107944; its Condition
+  check stopped (`unreported`), again 68323; survey-edit 23913.
+- `Collected` — nothing outside the topic's files. `Guards` — `runs/whole-1-verification-guard.jsonl`.
+
+`H12`, the user's decisions of 2026-12-10, paper by paper: `2609.40295` stays (its measurement of the AI share of the
+web is in the `Topic`); `2501.10476` leaves the pool (the `exclude` on feedback loops with no generative model trained
+covers it); `2002.05715` stays (no `exclude` covers it; "borderline is in"). The user also delegated such per-paper
+scope calls to the auditor for the rest of the simulation, since they do not touch the method.
+
+Fixes met, first time end to end:
+
+- Selection errors (`E127`, `E139`): the verifiers reported four, each `(unsure: …)`; the dissent one, `2611.01059`, went
+  to Selection once, failed the dissent test and was demoted (the row the coreset spot check had called the weakest);
+  the three `exclude`-kind went to `H12`.
+- The Condition check (`E128`, `E130`, `E133`): conditions added to 14 rows, no contradiction, 45 `Unbacked phrases`.
+- The stopped-agent rule, at six Verification agents and a Condition check at once: what each left found on disk and
+  kept, each re-dispatched with it, `stopped` `Tokens` entries.
+- The arXiv spacing (`0967fd0`): the fetch of 24 papers exited 0 with no `rerun:`; `bib.py` met arXiv API 429s at step 4
+  and fell back to the abstract pages.
+
+### Findings
+
+- `E162` — `guess`, reported by the runner: no tool removes a paper from the pool. Carrying out `H12`, the runner had a
+  survey-edit agent delete the Coreset and Pool rows, recorded the paper with `assign.py reject`, re-judged its
+  expansion-sheet row `no` itself so that `g1.expansion-added` passed, rewrote the `Expansion` counts, and logged the
+  row under `Demotions` (`not replaced`). The evidence file and the paper's ID in other rows' `cites` stay. With `E54`
+  (no merge), the pool has no removal path; `E158` adds removals to the recluster count.
+- `E163` — `guess`, reported by the runner, confirmed by the spot check: `2611.08892`'s `selected because` says the
+  paper "tests neither bias amplification nor the remedies", but it tests real-text mixing (L247, L431, L587, L603,
+  L619). Its verifier passed it as a partial dissent and flagged the clause; the Condition check may not edit `selected
+  because`; Selection runs once per cluster's dissent at step 5. No row corrects a wrong clause in `selected because`
+  of a row that passes.
+- `E164` — `guess`, reported by the runner: `2002.05715` raised at `H12` though no `exclude` covers it, on a doubt about
+  the `Topic` sentence ("generative"). Step 5 names two kinds of selection error, neither this; the runner put it to
+  the user because removal needs permission.
+- `minor`: four Verification agents' token counts `unreported`; the stopped Condition check's partial writes not
+  checkable without `git diff`; a `STOP: none` in a report; three Condition check notes outside Open work.
+
+Spot checks:
+
+- The 8 rows that recur from the iterated runs, scored blind against the frozen readings (`/tmp/auditor-mc/C`,
+  `conf/C`) by the method of `score-confirm2.md` (`/tmp/auditor-mc/whole/score-recurring.md`): 53 of 126 items, against
+  52.5 at `verification`'s second confirmation. Corrected cells 32 of 39; other findings 21 of 87. Errors, each checked
+  in the full text: `2606.13732`'s `result` says selection baselines lag random in non-IID settings, which Table 2's
+  CelebA column contradicts (L325–331, L349), carried from the second confirmation; `2605.01130`'s `selected because`
+  says coherence erodes wherever traits amplify, without continual DPO's and sycophancy's exceptions (L224, L330);
+  `2307.01850`'s closing caveat now attaches to the wrong claim (L300, L320); `2605.01130`'s "base models" for hybrid
+  Qwen3 (L380), as the paper's abstract says it.
+- 5 rows from outside that set, drawn at random (seed 20261210): `2311.12202`, `2403.07183`, `2608.19437`,
+  `2610.36631`, `2611.08892`. Reference readings written blind from the full texts alone by two agents, frozen
+  (`/tmp/auditor-mc/whole/C/`, `C.sha256`), then scored by a third (`/tmp/auditor-mc/whole/score-new.md`): 89.5 of 105
+  items. Not comparable with the recurring rows' score: these readings were written fresh, with every cell an item,
+  rather than as corrections of a draft. Errors: `2611.08892`'s `selected because` (`E163`); `2403.07183`'s `result`
+  copies the paper's "below 1.8%" for NeurIPS '22, where its Table 5 gives 1.9% (L201, L506), the paper's own
+  inconsistency.
+- Against the residual `verification` closed with (`E137`, `E138`): about one moderate miss in a dozen rows, of the same
+  kind, a condition the paper puts on a claim dropped; none worse.
+
+### Result
+
+No `blocker`. The verification quality matches the accepted residual; `E162`–`E164` for after the run. Tagged
+`sim-confirm-model-collapse-verification`.
