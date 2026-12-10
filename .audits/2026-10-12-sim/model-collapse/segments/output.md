@@ -175,3 +175,40 @@ Converged, by the user's decision of 2026-12-04, after one tweak and with a meas
 passes, every finding has its fix in the spec, and the misses that remain are no worse in kind than iteration 1's. The
 checkpoint is iteration 2's survey and output, tagged `sim-checkpoint-model-collapse-output`: 26 rows, the seed
 `2404.01413` among them. `E147`'s and `E148`'s fixes are untested in a run; the whole-pass run tests them.
+
+## Whole-pass confirmation
+
+The confirmation run's sixth segment (`plan.md`, "Whole-pass confirmation", for the setup), continuing the same runner
+session from the pause after `G4`.
+
+### Run
+
+- `Runner` — session `d252e906-4a55-448b-a34a-d149b36d05b1`, resumed by `runs/whole-1-go-5.prompt.md`: 18 turns, about 7
+  minutes; $81.66 cumulative. Report `runs/whole-1-output-report.md`.
+- `Rows` — the output written from the rows alone, with a legend naming `H5`, `H7` and `H12` and the 0% `abstract`
+  share; one Output check, 120387 tokens, 20 problems (8 `contradicted`, 12 `overstated`), all fixed, none rejected;
+  `Output check: 20 problems returned, 20 fixed, 0 rejected`. The plain check passes (checked again by the auditor in
+  the copy).
+- `Collected` — nothing outside the topic's files. `Guards` — `runs/whole-1-output-guard.jsonl`.
+
+Fixes met: the Output check (`E141`, `E146`) and its log line; `Unbacked phrases` (`E148`), all 49 avoided rather than
+relied on; `E163`'s wrong clause in `2611.08892`'s `selected because` not relied on.
+
+### Findings
+
+`minor` only, as the runner reported them: a 66.5 KB printout that the harness saved outside the copy, left unopened and
+printed again block by block; all 49 `Unbacked phrases` avoided rather than checked, which the spec allows; three fixes
+the checker called judgement calls made rather than rejected; the fixes not read again by a second reader until the
+Output check after Revise, as the spec has it; `2307.01850`'s cell wording, which the output now avoids (the same point
+as the verification spot check's error).
+
+Spot check: ten cited sentences drawn at random by script (`random.Random(20261210)` over the 90 sentences that cite
+an ID, paragraphs joined; `/tmp/auditor-mc/whole/output-sample.md`), checked blind by an agent against the rows, the
+evidence and the full texts (`/tmp/auditor-mc/whole/output-check.md`): 10 faithful, 0 overstated, 0 wrong, 0
+unsupported. The closest call: `2606.13732`'s collapse under biased selection stated without its Gaussian condition in
+that sentence, which an earlier sentence of the output gives. Against `E146`'s residual, about 3 slightly-off sentences
+in 10: none here.
+
+### Result
+
+Clean. Tagged `sim-confirm-model-collapse-output`.
