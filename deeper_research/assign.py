@@ -9,6 +9,8 @@ Usage:
   uv run python -m deeper_research.assign remap <topic>
   uv run python -m deeper_research.assign reject <topic> <paper-id> <reason ...>
   uv run python -m deeper_research.assign reject <topic> < lines          (one `<paper-id><TAB><reason>` per line)
+  uv run python -m deeper_research.assign remove <topic> <paper-id> <the user's reason ...>
+  uv run python -m deeper_research.assign merge <topic> <paper-id to keep> <paper-id of the other record>
 
 add         Adds papers to the Pool table by canonical ID (docs/formats.md, "Paper IDs"): an arXiv ID, or CorpusId:<n>
             for a paper without one. Each row is a title linked by its ID, with the other cells empty. Titles come
@@ -49,6 +51,20 @@ reject      Records a candidate screened out of scope, with a one-line reason, i
             second record of the paper to the rejection.
             Without a paper ID, it reads one `<paper-id><TAB><reason>` per line from stdin, and records them all or,
             if any line is wrong, none.
+remove      Takes a pool paper out of the pool, once the user has agreed (H12), with the user's reason. In one step: it
+            deletes the paper's Pool row and any Coreset row, with its bib entry; records it in rejected.md, the reason
+            beginning "removed from the pool by the user's decision (H12)"; re-judges its `yes` rows on the screening
+            sheets `no`, and prints the `Expansion` line to replace the log's, or the `Fringe` line's new count; names
+            any coverage sheet that lists it; records the removal in clusters.json, where it counts toward the
+            recluster threshold as a late paper does, printing `RECLUSTER:` above it; then refreshes the Pool table's
+            `cites` and prints the `Pool` line (deeper_research/pool.py, which fetches nothing new). For each deleted
+            Coreset row it prints a `Demotions` line. The paper's evidence file stays, as the record.
+merge       Merges a second record of one paper into the pool paper that stands for it (docs/formats.md, "Paper
+            IDs"): the arXiv record is kept, so a CorpusId cannot be kept over an arXiv ID. It deletes the other
+            record's Pool row, records it in rejected.md as "merged into <kept id>", which the collectors then leave
+            out and the G1 gate reads as the kept paper, and records it in clusters.json as a removal, counted as
+            `remove` counts one. It refuses while the other record is a Coreset row: Selection moves the row first. It
+            prints the `Corrections to existing rows` line, refreshes `cites` and prints the `Pool` line.
 
 Calls to Semantic Scholar go through `net`, which sends the S2_API_KEY key (required), and no other key or user
 identifier.
@@ -61,8 +77,19 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, cast
 
-from deeper_research.check import ID, arxiv_of, cells_of, link, row_id, s2_ref, sections, table_rows
-from deeper_research.screen import Papers, judged, pool_titles, title_key, verdicts
+from deeper_research.check import ID, arxiv_of, cells_of, link, row_id, s2_ref, sections, table_rows, words
+from deeper_research.screen import (
+    MERGED,
+    MERGED_TAIL,
+    REMOVED,
+    Papers,
+    judged,
+    left_pool,
+    pool_titles,
+    set_verdicts,
+    title_key,
+    verdicts,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -477,18 +504,14 @@ def late(topic: str) -> int:
     if not queue:
         print("no late papers to assign")
         return 0
-    n_late = len(report.get("late", {})) + len(queue)
+    removed = report.get("removed", {})
+    n_late = len(report.get("late", {})) + len(queue) + len(removed)
     if n_late / len(members) > LATE_SHARE:
-        # One decimal: in whole percents, 10.3% would read "10% of the pool, above 10%".
-        print(
-            f"RECLUSTER: late papers since the last full clustering would be {n_late} of {len(members)} "
-            f"({n_late / len(members):.1%}), above {LATE_SHARE:.0%} of the pool: rerun "
-            f"`uv run python -m deeper_research.cluster {topic}` instead, then "
-            f"`uv run python -m deeper_research.assign remap {topic}`"
-        )
+        print(recluster_line(topic, n_late, len(members), "would be"))
         return 3
 
-    base = report["ids"]
+    # A paper that left the pool since the clustering (remove, merge) gives no vote.
+    base = [a for a in report["ids"] if a not in removed]
     recs = [cache[a] for a in base] + [cache[a] for a in queue]
     k, c, measure = report["params"]["k"], report["params"]["c"], report["measure"]
     T = text_sim(recs)
@@ -511,11 +534,24 @@ def late(topic: str) -> int:
     path.write_text(json.dumps(report, indent=1))
     status = write_clusters(topic)
     print("\nlog line:")
+    changed = len(late_rec) + len(removed)
     print(
         f"- **Late papers:** {today}: {len(queue)} assigned to their nearest cluster ({', '.join(shown)}); late "
         f"since the last full clustering: {len(late_rec)} of {len(members)} ({len(late_rec) / len(members):.0%})"
+        + (f"; with {len(removed)} removed, {changed} ({changed / len(members):.0%})" if removed else "")
     )
     return status
+
+
+def recluster_line(topic: str, changed: int, pool: int, verb: str) -> str:
+    """The printed advice to recluster: late and removed papers since the last full clustering, above LATE_SHARE."""
+    # One decimal: in whole percents, 10.3% would read "10% of the pool, above 10%".
+    return (
+        f"RECLUSTER: late and removed papers since the last full clustering {verb} {changed} of {pool} "
+        f"({changed / pool:.1%}), above {LATE_SHARE:.0%} of the pool: rerun "
+        f"`uv run python -m deeper_research.cluster {topic}` instead, then "
+        f"`uv run python -m deeper_research.assign remap {topic}`"
+    )
 
 
 def remap(topic: str) -> int:
@@ -663,7 +699,8 @@ def reject(topic: str, args: list[str]) -> int:  # noqa: C901
             problems.append(f"{where}give {pid} a one-line reason" + ("" if args else ", after a tab"))
         elif pid in pool:
             problems.append(
-                f"{where}{pid} is in the pool; a paper leaves the pool only with the user's permission (H12)"
+                f"{where}{pid} is in the pool; a paper leaves the pool only with the user's permission (H12), by "
+                f"`uv run python -m deeper_research.assign remove {topic} {pid} <the user's reason>`"
             )
         else:
             todo.append((pid, reason))
@@ -689,6 +726,183 @@ def reject(topic: str, args: list[str]) -> int:  # noqa: C901
     return 0
 
 
+# --- remove and merge: a paper leaves the pool ----------------------------------------------------
+
+
+def delete_rows(topic: str, section: str, pid: str) -> list[tuple[str, dict[str, str]]]:
+    """Delete the rows of `section`'s tables whose paper is `pid`; returns (block heading id, {column: cell}) each."""
+    path = survey_path(topic)
+    lines = path.read_text().splitlines(keepends=True)
+    start, end = section_span(lines, section)
+    gone: list[tuple[str, dict[str, str]]]
+    gone, keep, block, header = [], [], "", None
+    for i in range(start, end):
+        line = lines[i]
+        if line.startswith("### "):
+            block = line[4:].split(" — ")[0].strip()
+        if not line.startswith("|"):
+            header = None
+        elif header is None:
+            header = cells_of(line.rstrip("\n"))
+        elif not line.startswith(("| --", "|--")) and row_id(line) == pid:
+            gone.append((block, dict(zip(header, cells_of(line.rstrip("\n")), strict=False))))
+            keep.append(i)
+    if keep:
+        path.write_text("".join(x for i, x in enumerate(lines) if i not in set(keep)))
+    return gone
+
+
+def sheet_rows_of(topic: str, ids: list[str], title: str) -> dict[str, list[str]]:
+    """{sheet file: [s2 ids]} of the screening sheets' candidates that are one of `ids`, or have the title `title`.
+
+    The G1 gate counts a sheet's `yes` row as in the pool by either (gates.py, `r_expansion_added`).
+    """
+    d = topic_dir(topic)
+    key = " ".join(words(title))
+    out: dict[str, list[str]] = {}
+    for data, sheet in (("expand.json", "expand-screen.md"), ("fringe.json", "fringe-screen.md")):
+        if (d / data).exists() and (d / sheet).exists():
+            cands = json.loads((d / data).read_text()).get("candidates", {})
+            hits = [
+                x
+                for x, c in cands.items()
+                if set(ids) & {c.get("arxiv"), c.get("corpus")} or " ".join(words(c.get("title") or "")) == key
+            ]
+            if hits:
+                out[sheet] = hits
+    return out
+
+
+def record_left(topic: str, pid: str, how: str) -> None:
+    """Record in clusters.json that a clustered or late paper left the pool, and print where the recluster count is.
+
+    Removals count toward the recluster threshold as late papers do (docs/process.md, "Late papers").
+    """
+    path = topic_dir(topic) / "clusters.json"
+    if not path.exists():
+        return  # before step 3: there is no clustering to count against
+    report = json.loads(path.read_text())
+    late_rec = report.get("late", {})
+    cl = (late_rec.get(pid) or {}).get("cluster") or report.get("assignment", {}).get(pid)
+    if cl is None:
+        return  # a late paper not yet assigned: it was never in a clustering
+    late_rec.pop(pid, None)
+    report.setdefault("removed", {})[pid] = {"cluster": cl, "removed": time.strftime("%Y-%m-%d"), "how": how}
+    path.write_text(json.dumps(report, indent=1))
+    changed, pool = len(late_rec) + len(report["removed"]), len(pool_ids(topic))
+    if pool and changed / pool > LATE_SHARE:
+        print(recluster_line(topic, changed, pool, "are"))
+    else:
+        print(
+            f"late and removed since the last full clustering: {changed} of {pool} "
+            f"({changed / max(pool, 1):.0%}), at most {LATE_SHARE:.0%}: no recluster"
+        )
+
+
+def read_rejected(topic: str) -> str:
+    """The text of graphs/<topic>/rejected.md; empty if there is none."""
+    path = topic_dir(topic) / "rejected.md"
+    return path.read_text() if path.exists() else ""
+
+
+def pool_title(topic: str, pid: str) -> str | None:
+    """The title the Pool table gives `pid`, or None if it is not a pool paper."""
+    for h, c, _, line in table_rows(sections(survey_path(topic).read_text()).get("Pool", "")):
+        if h and h[0] == "paper" and row_id(line) == pid:
+            return c[0].lstrip("[").split("](")[0]
+    return None
+
+
+def refresh_pool(topic: str) -> None:
+    """Refresh the Pool table's `cites` from pool.json, and print the log's `Pool` line (deeper_research/pool.py)."""
+    # local: a top-level import would load pool, binding its net.get_json, before a test could replace it
+    from deeper_research import pool  # noqa: PLC0415
+
+    print()
+    pool.main([topic])
+
+
+def remove(topic: str, args: list[str]) -> int:  # noqa: C901
+    """Take a paper out of the pool by the user's decision (H12); args: its ID and the reason."""
+    # local: import cycle with expand, which imports gates
+    # local: keeps the network modules out of the commands that do not touch the bib
+    from deeper_research.bib import drop  # noqa: PLC0415
+    from deeper_research.expand import expansion_line, latest_entry  # noqa: PLC0415
+
+    pid, reason = args[0], " ".join(" ".join(args[1:]).replace("|", "/").split())
+    title = pool_title(topic, pid)
+    if title is None:
+        sys.exit(f"{pid} is not a pool paper; nothing removed")
+    if len(reason.split()) < 2:
+        sys.exit("give the user's reason for taking the paper out, in a few words; nothing removed")
+    today = time.strftime("%Y-%m-%d")
+    # Records merged into this paper earlier stand for it on the sheets, and leave with it.
+    merged = [x for x, k in left_pool(read_rejected(topic))[0].items() if k == pid]
+    rows = delete_rows(topic, "Coreset", pid)
+    delete_rows(topic, "Pool", pid)
+    write_rejections(topic, [(pid, f"{REMOVED}, {today}: {reason}")], {pid: title})
+    print(f"removed {pid} from the Pool table, and recorded it in graphs/{topic}/rejected.md")
+    d = topic_dir(topic)
+    for sheet, hits in sheet_rows_of(topic, [pid, *merged], title).items():
+        said = verdicts((d / sheet).read_text())
+        yes = {x: ("no", f"{REMOVED}: {reason}") for x in hits if said.get(x, ("", ""))[0].startswith("yes")}
+        if yes and set_verdicts(d / sheet, yes):
+            print(f"re-judged {len(yes)} row(s) of graphs/{topic}/{sheet} `no`, as taken out of scope")
+            if sheet == "expand-screen.md":
+                data, since = json.loads((d / "expand.json").read_text()), latest_entry(topic)[0]
+                print("the `Expansion` line, to replace the log's:")
+                print(expansion_line(data, verdicts((d / sheet).read_text()), since))
+            else:
+                n = sum(1 for v, _ in verdicts((d / sheet).read_text()).values() if v.startswith("yes"))
+                print(f"the `Fringe` line's `in scope` is now {n}: change it in the log")
+    if rows:
+        gone = drop(topic, [pid])
+        print("deleted its Coreset row(s)" + (f", and its entry in bib/{topic}.bib" if gone else ""))
+        print("log lines (offer each role to Selection, as for an uncheckable row; docs/process.md, step 5):")
+        for block, cells in rows:
+            print(f"- **Demotions:** {pid} — {cells.get('role', '?')} in {block}, not replaced: {REMOVED}: {reason}")
+    counted = sorted(f.name for f in d.glob("coverage-*.md") if pid in f.read_text())
+    if counted:
+        print(f"a coverage sheet names {pid} ({', '.join(counted)}): judge its verdict there again (docs/process.md)")
+    print(
+        f"log: name {pid} in the `Halts` line's H12 entry with the user's decision, which the check reads for a pool "
+        "paper that left"
+    )
+    record_left(topic, pid, "remove")
+    refresh_pool(topic)
+    return 0
+
+
+def merge(topic: str, keep: str, other: str) -> int:
+    """Merge `other`, a second record of the pool paper `keep`, into it (docs/formats.md, "Paper IDs")."""
+    if keep == other:
+        sys.exit("give two different records: the one to keep, then the one to merge into it")
+    for pid in (keep, other):
+        if pool_title(topic, pid) is None:
+            sys.exit(f"{pid} is not a pool paper; nothing merged")
+    if keep.startswith("CorpusId:") and not other.startswith("CorpusId:"):
+        sys.exit(f"keep the arXiv record: merge {keep} into {other}, not the other way round (docs/formats.md)")
+    secs = sections(survey_path(topic).read_text())
+    if other in {row_id(line) for h, _, _, line in table_rows(secs.get("Coreset", "")) if h and h[0] == "paper"}:
+        sys.exit(
+            f"{other} is a Coreset row; a merge keeps {keep}'s record. Settle the row first: Selection demotes it and "
+            f"selects {keep} in its place (Demotions); then merge"
+        )
+    title = cast("str", pool_title(topic, other))
+    delete_rows(topic, "Pool", other)
+    write_rejections(
+        topic,
+        [(other, f'{MERGED}{keep}{MERGED_TAIL} (docs/formats.md, "Paper IDs")')],
+        {other: title},
+    )
+    print(f"merged {other} into {keep}: its Pool row deleted, and the merge recorded in graphs/{topic}/rejected.md")
+    print("log line (if a Coreset row stands on it, add the record's venue to its `venue+year`):")
+    print(f"- **Corrections to existing rows:** {other} — merged into {keep}, another record of the same paper: <why>")
+    record_left(topic, other, "merge")
+    refresh_pool(topic)
+    return 0
+
+
 def main(argv: list[str]) -> int:
     """Run the command line; returns the exit status."""
     commands: dict[str, Callable[[str], int]] = {
@@ -699,12 +913,18 @@ def main(argv: list[str]) -> int:
         "late": late,
         "remap": remap,
         "reject": lambda t: reject(t, argv[2:]),
+        "remove": lambda t: remove(t, argv[2:]),
+        "merge": lambda t: merge(t, argv[2], argv[3]),
     }
     # `reject` takes an ID and a reason, or neither and lines on stdin, which must then not be a terminal.
     if argv and argv[0] == "reject" and (len(argv) == 3 or (len(argv) == 2 and sys.stdin.isatty())):
         print(__doc__.strip())
         return 2
-    if len(argv) < 2 or argv[0] not in commands or (argv[0] not in ("add", "reject") and len(argv) != 2):
+    arity = {"remove": len(argv) >= 4, "merge": len(argv) == 4}
+    if argv and argv[0] in arity and not arity[argv[0]]:
+        print(__doc__.strip())
+        return 2
+    if len(argv) < 2 or argv[0] not in commands or (argv[0] not in ("add", "reject", *arity) and len(argv) != 2):
         print(__doc__.strip())
         return 2
     if not survey_path(argv[1]).exists():

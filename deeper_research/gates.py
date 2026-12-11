@@ -58,7 +58,7 @@ from deeper_research.check import (
     words,
 )
 from deeper_research.coverage import counted, render, sheet
-from deeper_research.screen import judged, verdicts
+from deeper_research.screen import judged, left_pool, verdicts
 
 GATES = [
     ("G0", "ready"),
@@ -215,6 +215,8 @@ class Ctx:
     fringe: dict[str, Any] | None
     screen: str | None
     rejected: str | None
+    merged: dict[str, str]
+    removed: set[str]
     expand: dict[str, Any] | None
     expand_screen: str | None
     # Set by r_evidence only when some full-text quote could not be checked; run reads it with getattr.
@@ -257,6 +259,9 @@ class Ctx:
         self.fringe = json.loads(read(d / "fringe.json") or "null")
         self.screen = read(d / "fringe-screen.md")
         self.rejected = read(d / "rejected.md")
+        # Papers that left the pool (deeper_research/assign.py merge and remove): a merged record stands for the pool
+        # paper it was merged into, and a removed one was taken out by the user (H12).
+        self.merged, self.removed = left_pool(self.rejected)
         self.expand = json.loads(read(d / "expand.json") or "null")
         self.expand_screen = read(d / "expand-screen.md")
 
@@ -267,6 +272,10 @@ class Ctx:
     def ow(self, label: str) -> str:
         """Open work's `label` bullet, its occurrences joined by spaces; empty if it has none."""
         return " ".join(self.open_work.get(label, []))
+
+    def in_pool(self, pid: str | None) -> bool:
+        """Whether a paper is in the pool, under its own ID or, merged, as the pool paper it was merged into."""
+        return pid is not None and (pid in self.pool or self.merged.get(pid) in self.pool)
 
     def pending(self) -> list[str]:
         """The halts whose recorded decision is still `pending`, sorted."""
@@ -354,7 +363,7 @@ def r_orientation(c: Ctx) -> str | None:
         )
     if not themes:
         problems.append('`Orientation` names no themes (`themes: "<phrase>", ...`), so expansion has nothing to search')
-    out = sorted(set(ids) - c.pool)
+    out = sorted(i for i in set(ids) if not c.in_pool(i) and i not in c.removed)
     if out:
         problems.append(f"frontier candidates not in the pool: {out}; add them with `deeper_research/assign.py add`")
     return "; ".join(problems) or None
@@ -459,7 +468,7 @@ def r_expansion_added(c: Ctx) -> str | None:
         x = cands.get(s, {})
         pid = canonical(x)
         if v[0].startswith("yes") and not (
-            pid in c.pool
+            c.in_pool(pid)
             or " ".join(words(x.get("title", ""))) in pool_titles
             or (pid and pid in unseen)
             or (x.get("title") and x["title"] in unseen)
@@ -593,7 +602,7 @@ def r_fringe_added(c: Ctx) -> str | None:
             continue
         x = cands.get(s, {})
         pid = x.get("arxiv") or x.get("corpus")
-        if pid in c.pool or " ".join(words(x.get("title", ""))) in pool_titles:
+        if c.in_pool(pid) or " ".join(words(x.get("title", ""))) in pool_titles:
             continue
         if (x.get("title") or s) in c.ow("Papers that could not enter the pool") or (
             pid and pid in c.ow("Papers that could not enter the pool")
@@ -966,6 +975,7 @@ def r_seeds(c: Ctx) -> str | None:
 
     alias = {r["corpus"]: pid for pid, r in c.records.items() if isinstance(r, dict) and r.get("corpus")}
     seeds = [alias.get(i, i) for i in orientation_parts(c.line("Orientation"))[0]]
+    seeds = [c.merged.get(i, i) for i in seeds if i not in c.removed]  # a merged seed is the paper it was merged into
     unseen = c.ow("Papers that could not enter the pool")
     absent = sorted(i for i in seeds if i not in c.pool and i not in unseen)
     out = sorted(i for i in seeds if c.pool_cluster.get(i) and i not in c.coreset_ids)
@@ -1562,7 +1572,7 @@ def history(c: Ctx) -> tuple[list[str], list[str]]:
                 f"the log entry of {e['date']} was changed since the last commit (earlier entries are never "
                 f"rewritten; add a pointer instead): {gone[0][:80]!r}"
             )
-    record = " ".join(c.L.get(k, [""])[0] for k in ("Halts", "Corrections to existing rows", "Demotions"))
+    record = " ".join(" ".join(c.L.get(k, [])) for k in ("Halts", "Corrections to existing rows", "Demotions"))
     # Removing None leaves the IDs of the rows with a paper link.
     old_pool = cast(
         "set[str]",

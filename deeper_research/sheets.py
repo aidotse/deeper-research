@@ -55,6 +55,9 @@ def main(argv: list[str]) -> int:  # noqa: C901
 
     assigned = dict(report["assignment"])
     assigned.update({p: x["cluster"] for p, x in report.get("late", {}).items()})
+    # Papers that left the pool since the clustering (deeper_research/assign.py remove and merge) are not shown.
+    removed = report.get("removed", {})
+    assigned = {p: c for p, c in assigned.items() if p not in removed}
     by_s2 = {cache[a]["s2"]: a for a in assigned if a in cache}
     indeg = dict.fromkeys(assigned, 0)
     for a in assigned:
@@ -169,7 +172,7 @@ def main(argv: list[str]) -> int:  # noqa: C901
         "| score | year | cluster | refs | coreset | paper |",
         "| -- | -- | -- | -- | -- | -- |",
     ]
-    for f in report["fringe"][:FRINGE]:
+    for f in [f for f in report["fringe"] if f["id"] not in removed][:FRINGE]:
         a = f["id"]
         rows.append(
             f"| {f['score']:.2f} | {f['year'] or ''} | {label(f['cluster'])} | "

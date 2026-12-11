@@ -175,8 +175,11 @@ A Semantic Scholar record without an arXiv ID may still have one. A preprint and
 records, and only one of them carries the arXiv ID; the other's open-access PDF may be on arXiv. The tools look in both
 places. `deeper_research/check.py` fails on a `CorpusId` row whose paper has an arXiv ID, on one paper listed under two
 IDs, and on two pool rows with the same title, and notes near-identical titles. Keep the arXiv record, and merge the
-other into it: its venue goes into `venue+year`. Log the merge under `Corrections to existing rows`. A merge is not a
-deletion, so it needs no permission.
+other into it with `deeper_research/assign.py merge <topic> <kept id> <other id>`, which deletes the other's Pool row
+and records it in `rejected.md` as merged into the kept one; a Coreset row on the other record moves to the kept one
+first. Its venue goes into the row's `venue+year`. Log the merge under `Corrections to existing rows`, as the command
+prints it. A merge is not a deletion, so it needs no permission. The tools then read the other record as the kept paper:
+the G1 gate counts its screening rows as in the pool, and the collectors leave it out.
 
 A second record of a pool paper is never rejected: it is in scope, and the pool row already stands for it. Leave it out.
 `deeper_research/assign.py reject` refuses one, found by a shared arXiv or corpus ID or by a near-identical title, and
@@ -225,7 +228,7 @@ One entry per pass, in date order. An entry's lines keep the order below, so a l
 - **Coreset:** N rows
 - **Demotions:** <id> — <role> in <cluster id>, replaced by <id>, and why
 - **Late papers:** none | YYYY-MM-DD: N assigned to their nearest cluster (<id> -> <cluster id>, ...); late since the
-  last full clustering: M of P (X%) | YYYY-MM-DD: reclustered (<why>); remap: <the `changes:` line of
+  last full clustering: M of P (X%)[; with R removed, M+R (Y%)] | YYYY-MM-DD: reclustered (<why>); remap: <the `changes:` line of
   `deeper_research/cluster.py`'s printout>
 - **Output check:** N problems returned, F fixed, R rejected (<problem>: <why>; ...) | none returned[; round R: ...]
 - **Coverage test:** round R: K of N sampled candidates changed the output (<id>: <what it changed>, ...); new
@@ -527,7 +530,7 @@ audit sheets, through `deeper_research/audit.py`; and the verifying agents write
 | `fringe.json` (1.3 MB) | the fringe candidates: route, metadata, references, embedding; the seeds of the `new` route | `deeper_research/fringe.py collect` (step 2) | `deeper_research/assign.py add-fringe` | yes |
 | `expand.json` | expansion's collections, one per round (the first, then each targeted expansion): every traversal's and search's full result, what was not put on the sheet and why, and each candidate's title, abstract and IDs; while a collection is unfinished, its progress, so that a rerun resumes | `deeper_research/expand.py collect` (step 2, and each targeted expansion) | `deeper_research/assign.py add-expand`; `deeper_research/check.py` (`G1`) | yes |
 | `expand-screen.md` (about 200 tokens a row) | expansion's screening sheet: one numbered row per candidate, with title and abstract, and the agent's `in scope` (`yes` or `no`; `maybe` while undecided) and `reason`. It only grows: a row keeps its number and verdict across collections | `deeper_research/expand.py collect` appends the rows; the screening agents fill `in scope` and `reason` with `deeper_research/expand.py judge` | `deeper_research/assign.py add-expand`; `deeper_research/check.py` (`G1`) | yes: the judgements are part of the pass's record |
-| `rejected.md` | the candidates judged out of scope in orientation and expansion: paper (its title linked by its ID, or the ID alone in rows written before 2026-11-11), date, reason | `deeper_research/assign.py reject` (step 1, and any rejection outside the sheets); `deeper_research/assign.py add-expand`, for each `no` on `expand-screen.md` | reviewers; `deeper_research/expand.py` and `deeper_research/fringe.py`, which do not collect a rejected paper again; `deeper_research/check.py` (`G1`) | yes: the judgements are part of the pass's record |
+| `rejected.md` | the candidates judged out of scope in orientation and expansion, and the papers that left the pool, by merge or by the user's decision (`H12`): paper (its title linked by its ID, or the ID alone in rows written before 2026-11-11), date, reason | `deeper_research/assign.py reject` (step 1, and any rejection outside the sheets); `deeper_research/assign.py add-expand`, for each `no` on `expand-screen.md`; `deeper_research/assign.py remove` and `merge` | reviewers; `deeper_research/expand.py` and `deeper_research/fringe.py`, which do not collect a rejected paper again; `deeper_research/check.py` (`G1`) | yes: the judgements are part of the pass's record |
 | `fringe-screen.md` (120 KB, about 30k tokens) | the blind screening sheet: one numbered row per candidate, shuffled, without its route or year, with the agent's `in scope` (`yes` or `no`; `maybe` while undecided) and `reason` | `deeper_research/fringe.py collect` writes the rows, keeping earlier judgements on a rerun; the screening agents fill `in scope` and `reason` with `deeper_research/fringe.py judge` (step 2) | `deeper_research/assign.py add-fringe`; `deeper_research/check.py` (`G1`) | yes: the judgements are part of the pass's record |
 | `naming-sheet.md` (about 3k tokens) | per computed cluster: size, stability, diagnostics and notes, most-cited papers, most recent papers with their citations per month, sub-clusters | `deeper_research/sheets.py` (step 3) | the naming agent (step 3) and the selection agents (step 4) | no: regenerable |
 | `fringe-sheet.md` (about 1k tokens) | the highest fringe scores, with year, cluster, reference count, and whether the paper is a coreset row | `deeper_research/sheets.py` (step 3) | the fringe-selection agent (step 4) | no: regenerable |

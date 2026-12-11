@@ -130,17 +130,32 @@ hand:
 - `uv run python -m deeper_research.assign late <topic>` processes the late papers as one batch: it runs
     `deeper_research/pool.py` in full, which fetches their data and prints its own `Pool` line, assigns each to the
     cluster its `k` nearest clustered papers favour, each voting with its similarity, records the assignment in
-    `clusters.json` (`late`), writes the column, and prints the log's `Late papers` line. If late papers would exceed
-    10% of the pool, it assigns nothing, prints `RECLUSTER:` with the count and the exact share, and exits 3: recluster
-    instead.
+    `clusters.json` (`late`), writes the column, and prints the log's `Late papers` line. A paper removed since the
+    clustering gives no vote. If late papers, with the papers removed since, would exceed 10% of the pool, it assigns
+    nothing, prints `RECLUSTER:` with the count and the exact share, and exits 3: recluster instead.
 - `uv run python -m deeper_research.assign reject <topic> <paper-id> <reason>` records a candidate judged out of scope
     in `graphs/<topic>/rejected.md`, with the date and the reason, so that the judgement can be reviewed
     (`docs/gates.md`). Without a paper ID, it reads one `<paper-id><TAB><reason>` per line from stdin, and records them
     all, or none if any line is wrong. It refuses a paper already in the pool: leaving the pool needs the user's
-    permission (`H12`). It also refuses another record of a pool paper, such as its venue version, found by a shared
-    arXiv or corpus ID or by a near-identical title: that paper is in scope, and is left out instead (`docs/formats.md`,
-    "Paper IDs"). For this it fetches each paper's record from Semantic Scholar, and names the paper in its row by the
-    title it finds there.
+    permission (`H12`), and `remove` then does it. It also refuses another record of a pool paper, such as its venue
+    version, found by a shared arXiv or corpus ID or by a near-identical title: that paper is in scope, and is left out
+    instead (`docs/formats.md`, "Paper IDs"). For this it fetches each paper's record from Semantic Scholar, and names
+    the paper in its row by the title it finds there.
+- `uv run python -m deeper_research.assign remove <topic> <paper-id> <the user's reason>` takes a pool paper out once
+    the user has agreed (`H12`). It deletes its Pool row and any Coreset row with its bib entry; records it in
+    `rejected.md`, the reason beginning "removed from the pool by the user's decision (H12)"; re-judges `no` its `yes`
+    rows on the screening sheets, matched by ID or title, and those of any record merged into it, printing the new
+    `Expansion` line or the `Fringe` line's count; names any coverage sheet that lists it; records the removal in
+    `clusters.json`, where it counts toward the recluster threshold as a late paper does, printing `RECLUSTER:` above
+    10%; and runs `deeper_research/pool.py`, which fetches nothing new, to refresh `cites` and print the `Pool` line.
+    For each Coreset row it deletes, it prints a `Demotions` line. It reminds the main session to name the paper in the
+    `Halts` entry, which the history check reads. The evidence file stays, as the record.
+- `uv run python -m deeper_research.assign merge <topic> <kept id> <other id>` merges a second record of a pool paper
+    into it (`docs/formats.md`, "Paper IDs"). It keeps the arXiv record, refusing to keep a `CorpusId` over an arXiv ID,
+    and refuses while the other record is a Coreset row. It deletes the other's Pool row, records it in `rejected.md` as
+    "merged into <kept id>", and in `clusters.json` as a removal, counted as `remove` counts one; then refreshes
+    `cites`, and prints the `Corrections to existing rows` and `Pool` lines. The G1 gate reads a merged record's
+    screening rows, seeds and frontier candidates as the kept paper.
 - `uv run python -m deeper_research.assign remap <topic>` runs after a recluster. It moves each name to the new cluster
     it matched, clears the ones that did not match, and lists the new clusters to name. Until it has run, `clusters`
     refuses, so old names cannot land on new clusters.

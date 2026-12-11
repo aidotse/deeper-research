@@ -71,6 +71,22 @@ def existing_entries(path: Path) -> dict[str, str]:
     return entries
 
 
+def drop(topic: str, ids: list[str]) -> list[str]:
+    """Drop the entries of `ids` from the topic's bib file, keeping its header and the other entries verbatim.
+
+    For deeper_research/assign.py `remove`, which deletes a paper's coreset row: the coreset and the bib stay in
+    parity without a fetch. Returns the IDs whose entries were dropped.
+    """
+    path = ROOT / "bib" / f"{topic}.bib"
+    have = existing_entries(path)
+    gone = [i for i in ids if i in have]
+    if gone:
+        lines = path.read_text().splitlines(keepends=True)
+        header = "".join(lines[: next((n for n, line in enumerate(lines) if not line.startswith("%")), len(lines))])
+        path.write_text(header + "\n" + "\n\n".join(e for i, e in have.items() if i not in gone) + "\n")
+    return gone
+
+
 def fetch(ids: list[str]) -> dict[str, dict[str, Any]]:
     """Return metadata for arXiv papers from the arXiv API, keyed by arXiv ID."""
     # arXiv throttles bursts with transient 406/429/503 responses, so retry

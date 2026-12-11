@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from deeper_research import screen
 from deeper_research.check import same_title, words
 from deeper_research.screen import Papers, abstract_cell, tldr_cell, verdict_table
 
@@ -119,3 +120,15 @@ def test_stub_tldr_counts_as_none() -> None:
     """The stub rule applies to Semantic Scholar's tldr too, which then fills no abstract cell."""
     assert tldr_cell({"tldr": {"text": "and"}}) == ""
     assert tldr_cell({"tldr": {"text": "It studies collapse in recursive training."}}) != ""
+
+
+def test_left_pool_reads_a_kept_corpus_id_whole() -> None:
+    """A record merged into a CorpusId is read as merged into that whole ID, not into `CorpusId` (the review of E54)."""
+    text = (
+        "| paper | date | reason |\n| -- | -- | -- |\n"
+        "| [A](https://api.semanticscholar.org/CorpusId:111) | 2026-12-11 | "
+        f"{screen.MERGED}CorpusId:222{screen.MERGED_TAIL} (docs/formats.md) |\n"
+        "| [B](https://arxiv.org/abs/2401.00002) | 2026-12-11 | "
+        f"{screen.REMOVED}, 2026-12-11: out of scope |\n"
+    )
+    assert screen.left_pool(text) == ({"CorpusId:111": "CorpusId:222"}, {"2401.00002"})

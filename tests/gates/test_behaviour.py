@@ -20,7 +20,7 @@ from typing import IO, Any, cast
 
 import pytest
 
-from deeper_research import assign, fringe, gates, net, screen
+from deeper_research import assign, fringe, gates, net, screen, sheets
 from deeper_research import check as chk
 from deeper_research import expand as ex
 from deeper_research.inputs import read_input, read_targets
@@ -1350,3 +1350,114 @@ def test_second_coverage_round(check: Check) -> None:
     check("a recency candidate needs its title", r.returncode == 1 and "title" in r.stderr, r.stderr)
     r = cov("judge", T, "2", "--recency", stdin=f"{new}\tno change\tit restates what the output says\tA title\n")
     check("a new pool paper is accepted as a recency candidate", r.returncode == 0, r.stdout + r.stderr)
+
+
+def test_remove_and_merge(check: Check, monkeypatch: pytest.MonkeyPatch) -> None:
+    """assign.py remove (a paper the user took out, H12) and merge (a second record of a pool paper): E54, E162."""
+    f = build()
+
+    def offline(*a: object, **kw: object) -> None:
+        raise AssertionError("remove and merge fetch nothing")
+
+    # local: a top-level import would bind pool's get_json before the other tests replace net.get_json; and since
+    # pool binds it at its import, both names are replaced here
+    from deeper_research import pool  # noqa: PLC0415
+
+    monkeypatch.setattr(net, "get_json", offline)
+    monkeypatch.setattr(pool, "get_json", offline)
+    pool.main([T])  # the fixture's Pool cells, as pool.py fills them, so that later changes are the commands' own
+
+    def call(fn: Callable[..., int], *args: object) -> str:
+        """Run a command in-process; return what it prints, or `EXIT <message>` when it exits."""
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            try:
+                fn(*args)
+            except SystemExit as e:
+                return f"EXIT {e}"
+        return out.getvalue()
+
+    def paste(out: str, label: str) -> None:
+        """Replace the log's `label` line by the one the command printed."""
+        line = next(ln for ln in out.splitlines() if ln.startswith(f"- **{label}:**"))
+        resub(S, rf"^- \*\*{label}:\*\*.*\n(?:  .*\n)*", line + "\n")
+
+    # remove: a pool paper an expansion row judged in scope
+    gone, merged_into = f["expanded"][0], f["expanded"][1]
+    out = call(assign.remove, T, [gone, "outside", "the", "topic"])
+    rej = (G / "rejected.md").read_text()
+    check("remove deletes the Pool row", gone not in assign.pool_ids(T), out)
+    check("remove records the paper in rejected.md as the user's", f"{screen.REMOVED}, " in rej and gone in rej, rej)
+    said = screen_verdicts((G / "expand-screen.md").read_text())
+    check("remove re-judges its expansion row `no`", said[f["s2s"][0]][0] == "no", str(said))
+    check("remove names the coverage sheet that lists it", "coverage-1.md" in out, out)
+    check(
+        "remove records the removal in clusters.json",
+        gone in json.loads((G / "clusters.json").read_text())["removed"],
+        out,
+    )
+    paste(out, "Expansion")
+    paste(out, "Pool")
+    code, res = run()
+    check("after remove and its two lines pasted, the check passes", code == 0, res)
+
+    # merge: a second record of a pool paper
+    out = call(assign.merge, T, merged_into, f["rows"][0])
+    check("merge refuses a Coreset row as the record to drop", out.startswith("EXIT") and "Coreset row" in out, out)
+    keep = next(p for p in assign.pool_ids(T) if p not in f["rows"] and p != merged_into)
+    out = call(assign.merge, T, keep, merged_into)
+    check("merge deletes the other record's Pool row", merged_into not in assign.pool_ids(T), out)
+    check(
+        "merge records the other record as merged into the kept one",
+        screen.left_pool((G / "rejected.md").read_text())[0] == {merged_into: keep},
+        out,
+    )
+    check(
+        "merge prints the Corrections line", f"- **Corrections to existing rows:** {merged_into} — merged" in out, out
+    )
+    paste(out, "Pool")
+    code, res = run()
+    check("after merge, its `yes` expansion row counts as the kept paper: the check passes", code == 0, res)
+
+    # remove a Coreset row: the frontier candidate fr1, an anchor; its bib entry goes, the Orientation line still holds
+    out = call(assign.remove, T, [f["fr1"], "taken", "out", "by", "the", "user"])
+    bib = (ROOT / "bib" / f"{T}.bib").read_text()
+    check(
+        "remove deletes the Coreset row and its bib entry",
+        f["fr1"] not in chk.sections(S.read_text())["Coreset"] and f["fr1"] not in bib,
+        out,
+    )
+    check("remove prints the Demotions line", f"- **Demotions:** {f['fr1']} — anchor in" in out, out)
+    paste(out, "Pool")
+    code, res = run()
+    check(
+        "a removed frontier candidate passes g1.orientation; the role it left is open work",
+        "g1.orientation" not in res and fails(res) == ["g3.roles", "g4.coreset-line"],
+        res,
+    )
+
+    # remove the paper a record was merged into: the merged record's `yes` row leaves with it (the review of E54)
+    out = call(assign.remove, T, [keep, "out", "of", "scope"])
+    said = screen_verdicts((G / "expand-screen.md").read_text())
+    check("remove re-judges the rows of a record merged into the paper", said[f["s2s"][1]][0] == "no", out)
+    check("remove asks for the paper in the H12 entry", f"name {keep} in the `Halts` line's H12 entry" in out, out)
+    paste(out, "Expansion")
+    paste(out, "Pool")
+    code, res = run()
+    check("after it, G1 holds", not [x for x in fails(res) if x.startswith("g1.")], res)
+
+    # the naming sheet leaves out papers that left the pool
+    with contextlib.redirect_stdout(io.StringIO()):
+        sheets.main([T])
+    sheet = (G / "naming-sheet.md").read_text()
+    check(
+        "the naming sheet leaves out removed and merged papers",
+        not {gone, keep, merged_into} & set(re.findall(r"`([^`]+)`", sheet)),
+        sheet[:400],
+    )
+
+    # removals count toward the recluster threshold
+    jset("clusters.json", lambda d: d["removed"].update({f"x{i}": {} for i in range(20)}))
+    other = next(p for p in assign.pool_ids(T) if p not in f["rows"])
+    out = call(assign.remove, T, [other, "out", "now"])
+    check("with removals above 10% of the pool, remove prints RECLUSTER", "RECLUSTER: late and removed" in out, out)

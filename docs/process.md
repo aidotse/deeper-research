@@ -177,7 +177,8 @@ from their decision (see "Cluster review").
 
 **Halt: permission.**
 
-- `H12` — a paper should leave the pool. Deletion needs the user's explicit permission ("Rules for re-runs").
+- `H12` — a paper should leave the pool. Deletion needs the user's explicit permission ("Rules for re-runs"), and is
+    done with `deeper_research/assign.py remove`.
 
 **Halt: requested by the user.**
 
@@ -668,7 +669,9 @@ the log's `Late papers` line. Only then does a late paper take a role.
 Recluster instead, with `deeper_research/cluster.py`, in two cases. Both return the pass to step 3 ("Returning to step
 3" below).
 
-- `Many late papers` — late papers since the last full clustering would exceed 10% of the pool.
+- `Many late papers` — late papers since the last full clustering, together with the papers that have left the pool
+    since (`deeper_research/assign.py remove` and `merge`), would exceed 10% of the pool. A paper leaving moves the
+    clusters as one arriving does (the user's decision, 2026-12-09, after the audit's finding `E158`).
     `deeper_research/assign.py late` refuses and says so. On `reasoning-legacy`, reclustering after dropping a random
     20% of the papers agrees with the full clustering at ARI 0.76 at the chosen level, so a few late papers rarely move
     the clusters. A large addition can: adding the fringe candidates there, 118 at the time (16 of them from a route
@@ -843,14 +846,17 @@ Verification can also find a selection error (`docs/verification.md`, `role`), r
 - A row, in any role, whose paper the input's `exclude` covers. The paper should leave the pool, which needs the user's
     permission: the pass halts (`H12`), with the full text's words as the argument. The halt also asks for the waiver of
     `g3.fringe-quota` if deleting a `fringe` row would leave fewer than five, and says if a coverage round counted the
-    paper, whose verdict is then judged again. If the user agrees, the paper leaves the pool. Its role, unless `fringe`,
-    is offered to Selection once, as for an uncheckable row; if no paper fills it and the cluster's alignment requires
-    it, it goes under `Empty roles`, a bridge as `<cluster id> — bridge:<cluster id> — <what was searched>`. If the user
-    does not agree, the row stays. One marked `(unsure: ...)` on a paper a coverage round counted does not halt. That
-    the paper changed the output weighs against the doubt. So the item stays under `Selection errors`, the row stays
-    with it, and the user settles it at the end of the pass ("Cluster review"). A sure one still halts. Why: in the
-    whole-pass confirmation run, two such halts in step 7 each cost a leg, and the user kept both papers (the user's
-    decision, 2026-12-11, after the audit's finding `E165`).
+    paper, whose verdict is then judged again. If the user agrees, the paper leaves the pool, by
+    `uv run python -m deeper_research.assign remove <topic> <id> <the user's reason>`, which also deletes its row, its
+    bib entry and its `yes` on the screening sheets, and prints the lines to log; the `Halts` entry names the paper. Its
+    role, unless `fringe`, is offered to Selection once, as for an uncheckable row; if no paper fills it and the
+    cluster's alignment requires it, it goes under `Empty roles`, a bridge as
+    `<cluster id> — bridge:<cluster id> — <what was searched>`. If the user does not agree, the row stays. One marked
+    `(unsure: ...)` on a paper a coverage round counted does not halt. That the paper changed the output weighs against
+    the doubt. So the item stays under `Selection errors`, the row stays with it, and the user settles it at the end of
+    the pass ("Cluster review"). A sure one still halts. Why: in the whole-pass confirmation run, two such halts in step
+    7 each cost a leg, and the user kept both papers (the user's decision, 2026-12-11, after the audit's finding
+    `E165`).
 - A row whose paper may fall outside the input's `Topic` sentence, where no `exclude` line covers it. It is settled as
     an `exclude` one is: the pass halts (`H12`), with the full text's words and the part of the `Topic` sentence in
     doubt as the argument, and the same follows from the user's answer. Why: a verifier's doubt about the topic itself
@@ -1024,7 +1030,10 @@ coreset rows.
     stays in the pool, and the log records the demotion and why.
 - **Deletion needs permission.** Remove a paper from the pool only if it is conclusively shown to be factually wrong or
     out of scope, and only with the user's explicit permission. Asking is a halt (`H12`): state the argument in the
-    `STOP:` report, and the main session puts it to the user.
+    `STOP:` report, and the main session puts it to the user. If the user agrees, `deeper_research/assign.py remove`
+    takes the paper out, keeping the Pool, the Coreset, the screening sheets, `rejected.md`, the bib and the
+    clustering's count in step, rather than edits by hand (the user's decision, 2026-12-11, after the audit's finding
+    `E162`).
 - **Corrections are logged.** Edit a row in place and record the change in that pass's log entry.
 - Where a later pass supersedes a caveat recorded in an earlier one, leave the earlier text intact and add a pointer
     saying what superseded it. The old entry is an accurate record of the pass it describes.
