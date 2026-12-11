@@ -92,7 +92,7 @@ others; the main session then writes it, in the "After every dispatch" row. Ever
 | 5 | Fetch the full texts | main: `uv run python -m deeper_research.fulltext <topic> --abstract` | — | `graphs/<topic>/fulltext/` | exit 0, after running it again while it exits 4 (`rerun:`, its time budget spent; "When a pass ends", `H3`); the papers it could not fetch are listed, and their rows are uncheckable; every PDF-sourced paper's bibliography cut is checked by hand (`docs/tooling.md`, "Full text") |
 | 5 | Characterise and verify | `survey-pass` "Verification", one per at most four rows of a block of at most two clusters, in parallel | the fetched full texts, through `deeper_research/fulltext.py show` and Grep; snippet search to find passages | every cell and `source`; `graphs/<topic>/evidence/<id>.md` per row; `Log:` `Corrections to existing rows`; `Open work:` the rows still needing verification, with why; `Selection errors` | every row verified, corrected, or uncheckable (`docs/verification.md`, "Outcomes") |
 | 5 | Check conditions | `survey-pass` "Condition check", one per block of at most two clusters, in parallel, once all Verification agents have returned, on the rows they just verified or corrected | each row's cells and its evidence file, not the full text | the cells, a dropped condition added or a contradicted claim fixed; `Open work:` `Unbacked phrases`; `Log:` `Corrections to existing rows`, for a row `full-text` before | every row handed over checked; `deeper_research/check.py` passes. Nothing is committed between the Verification dispatches and this row |
-| 5 | Replace uncheckable rows and selection errors, if any | `survey-pass` "Selection", for the clusters with an uncheckable row other than `fringe`, or a `dissent` selection error; main: `H12` for a row the input's `exclude` covers | the uncheckable rows and the `Selection errors`, with their roles | a verifiable paper in each role, the old row demoted (`Log:` `Demotions`); or `Open work:` that no verifiable paper fills it: an uncheckable row stays, a `dissent` selection error is demoted; for an `exclude` one, `Halts`, then as for an uncheckable row if the user takes the paper out, else the row stays ("Step 5: characterise and verify"); the settled `Selection errors` items removed | the new rows have been through the fetch, verification and condition-check rows again, and `Selection errors` is empty. Over 20% of rows still uncheckable halts the pass (`H10`) |
+| 5 | Replace uncheckable rows and selection errors, if any | `survey-pass` "Selection", for the clusters with an uncheckable row other than `fringe`, a `dissent` selection error, or a wrong clause; main: `H12` for a row the input's `exclude` covers, or whose paper may fall outside its `Topic` | the uncheckable rows and the `Selection errors`, with their roles | a verifiable paper in each role, the old row demoted (`Log:` `Demotions`); or `Open work:` that no verifiable paper fills it: an uncheckable row stays, a `dissent` selection error is demoted; for an `exclude` one, `Halts`, then as for an uncheckable row if the user takes the paper out, else the row stays ("Step 5: characterise and verify"); the settled `Selection errors` items removed | the new rows have been through the fetch, verification and condition-check rows again, and `Selection errors` is empty but for an unsure `exclude` one on a paper a coverage round counted, which waits for the user ("Step 5: characterise and verify"). Over 20% of rows still uncheckable halts the pass (`H10`) |
 | 5 | Bibliography, checks and sheets | main: `uv run python -m deeper_research.bib <topic>`, then `uv run python -m deeper_research.check <topic>`, then `uv run python -m deeper_research.sheets <topic>` | — | `bib/<topic>.bib`; `Coreset`, from the check's row count; the sheets, for step 7 | all exit 0 |
 | 5 | Gate `G4` | main: `uv run python -m deeper_research.check <topic> --gate G4` | — | `Gates` | passes |
 | 6 | Write the output | main | the Clusters and Coreset sections, never the pool, printed by `uv run python -m deeper_research.check <topic> --print Clusters` and `--print Coreset`; the evidence files of the rows each claim rests on | `outputs/<topic>.md` | `deeper_research/check.py <topic>` passes, and every claim matches the rows it cites |
@@ -613,12 +613,13 @@ information, and the action depends on the pattern:
 
 By default the pass does not halt here; the user reviews the clusters with the finished output. At the end of the pass,
 before writing `Ended`, the main session shows the user the output, the Clusters table and the viewer, and records the
-review in the `Clusters` line. The pass does not wait for it: without a review, `Clusters` keeps `not yet reviewed`. A
-review given after `Ended` goes into the next pass's entry instead, since an ended entry is never rewritten. This is
-affordable because verification belongs to a row, not to a cluster: a later change to the clustering costs re-selection
-and the verification of new rows only (see "Changing the clusters after a pass"). Halt before selecting the coreset only
-on one of the clustering conditions in "When a pass ends", `H4`–`H8`, or when the input asks for it (`H13`). Otherwise
-proceed to step 4.
+review in the `Clusters` line. It also puts to the user any `Selection errors` item left for them (step 5), and records
+each decision under `Halts`, as `H12`. The pass does not wait for it: without a review, `Clusters` keeps
+`not yet reviewed`. A review given after `Ended` goes into the next pass's entry instead, since an ended entry is never
+rewritten. This is affordable because verification belongs to a row, not to a cluster: a later change to the clustering
+costs re-selection and the verification of new rows only (see "Changing the clusters after a pass"). Halt before
+selecting the coreset only on one of the clustering conditions in "When a pass ends", `H4`–`H8`, or when the input asks
+for it (`H13`). Otherwise proceed to step 4.
 
 Apart from `H13`, these are signs that the topic was misread or the pool is degenerate. Found here, such a problem costs
 a fraction of what it costs after verification. The main session shows the user the Clusters table and the viewer, and
@@ -810,7 +811,7 @@ needing verification (`docs/verification.md`, "Outcomes"). A `fringe` row is not
 paper carries its idea.
 
 Verification can also find a selection error (`docs/verification.md`, `role`), reported under Open work's
-`Selection errors`. There are two kinds:
+`Selection errors`. There are three kinds:
 
 - A `dissent` row that does not contradict its cluster. The main session dispatches Selection once for that cluster's
     dissent. For an item marked `(unsure: ...)`, Selection first applies the dissent test to the row; if the row does
@@ -826,9 +827,25 @@ Verification can also find a selection error (`docs/verification.md`, `role`), r
     paper, whose verdict is then judged again. If the user agrees, the paper leaves the pool. Its role, unless `fringe`,
     is offered to Selection once, as for an uncheckable row; if no paper fills it and the cluster's alignment requires
     it, it goes under `Empty roles`, a bridge as `<cluster id> — bridge:<cluster id> — <what was searched>`. If the user
-    does not agree, the row stays.
+    does not agree, the row stays. One marked `(unsure: ...)` on a paper a coverage round counted does not halt. That
+    the paper changed the output weighs against the doubt. So the item stays under `Selection errors`, the row stays
+    with it, and the user settles it at the end of the pass ("Cluster review"). A sure one still halts. Why: in the
+    whole-pass confirmation run, two such halts in step 7 each cost a leg, and the user kept both papers (the user's
+    decision, 2026-12-11, after the audit's finding `E165`).
+- A row whose paper may fall outside the input's `Topic` sentence, where no `exclude` line covers it. It is settled as
+    an `exclude` one is: the pass halts (`H12`), with the full text's words and the part of the `Topic` sentence in
+    doubt as the argument, and the same follows from the user's answer. Why: a verifier's doubt about the topic itself
+    otherwise has no route but a halt the spec does not name (the user's decision, 2026-12-11, after the audit's finding
+    `E164`).
 
-The main session removes an item from `Selection errors` once it is settled. Why only these two: anchor and frontier
+The Condition check can also find a wrong clause: a clause of a row's `selected because`, outside its quoted claim, that
+one of the row's full-text quotes contradicts, on a row that still fills its role. It does not edit the clause. It
+returns it under `Selection errors`, marked `(wrong clause: <the clause>)`, with the quote. The main session dispatches
+Selection for that row, which rewrites the clause in one line to agree with the quote and demotes nothing, and logs the
+change under `Corrections to existing rows`. Why: a verifier flagged such a clause on a partial dissent it passed, and
+no step could correct it (the user's decision, 2026-12-11, after the audit's finding `E163`).
+
+The main session removes an item from `Selection errors` once it is settled. Why only these kinds: anchor and frontier
 rows are chosen by citation counts and recency, and bridge and fringe rows mainly by the graph and the fringe score,
 which the full text does not change; selection reads abstracts and verification the full text, so on any topic some
 dissents and some scope calls will turn out wrong (the user's decision, 2026-12-02, after the audit's finding `E127`).

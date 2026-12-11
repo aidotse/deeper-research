@@ -169,15 +169,16 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
         clusters across passes", and after a recluster "Late papers"; `docs/formats.md`, "2. Clusters" and "1. Retrieval
         log".
 - **Selection** (step 4), one agent per block of at most two clusters, in parallel; and in step 5, for a cluster with an
-    uncheckable row other than `fringe`, a `dissent` selection error, or a row the user took out of scope (`H12`). Hand
-    over: the block's cluster ids and their alignment, and the lines of the `deeper_research/check.py` printout for
-    those clusters (pool size, roles filled, in-degree leaders); the frontier candidates of the `Orientation` line,
-    pasted; the input's seeds in the block's clusters, from the `Orientation` line, which each join the coreset, in a
-    role only where its test picks them, else as an extra `frontier` ("Sizing"); the log's `Dimensions` line; the
-    input's `exclude` lines; in step 5, the rows whose roles it is to fill, with why, instead; in step 7's Revise, each
-    paper the coverage round counted, with what it changed and its proposed role, together with all of the above but the
-    frontier candidates and the seeds, which step 4 has placed. Its `Tokens` entry in step 5, 6 or 7 names the step and
-    the paper, such as `Selection <cluster id> Revise 1 <id>`. The agent fills anchor, frontier and dissent per "Sizing"
+    uncheckable row other than `fringe`, a `dissent` selection error, a wrong clause, or a row the user took out of
+    scope (`H12`). Hand over: the block's cluster ids and their alignment, and the lines of the
+    `deeper_research/check.py` printout for those clusters (pool size, roles filled, in-degree leaders); the frontier
+    candidates of the `Orientation` line, pasted; the input's seeds in the block's clusters, from the `Orientation`
+    line, which each join the coreset, in a role only where its test picks them, else as an extra `frontier` ("Sizing");
+    the log's `Dimensions` line; the input's `exclude` lines; in step 5, the rows whose roles it is to fill, with why,
+    or the wrong clause and its quote, instead; in step 7's Revise, each paper the coverage round counted, with what it
+    changed and its proposed role, together with all of the above but the frontier candidates and the seeds, which step
+    4 has placed. Its `Tokens` entry in step 5, 6 or 7 names the step and the paper, such as
+    `Selection <cluster id> Revise 1 <id>`. The agent fills anchor, frontier and dissent per "Sizing"
     (`docs/process.md`, step 4), one anchor per cluster, and the extra frontier or bridge for a `high` cluster whose
     `Sub-clusters at the next finer level` line on `naming-sheet.md` ends `(internally divided)`; without that mark, the
     cluster is not divided. A dissent row's `selected because` quotes the claim that contradicts the cluster's central
@@ -194,8 +195,10 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     error's row it demotes either way, and if it finds no paper, no other `dissent` row is left in the cluster and its
     alignment requires one, it returns the role under `Empty roles`. In Revise, it never demotes a paper the coverage
     round counted: one found not to dissent takes the role step 7's list would give it other than `dissent`, `frontier`
-    at the least. At any step, it passes over a paper the input's `exclude` covers. Writes: Coreset rows, in its blocks
-    only. Returns, under `Log:`, its parts of `Dissent searches` and `Demotions`, and under `Open work:`, its empty
+    at the least. For a wrong clause, it rewrites that clause of the row's `selected because` in one line, to agree with
+    the quote, and demotes nothing (`docs/process.md`, step 5). At any step, it passes over a paper the input's
+    `exclude` covers. Writes: Coreset rows, in its blocks only. Returns, under `Log:`, its parts of `Dissent searches`
+    and `Demotions`, and a corrected clause as a `Corrections to existing rows` entry, and under `Open work:`, its empty
     roles and its new rows, for `Rows needing verification`; and, under `For the pool:`, dissent papers it found outside
     the pool, which the main session adds and assigns before dispatching Selection again for their cluster, or, for one
     with no abstract, records under Open work's `Papers that could not enter the pool`, and under `Empty roles` if the
@@ -252,14 +255,18 @@ or `--print Coreset:<cluster id>` for one block, never whole: it is mostly its P
     quotation marks, and changes nothing else; it adds that cell to the quote's evidence bullet. A quote about another
     setting, an ablation or a subset is not a contradiction, and a setup section naming fewer models or datasets than
     the cell lists is not one either (`docs/verification.md`, `datasets / models`). The user's decision, 2026-12-03,
-    after the audit's finding `E133`, a cell that said what its own evidence denied. On a row verified for the first
-    time, its edits are part of the verification. On a row already `full-text` before, each edit is a correction
-    (`docs/verification.md`, "Outcomes"). Writes: the cells it changes, and the evidence bullets it adds a cell to.
-    Returns: per row, each condition added and each contradiction fixed, with its cell and the evidence bullet it rests
-    on, by its cells and section, or `none`; under `Open work:`, its `Unbacked phrases`: a number, a named setting,
-    model or dataset, or a comparison, in `method summary`, `datasets / models`, `metric` or `result`, that no full-text
-    quote of the row supports, nor an `abstract` one for a number marked `[abstract-only]`, which it leaves in place,
-    and none already listed; and under `Log:`, its `Corrections to existing rows`.
+    after the audit's finding `E133`, a cell that said what its own evidence denied. It reads `selected because`,
+    outside its quoted claim, against the same quotes. A clause there that a quote contradicts, on a row that still
+    fills its role, it does not rewrite: it returns it as a `Selection errors` item marked `(wrong clause: <the clause>)`,
+    with the quote, for Selection to correct (the user's decision, 2026-12-11, after the audit's finding `E163`). On a
+    row verified for the first time, its edits are part of the verification. On a row already `full-text` before, each
+    edit is a correction (`docs/verification.md`, "Outcomes"). Writes: the cells it changes, and the evidence bullets it
+    adds a cell to. Returns: per row, each condition added and each contradiction fixed, with its cell and the evidence
+    bullet it rests on, by its cells and section, or `none`; under `Open work:`, its `Unbacked phrases`: a number, a
+    named setting, model or dataset, or a comparison, in `method summary`, `datasets / models`, `metric` or `result`,
+    that no full-text quote of the row supports, nor an `abstract` one for a number marked `[abstract-only]`, which it
+    leaves in place, and none already listed, and its wrong clauses, under `Selection errors`; and under `Log:`, its
+    `Corrections to   existing rows`.
     - Read: `docs/verification.md`, "Recording the evidence", "Outcomes" and its `datasets / models` bullet;
         `docs/formats.md`, "3. Coreset" and "5. Open work".
 - **Output check** (step 6), once for each writing of the output: after step 6, and after each Revise. Its `Tokens`

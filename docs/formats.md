@@ -398,7 +398,7 @@ What is known to be outstanding, so that work survives a session ending mid-pass
 - **Clusters not yet reviewed by the user:** <ids>
 - **Empty roles:** <cluster id> — <role> — <what was searched>
 - **Rows needing verification:** <id> — <why it is not yet verified>
-- **Selection errors:** <id> — <role> in <cluster id> — <why, in the full text's words>[ (unsure: <the doubt>)]
+- **Selection errors:** <id> — <role> in <cluster id> — <why, in the full text's words>[ (unsure: <the doubt>)][ (wrong clause: <the clause>)]
 - **Unbacked phrases:** <id> — <cell> — "<phrase>"
 - **Coverage-test candidates not yet assessed:** <id>
 - **Probes requested:** "<question>" — <status>
@@ -419,10 +419,13 @@ What goes under each heading:
 - `Empty roles` — a role a cluster's alignment requires that selection could not fill, with what was searched.
 - `Rows needing verification` — every coreset row still `abstract`-sourced, with why: not yet verified, or no full text
     could be fetched. Selection lists its new rows here; verification removes the ones it verifies.
-- `Selection errors` — a `dissent` row that does not contradict its cluster, or a row whose paper the input's `exclude`
-    covers, found by verification (`docs/verification.md`, `role`). Removed once step 5 has settled it
-    (`docs/process.md`, "Step 5: characterise and verify"). A verifier that is unsure whether a row is one reports it,
-    marked `(unsure: <the doubt>)`, so a doubt never goes unrecorded; step 5 says how it is settled.
+- `Selection errors` — a `dissent` row that does not contradict its cluster, a row whose paper the input's `exclude`
+    covers, or one whose paper may fall outside the input's `Topic` sentence, found by verification
+    (`docs/verification.md`, `role`). Removed once step 5 has settled it (`docs/process.md`, "Step 5: characterise and
+    verify"). A verifier that is unsure whether a row is one reports it, marked `(unsure: <the doubt>)`, so a doubt
+    never goes unrecorded; step 5 says how it is settled. The Condition check also returns here a clause of
+    `selected because` that a full-text quote contradicts, on a row that still fills its role, marked
+    `(wrong clause: <the clause>)`, with the quote as the why; Selection corrects it in one line.
 - `Unbacked phrases` — a phrase in a verified row's cell that no recorded quote supports, returned by the Condition
     check (`docs/dispatch.md`), not listed twice. A `<` or `>` in a phrase is written as a word, `below` or `above`.
     Step 6 settles each before a claim rests on it, and removes the item (`docs/process.md`, "Step 6: write the

@@ -66,9 +66,10 @@ Then check every cell:
 - `role` and `selected because` — still true in the light of the body text. A paper selected as dissent that turns out
   to agree with its cluster is a selection error, not a characterisation detail: what a dissent contradicts must be
   something the cluster's central claim states, or an assumption that claim rests on (`docs/process.md`, "Step 4:
-  select", `dissent`). A paper, in any role, that the input's `exclude` covers is a selection error too. These are the
-  only two: the other roles rest mainly on citation counts, recency, the graph or the fringe score, which the full text
-  does not change. When unsure whether a row is one, report it all the same, marked `(unsure: <the doubt>)`: Selection
+  select", `dissent`). A paper, in any role, that the input's `exclude` covers is a selection error too, and so is one
+  that may fall outside the input's `Topic` sentence where no `exclude` line covers it: say which part of the sentence
+  is in doubt. These are the only three: the other roles rest mainly on citation counts, recency, the graph or the
+  fringe score, which the full text does not change. When unsure whether a row is one, report it all the same, marked `(unsure: <the doubt>)`: Selection
   or the user settles it, and a doubt left in a report alone is lost. Verify the row's cells all the same, since it
   stays until the error is settled, and report it under `Selection errors` in Open work, with the full text's words that
   show it (`docs/process.md`, step 5, says what follows). Report it there only, not in the row's cells: the cells
