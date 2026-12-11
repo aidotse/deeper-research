@@ -34,18 +34,14 @@ what does not. It runs as a simulation audit (`docs/audits.md`): a narrow topic 
 "Phase 5: handed to a simulation audit". The legacy survey is now `reasoning-legacy`, and `inputs/reasoning.md` is the
 input for the rerun.
 
-- `Where it stands` — the narrow topic, `model-collapse`, is under way in `.audits/2026-10-12-sim/model-collapse/`; read
-    its `simulation.md` first. `plan` has converged, and `pool` too, on the harness's side: the user's decision of
-    2026-11-25, after iteration 7 passed `G1` with only `minor` findings of the harness's own and `E66`, Semantic
-    Scholar's 429s, from outside it (`segments/pool.md`, iteration 7). `pool` runs again on the lab's snapshot, now that
-    one exists. `clusters` converged in its iteration 3, after defects in `cluster.py` and `screen.py` (`E72`, `E76`)
-    were fixed (`segments/clusters.md`). `coreset` iteration 1 passed `G3` with 22 rows; its fixes are a lifted ceiling
-    on the headless runner's background agents (`E86`), one anchor per cluster, checked by script (`E87`), and a rule
-    for a dissent paper with no abstract (`E88`) (`segments/coreset.md`). Iteration 2 passed `G3` too, with six `guess`
-    findings now built: agent grouping, `Demotions`, partial dissent, `n/a` in every dimension, and drafting from
-    snippets. Iteration 3 passed `G3` too; its four narrower findings are built, among them a guard that a pass
-    dispatches only the pipeline's agents. `coreset` converged in iteration 4 (`sim-checkpoint-model-collapse-coreset`).
-    Next: `verification` iteration 1, from that checkpoint. Work happens on the branch `audit/model-collapse-pool-3`.
+- `Where it stands` — the narrow topic, `model-collapse`, is done but for its fixes:
+    `.audits/2026-10-12-sim/model-collapse/simulation.md`, read first. Every segment converged, three with measured
+    residuals the user accepted, and a whole-pass confirmation run on `model-collapse` itself, step 0 through `G5` with
+    no steering, ended `finished (F1)` on 2026-12-11 with no `blocker` and quality at or below those residuals
+    ("Whole-pass confirmation", "Results"). Next: the fixes the user approved for its findings, `E54` and `E157`–`E166`
+    ("Pending and watch"); then the figures to `docs/experiments.md`; then `reasoning` as a confirmation run and a wide
+    topic, as planned above. Work happens on the branch `audit/model-collapse-confirm`, stacked on PR #5
+    (`audit/model-collapse-verification`).
 
 - `Targeted expansion on no stable level`, from the `model-collapse` simulation, 2026-11-25 (`segments/clusters.md`,
     `E77`, `E83`) — the spec expands "the two smallest clusters at the level chosen", a first guess to revisit on a real

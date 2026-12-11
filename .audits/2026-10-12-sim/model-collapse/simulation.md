@@ -20,8 +20,9 @@ The sections, in order:
 Each segment's iterations are in `segments/<segment>.md`, created when the segment opens. The runners' raw reports are
 in `segments/runs/`.
 
-Next, as of 2026-12-07: every segment has converged; the whole-pass confirmation run, once the user approves its
-cost (`docs/audits.md`, "Confirmation runs"). Decided on
+Next, as of 2026-12-11: every segment has converged, and the whole-pass confirmation run ended with no `blocker` ("Whole-pass
+confirmation", "Results"). Left: the fixes the user approved for its findings ("Pending and watch"), then the
+audit's close. Decided on
 2026-12-04 between segments, the user's call on the auditor's deferred harness question: requests to arxiv.org's pages
 spaced 15 s apart across runs, as its robots.txt asks, with a time budget and resumable reruns (`0967fd0`), reviewed
 independently; `output` converged with a
@@ -123,11 +124,41 @@ code and docs at `7515019`, on the branch `audit/model-collapse-confirm`. Each s
 | `output` | clean: the Output check's 20 problems fixed | `minor` only; 10 of 10 sampled sentences faithful | `sim-confirm-model-collapse-output` |
 | `coverage` | `G5` passed, `finished (F1)` after 2 rounds; 27 rows; two `H12`s decided by the auditor | `E165`, `E166`; 0 of 26 coverage verdicts wrong; Revise's sentences 2 of 25 slightly off | `sim-confirm-model-collapse-coverage` |
 
-Result, 2026-12-11: the pass ran end to end, step 0 through `G5`, with no `blocker` and no restored checkpoint, in about
-13 legs of one runner session, six of them cut by the usage limit, for $119.48 as the run reports it. Its halts: `H5`
-and `H7` (the user's), three `H12`s (the user's, then two the auditor's by delegation). Not clean in the strict sense,
-since findings were made: `E157`–`E166` and `E54` recurring, all to fix after the run, none a `blocker`. The quality
-spot checks measured at or below the residuals the user accepted (`E137`, `E138`, `E146`).
+### Results
+
+The pass ran end to end, step 0 through `G5`, with no `blocker` and no restored checkpoint, and ended `finished (F1)`.
+
+How the pass ran:
+
+- `Size` — a pool of 301 papers (81 from orientation, 179 from expansion screening, 18 from the fringe, then targeted
+  expansions, one removal and 6 late papers), 4 clusters, and 27 coreset rows, all verified against the full text.
+- `Coverage` — two rounds: round 1 counted 3 of 11 candidates and did not converge; round 2 counted 1 of 15 (bound
+  39%) and converged.
+- `Cost` — $119.48 as the run reports it, list price on `claude-opus-5-5`, over about 13 legs of one runner session;
+  six legs were cut by the account's usage limit, and each resumed under the stopped-agent rule with nothing lost.
+- `Halts` — `H5` and `H7` (the user's: 3 clusters, then 4 after the curve moved; go on without a mitigations cluster);
+  three `H12`s (the user's for the first, three papers, one removed; the auditor's for the other two, by the user's
+  delegation of 2026-12-10, both kept).
+
+Quality, against the residuals the user accepted when `verification` and `output` converged:
+
+| check | this run | accepted residual |
+| -- | -- | -- |
+| verified rows, scored against frozen reference readings | 53 of 126 items on 8 recurring rows (52.5 before); about one moderate miss per dozen rows, a condition dropped | the same (`E137`, `E138`) |
+| 10 random output sentences, before step 7 | 10 of 10 faithful | about 3 slightly off in 10 (`E146`) |
+| sentences Revise changed | 2 of 25 mildly overstated, 0 wrong | — |
+| coverage verdicts | 0 of 26 wrong, 1 borderline | — |
+| the pass's own re-verification | 1 of 40 cells differs (3 in `coverage` iteration 2) | — |
+| the pass's own faithfulness sample | 14 of 15 supported, 0 unsupported (12 of 15 before) | — |
+| screening, roles and names | 0 wrong of 20 verdicts, 24 rows and 15 naming items | — |
+
+Every feature new since the iterated runs worked end to end on its first use: the seed rule and `g3.seeds` (`E142`,
+`E147`); selection errors with `(unsure: …)` and `H12` (`E127`, `E139`), which demoted the weakest dissent the coreset
+spot check had flagged; the Condition and Output checks; recency results entering the pool before the coverage sheet
+(`E150`); and the 15 s arXiv spacing (`0967fd0`).
+
+Not clean in the strict sense, since findings were made: `E157`–`E166`, and `E54` recurring, all to fix after the run
+and none a `blocker`. The user approved every fix as the auditor recommended, on 2026-12-11 ("Pending and watch").
 
 ## Found ahead of their segment
 
@@ -309,3 +340,21 @@ would show.
   leaving the pool (`H12`, merges) count toward the recluster threshold as additions do. Spec (`docs/process.md`,
   "Choosing the level", "Cluster review", "Late papers"), `cluster.py` and `assign.py`, with tests and an independent
   review.
+- `Fixes approved after the whole-pass run` (the user, 2026-12-11, every one as the auditor recommended), to do in this
+  order, each as code and tests, an independent review, then the docs:
+  - `E157`, `E158` — as above.
+  - `E159` — `match.py`: a part split off a matched cluster labelled `split`, not `reshuffled`; with a test.
+  - `E54`, `E162` — `assign.py merge` (two records of one paper) and `assign.py remove` (an `H12` removal), each
+    updating the Pool, the sheets, `rejected.md` and the bib together and logging the change; removals count toward the
+    recluster threshold (`E158`).
+  - `E163` — the Condition check may flag a wrong clause in `selected because`; Selection corrects it in one line, with
+    no demotion.
+  - `E165` — an unsure `exclude` selection error on a paper a coverage round counted goes to Open work, not `H12`; a
+    sure one still halts.
+  - `E164` — a doubt about the input's `Topic` sentence, with no `exclude` line covering it, is a third kind of selection
+    error, sent to `H12`.
+  - `E161` — `sheets.py` lists every frontier candidate's citation rate, not the top five only; a zero-citation tie may
+    skip a candidate that reports no result, saying so.
+  - `E166` — find what reflows `outputs/<topic>.md` between a runner's edits, then decide.
+- `Closing the audit`, after the fixes: the calibrated figures to `docs/experiments.md` (`docs/audits.md`, "What to
+  record"); `docs/roadmap.md`'s item on this audit brought up to date; the branches merged by PR.
