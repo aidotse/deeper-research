@@ -351,8 +351,10 @@ each package), so that a run can be reproduced exactly.
 
 `uv run python -m deeper_research.sheets <topic>` writes two compact sheets next to `clusters.json`, for the agents that
 would otherwise need the large JSON files. `naming-sheet.md` (step 3) gives, per computed cluster: its size and
-stability, its diagnostics and notes, its most-cited and most recent papers, and its sub-clusters, marked "internally
-divided" when at least two of them score 0.6 or more. `fringe-sheet.md` (step 4) lists the highest fringe scores, with
+stability, its diagnostics and notes, its most-cited and most recent papers, its papers of the last 12 months in the
+frontier role's order (every frontier candidate of the `Orientation` line first, then the five others with the highest
+rates), and its sub-clusters, marked "internally divided" when at least two of them score 0.6 or more. Papers that left
+the pool since the clustering are left out of both. `fringe-sheet.md` (step 4) lists the highest fringe scores, with
 year, cluster, reference count and whether the paper is already a coreset row. On `reasoning-legacy` they come to about
 2.8k and 0.8k tokens. Rerun it after naming, so that the sheets show the names. Each cluster's most recent papers carry
 their citations per month since publication, counted to the date the citations were fetched: the frontier role's measure

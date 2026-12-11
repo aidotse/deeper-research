@@ -742,11 +742,15 @@ roles exist, and why ranking alone is not enough, is in `docs/coresets.md` ("How
     months, or, in a cluster with nothing that recent, among its most recent papers. `Strongest` is judged in this
     order: a frontier candidate from the `Orientation` line, since WebSearch found the field discussing it; then impact,
     measured as citations per month since publication. The naming sheet lists each cluster's papers from the last 12
-    months, ranked that way. Where two papers tie on both, the one listed first under the cluster's
-    `Last 12 months, by   citations per month` on the naming sheet takes the role, since that list breaks an exact tie
-    by paper ID (the user's decision, 2026-11-26). In a cluster with nothing that recent, the higher rate under
-    `Most recent` decides, and an exact tie goes to the lower paper ID. Say in `selected because` what decided it: the
-    frontier candidate, the rate, or the tie-break.
+    months, ranked that way: every frontier candidate of the `Orientation` line first, each with its rate, then the five
+    others with the highest rates (the user's decision, 2026-12-11, after the audit's finding `E161`, where no candidate
+    was among a top five the sheet then listed). Where two papers tie on both, the one listed first under the cluster's
+    `Last 12 months, by citations per month, every frontier candidate first` takes the role, since that list breaks an
+    exact tie by paper ID (the user's decision, 2026-11-26). In a tie at zero citations, a paper that reports no result,
+    such as an essay, may be passed over for the next one listed, since it has no result to be the cluster's strongest;
+    `selected because` says so (`E161`). In a cluster with nothing that recent, the higher rate under `Most recent`
+    decides, and an exact tie goes to the lower paper ID. Say in `selected because` what decided it: the frontier
+    candidate, the rate, or the tie-break.
 - `dissent` — a paper that contradicts the cluster's central claim, the second sentence of its definition, breaks an
     assumption that claim depends on, or reports a negative result against it. Not dissent: a paper that names a
     limitation and then fixes it, or one that disagrees on a detail the central claim does not depend on. The test is

@@ -5,14 +5,16 @@ Usage: uv run python -m deeper_research.sheets <topic>
 Reads graphs/<topic>/clusters.json and pool.json and the survey, and writes two files alongside them:
 
   naming-sheet.md  per computed cluster: size, stability, its diagnostics and notes, its most-cited papers within the
-                   pool (in-degree), its most recent papers, its papers from the last 12 months ranked by citations per
-                   month (the candidates for its frontier role), and its sub-clusters with their most-cited papers.
+                   pool (in-degree), its most recent papers, its papers from the last 12 months (the candidates for its
+                   frontier role) in the role's order: every frontier candidate of the `Orientation` line first, then
+                   the five others with the most citations per month, each by its rate, an exact tie by paper ID; and
+                   its sub-clusters with their most-cited papers.
                    For step 3, naming, and step 4, selection. Each cluster shows its name once the Clusters table has
                    one.
   fringe-sheet.md  the highest fringe scores, with year, cluster, number of resolved references, and whether the paper
                    is already a coreset row. For step 4, fringe selection; read the abstracts through Asta.
 
-Standard library only; nothing is fetched.
+Nothing is fetched.
 """
 
 import json
@@ -22,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from deeper_research.check import row_id, sections, table_rows
+from deeper_research.fringe import frontier_candidates
 from deeper_research.graph import parse, topic_dir
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,6 +49,7 @@ def main(argv: list[str]) -> int:  # noqa: C901
     report: dict[str, Any] = json.loads((d / "clusters.json").read_text())
     cache: dict[str, dict[str, Any]] = json.loads((d / "pool.json").read_text())["papers"]
     papers = parse(topic)[4]
+    frontier = set(frontier_candidates(topic))
     secs = sections((ROOT / "surveys" / f"{topic}.md").read_text())
     names: dict[str, str] = {}
     for h, c, _, _ in table_rows(secs.get("Clusters", "")):
@@ -147,12 +151,17 @@ def main(argv: list[str]) -> int:  # noqa: C901
         out += ["", "Most recent:", ""]
         for a in sorted(members, key=lambda a: str(cache.get(a, {}).get("date") or year(a)), reverse=True)[:RECENT]:
             out.append(f"- `{a}` — {title(a)} ({cache.get(a, {}).get('date') or year(a)}){impact(a)}")
-        # The frontier role's candidates: the last 12 months, by impact.
-        rated = [(ar[1], a) for a in members if (ar := age_and_rate(a)) and ar[0] <= 12]
-        out += ["", "Last 12 months, by citations per month:", ""]
+        # The frontier role's candidates: the last 12 months, in the rule's order (docs/process.md, step 4): every
+        # frontier candidate of the Orientation line first, by rate; then the others by rate, the top RECENT_RATED.
+        rated = sorted(
+            ((ar[1], a) for a in members if (ar := age_and_rate(a)) and ar[0] <= 12), key=lambda x: (-x[0], x[1])
+        )
+        listed = [a for _, a in rated if a in frontier] + [a for _, a in rated if a not in frontier][:RECENT_RATED]
+        out += ["", "Last 12 months, by citations per month, every frontier candidate first:", ""]
         out += [
             f"- `{a}` — {title(a)} ({cache.get(a, {}).get('date') or year(a)}){impact(a)}"
-            for _, a in sorted(rated, key=lambda x: (-x[0], x[1]))[:RECENT_RATED]
+            + (" — frontier candidate" if a in frontier else "")
+            for a in listed
         ] or ["- none"]
         for i, sub in enumerate(cl["subclusters"], 1):
             sst = f"{sub['stability']:.2f}" if sub["stability"] is not None else "none"
