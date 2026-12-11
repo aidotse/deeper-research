@@ -34,14 +34,14 @@ what does not. It runs as a simulation audit (`docs/audits.md`): a narrow topic 
 "Phase 5: handed to a simulation audit". The legacy survey is now `reasoning-legacy`, and `inputs/reasoning.md` is the
 input for the rerun.
 
-- `Where it stands` — the narrow topic, `model-collapse`, is done but for its fixes:
+- `Where it stands` — the narrow topic, `model-collapse`, is done:
     `.audits/2026-10-12-sim/model-collapse/simulation.md`, read first. Every segment converged, three with measured
     residuals the user accepted, and a whole-pass confirmation run on `model-collapse` itself, step 0 through `G5` with
     no steering, ended `finished (F1)` on 2026-12-11 with no `blocker` and quality at or below those residuals
-    ("Whole-pass confirmation", "Results"). Next: the fixes the user approved for its findings, `E54` and `E157`–`E166`
-    ("Pending and watch"); then the figures to `docs/experiments.md`; then `reasoning` as a confirmation run and a wide
-    topic, as planned above. Work happens on the branch `audit/model-collapse-confirm`, stacked on PR #5
-    (`audit/model-collapse-verification`).
+    ("Whole-pass confirmation", "Results"). The fixes the user approved for its findings are in, but `E166`, the user's
+    to decide with two questions on `E54` and `E165` ("Pending and watch"); its costs and rates are in
+    `docs/experiments.md`. Next: `reasoning` as a confirmation run, then a wide topic, as planned above. The work is on
+    `audit/model-collapse-confirm`, stacked on PR #5 (`audit/model-collapse-verification`), neither merged yet.
 
 - `Targeted expansion on no stable level`, from the `model-collapse` simulation, 2026-11-25 (`segments/clusters.md`,
     `E77`, `E83`) — the spec expands "the two smallest clusters at the level chosen", a first guess to revisit on a real
@@ -195,13 +195,6 @@ it stood 3, 6 and 9 months ago, clustered by the full method (measure, then leve
     papers).
 - `Caveats`: an earlier pass is simulated by dropping newer papers from today's curated corpus, so retrieval differences
     between passes are not simulated, and the result is optimistic; pools of 112–158 papers.
-
-### Token accounting
-
-The spec no longer carries cost estimates (user, 2026-10-12): a stale one misleads, and no rule decided by one. The
-`Tokens` log line still records each dispatch's usage. The simulation audit of 2026-10-12 measures costs per dispatch,
-with the model that ran them (`.audits/2026-10-12-sim/model-collapse/simulation.md`, "Measurements"). Once it ends, put
-the calibrated figures in `docs/experiments.md`, for human reviewers, noting that they depend on the model.
 
 ## Proposals to discuss
 

@@ -450,3 +450,13 @@ Spot checks:
 
 No `blocker`, and no row wrong on the auditor's reading; `E161` for after the run. Tagged
 `sim-confirm-model-collapse-coreset`.
+
+### Fixed after the run
+
+As the user approved on 2026-12-11, each as the auditor recommended:
+
+- `E54` — `389fce5`: `assign.py merge` (`pool.md`, "Fixed after the run").
+- `E161` — `14f0137`: the naming sheet lists every frontier candidate of the `Orientation` line from the last 12
+  months, first, each with its rate, then the five others by rate, under `Last 12 months, by citations per month,
+  every frontier candidate first`; the frontier rule lets a tie at zero citations pass over a paper that reports no
+  result, saying so in `selected because`. `docs/process.md`, step 4, `frontier`; `docs/tooling.md`, "Sheets".

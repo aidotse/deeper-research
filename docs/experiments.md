@@ -73,3 +73,54 @@ token figures are the harness's per-agent counts, which are comparable across ar
 they include). Two arms' runs were interrupted by a spend limit and rerun for the missing papers, so 5 of 27 rows of arm
 A and 14 of 27 of arm B have no token count. Midway, the rerun prompt for arm B added that a map's line numbers may be
 off. Decided (2026-10-10): verification reads with the section reader alone, with the appendix step added; no locator.
+
+## Costs and rates of a pass, measured
+
+The simulation audit of 2026-10-12 ran `model-collapse` segment by segment, then as one blind run from step 0 through
+`G5` (`.audits/2026-10-12-sim/model-collapse/simulation.md`, "Measurements" and "Whole-pass confirmation"). Its figures
+are measurements, not limits or estimates for the spec, which carries none. Read them with three caveats. They are from
+one narrow topic. They depend on the model, `claude-opus-5-5` throughout. And the dollar figures are list-price
+equivalents as the runs report them, not what the account pays.
+
+What a token count means. The `Tokens` line records the Agent tool's `subagent_tokens`, which is the agent's final
+context size, not a cumulative count. An agent starts at about 18k tokens before its first tool call: the system prompt,
+its definition, `CLAUDE.md` and the tool schemas. Reading its brief's sections adds about 11k. So even the smallest
+dispatch, the Preflight, came to 34k–41k tokens.
+
+The whole-pass run, by segment. One runner session, about 13 legs, six of them cut by the account's 5-hour usage limit
+and resumed with nothing lost. It ended with a pool of 301 papers in 4 clusters and 27 coreset rows, all verified
+against the full text.
+
+| segment | cost | the largest dispatches, in tokens |
+| -- | -- | -- |
+| `plan` | $1.37 | Preflight 34k |
+| `pool` | $23.36 | Orient 233k; 14 expansion Screening agents, 1.15M in all; Reconcile 168k |
+| `clusters` | $12.27 | targeted Screening 30k–87k each; Reconcile 63k and 101k; Naming 75k–105k |
+| `coreset` | $7.41 | Selection of two clusters 167k and 176k; Fringe selection 126k |
+| `verification` | $33.94 | Verification of 4 rows 134k–159k; Condition check 99k–100k |
+| `output` | $3.31 | Output check 120k |
+| `coverage` | $37.82 | Coverage test 213k and 228k; Output check 172k–178k; Re-verification 129k; Judgement audit 121k |
+| the pass | $119.48 |  |
+
+The segment iterations measured the same dispatches across runs. Orient took 147k–233k tokens. A Screening agent of 100
+rows with whole abstracts took 70k–94k. A Reconcile over 1,163–1,458 rows took 159k–195k, and over a fringe sheet of
+about 115 rows 57k–90k. A Selection agent of two `high` clusters took 153k–179k and 18–28 minutes. A `pool` iteration
+cost $19.57–28.41, so the 5-hour usage limit fits one at most.
+
+Verification tokens per row (`R6`; the spec once estimated 26k). An agent verifying twelve rows spent 21k–26k per row,
+and one verifying four or fewer 36k–57k. The spec caps an agent at four rows, since the agents with twelve dropped the
+conditions papers' claims hold under (`E124`). The Condition check adds 8k–12k per row.
+
+Rates:
+
+- `Verification against reference readings` — on a 7-row subset read in full by separate agents, verification's
+    corrected cells matched 82–93% of the reference's corrections across iterations, and all items 53–63%. On the 8 rows
+    that recur in the whole-pass run, 53 of 126 items, against 52.5 at the last iterated confirmation.
+- `Coverage` — round 1 counted 3 of 11 candidates and did not converge. Its bound was 61%: the share of the pool's
+    worst-covered quarter that would change the output could, at 95% confidence, be that high (`docs/process.md`, step
+    7). Round 2 counted 1 of 15, bound 39%, and converged. The coverage radius was 0.500 in round 1 and 0.501 in round 2
+    at its maximum, and 0.174 at the 90th percentile in round 2.
+- `Judgement audits` (`T2`, `T3`) — the pass's blind re-verification agreed on 21 of 40 cells, partly on 18, and
+    differed on 1. Its faithfulness sample found 14 of 15 output sentences supported and 1 partly.
+- `The auditor's spot checks` — 0 wrong of 20 screening verdicts, 24 roles and 15 naming items; 10 of 10 random output
+    sentences faithful before step 7; 2 of 25 sentences Revise changed mildly overstated, none wrong.

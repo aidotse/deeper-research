@@ -1305,3 +1305,22 @@ Spot checks:
 
 No `blocker`. The verification quality matches the accepted residual; `E162`–`E164` for after the run. Tagged
 `sim-confirm-model-collapse-verification`.
+
+### Fixed after the run
+
+As the user approved on 2026-12-11, each as the auditor recommended:
+
+- `E162` — `389fce5`: `deeper_research/assign.py remove <topic> <id> <the user's reason>` does what the runner did by
+  hand, in one step: the Pool and Coreset rows, the bib entry, `rejected.md`, the screening sheets' `yes` re-judged
+  `no` (by ID or title, and for records merged into the paper), the `Expansion` line or `Fringe` count to replace, a
+  coverage sheet that lists it, the `Demotions` line, the `cites` cells and the `Pool` line, and the removal counted
+  toward a recluster (`E158`). The history check now reads every occurrence of a `Halts`, `Corrections` or
+  `Demotions` line, not the first only. `docs/process.md`, step 5 and "Rules for re-runs"; `docs/tooling.md`;
+  `docs/formats.md`.
+- `E163` — `6771e85`: the Condition check returns a clause of `selected because` that a full-text quote contradicts,
+  on a row that still fills its role, under `Selection errors`, marked `(wrong clause: …)`; Selection rewrites it in
+  one line and demotes nothing, logged under `Corrections to existing rows`. `docs/process.md`, step 5;
+  `docs/dispatch.md`, "Condition check" and "Selection"; `docs/formats.md`, "5. Open work".
+- `E164` — `6771e85`: a paper that may fall outside the input's `Topic` sentence, with no `exclude` line covering it,
+  is a third kind of selection error, settled as an `exclude` one is, at `H12`. `docs/process.md`, step 5;
+  `docs/verification.md`, `role`; `docs/formats.md`.

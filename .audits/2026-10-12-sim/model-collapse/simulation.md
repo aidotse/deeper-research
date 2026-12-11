@@ -160,6 +160,30 @@ spot check had flagged; the Condition and Output checks; recency results enterin
 Not clean in the strict sense, since findings were made: `E157`–`E166`, and `E54` recurring, all to fix after the run
 and none a `blocker`. The user approved every fix as the auditor recommended, on 2026-12-11 ("Pending and watch").
 
+### Fixes after the whole-pass run
+
+The fixes the user approved on 2026-12-11, each as the auditor recommended, done the same day on
+`audit/model-collapse-confirm`, in the approved order. Each is recorded in its segment file, under "Fixed after the
+run".
+
+| finding | commit | what changed |
+| -- | -- | -- |
+| `E157`, `E158`, `E159` | `9d8f3df` | `cluster.py`: `τ` reached within one standard error, the curve to three decimals with its error and a mark; every rerun chooses its level afresh, `--level stablest`, a rerun without the user's `--level` refused, `level decision moved` diagnosed and gated as `H5`; `match.py`: a part split off a matched cluster is `split` |
+| `E54`, `E162`, and `E158`'s removals | `389fce5` | `assign.py merge` and `remove`, each keeping the Pool, Coreset, sheets, `rejected.md`, bib and clustering count in step; removals count toward a recluster; the history check reads every `Halts`, `Corrections` and `Demotions` line |
+| `E163`, `E164`, `E165` | `6771e85` | spec only: a wrong clause in `selected because`, a doubt about the `Topic` sentence, an unsure `exclude` on a counted paper |
+| `E161` | `14f0137` | `sheets.py`: every frontier candidate on the naming sheet, first, with its rate; a zero-citation tie may pass over a paper with no result |
+| `E166` | — | found (`segments/coverage.md`): the project's `Stop` hook formats `outputs/*.md` at every turn's end; the fix is the user's call ("Pending and watch") |
+
+The independent review (a fresh agent given the approved texts and the diff, not the auditor's reading) found, each
+verified and fixed before the commits: a merged record whose kept paper is a `CorpusId` parsed as `CorpusId` alone, so
+the gates lost it; removed papers still on the naming sheet, one heading its cluster's anchor list; the new `H5`
+printed but neither written to `clusters.json` nor gated; the user's decision droppable by a rerun without `--level`,
+with a warning only; a pool-only removal with no `Halts` reminder, and the history check reading only the first of
+several log lines; sheet rows matched by title, and rows of a record merged into the removed paper, left `yes`. Left
+as they are: `recursive.py`, an experiment, keeps the old `τ` test; an undated frontier candidate is not listed, as
+the rule takes recent papers only. Tests at `14f0137`: 371 passed (346 before
+the fixes), and `uv run poe lint` clean twice.
+
 ## Found ahead of their segment
 
 None yet.
@@ -325,36 +349,21 @@ would show.
   `feat/local`).
 - `Usage limit`: iterations 4 and 5 were each split by the account's 5-hour limit. A `pool` iteration costs about
   $20, so one per window at most.
-- `E157`, to fix after the whole-pass confirmation run (the user, 2026-12-09, on the auditor's recommendation): its
-  `H5` came at level 3's stability 0.7489 against τ 0.75, with a standard error of about 0.027, printed as "0.75" beside
-  "no level reaches 0.75" (`E82`, second time). Every `H5` on this topic has been such a near miss. The fix: a level
-  reaches τ when its stability is within one standard error of it, the finest such level still chosen, and `H5` kept
-  for a real miss; and `cluster.py` prints enough digits that the curve cannot contradict its verdict. Spec
-  (`docs/process.md`, "Choosing the level") and code, with tests and an independent review.
-- `E158`, to fix after the whole-pass confirmation run (the user, 2026-12-09, on the auditor's recommendation): the
-  `H5` decision "3 clusters", made at level 3's 0.749, was kept by the runner after the `H7` expansion added 3 papers
-  and the recluster moved level 3 to 0.66 and level 4 to 0.70; the user then revised it to 4. The level is chosen once
-  and reused when the curve under it moves. The rule: every rerun of `cluster.py` chooses the level again from its own
-  curve (with `E157`); a user's level decision is recorded as a principle, such as "the most stable level", and
-  re-applied; a new `H5` only when the level so chosen differs from the one in use, showing both curves; and papers
-  leaving the pool (`H12`, merges) count toward the recluster threshold as additions do. Spec (`docs/process.md`,
-  "Choosing the level", "Cluster review", "Late papers"), `cluster.py` and `assign.py`, with tests and an independent
-  review.
-- `Fixes approved after the whole-pass run` (the user, 2026-12-11, every one as the auditor recommended), to do in this
-  order, each as code and tests, an independent review, then the docs:
-  - `E157`, `E158` — as above.
-  - `E159` — `match.py`: a part split off a matched cluster labelled `split`, not `reshuffled`; with a test.
-  - `E54`, `E162` — `assign.py merge` (two records of one paper) and `assign.py remove` (an `H12` removal), each
-    updating the Pool, the sheets, `rejected.md` and the bib together and logging the change; removals count toward the
-    recluster threshold (`E158`).
-  - `E163` — the Condition check may flag a wrong clause in `selected because`; Selection corrects it in one line, with
-    no demotion.
-  - `E165` — an unsure `exclude` selection error on a paper a coverage round counted goes to Open work, not `H12`; a
-    sure one still halts.
-  - `E164` — a doubt about the input's `Topic` sentence, with no `exclude` line covering it, is a third kind of selection
-    error, sent to `H12`.
-  - `E161` — `sheets.py` lists every frontier candidate's citation rate, not the top five only; a zero-citation tie may
-    skip a candidate that reports no result, saying so.
-  - `E166` — find what reflows `outputs/<topic>.md` between a runner's edits, then decide.
-- `Closing the audit`, after the fixes: the calibrated figures to `docs/experiments.md` (`docs/audits.md`, "What to
-  record"); `docs/roadmap.md`'s item on this audit brought up to date; the branches merged by PR.
+- `Fixes approved after the whole-pass run` — done on 2026-12-11 but `E166` ("Whole-pass confirmation", "Fixes after
+  the whole-pass run").
+- `E166`, the user's to decide: the project's `Stop` hook runs `mdformat` on `outputs/*.md` at the end of every main
+  session turn, so it rewraps the output while steps 6 and 7 are editing it (`segments/coverage.md`). The auditor's
+  recommendation: drop `outputs/*.md` from the hook, keeping `docs/*.md`; the commit hook still formats the output when the
+  pass commits it. Why it generalizes: `docs/tooling.md`, "Formatting", already exempts
+  "the files agents may be editing at that moment", and the output is one of them in steps 6 and 7 on every topic.
+- `E54`'s earlier ruling, the user's to confirm: on 2026-11-14 the user ruled that a retitled, revised journal version
+  is a paper of its own; the approved `merge` is for two records of one paper. Whether the seed's Nature record is one
+  paper with its preprint, as Selection treated it, decides whether a pass merges such pairs.
+- `E165`'s reach, the user's to decide: the approved rule covers an unsure `exclude` error on a counted paper; the new
+  `Topic` kind (`E164`) is a scope doubt too, and as written still halts on a counted paper. The auditor's
+  recommendation: the same rule for both, since the reason, that the counting weighs against the doubt, does not depend
+  on which line of the input the doubt is about.
+- `Closing the audit` — the calibrated figures in `docs/experiments.md`, "Costs and rates of a pass, measured", and
+  `docs/roadmap.md`'s item brought up to date; to push and merge, by the user's word: PR #5
+  (`audit/model-collapse-verification`), then `audit/model-collapse-confirm` stacked on it, and the local
+  `sim-*` tags.

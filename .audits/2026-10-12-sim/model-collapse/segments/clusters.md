@@ -278,3 +278,21 @@ Spot checks:
 
 No `blocker`. The findings are rules and a code label, recorded for after the run, and one weak central claim to watch.
 Tagged `sim-confirm-model-collapse-clusters`.
+
+### Fixed after the run
+
+As the user approved on 2026-12-11, each as the auditor recommended. Reviewed independently before its docs: two bugs and four gaps found, all fixed before the commit (`simulation.md`, "Fixes after the whole-pass run").
+
+- `E157` — `9d8f3df`: a level reaches `τ` within one standard error (`cluster.py`, `reaches`); the curve prints each
+  level as `clusters:stability±error`, three decimals, with `*` on each that reaches `τ`; the `Clustering` line's
+  stability carries its error. `docs/process.md`, "Choosing the level"; `docs/formats.md`; `docs/tooling.md`. On this
+  run's first curve, level 3 at 0.7489 ± 0.027 would have reached `τ`, and the first `H5` would not have come.
+- `E158` — `9d8f3df` and `389fce5`: every rerun chooses its level afresh; `--level stablest` records "the most stable
+  level" as a principle; a rerun without `--level` while the level in use is the user's is refused (exit 2); when the
+  same principle chooses another level, `clusters.json` diagnoses `level decision moved`, both curves print, and `G2`
+  requires `H5`; removals and merges count toward the 10% recluster threshold, give no vote in `late`, and are left out
+  of the next match. `docs/process.md`, "Choosing the level", "When a pass ends", "Cluster review", "Late papers";
+  `docs/gates.md`, `G2`.
+- `E159` — `9d8f3df`: a new cluster made mostly of one old cluster's papers, whatever became of the rest of that
+  cluster, is `split` from it, and the `changes:` line reads `c4 split off c2 (matched c3)`. `docs/process.md`,
+  "Late papers"; `docs/tooling.md`.

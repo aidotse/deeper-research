@@ -1061,3 +1061,14 @@ Spot checks:
 ### Result
 
 Clean: no `blocker`, and no wrong verdict in the sample. Tagged `sim-confirm-model-collapse-pool`.
+
+### Fixed after the run
+
+- `E54` — `389fce5`, as the user approved on 2026-12-11: `deeper_research/assign.py merge <topic> <kept> <other>` merges
+  a second record into the pool paper, as `docs/formats.md`, "Paper IDs", already asked, which no tool did. It keeps the
+  arXiv record, records the other in `rejected.md` as merged, so the collectors leave it out and the `G1` gate reads it
+  as the kept paper, and counts it as a removal toward a recluster (`E158`). Which pairs count as one paper is not
+  changed: the user's ruling of 2026-11-14 (above) kept a retitled, revised journal version as a paper of its own, and
+  Selection treated the seed's Nature record as one with its preprint (`coreset.md`, `E54`); whether that ruling still
+  stands is put to the user (`simulation.md`, "Pending and watch"). Record in `simulation.md`, "Fixes after the
+  whole-pass run".
