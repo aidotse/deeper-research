@@ -785,9 +785,13 @@ def r_clusters_line(c: Ctx) -> str | None:
 
 
 def r_diagnosis_halts(c: Ctx) -> str | None:
-    """A clusters.json diagnosis of no structure (H4) or no stable level (H5) is in `Halts`."""
+    """A clusters.json diagnosis of no structure (H4), no stable level or a level decision moved (H5) is in `Halts`."""
     cases = {d.get("case") for d in (c.report or {}).get("diagnostics", [])}
-    need = [h for case, h in (("no structure", "H4"), ("no stable level", "H5")) if case in cases and h not in c.halts]
+    need = [
+        h
+        for case, h in (("no structure", "H4"), ("no stable level", "H5"), ("level decision moved", "H5"))
+        if case in cases and h not in c.halts
+    ]
     return f"clusters.json diagnoses {', '.join(need)}'s condition, but `Halts` does not record it" if need else None
 
 

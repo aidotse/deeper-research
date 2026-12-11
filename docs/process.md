@@ -158,7 +158,8 @@ A halt is not always a fault. `no structure`, for example, is a finding about th
 from their decision (see "Cluster review").
 
 - `H4` — `no structure` (see "When stability fails").
-- `H5` — `no stable level`, still, after a targeted expansion and a rerun.
+- `H5` — `no stable level`, still, after a targeted expansion and a rerun; or `level decision moved`, the user's level
+    principle choosing another level on a rerun ("Choosing the level").
 - `H6` — a cluster cannot be rated for alignment from the input.
 - `H7` — a cluster the input expects (`expect`, in its `Clustering` section) is still missing after a targeted
     expansion.
@@ -508,12 +509,28 @@ and the sub-cluster rule in "Sizing".
 ##### Choosing the level
 
 Plot the stability against the number of clusters. The chosen level is the finest one whose stability reaches a
-threshold `τ`, 0.75 by default, even if a coarser level dips below `τ` on the way. On `reasoning-legacy`, for example,
-`τ` 0.70 would choose 12 clusters, past a dip to 0.67 at 8. Do not look for the largest single drop instead. Stability
-is usually highest at the coarsest level, so the largest drop tends to be the first one, from a trivially stable split
-into a still-stable one. `τ` is a convention, not a derived value, so the report also gives the level that `τ ± 0.05`
-would choose. The clusters at the chosen level are the survey's clusters. The level below is kept as sub-clusters, shown
-in the viewer and used by "Sizing" (step 4).
+threshold `τ`, 0.75 by default, even if a coarser level dips below `τ` on the way. A level reaches `τ` when its
+stability is within one standard error of it, or above, the error coming from the spread across reruns ("Stability
+tests"): a level a thousandth short of `τ` is no less stable than one at it. Why: every `H5` on `model-collapse` was
+such a near miss, 0.749 against 0.75 with an error of 0.027 (the user's decision, 2026-12-09, after the audit's finding
+`E157`). `deeper_research/cluster.py` prints each level's stability to three decimals with its error, and marks each
+level that reaches `τ`, so that the curve cannot read as a pass where the verdict is a miss. On `reasoning-legacy`, for
+example, `τ` 0.70 would choose 12 clusters, past a dip to 0.67 at 8. Do not look for the largest single drop instead.
+Stability is usually highest at the coarsest level, so the largest drop tends to be the first one, from a trivially
+stable split into a still-stable one. `τ` is a convention, not a derived value, so the report also gives the level that
+`τ ± 0.05` would choose. The clusters at the chosen level are the survey's clusters. The level below is kept as
+sub-clusters, shown in the viewer and used by "Sizing" (step 4).
+
+Every run of `deeper_research/cluster.py` chooses the level afresh from its own curve, a rerun after a targeted
+expansion or a recluster included. A level the user chose, at `H4` or `H5` or with the slider, is recorded as a
+principle and re-applied on every rerun with `--level`: `stablest`, the most stable level; `coarser` or `finer`, one
+step from the level `τ` chooses; or a number, only when the number itself is the user's reason. The `Halts` entry
+records the user's reason, not only the number of clusters. While the level in use is the user's, the tool refuses a
+rerun without `--level`. When the principle, re-applied, chooses another level than the one in use, the tool diagnoses
+`level decision moved` and prints both curves, and the pass halts for review (`H5`). A level that `τ` or the input's
+`granularity` moves needs no halt: `remap` carries the names over. Why: a decision of 3 clusters, made at 0.749, was
+kept after a recluster moved that level to 0.66 and the next to 0.70; the user's reason, the most stable level, chose 4
+(the user's decision, 2026-12-09, after the audit's finding `E158`).
 
 ##### The null model
 
@@ -628,8 +645,9 @@ records the halt and the user's decision in the log. Any change the user makes i
 How much detail to keep is a trade-off between detail and stability, so the level is shown to the user rather than only
 reported, whenever the review happens. The viewer's similarity map lays papers out by the clustering measure itself, and
 its level slider recolours the map at each computed level. If the user picks a different level, record it in the log as
-a manual override, and rerun `deeper_research/cluster.py <topic> --level <N>`, with `N` as the slider shows it. Then
-carry the names over with `deeper_research/assign.py remap` (see "Late papers").
+a manual override, with the user's reason, and rerun `deeper_research/cluster.py <topic> --level <principle>`: the
+reason as a principle, such as `stablest`, or `N` as the slider shows it when the number is the reason ("Choosing the
+level"). Then carry the names over with `deeper_research/assign.py remap` (see "Late papers").
 
 #### Late papers
 
@@ -663,13 +681,14 @@ Recluster instead, with `deeper_research/cluster.py`, in two cases. Both return 
 After a recluster, carry the names over: `deeper_research/cluster.py` matches the new clustering to the one the Clusters
 table names, by shared papers, and `deeper_research/assign.py remap <topic>` moves each name to the cluster it matched.
 Until then, `deeper_research/check.py` and `deeper_research/assign.py clusters` refuse. `remap` clears the `computed` id
-of a named cluster that matched nothing, and lists the new clusters. The naming agent then settles each: a new cluster
-that continues an old one, mostly the same papers under a new boundary, takes the old name (rename); of two old clusters
-that merged, the one `remap` matched keeps its name and the other is retired; any other unmatched cluster is retired.
-Retiring a cluster removes its Clusters row, and its coreset block once the block's rows have moved to the blocks their
-papers were computed into. It removes no paper. Every rename and retirement is said in the `Clustering rationale`. A
-clustering needs no remap until the Clusters table has names: so not the first clustering of a first pass, but every
-rerun after naming, on any pass.
+of a named cluster that matched nothing, and lists the new clusters, each with how it formed: `split` from an old
+cluster, a part split off one that matched included (`E159`), `merged`, `new` or `reshuffled`. The naming agent then
+settles each: a new cluster that continues an old one, mostly the same papers under a new boundary, takes the old name
+(rename); of two old clusters that merged, the one `remap` matched keeps its name and the other is retired; any other
+unmatched cluster is retired. Retiring a cluster removes its Clusters row, and its coreset block once the block's rows
+have moved to the blocks their papers were computed into. It removes no paper. Every rename and retirement is said in
+the `Clustering rationale`. A clustering needs no remap until the Clusters table has names: so not the first clustering
+of a first pass, but every rerun after naming, on any pass.
 
 #### Returning to step 3
 

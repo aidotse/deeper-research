@@ -1,7 +1,7 @@
 """Cluster a topic's pool by the method in docs/process.md, "Clustering method".
 
 Usage: uv run python -m deeper_research.cluster <topic> [--k 10] [--c 10] [--tau 0.75] [--reps 20] [--nulls 1]
-                                        [--levels 3,4,5,6,8,10,12,15,18,22] [--level coarser|finer|N]
+                                        [--levels 3,4,5,6,8,10,12,15,18,22] [--level coarser|finer|stablest|N]
 
 Reads the pool sidecar graphs/<topic>/pool.json (from deeper_research/pool.py). The similarity measure is fixed:
 `combined`, the text similarity (SPECTER2 embeddings) and the reference similarity (bibliographic coupling), each
@@ -10,7 +10,9 @@ of the two reference lists. For each level of a grid of cluster counts, it clust
 stability by time holdout and resampling. A holdout rerun recomputes the similarity on the older papers alone, rank
 normalisation included, as the pool would have been months ago, counting back from the newest publication date (a
 year alone does not count); a paper with neither a date nor a year is left out of every holdout. The chosen level is
-the finest whose stability is at least --tau, 0.75 by default, even if a coarser level dips below it. If every holdout
+the finest whose stability reaches --tau, 0.75 by default, within one standard error, even if a coarser level dips below
+it; the curve prints each level's stability to three decimals with its standard error, and marks each that reaches
+--tau with `*`. If every holdout
 cutoff is skipped (less than 30% of the pool older than it), or no paper has a publication date, stability is the
 resampling score alone, and the printout says so.
 
@@ -24,10 +26,15 @@ paper without reference data is scored by its text; then ranked once within its 
 nearest to it by publication date. The score is a percentile within that cohort.
 
 The input's `granularity` steering (docs/formats.md) moves the chosen level one step coarser or finer, or to the
-level of N clusters; --level does the same as a user override and takes precedence. A level below tau is flagged.
+level of N clusters; --level does the same as a user override and takes precedence, and also takes `stablest`, the most
+stable level (of two equally stable, the finer). A level below tau is flagged. Each value is a principle, applied
+afresh to this run's curve, so a user's level decision is re-applied with the same --level on every rerun.
 
 If a previous clusters.json exists, the new clustering is matched to it by shared papers (deeper_research/match.py,
-`match`), so that `deeper_research/assign.py remap` can carry cluster names over.
+`match`), so that `deeper_research/assign.py remap` can carry cluster names over; papers that left the pool since
+(deeper_research/assign.py remove and merge) are left out of the match. It then compares this run's level with the
+level in use: with both curves where they differ, and `HALT: H5` where the same --level principle that chose the
+level in use now chooses another (docs/process.md, "Choosing the level").
 
 Writes graphs/<topic>/clusters.json and prints the retrieval log's `Clustering` line. Deterministic: every random
 choice is seeded, and `params` records the seeds, the defaults used and the installed package versions. Usage errors
@@ -374,18 +381,40 @@ def level_stats(
 # --- choices --------------------------------------------------------------------------------------
 
 
-def choose_level(levels: list[dict[str, Any]], tau: float) -> tuple[int, str]:
-    """The finest level whose stability reaches tau, even if a coarser level dips below it (docs/process.md)."""
-    ok = [j for j, lv in enumerate(levels) if lv["stability"] >= tau]
-    if not ok:
-        return 0, f"no level reaches stability {tau}; coarsest level used"
-    j = max(ok, key=lambda j: levels[j]["clusters"])
-    after = (
-        f"; next level {levels[j + 1]['clusters']} clusters at {levels[j + 1]['stability']:.2f}"
-        if j + 1 < len(levels)
-        else ""
+def reaches(lv: dict[str, Any], tau: float) -> bool:
+    """Whether a level's stability reaches tau: within one standard error of it, or above (docs/process.md)."""
+    return bool(lv["stability"] + (lv.get("stability_se") or 0.0) >= tau)
+
+
+def stab(lv: dict[str, Any]) -> str:
+    """A level's stability as printed: three decimals and its standard error, so that no rounding meets tau."""
+    return f"{lv['stability']:.3f} ± {lv.get('stability_se') or 0.0:.3f}"
+
+
+def curve_text(curve: list[dict[str, Any]], tau: float) -> str:
+    """A stability curve on one line, `clusters:stability±se`, with `*` on each level that reaches tau."""
+    return " ".join(
+        f"{lv['clusters']}:{lv['stability']:.3f}±{lv.get('stability_se') or 0.0:.3f}{'*' if reaches(lv, tau) else ''}"
+        for lv in curve
     )
-    return j, f"finest level with stability >= {tau}: {levels[j]['stability']:.2f}{after}"
+
+
+def choose_level(levels: list[dict[str, Any]], tau: float) -> tuple[int, str]:
+    """The finest level whose stability reaches tau, even if a coarser level dips below it (docs/process.md).
+
+    A level reaches tau when its stability is within one standard error of it, or above.
+    """
+    ok = [j for j, lv in enumerate(levels) if reaches(lv, tau)]
+    if not ok:
+        return 0, f"no level reaches stability {tau}, within one standard error; coarsest level used"
+    j = max(ok, key=lambda j: levels[j]["clusters"])
+    after = f"; next level {levels[j + 1]['clusters']} clusters at {stab(levels[j + 1])}" if j + 1 < len(levels) else ""
+    return j, f"finest level with stability reaching {tau}, within one standard error: {stab(levels[j])}{after}"
+
+
+def stablest(curve: list[dict[str, Any]]) -> int:
+    """The index of the most stable level; of two equally stable levels, the finer."""
+    return max(range(len(curve)), key=lambda j: (curve[j]["stability"], curve[j]["clusters"]))
 
 
 def mid_percentile(x: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -512,12 +541,13 @@ def diagnose(
                 "action": "use very few clusters, possibly one, and halt for review (H4)",
             }
         )
-    passing = [lv for lv in curve if lv["stability"] >= tau]
+    passing = [lv for lv in curve if reaches(lv, tau)]
     if not passing:
         out.append(
             {
                 "case": "no stable level",
-                "detail": f"no level reaches {tau}; {thin_share:.0%} of papers have fewer than {THIN_REFS} references",
+                "detail": f"no level reaches {tau}, within one standard error; {thin_share:.0%} of papers have fewer "
+                f"than {THIN_REFS} references",
                 "action": "expand the thinnest regions (step 2) and rerun; if still unstable, take the coarsest level "
                 "and halt for review (H5), so that the user chooses with the slider",
             }
@@ -528,7 +558,7 @@ def diagnose(
             {
                 "clusters": [],
                 "text": f"Broad scope: only the coarsest level ({curve[0]['clusters']} clusters, "
-                f"stability {curve[0]['stability']:.2f}) reaches {tau}. The clusters are "
+                f"stability {stab(curve[0])}) reaches {tau}. The clusters are "
                 "real; say so in the Clustering rationale and continue.",
             }
         )
@@ -613,7 +643,11 @@ def steer(
     curve: list[dict[str, Any]],
     tau: float,
 ) -> tuple[int, str, str]:
-    """Apply --level, or else the input's granularity steering, to the level the rule chose."""
+    """Apply --level, or else the input's granularity steering, to the level the rule chose.
+
+    `coarser` and `finer` move one level from the rule's choice; `stablest` takes the most stable level; a number takes
+    that level. Each is a principle, applied afresh to every curve (docs/process.md, "Choosing the level").
+    """
     how = opt(argv, "--level", None, str)
     source = "user override" if how else "granularity steering"
     if how is None:
@@ -622,6 +656,8 @@ def steer(
         return li, rule, reason
     if how == "coarser":
         new = max(li - 1, 0)
+    elif how == "stablest":
+        new = stablest(curve)
     elif how == "finer":
         new = min(li + 1, len(levels) - 1)
     elif how.isdigit() and int(how) in levels:
@@ -631,16 +667,18 @@ def steer(
         new = [lv["clusters"] for lv in curve].index(int(how))
     else:
         msg = (
-            f"--level or granularity must be coarser, finer, or one of this pool's levels: targets {levels}, "
+            f"--level or granularity must be coarser, finer, stablest, or one of this pool's levels: targets {levels}, "
             f"reached {[lv['clusters'] for lv in curve]}; not {how!r}"
         )
         if source == "user override":
             usage(msg)  # a bad --level is a usage error; a bad granularity in the input is not
         sys.exit(msg)
-    st = curve[new]["stability"]
-    flag = f"; below tau ({st:.2f})" if st < tau else ""
+    flag = "" if reaches(curve[new], tau) else f"; below tau ({stab(curve[new])})"
     if flag:
-        print(f"WARNING: the steered level, {curve[new]['clusters']} clusters, has stability {st:.2f}, below tau")
+        print(
+            f"WARNING: the steered level, {curve[new]['clusters']} clusters, has stability {stab(curve[new])}, below "
+            "tau by more than one standard error"
+        )
     return (
         new,
         f"{rule}, moved by {source} ({how})",
@@ -663,7 +701,7 @@ def clustering_line(
 ) -> str:
     """The retrieval log's Clustering line, in the form docs/formats.md gives."""
     nxt = (
-        f"; next finer level {curve[li + 1]['clusters']} clusters at {curve[li + 1]['stability']:.2f}"
+        f"; next finer level {curve[li + 1]['clusters']} clusters at {stab(curve[li + 1])}"
         if li + 1 < len(curve)
         else "; no finer level"
     )
@@ -672,17 +710,67 @@ def clustering_line(
     cuts = ", ".join(cutoffs) if cutoffs else "none (all skipped; stability from resampling only)"
     return (
         f"- **Clustering:** measure {MEASURE}; level {chosen['clusters']} clusters by rule {rule}, "
-        f"stability {chosen['stability']:.2f}{nxt}; τ ± 0.05 would give {lo} | {hi} clusters; "
+        f"stability {stab(chosen)}{nxt}; τ ± 0.05 would give {lo} | {hi} clusters; "
         f"grid {[lv['clusters'] for lv in curve]}; τ={tau}, k={k}, c={c:g}; holdout cutoffs {cuts}; "
         f"diagnostics: {diag}; manual overrides: {override}"
     )
+
+
+def decision_in_use(topic: str) -> str | None:
+    """The rule of the clustering in use, if a user's --level chose its level; else None.
+
+    The clustering in use is the one the Clusters table names: the baseline of a rerun not yet remapped, else the last.
+    """
+    out = topic_dir(topic) / "clusters.json"
+    if not (out.exists() and named_computed(topic)):
+        return None
+    prev = json.loads(out.read_text())
+    named = prev["previous"] if prev.get("previous") and not prev["previous"].get("remapped") else prev
+    rule = named.get("rule") or ""
+    return rule if "user override" in rule else None
+
+
+def principle_moved(in_use: dict[str, Any], level: int, how: str | None) -> bool:
+    """Whether the --level principle that chose the level in use, re-applied, now chooses another level (H5)."""
+    was = in_use.get("level")
+    return (
+        was is not None and level != was and how is not None and f"user override ({how})" in (in_use.get("rule") or "")
+    )
+
+
+def level_lines(
+    prev: dict[str, Any], level: int, rule: str, curve: list[dict[str, Any]], tau: float, how: str | None
+) -> list[str]:
+    """The printed comparison of this run's level with the level in use, the one the Clusters table names.
+
+    Every rerun chooses its level afresh from its own curve (docs/process.md, "Choosing the level"). A level the user
+    chose is re-applied as a principle, with --level; when the same principle now picks another level than the one in
+    use, the user decides again (H5), shown both curves. A new --level is a new decision, and halts nothing.
+    """
+    was, was_rule, was_curve = prev.get("level"), prev.get("rule") or "", prev.get("curve")
+    if was is None:
+        return []  # a clusters.json written before the level was recorded
+    out = [f"\nlevel in use: {was} clusters, by rule {was_rule}; this run: {level} clusters, by rule {rule}"]
+    if level == was:
+        return out
+    if was_curve:
+        out.append(f"  curve in use:  {curve_text(was_curve, tau)}")
+    out.append(f"  curve now:     {curve_text(curve, tau)}")
+    if principle_moved(prev, level, how):
+        out.append(
+            f"HALT: H5 — the user's level decision, re-applied as --level {how}, now chooses {level} clusters, not "
+            f"the {was} in use; show the user both curves"
+        )
+    elif how is None:
+        out.append(f"the level changed with the curve, from {was} to {level} clusters; remap carries the names over")
+    return out
 
 
 def match_lines(prev: dict[str, Any]) -> list[str]:  # noqa: C901
     """The printed lines of a match to the previous clustering.
 
     The printout of a match to the previous clustering: each new cluster and where it came from, then every change
-    in one line: splits, merges, absorptions, new and reshuffled clusters, and vanished ones.
+    in one line: splits, parts split off, merges, absorptions, new and reshuffled clusters, and vanished ones.
     """
 
     def num(key: str) -> tuple[int, str]:
@@ -712,6 +800,11 @@ def match_lines(prev: dict[str, Any]) -> list[str]:  # noqa: C901
             changes.append(f"{b} new ({x['fresh']:.0%} of its papers new)")
         elif x["case"] == "reshuffled":
             changes.append(f"{b} reshuffled from several clusters")
+        elif x["case"] == "split" and old[x["from"][0]]["case"] != "split":
+            # A part split off an old cluster that matched, merged or was absorbed elsewhere (E159).
+            a = x["from"][0]
+            rest = f"{old[a]['case']} {names(old[a]['to'])}" if old[a]["to"] else old[a]["case"]
+            changes.append(f"{b} split off {a} ({rest})")
     frags = prev.get("fragments") or {}
     if frags.get("old") or frags.get("new"):
         changes.append(
@@ -777,6 +870,13 @@ def main(argv: list[str]) -> None:  # noqa: C901
     tau, n_nulls = opt(argv, "--tau", TAU, float), opt(argv, "--nulls", NULLS, int)
     if n_nulls < 1:
         usage("--nulls must be at least 1; the null draw is the `no structure` guard")
+    decided = decision_in_use(topic)
+    if decided and "--level" not in argv:
+        usage(
+            f"the level in use was the user's decision ({decided}): rerun with --level and the principle the log "
+            'records for it, so that it is re-applied to the new curve (docs/process.md, "Choosing the level"); a '
+            "different --level is a new decision, the user's to make"
+        )
     papers = parse(topic)[4]
     sidecar = json.loads((topic_dir(topic) / "pool.json").read_text())
     cache = sidecar["papers"]
@@ -818,7 +918,7 @@ def main(argv: list[str]) -> None:  # noqa: C901
 
     rng = np.random.default_rng(0)  # one stream across the levels, so the resamples match earlier runs of this method
     curve = [level_stats(S, k, L, cutoffs, dates, reps, rng, subset_sim(T, C, recs, c)) for L in levels]
-    print(f"  {MEASURE:9}" + " ".join(f"{lv['clusters']:>3}:{lv['stability']:.2f}" for lv in curve))
+    print(f"  {MEASURE:9}" + curve_text(curve, tau) + f"   (* reaches τ {tau}, within one standard error)")
 
     # The null curve: the same pipeline on structure-free data, for the `no structure` guard only.
     draws: list[tuple[NDArray[np.float64], Callable[[NDArray[np.intp]], NDArray[np.float64]]]]
@@ -977,12 +1077,38 @@ def main(argv: list[str]) -> None:  # noqa: C901
 
         prev = json.loads(out.read_text())
         if prev.get("previous") and not prev["previous"].get("remapped"):
-            base, when = prev["previous"]["assignment"], prev["previous"]["generated"]
+            named = prev["previous"]
+            base, when = named["assignment"], named["generated"]
+            in_use = {k: named.get(k) for k in ("level", "rule", "curve")}
         else:
             base, when = dict(prev.get("assignment", {})), prev.get("generated")
             base.update({p: x["cluster"] for p, x in prev.get("late", {}).items()})
+            # Papers that left the pool since (deeper_research/assign.py remove and merge) are not matched.
+            base = {p: x for p, x in base.items() if p not in prev.get("removed", {})}
+            in_use = {
+                "level": prev.get("level"),
+                "rule": prev.get("rule"),
+                "curve": prev.get("curves", {}).get(MEASURE),
+            }
         m_old, m_new, frags = match(base, assignment)
-        report["previous"] = {"generated": when, "assignment": base, "old": m_old, "new": m_new, "fragments": frags}
+        how = opt(argv, "--level", None, str)
+        if principle_moved(in_use, chosen["clusters"], how):
+            diagnostics.append(
+                {
+                    "case": "level decision moved",
+                    "detail": f"the user's level decision, re-applied as --level {how}, now chooses "
+                    f"{chosen['clusters']} clusters, not the {in_use['level']} in use",
+                    "action": "halt for review (H5), showing the user both curves",
+                }
+            )
+        report["previous"] = {
+            "generated": when,
+            "assignment": base,
+            "old": m_old,
+            "new": m_new,
+            "fragments": frags,
+            **in_use,
+        }
     out.write_text(json.dumps(report, indent=1))
 
     print(f"\nlevel: {chosen['clusters']} clusters ({level_reason})")
@@ -1023,6 +1149,7 @@ def main(argv: list[str]) -> None:  # noqa: C901
         print(f"\nmatched to the previous clustering ({report['previous']['generated']}; deeper_research/match.py):")
         print("\n".join(match_lines(report["previous"])))
         print(f"  carry the names over with `uv run python -m deeper_research.assign remap {topic}`")
+        print("\n".join(level_lines(report["previous"], chosen["clusters"], rule, curve, tau, how)))
     print(f"\nwrote {out.relative_to(ROOT)}")
 
 

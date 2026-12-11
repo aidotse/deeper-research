@@ -312,12 +312,18 @@ measure, the grid of levels, the stability tests, one null draw, the choice of l
 with their defaults: `--k 10`, `--c 10`, `--reps 20`, `--nulls 1` (at least 1), `--tau 0.75` and
 `--levels 3,4,5,6,8,10,12,15,18,22`. The fringe score's age cohort is 30 papers. These are first guesses, not derived
 values. A usage error, such as a bad option or `--nulls 0`, exits 2. It applies the input's `granularity` steering;
-`--level coarser|finer|N` does the same as a user override, and takes precedence; `N` may be a level's target or the
-number of clusters it reached, as the viewer's slider shows it. After a rerun, carry the names over with
+`--level coarser|finer|stablest|N` does the same as a user override, and takes precedence; `stablest` is the most stable
+level, the finer of two equally stable; `N` may be a level's target or the number of clusters it reached, as the
+viewer's slider shows it. A level reaches `--tau` within one standard error; the curve prints each level as
+`clusters:stability±error`, with `*` on each that reaches it. While the level in use, the one the Clusters table names,
+was chosen by `--level`, a rerun without `--level` exits 2. After a rerun, carry the names over with
 `deeper_research/assign.py remap`. A pool with fewer than 12 embedded papers stops with `STOP: H8`. When a previous
 `clusters.json` exists, it matches the new clustering to it by shared papers and prints the result, for
-`deeper_research/assign.py remap`: where each new cluster came from, then one `changes:` line listing the splits,
-merges, new and vanished clusters. It takes about 30 seconds for 200 papers. It writes the report to
+`deeper_research/assign.py remap`: where each new cluster came from, then one `changes:` line listing the splits, parts
+split off a cluster that matched, merges, new and vanished clusters. Papers that left the pool since
+(`deeper_research/assign.py remove` and `merge`) are left out of the match. It then compares the level with the level in
+use, printing both curves where they differ, and diagnoses `level decision moved`, with `HALT: H5`, where the same
+`--level` principle now chooses another level. It takes about 30 seconds for 200 papers. It writes the report to
 `graphs/<topic>/clusters.json`. It prints each cluster's size, stability and sub-clusters, the stability diagnostics of
 `docs/process.md` ("When stability fails") with their actions, the notes that need no action, the highest fringe scores
 with each paper's number of resolved references, and the retrieval log's `Clustering` line, in the form

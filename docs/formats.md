@@ -209,7 +209,7 @@ One entry per pass, in date order. An entry's lines keep the order below, so a l
   C without an arXiv ID; no ID, not added X
 - **Pool:** N papers in scope, A with an arXiv ID; metadata fetched <date> | <first date> to <last date>
 - **Clustering:** measure combined; level N clusters by rule tau[, moved by <granularity steering | user override>
-  (<value>)], stability S; next finer level M clusters at S' | no finer level; τ ± 0.05 would give A | B clusters; grid
+  (<value>)], stability S ± E; next finer level M clusters at S' ± E' | no finer level; τ ± 0.05 would give A | B clusters; grid
   <counts>; τ=<τ>, k=<k>, c=<c>; holdout cutoffs <dates> | none (all skipped; stability from resampling only);
   diagnostics: none | <case>: <detail> -> <action taken>; ...; manual overrides: none | level <value> (--level) | <what
   else the user changed>
