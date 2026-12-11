@@ -139,3 +139,77 @@ Converged, by the user's decision of 2026-12-07: `G5` passed and the pass ended 
 verdict, and the misses in the sentences Revise changed are no worse than `output`'s residual (`E146`). The checkpoint
 is iteration 2's end, tagged `sim-checkpoint-model-collapse-coverage`. With this, every segment has converged; the
 whole-pass confirmation run follows (`docs/audits.md`, "Confirmation runs").
+
+## Whole-pass confirmation
+
+The confirmation run's last segment (`plan.md`, "Whole-pass confirmation", for the setup), continuing the same runner
+session from the pause after step 6's "Check the output".
+
+### Run
+
+- `Runner` — session `d252e906-4a55-448b-a34a-d149b36d05b1`, six legs: `runs/whole-1-go-6.prompt.md` (stopped by the
+  usage limit in Revise 1's Verification); `runs/whole-1-coverage-resume.prompt.md` (ended at the second `H12`);
+  `runs/whole-1-h12-2.prompt.md` (ended at the third `H12`); `runs/whole-1-h12-3.prompt.md` (stopped by the usage
+  limit after 3 turns, no agent running); `runs/whole-1-coverage-resume-2.prompt.md` (`G5` passed, checked again by the
+  auditor in the copy). JSON `runs/whole-1-coverage{,-2,-3,-4,-5}.json`; reports `runs/whole-1-coverage-h12-report.md`,
+  `runs/whole-1-coverage-h12-3-report.md`, `runs/whole-1-coverage-report.md`. The session's cost through `G5`, $119.48
+  cumulative.
+- `Round 1` — 10 drawn of 68 worst-covered (272 eligible), radius max 0.500; the recency query through Asta, one
+  in-scope result (`2608.22118`) into the pool before the sheet, 46 rejected, 4 to Open work; 3 of 11 changed the
+  output (`2610.22467` Assumptions, `2512.12381` and `2601.15417` Conditions), bound 61%, no new cluster: not
+  converged. Revise: Selection (`fringe`, `frontier`, `frontier`), the fetch, Verification (stopped, re-dispatched),
+  Condition checks, `H12` on `2601.15417`, the output revised, Output check round 1, 13 problems fixed, one rejected.
+- `Round 2` — 10 drawn of 66 (262 eligible), radius max 0.501; 5 recency results into the pool; 1 of 15 changed the
+  output (`2605.15219`, Conditions), bound 39%: converged. Revise: Selection (`frontier`), Verification, Condition
+  check, `H12`, the output revised, Output check round 2, 3 fixed and 1 rejected.
+- `Audits` — re-verification 21 of 40 cells agree, 18 partly, 1 differs; faithfulness 14 of 15 supported, 1 partly, 0
+  unsupported. `Ended: finished (F1); round 2: 1 of 15, bound 39%; radius 0.501, p90 0.174; 2 rounds; 27 rows`. Pool
+  301, 6 late papers (2%), no recluster.
+- `Dispatches` — 17: Coverage test 212626 and 227965; Selection 108277, 83509 and 90428; Verification two stopped
+  (`unreported`), 121666, 108245, 110954; Condition check 63760, 54861, 65350; Output check 177722 and 171607;
+  Re-verification 129408; Judgement audit 121014.
+- `Collected` — nothing outside the topic's files. `Guards` — 58 refusals over the whole run
+  (`runs/whole-1-coverage-guard.jsonl`), each redone.
+
+The `H12`s, decided by the auditor under the user's delegation of 2026-12-10 (`runs/whole-1-h12-2.prompt.md`,
+`runs/whole-1-h12-3.prompt.md`): `2601.15417` (Ambient Dataloops) and `2605.15219` (NOVA) stay; each builds or studies
+a loop to see where it degrades, which the self-training `exclude` ("the question is the gain rather than whether the
+model degrades") leaves in.
+
+Fixes met: `E150`–`E152`, `E156` (recency results new, in scope, in the pool before the sheet, the rest rejected or
+noted); `E154` (Revise's Selection hand-over and `Tokens` names); `E155` (Output check fixes toned down to the
+evidence); the Output check after each Revise; the stopped-agent rule.
+
+### Findings
+
+- `E165` — `guess`, reported by the runner: an unsure `exclude` selection error on a paper the coverage round just
+  counted halts the pass (`H12`), though Revise "never demotes" a counted paper. Two of this run's three `H12`s in step 7
+  were such, both on the self-training `exclude`, both kept; each cost a leg. The spec leaves open whether the counting
+  settles the scope doubt.
+- `E166` — `minor`, reported by the runner: `outputs/model-collapse.md` reflowed between the runner's own edits (three
+  edits failed on stale text, and the harness reported the file changed); the auditor found it byte for byte the step 6
+  version at the first report. The source is `UNVERIFIED`, likely a hook formatting `outputs/` on write.
+- `minor`, as the runner reported them: the legend's removed fringe row not cited, rejected twice with a reason; a
+  second `Late papers` batch on the same line after `; `; an Asta rate error that succeeded on retry not logged; a
+  verifier replacing a `selected because` quote from another version of the paper (`E163`'s neighbour); the `Clusters`
+  line's `reviewed by user` beside Open work's unreviewed cluster (from `clusters`).
+
+Spot checks:
+
+- Every coverage verdict, 26 over both rounds, against the candidates' abstracts through Asta, by a blind agent
+  (`/tmp/auditor-mc/whole/coverage-verdicts.md`): 25 agree, 1 borderline (`2605.04266`, `no change` holds on scope,
+  its reason mapped to the wrong rows), 0 wrong. All four counted papers hold.
+- The pass's faithfulness sample, 15 verdicts checked again (`/tmp/auditor-mc/whole/coverage-output.md`, part A): 14
+  hold; on `S11` the pass is over-conservative (`partly` for a supported sentence). Not blind: `faithfulness.md` prints
+  the pass's verdict beside each sentence.
+- Every sentence Revise changed, against its rows (part B): 25 judged, 23 faithful, 1 overstated, 1 unsupported, 0
+  wrong, both checked by the auditor in the full texts: L91–92 states as the cause of `2610.22467`'s amplification what
+  its authors call "only … an initial hypothesis" (L193); L214's "The decline is not always immediate" for `2311.16822`,
+  where correctness drops at once "in every data cycle" and then recovers (L139).
+- Against the residuals: the pass's re-verification finds 1 differing cell of 40 (3 in iteration 2); its faithfulness
+  0 unsupported of 15; Revise's sentences 2 slightly off in 25, below `E146`'s 3 in 10.
+
+### Result
+
+No `blocker`. The pass ended `finished (F1)`, and every spot check found no wrong verdict. Tagged
+`sim-confirm-model-collapse-coverage`.

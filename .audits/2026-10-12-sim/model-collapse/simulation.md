@@ -121,6 +121,13 @@ code and docs at `7515019`, on the branch `audit/model-collapse-confirm`. Each s
 | `coreset` | `G3` passed, no halt; 24 rows; seed rule and `g3.seeds` met | `E54` recurring; `E161` frontier choices; 0 of 24 rows wrong (1 `wrong` by the blind agent, `weak` on the auditor's reading) | `sim-confirm-model-collapse-coreset` |
 | `verification` | `G4` passed after two usage-limit stops and `H12` (decided); 23 rows | `E162`–`E164`; scores 53/126 on the recurring rows (52.5 before), no worse than `E137`/`E138` | `sim-confirm-model-collapse-verification` |
 | `output` | clean: the Output check's 20 problems fixed | `minor` only; 10 of 10 sampled sentences faithful | `sim-confirm-model-collapse-output` |
+| `coverage` | `G5` passed, `finished (F1)` after 2 rounds; 27 rows; two `H12`s decided by the auditor | `E165`, `E166`; 0 of 26 coverage verdicts wrong; Revise's sentences 2 of 25 slightly off | `sim-confirm-model-collapse-coverage` |
+
+Result, 2026-12-11: the pass ran end to end, step 0 through `G5`, with no `blocker` and no restored checkpoint, in about
+13 legs of one runner session, six of them cut by the usage limit, for $119.48 as the run reports it. Its halts: `H5`
+and `H7` (the user's), three `H12`s (the user's, then two the auditor's by delegation). Not clean in the strict sense,
+since findings were made: `E157`–`E166` and `E54` recurring, all to fix after the run, none a `blocker`. The quality
+spot checks measured at or below the residuals the user accepted (`E137`, `E138`, `E146`).
 
 ## Found ahead of their segment
 

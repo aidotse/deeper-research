@@ -1,0 +1,1 @@
+Go on: the review of the pause after step 6's "Check the output" row is done, and nothing in this directory has changed. Carry on down the order of operations from the row after it, with the same pauses, setup notes and report as before. The next pause is once Gate `G5` has run, which ends this run.
