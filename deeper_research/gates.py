@@ -1012,8 +1012,8 @@ def r_dimension_columns(c: Ctx) -> str | None:
 
 def r_abstract_listed(c: Ctx) -> str | None:
     """Every `abstract` row is listed under Open work's `Rows needing verification`."""
-    # BUG?: an `abstract` row without a paper link puts None in c.abstract, and `None not in <str>` raises TypeError
-    out = sorted(i for i in c.abstract if i not in c.ow("Rows needing verification"))  # type: ignore[operator, type-var]
+    # A row without a paper link has no ID to list; check_coreset reports it.
+    out = sorted(i for i in c.abstract if i is not None and i not in c.ow("Rows needing verification"))
     return f"`abstract` rows not listed in Open work's `Rows needing verification`: {out}" if out else None
 
 
@@ -1136,7 +1136,8 @@ def r_evidence(c: Ctx) -> str | None:  # noqa: C901
     no_text: list[str]
     missing, malformed, unfound, unchecked, snippets, short, foreign, no_text = [], [], [], [], [], [], [], []
     for r in rows:
-        if r.get("source") in (None, "abstract"):
+        # A row without a paper link has no evidence file to find; check_coreset reports it.
+        if r.get("source") in (None, "abstract") or r["_id"] is None:
             continue
         path = evidence_path(c, r["_id"])
         if not path.exists():
