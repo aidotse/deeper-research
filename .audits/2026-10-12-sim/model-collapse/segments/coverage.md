@@ -219,7 +219,8 @@ No `blocker`. The pass ended `finished (F1)`, and every spot check found no wron
 - `E165` — `6771e85`, as the user approved on 2026-12-11: an `(unsure: …)` `exclude` selection error on a paper a
   coverage round counted does not halt; it waits under `Selection errors`, and the main session puts it to the user at
   the end of the pass, recording the decision as `H12`. A sure one still halts. Step 5's row of the order of operations
-  allows that one item at its end. `docs/process.md`, step 5, "Cluster review" and the order of operations.
+  allows that one item at its end. `docs/process.md`, step 5, "Cluster review" and the order of operations. Extended by
+  the user on 2026-12-14, as the auditor recommended, to an unsure `Topic` selection error (`E164`) on a counted paper.
 - `E166` — found, not yet fixed: the reflow is the project's own `Stop` hook (`.claude/settings.json`), which runs
   `mdformat` on `docs/*.md` and `outputs/*.md` whenever a turn of the main session ends. In the runner's transcript
   (session `d252e906-…`, lines 1582–1625): a whole-file `Write` of `outputs/model-collapse.md` at 10:34:28, the turn's

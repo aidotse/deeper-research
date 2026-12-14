@@ -352,17 +352,16 @@ would show.
 - `Fixes approved after the whole-pass run` — done on 2026-12-11 but `E166` ("Whole-pass confirmation", "Fixes after
   the whole-pass run").
 - `E166`, the user's to decide: the project's `Stop` hook runs `mdformat` on `outputs/*.md` at the end of every main
-  session turn, so it rewraps the output while steps 6 and 7 are editing it (`segments/coverage.md`). The auditor's
-  recommendation: drop `outputs/*.md` from the hook, keeping `docs/*.md`; the commit hook still formats the output when the
-  pass commits it. Why it generalizes: `docs/tooling.md`, "Formatting", already exempts
-  "the files agents may be editing at that moment", and the output is one of them in steps 6 and 7 on every topic.
+  session turn (`segments/coverage.md`). The auditor's recommendation, revised on 2026-12-14: no change. Only the main
+  session edits the output (`docs/dispatch.md`: the Output check "edits nothing"), and the hook runs when its turn has
+  ended, so no edit can be lost; `mdformat` only rewraps. The cost is that the main session's first `Edit` after a
+  turn's end can fail on rewrapped text and must read the file again: three such failures in this run. The earlier
+  recommendation, to drop `outputs/*.md` from the hook, overstated it.
 - `E54`'s earlier ruling, the user's to confirm: on 2026-11-14 the user ruled that a retitled, revised journal version
   is a paper of its own; the approved `merge` is for two records of one paper. Whether the seed's Nature record is one
   paper with its preprint, as Selection treated it, decides whether a pass merges such pairs.
-- `E165`'s reach, the user's to decide: the approved rule covers an unsure `exclude` error on a counted paper; the new
-  `Topic` kind (`E164`) is a scope doubt too, and as written still halts on a counted paper. The auditor's
-  recommendation: the same rule for both, since the reason, that the counting weighs against the doubt, does not depend
-  on which line of the input the doubt is about.
+- `E165`'s reach — decided by the user, 2026-12-14, as the auditor recommended: an unsure `Topic` selection error
+  (`E164`) on a counted paper waits for the end of the pass too (`docs/process.md`, step 5).
 - `Closing the audit` — the calibrated figures in `docs/experiments.md`, "Costs and rates of a pass, measured", and
   `docs/roadmap.md`'s item brought up to date; to push and merge, by the user's word: PR #5
   (`audit/model-collapse-verification`), then `audit/model-collapse-confirm` stacked on it, and the local
