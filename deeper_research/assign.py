@@ -59,12 +59,14 @@ remove      Takes a pool paper out of the pool, once the user has agreed (H12), 
             recluster threshold as a late paper does, printing `RECLUSTER:` above it; then refreshes the Pool table's
             `cites` and prints the `Pool` line (deeper_research/pool.py, which fetches nothing new). For each deleted
             Coreset row it prints a `Demotions` line. The paper's evidence file stays, as the record.
-merge       Merges a second record of one paper into the pool paper that stands for it (docs/formats.md, "Paper
-            IDs"): the arXiv record is kept, so a CorpusId cannot be kept over an arXiv ID. It deletes the other
-            record's Pool row, records it in rejected.md as "merged into <kept id>", which the collectors then leave
-            out and the G1 gate reads as the kept paper, and records it in clusters.json as a removal, counted as
-            `remove` counts one. It refuses while the other record is a Coreset row: Selection moves the row first. It
-            prints the `Corrections to existing rows` line, refreshes `cites` and prints the `Pool` line.
+merge       Merges a second record of one paper into the pool paper that stands for it (docs/formats.md, "Paper IDs"):
+            the arXiv record is kept, so a CorpusId cannot be kept over an arXiv ID. It deletes the other record's Pool
+            row, records it in rejected.md as "merged into <kept id>", which the collectors then leave out and the G1
+            gate reads as the kept paper, and records it in clusters.json as a removal, counted as `remove` counts one.
+            It also records the other's Semantic Scholar ID in pool.json's `aliases`, so that a pool paper citing either
+            record cites the kept one (deeper_research/pool.py). It refuses while the other record is a Coreset row,
+            Selection moving the row first, and while either record is missing from pool.json, before changing anything.
+            It prints the `Corrections to existing rows` line, refreshes `cites` and prints the `Pool` line.
 
 Calls to Semantic Scholar go through `net`, which sends the S2_API_KEY key (required), and no other key or user
 identifier.
@@ -888,6 +890,14 @@ def merge(topic: str, keep: str, other: str) -> int:
             f"{other} is a Coreset row; a merge keeps {keep}'s record. Settle the row first: Selection demotes it and "
             f"selects {keep} in its place (Demotions); then merge"
         )
+    path = topic_dir(topic) / "pool.json"
+    papers = json.loads(path.read_text()).get("papers", {}) if path.exists() else {}
+    if not all((papers.get(p) or {}).get("s2") for p in (keep, other)):
+        sys.exit(
+            f"{keep} or {other} has no Semantic Scholar record in graphs/{topic}/pool.json, which the merge needs to "
+            f"count citations to {other} for {keep}; run `uv run python -m deeper_research.pool {topic}` first; "
+            "nothing merged"
+        )
     title = cast("str", pool_title(topic, other))
     delete_rows(topic, "Pool", other)
     write_rejections(
@@ -898,9 +908,35 @@ def merge(topic: str, keep: str, other: str) -> int:
     print(f"merged {other} into {keep}: its Pool row deleted, and the merge recorded in graphs/{topic}/rejected.md")
     print("log line (if a Coreset row stands on it, add the record's venue to its `venue+year`):")
     print(f"- **Corrections to existing rows:** {other} — merged into {keep}, another record of the same paper: <why>")
+    alias_record(topic, keep, other)
     record_left(topic, other, "merge")
     refresh_pool(topic)
     return 0
+
+
+def alias_record(topic: str, keep: str, other: str) -> None:
+    """Record in pool.json that `other`'s Semantic Scholar record stands for `keep`'s, so that citations combine.
+
+    deeper_research/pool.py then points every reference to the merged record at the kept one, now and on every later
+    fetch, so that a paper citing only the venue version counts as citing the kept paper.
+    """
+    path = topic_dir(topic) / "pool.json"
+    if not path.exists():
+        return
+    data = json.loads(path.read_text())
+    papers = data.get("papers", {})
+    old, new = (papers.get(other) or {}).get("s2"), (papers.get(keep) or {}).get("s2")
+    if not (old and new):
+        return  # merge refused this case before changing anything
+    aliases = data.setdefault("aliases", {})
+    for k, v in list(aliases.items()):
+        if v == old:
+            aliases[k] = new  # an earlier merge into the record now merged
+    aliases[old] = new
+    members = set(pool_ids(topic)) - {keep}
+    citing = sum(1 for p, r in papers.items() if p in members and old in (r.get("refs") or []))
+    path.write_text(json.dumps(data, separators=(",", ":"), sort_keys=True))
+    print(f"{citing} pool paper(s) citing {other} now cite {keep}, for `cites`, the in-degree and the clustering")
 
 
 def main(argv: list[str]) -> int:

@@ -175,11 +175,12 @@ A Semantic Scholar record without an arXiv ID may still have one. A preprint and
 records, and only one of them carries the arXiv ID; the other's open-access PDF may be on arXiv. The tools look in both
 places. `deeper_research/check.py` fails on a `CorpusId` row whose paper has an arXiv ID, on one paper listed under two
 IDs, and on two pool rows with the same title, and notes near-identical titles. Keep the arXiv record, and merge the
-other into it with `deeper_research/assign.py merge <topic> <kept id> <other id>`, which deletes the other's Pool row
-and records it in `rejected.md` as merged into the kept one; a Coreset row on the other record moves to the kept one
-first. Its venue goes into the row's `venue+year`. Log the merge under `Corrections to existing rows`, as the command
-prints it. A merge is not a deletion, so it needs no permission. The tools then read the other record as the kept paper:
-the G1 gate counts its screening rows as in the pool, and the collectors leave it out.
+other into it with `deeper_research/assign.py merge <topic> <kept id> <other id>`, which deletes the other's Pool row,
+records it in `rejected.md` as merged into the kept one, and makes every pool paper citing the other cite the kept one,
+through `pool.json`'s `aliases`; a Coreset row on the other record moves to the kept one first. Its venue goes into the
+row's `venue+year`. Log the merge under `Corrections to existing rows`, as the command prints it. A merge is not a
+deletion, so it needs no permission. The tools then read the other record as the kept paper: the G1 gate counts its
+screening rows as in the pool, and the collectors leave it out.
 
 Two records are one paper when they have the same authors and one is a later version of the other: a preprint and its
 journal or conference version, whether retitled or not. They stay two papers when the later one makes a new contribution
@@ -537,7 +538,7 @@ audit sheets, through `deeper_research/audit.py`; and the verifying agents write
 
 | file | what it holds | written by | read by | in git |
 | -- | -- | -- | -- | -- |
-| `pool.json` (1.6 MB) | per pool paper: date, citation count, full reference list, author IDs, SPECTER2 embedding, fetch date | `deeper_research/pool.py` (step 2, and inside `deeper_research/assign.py late`) | every script that clusters, scores or draws the pool | yes |
+| `pool.json` (1.6 MB) | per pool paper: date, citation count, full reference list (read through `aliases`, as fetched in `refs_fetched` where a merge changed it), author IDs, SPECTER2 embedding, fetch date; `aliases`, the merges | `deeper_research/pool.py` (step 2, and inside `deeper_research/assign.py late`) | every script that clusters, scores or draws the pool | yes |
 | `clusters.json` (140 KB) | the clustering report: levels, stability, the null curve, assignment, sub-clusters, fringe scores, diagnostics and notes, the match to the previous clustering, and late assignments | `deeper_research/cluster.py` (step 3, and any recluster); `deeper_research/assign.py late` and `remap` add to it | `deeper_research/sheets.py`, `assign.py`, `check.py`, `graph.py` | yes |
 | `fringe.json` (1.3 MB) | the fringe candidates: route, metadata, references, embedding; the seeds of the `new` route | `deeper_research/fringe.py collect` (step 2) | `deeper_research/assign.py add-fringe` | yes |
 | `expand.json` | expansion's collections, one per round (the first, then each targeted expansion): every traversal's and search's full result, what was not put on the sheet and why, and each candidate's title, abstract and IDs; while a collection is unfinished, its progress, so that a rerun resumes | `deeper_research/expand.py collect` (step 2, and each targeted expansion) | `deeper_research/assign.py add-expand`; `deeper_research/check.py` (`G1`) | yes |
@@ -554,11 +555,12 @@ audit sheets, through `deeper_research/audit.py`; and the verifying agents write
 | `references.json` | reference lists for a survey without a pool | `deeper_research/graph.py` | `deeper_research/graph.py` | yes |
 | `history.json`, `match-simulation.json`, `recursive.json`, `fringe-analysis.json` | reports of experiments that are not part of a pass (`docs/experiments.md`) | the experiment scripts | people | yes |
 
-`pool.json` and `clusters.json` are what make the clustering reproducible offline, `fringe.json` with `fringe-screen.md`
-is the record of what the fringe routes found and how it was screened, `expand.json` with `expand-screen.md` the same
-for expansion, `rejected.md` the record of what orientation and expansion screened out, the coverage sheets the record
-of every coverage-test verdict, the audit sheets the record of how often the judgements held, and `evidence/` the record
-behind each verified row; so all of them are committed.
+`pool.json` and `clusters.json` are what make the clustering reproducible offline (a clustering before a merge, from the
+references in `refs_fetched`), `fringe.json` with `fringe-screen.md` is the record of what the fringe routes found and
+how it was screened, `expand.json` with `expand-screen.md` the same for expansion, `rejected.md` the record of what
+orientation and expansion screened out, the coverage sheets the record of every coverage-test verdict, the audit sheets
+the record of how often the judgements held, and `evidence/` the record behind each verified row; so all of them are
+committed.
 
 **Never Read a JSON file here, or `graph.html`, whole.** They are mostly embeddings and numbers: `pool.json` alone is
 about 400k tokens. What an agent needs from them reaches it in three ways:

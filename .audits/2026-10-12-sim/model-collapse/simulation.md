@@ -174,6 +174,7 @@ run".
 | `E161` | `14f0137` | `sheets.py`: every frontier candidate on the naming sheet, first, with its rate; a zero-citation tie may pass over a paper with no result |
 | `E166` | — | found (`segments/coverage.md`): the project's `Stop` hook formats `outputs/*.md` at every turn's end; closed with no change, the user's decision of 2026-12-14 |
 | `E54`, the rule | after `7c43ee2` | the user's decision of 2026-12-14: two records of one paper are merged, retitled or not; `pool.py` keeps author IDs, and `check.py` notes a venue record sharing authors with an arXiv paper and close in text |
+| `E54`, citations combined | after `176a8f7` | the user's approval of 2026-12-14, after a trial on a copy of the survey: `merge` records an alias, and `pool.py` reads every reference through it, so the seed's in-pool citations go from 115 to 194 |
 
 The independent review (a fresh agent given the approved texts and the diff, not the auditor's reading) found, each
 verified and fixed before the commits: a merged record whose kept paper is a `CorpusId` parsed as `CorpusId` alone, so

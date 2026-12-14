@@ -18,6 +18,12 @@ before it kept the arXiv ID has no `arxiv` key; each run backfills that key and 
 call per 100 papers, and leaves the rest of the record, and its fetch date, as it was. It ends by printing the retrieval
 log's `Pool` line: the papers in scope, how many of them have an arXiv ID, and the fetch dates.
 
+Every run reads each record's references through pool.json's `aliases`, {merged record's S2 ID: kept record's S2 ID},
+which deeper_research/assign.py `merge` writes: a reference to a merged record counts as one to the kept paper, for
+`cites`, the in-degree and the clustering. The references as fetched stay in `refs_fetched`, and are what every run
+rewrites from, so an alias whose merged record is again a pool paper no longer applies, and nothing is lost. Aliases are
+a decision, not fetched data, so they survive --refresh, and apply to every record fetched later.
+
 This runs outside any model's context, so it costs no tokens.
 
 Calls go through `net`, which paces them to the rate limit and sends the S2_API_KEY key, which it requires; no other
@@ -76,6 +82,41 @@ def fetch(ids: list[str], save: Saver) -> None:
             }
         save(out)
         print(f"  {min(i + 100, len(ids))}/{len(ids)}")
+
+
+def resolve(aliases: dict[str, str], s2: str) -> str:
+    """The Semantic Scholar ID that `s2` stands for: itself, or, following `aliases`, the record it was merged into."""
+    seen = {s2}
+    while s2 in aliases and aliases[s2] not in seen:
+        s2 = aliases[s2]
+        seen.add(s2)
+    return s2
+
+
+def apply_aliases(records: dict[str, Record], aliases: dict[str, str], in_pool: set[str] | None = None) -> int:
+    """Point every record's references to a merged record at the record it was merged into; returns records changed.
+
+    deeper_research/assign.py `merge` records {merged record's S2 ID: kept record's S2 ID}. A paper citing either
+    version of one work then cites the kept paper, for `cites`, the in-degree and the reference similarity alike. A
+    paper's reference to itself, as one version citing the other, is dropped. The references as fetched are kept in
+    `refs_fetched` and always rewritten from, so that the change can be undone: an alias whose merged record is again a
+    pool paper (`in_pool`, its S2 IDs) no longer applies, and a record no alias touches gets its fetched references
+    back.
+    """
+    active = {k: v for k, v in aliases.items() if k not in (in_pool or set())}
+    changed = 0
+    for rec in records.values():
+        fetched: list[str] = rec.get("refs_fetched") or rec.get("refs") or []
+        refs = sorted({resolve(active, x) for x in fetched} - {rec.get("s2")})
+        if refs == fetched:
+            if "refs_fetched" in rec:
+                rec["refs"] = rec.pop("refs_fetched")
+                changed += 1
+            continue
+        if refs != rec.get("refs") or "refs_fetched" not in rec:
+            rec["refs_fetched"], rec["refs"] = fetched, refs
+            changed += 1
+    return changed
 
 
 def author_ids(rec: dict[str, Any]) -> list[str | None]:
@@ -180,8 +221,11 @@ def main(argv: list[str], offline: bool = False) -> int:
         )
     papers = parse(topic)[4]
     path = topic_dir(topic) / "pool.json"
-    cache = {} if refresh or not path.exists() else json.loads(path.read_text())
+    on_disk = json.loads(path.read_text()) if path.exists() else {}
+    cache = {} if refresh else on_disk
     records = cache.get("papers", {})
+    # Kept across --refresh: a merge is a decision, not fetched data.
+    aliases: dict[str, str] = on_disk.get("aliases", {})
     # Files written before records carried their own date had one date for the whole file.
     old = cache.pop("fetched", None)
     for r in records.values():
@@ -190,7 +234,8 @@ def main(argv: list[str], offline: bool = False) -> int:
     def save(batch: dict[str, Record]) -> None:
         records.update(batch)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"papers": records}, separators=(",", ":"), sort_keys=True))
+        out: dict[str, Any] = {"papers": records} | ({"aliases": aliases} if aliases else {})
+        path.write_text(json.dumps(out, separators=(",", ":"), sort_keys=True))
 
     missing = [] if offline else sorted(a for a in papers if a not in records)
     if missing:
@@ -202,6 +247,9 @@ def main(argv: list[str], offline: bool = False) -> int:
     if stale:
         print(f"backfilling the arXiv and author IDs of {len(stale)} record(s) fetched before they were kept...")
         backfill(stale, records, save)
+    in_pool = {r["s2"] for a, r in records.items() if a in papers and r.get("s2")}
+    if (aliases or any("refs_fetched" in r for r in records.values())) and apply_aliases(records, aliases, in_pool):
+        save({})
     unresolved = sorted(a for a in papers if a not in records)
     no_emb = sorted(a for a in papers if a in records and not records[a]["embedding"])
     short = sum(1 for a in papers if a in records and len(records[a]["refs"]) < 10)

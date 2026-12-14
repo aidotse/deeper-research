@@ -1079,4 +1079,13 @@ Clean: no `blocker`, and no wrong verdict in the sample. Tagged `sim-confirm-mod
   up to 0.979, which is why two arXiv IDs are never paired. Reviewed independently: `merge` and `remove` reached the
   network on an older pool, after editing the survey; the backfill could refetch a missing paper on every run; the note
   was silent on an older pool. All fixed. Record in `simulation.md`, "Fixes after the whole-pass run".
-
+- `E54`, citations combined — the user's approval of 2026-12-14. A trial on a copy of this survey, the four pairs merged
+  after the auditor checked each against its records (`2410.12341`'s `CorpusId` record is arXiv version 3, by its title
+  on arXiv's page; "Spiral of Silence" and "Breaking the Spiral" kept apart, a new contribution), showed every gate
+  passing but the seed's citations not combined: 196 pool papers cite it through either record, 115 through the arXiv
+  one, and after the merge the anchor had 113. Now `merge` records the other record's Semantic Scholar ID as an alias of
+  the kept one in `pool.json`, and `pool.py` reads every reference through the aliases, keeping the fetched references
+  in `refs_fetched` so that an alias can be undone; the same trial then gave the seed 194 (196, less two merged records
+  that cited it). Reviewed independently: a merge without `pool.json` went ahead with no alias; the fringe analysis read
+  candidates' references raw; no undo, and a past clustering not recomputable from the file; all fixed, and `fringe.py
+  collect` now counts the survey's pool papers only, not records that left it.

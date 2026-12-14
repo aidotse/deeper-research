@@ -159,9 +159,11 @@ hand:
 - `uv run python -m deeper_research.assign merge <topic> <kept id> <other id>` merges a second record of a pool paper
     into it (`docs/formats.md`, "Paper IDs"). It keeps the arXiv record, refusing to keep a `CorpusId` over an arXiv ID,
     and refuses while the other record is a Coreset row. It deletes the other's Pool row, records it in `rejected.md` as
-    "merged into <kept id>", and in `clusters.json` as a removal, counted as `remove` counts one; then refreshes
-    `cites`, and prints the `Corrections to existing rows` and `Pool` lines. The G1 gate reads a merged record's
-    screening rows, seeds and frontier candidates as the kept paper.
+    "merged into <kept id>", and in `clusters.json` as a removal, counted as `remove` counts one; and records the
+    other's Semantic Scholar ID in `pool.json`'s `aliases`, so that a pool paper citing either record cites the kept
+    one; then refreshes `cites`, and prints the `Corrections to existing rows` and `Pool` lines, with how many pool
+    papers' citations moved. It refuses, before changing anything, while either record is missing from `pool.json`. The
+    G1 gate reads a merged record's screening rows, seeds and frontier candidates as the kept paper.
 - `uv run python -m deeper_research.assign remap <topic>` runs after a recluster. It moves each name to the new cluster
     it matched, clears the ones that did not match, and lists the new clusters to name. Until it has run, `clusters`
     refuses, so old names cannot land on new clusters.
@@ -300,11 +302,13 @@ IDs and SPECTER2 embeddings for every paper in a survey from the Semantic Schola
 `CorpusId`, and records each paper's arXiv ID where Semantic Scholar knows it, from `externalIds` or an open-access PDF
 on arXiv; `deeper_research/check.py` uses that to catch a `CorpusId` row for a paper that has an arXiv ID. It runs
 outside any model's context, so it costs no tokens. It saves after every batch of 100 papers, and each record carries
-the date it was fetched. Later runs fetch only new papers; `--refresh` refetches all. A record fetched before records
-kept the arXiv ID or the author IDs gets them, and its `CorpusId`, by one light call per 100 papers; a paper Semantic
-Scholar no longer returns is given no authors, so that it is not asked for them again; the rest of the record, and its
-fetch date, stay as they were. It ends by printing the log's `Pool` line: the papers in scope, how many have an arXiv
-ID, and the range of fetch dates.
+the date it was fetched. Later runs fetch only new papers; `--refresh` refetches all. Every run reads the references
+through `aliases`, the merges `deeper_research/assign.py merge` records, keeping the references as fetched in
+`refs_fetched` and rewriting from them, so that a merged record put back in the pool gets its own citations back;
+aliases survive `--refresh`. A record fetched before records kept the arXiv ID or the author IDs gets them, and its
+`CorpusId`, by one light call per 100 papers; a paper Semantic Scholar no longer returns is given no authors, so that it
+is not asked for them again; the rest of the record, and its fetch date, stay as they were. It ends by printing the
+log's `Pool` line: the papers in scope, how many have an arXiv ID, and the range of fetch dates.
 
 ## Fringe candidates
 
