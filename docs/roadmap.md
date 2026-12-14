@@ -120,12 +120,12 @@ input for the rerun.
 
 ### Test coverage
 
-The template's coverage gate is 80 %; `pyproject.toml` sets `fail_under = 49`, the coverage measured when the gate
-suites moved to pytest (subprocess runs included, through `patch = ["subprocess"]`). Measured on 2026-12-14: 68 % in
-all. `net`, `gates`, `asta_config`, `expand`, `guard`, `pool`, `screen`, `sheets` and `check` are at 85 % or above;
-`recursive` has no tests (0 %), and `graph` (24 %), `match` (35 %), `cluster` (42 %) and `bib` (50 %) are the thinnest.
-Raising `fail_under` to the measured figure is the user's call. Add tests with the network calls faked, as
-`test_behaviour.py` does for `expand` and `fringe`.
+The template's coverage gate is 80 %; `pyproject.toml` sets `fail_under = 68`, the coverage measured on 2026-12-14
+(subprocess runs included, through `patch = ["subprocess"]`), raised from 49 by the user's decision that day. `net`,
+`gates`, `asta_config`, `expand`, `guard`, `pool`, `screen`, `sheets` and `check` are at 85 % or above; `recursive` has
+no tests (0 %), and `graph` (24 %), `match` (35 %), `cluster` (42 %) and `bib` (50 %) are the thinnest. Raise
+`fail_under` again as tests are added. Add tests with the network calls faked, as `test_behaviour.py` does for `expand`
+and `fringe`.
 
 ### Function complexity
 

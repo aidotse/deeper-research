@@ -82,7 +82,7 @@ log_cli = true
 [tool.coverage.report]
 # Debt: the template's bar is 80. The suites cover 49 % today (the gates 94 %, check.py 82 %), but most other commands
 # (cluster, pool, fulltext, match, recursive, bib, sheets) have no tests yet: the gate holds this floor until they do.
-fail_under = 49
+fail_under = 68
 show_missing = true
 skip_empty = true
 
