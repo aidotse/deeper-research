@@ -5,15 +5,17 @@ is spec; do not follow an item in a pass until it is moved into the relevant `do
 it needs, and only that. When an item is done, adopted into the spec, or dropped, delete it; git history keeps the
 record, including the findings and decisions that were once kept here.
 
-## Decisions needed before the next real pass
+## Decisions needed before a pass that reuses a survey
+
+Both are needed only by an input that lists a previous survey as `Context`. `inputs/reasoning.md` does not list
+`reasoning-legacy`, so neither blocks the `reasoning` confirmation run as its input stands.
 
 ### How a previous survey's papers enter the pool
 
 `CLAUDE.md` says a survey listed as `Context` in an input is a source, not a template: its papers enter the new pool and
 are re-clustered from scratch. No procedure says how they enter. Options: the main session adds them by script, as in
 scope; or they are screened against the new input like any other candidate, with rejections recorded. Screening is
-recommended, since the new input may scope the topic differently. Needed for the fresh coreset run, whose input lists
-the old survey as `Context`.
+recommended, since the new input may scope the topic differently.
 
 ### Reused verified rows and the evidence gate
 
@@ -39,9 +41,25 @@ input for the rerun.
     residuals the user accepted, and a whole-pass confirmation run on `model-collapse` itself, step 0 through `G5` with
     no steering, ended `finished (F1)` on 2026-12-11 with no `blocker` and quality at or below those residuals
     ("Whole-pass confirmation", "Results"). The fixes the user approved for its findings are all in, the last on
-    2026-12-14 ("Pending and watch"); its costs and rates are in `docs/experiments.md`. Next: `reasoning` as a
-    confirmation run, then a wide topic, as planned above. The work is on `audit/model-collapse-confirm`, stacked on PR
-    #5 (`audit/model-collapse-verification`), neither merged yet.
+    2026-12-14 ("Pending and watch"); its costs and rates are in `docs/experiments.md`. All of it is merged (PR #5), and
+    the `sim-*` tags are pushed. Next: `reasoning` as a confirmation run, then a wide topic, as planned above.
+
+- `Before the reasoning run`, raised 2026-12-14:
+
+    - `Legacy survey as reference, not input` — recommended: keep `reasoning-legacy` out of the input's `Context`, so that
+        the run stays blind and the comparison below means something. Were its papers fed into the pool, the run would
+        mostly find what it was handed. The user's to decide.
+    - `Measuring reproduction` — `docs/audits.md` ("Topics") says a confirmation run on a topic with an earlier survey
+        "measures which of that survey's claims the coreset reproduces", but no procedure says how: which claims count
+        (the legacy output's sentences, or its rows' cells), who judges a match, and whether a claim the new pool cannot
+        reach counts as missed. Settle before the run's `coverage` segment, so the reading is not fitted to the result.
+    - `Snapshot release pinned` — launch only once the s2-snapshot update in progress has finished, and record the
+        preflight's release line. A pass whose calls span two releases cannot be reproduced.
+    - `Input reread` — the user's: the input frames the field "as of 2024/2025", and a blind run follows it as written, so
+        any change of scope goes in before the launch.
+    - `Pool recall, measured after` — `reasoning` is the first wide pool, where the "Pool recall" concerns below bite.
+        Rather than build the new routes first, count after the run the outside papers cited by at least k pool papers
+        (the `co-cited` route's ranking, from `pool.json`, no fetching), and decide on the routes from that.
 
 - `Targeted expansion on no stable level`, from the `model-collapse` simulation, 2026-11-25 (`segments/clusters.md`,
     `E77`, `E83`) — the spec expands "the two smallest clusters at the level chosen", a first guess to revisit on a real
@@ -65,9 +83,9 @@ input for the rerun.
         request; it is local at `~/projects/s2-snapshot` until the user puts it on GitHub. Its decisions, measurements and
         open items (how updates keep releases, the update mechanism) are in that repo's `CLAUDE.md` and `docs/roadmap.md`.
         What this repo holds of it: the switch in `deeper_research/net.py` (`S2_LOCAL`), the preflight's release line, and
-        the spec in `docs/external_services.md`, "The local snapshot". Open here: run a pass on the snapshot, starting
-        with `model-collapse`'s `pool`; and when the snapshot's measured differences change, update that section's list,
-        with the user's approval of the wording.
+        the spec in `docs/external_services.md`, "The local snapshot". A whole pass has run on it: the `model-collapse`
+        confirmation run, step 0 through `G5`. Open here: when the snapshot's measured differences change, update that
+        section's list, with the user's approval of the wording.
     - `OpenAlex` — stress-test its coverage and rate limits before relying on it.
     - `arXiv` — reference parsing is viable for backward references only: no forward citations, citation counts or
         non-arXiv papers, and one-page-per-request throttling unless a batch route serves.
@@ -96,22 +114,17 @@ input for the rerun.
     (`.pre-commit-config.yaml`), because `mdformat-mkdocs` 5.2.0 refuses its "What verify means" list: steps 1–3, two
     paragraphs, then a list that restarts at 4. Either reword it as one list (the two paragraphs indented under step 3,
     or turned into steps), or drop the exclusion once the plugin handles a list's start number.
-- `Rows without an ID` — a Coreset row with no paper link is reported by `check_coreset`, but two later checks then
-    crash with `TypeError` instead of reporting: the anchor in-degree note in `check.check_structure` (sorting `None`
-    with IDs) and `gates.r_abstract_listed` (`None` in `c.abstract`); `gates.r_evidence` would likely do the same for a
-    non-abstract row (UNVERIFIED). Each site is marked `# BUG?` in the code. Fix: skip `None` IDs in those checks.
-- `Retry loops with no attempt` — `net.request(attempts=0)` and `preflight.status(tries=0)` return `None` instead of
-    failing. No caller passes less than 1; marked `# BUG?`.
 
 ## Known gaps, not yet built
 
 ### Test coverage
 
 The template's coverage gate is 80 %; `pyproject.toml` sets `fail_under = 49`, the coverage measured when the gate
-suites moved to pytest (subprocess runs included, through `patch = ["subprocess"]`). `gates`, `expand`, `screen` and
-`check` are above 80 %, and `asta_config` is tested; `bib`, `fulltext`, `match`, `pool`, `preflight`, `recursive` and
-`sheets` have no tests at all, mostly because they call outside services. Raise the gate as tests are added, with the
-network calls faked as `test_behaviour.py` already does for `expand` and `fringe`.
+suites moved to pytest (subprocess runs included, through `patch = ["subprocess"]`). Measured on 2026-12-14: 68 % in
+all. `net`, `gates`, `asta_config`, `expand`, `guard`, `pool`, `screen`, `sheets` and `check` are at 85 % or above;
+`recursive` has no tests (0 %), and `graph` (24 %), `match` (35 %), `cluster` (42 %) and `bib` (50 %) are the thinnest.
+Raising `fail_under` to the measured figure is the user's call. Add tests with the network calls faked, as
+`test_behaviour.py` does for `expand` and `fringe`.
 
 ### Function complexity
 

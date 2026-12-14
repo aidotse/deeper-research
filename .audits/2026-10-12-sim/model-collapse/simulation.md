@@ -358,7 +358,6 @@ would show.
   paper are now merged, retitled or not, with a `check.py` note to find them (`segments/pool.md`, `E54`).
 - `E165`'s reach — decided by the user, 2026-12-14, as the auditor recommended: an unsure `Topic` selection error
   (`E164`) on a counted paper waits for the end of the pass too (`docs/process.md`, step 5).
-- `Closing the audit` — the calibrated figures in `docs/experiments.md`, "Costs and rates of a pass, measured", and
-  `docs/roadmap.md`'s item brought up to date; to push and merge, by the user's word: PR #5
-  (`audit/model-collapse-verification`), then `audit/model-collapse-confirm` stacked on it, and the local
-  `sim-*` tags.
+- `Closing the audit` — done: the calibrated figures in `docs/experiments.md`, "Costs and rates of a pass, measured",
+  and `docs/roadmap.md`'s item brought up to date; PR #5 merged with the confirmation run's work, and the `sim-*` tags
+  pushed, as of 2026-12-14.
