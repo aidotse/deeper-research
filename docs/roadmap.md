@@ -46,9 +46,10 @@ input for the rerun.
 
 - `Before the reasoning run`, raised 2026-12-14:
 
-    - `Legacy survey as reference, not input` — recommended: keep `reasoning-legacy` out of the input's `Context`, so that
-        the run stays blind and the comparison below means something. Were its papers fed into the pool, the run would
-        mostly find what it was handed. The user's to decide.
+    - `Legacy survey as reference, not input` — decided by the user, 2026-12-14: `reasoning-legacy` stays out of the
+        input's `Context`, so that the run stays blind and the comparison below means something. Were its papers fed into
+        the pool, the run would mostly find what it was handed.
+    - `A new input` — the user and the main session draft a new `inputs/reasoning.md` together before the run.
     - `Measuring reproduction` — `docs/audits.md` ("Topics") says a confirmation run on a topic with an earlier survey
         "measures which of that survey's claims the coreset reproduces", but no procedure says how: which claims count
         (the legacy output's sentences, or its rows' cells), who judges a match, and whether a claim the new pool cannot
@@ -247,6 +248,12 @@ checks a judgement before then. The plan, decided with the user on 2026-10-12:
     cluster, and records which. The runner never sees the audit, so the pilot measures whether a blind agent judges
     well, not whether a runner can carry out the step from the docs. Record the agreement rates, the planted rows
     caught, and the cost.
+- `Pilot, decided 2026-12-14` — the user approved running it now, from the whole-pass run's checkpoint,
+    `sim-confirm-model-collapse-coreset` (`c847351`): 6 `dissent` rows and 3 `high` clusters, written under the current
+    spec, with the auditor's verdicts on its rows in `segments/coreset.md`, "Whole-pass confirmation". Run it in a
+    session started with `ANTHROPIC_BASE_URL` unset, so that no `headroom` proxy compresses what the auditor reads: on
+    2026-12-14 it dropped words from the survey's cells in the auditor's session, and the auditor's own verdicts are the
+    yardstick. Record it under `.audits/2026-10-12-sim/model-collapse/` as a steered branch, in a file of its own.
 - `Adopt` — only after the pilot: a step-4 row in `docs/process.md`, a brief in `docs/dispatch.md`, a log line in
     `docs/formats.md`, a `deeper_research/audit.py` subcommand, and a `G3` requirement that the audit was judged in
     full. Then `docs/audits.md` follows: the `coreset` segment's `steps` gain the audit, and its spot check re-checks
