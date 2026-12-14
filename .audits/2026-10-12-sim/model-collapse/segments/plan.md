@@ -242,3 +242,31 @@ None to the spec. `.audits/runner-prompt.md`: "do not read git history (log, dif
 
 Converged: no `blocker`, `guess` or `silent` finding after the last fix. Checkpoint
 `sim-checkpoint-model-collapse-plan`, moved from `ed53e80` to the commit that records this iteration.
+
+## Whole-pass confirmation
+
+The confirmation run (`docs/audits.md`, "Topics"): one blind runner from step 0 through `G5`, no steering, no restored
+checkpoints, no fixes between segments, on the local snapshot (release 2026-11-17). Starting state: the code and docs at
+`7515019`, the input as the iterated segments left it, and no survey, output, bib or `graphs/` files for the topic. The
+runner pauses at each segment's end for the review and is resumed with nothing changed (`runs/whole-1.prompt.md`).
+
+### Run
+
+- `Runner` — session `d252e906-4a55-448b-a34a-d149b36d05b1`, first leg: 21 turns, 366 s, $1.37. One dispatch,
+  Preflight 34243 tokens, 13 tool uses, 308 s. Report `runs/whole-1-plan-report.md`; JSON `runs/whole-1-plan.json`.
+- `Rows` — Plan, both preflight rows, `G0` passed (checked again by the auditor in the copy). `Halts: none`.
+- `Collected` — nothing outside the topic's files. `Guards` — one refusal, a `head` on another topic's survey, redone
+  with Read (`runs/whole-1-plan-guard.jsonl`).
+
+### Findings
+
+- `minor` only, as the runner reported them: two `Bash` calls refused for `$?`, redone; the survey's title paragraph
+  left out, which the spec does not ask for; the log lines first written out of order, then put in `docs/formats.md`'s
+  order; `CLAUDE.md` names `tests/gates/`, absent from the copy by the harness's design. None needs an `E` ID.
+
+Spot check: the `Dimensions` line against the input, `declared in the input`, with 3 dimensions declared. 1 instance, 1
+checked, 0 wrong.
+
+### Result
+
+Clean. Tagged `sim-confirm-model-collapse-plan`.

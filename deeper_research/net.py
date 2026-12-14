@@ -16,6 +16,9 @@ together. It carries the key in S2_KEY_ENV, and only such a request does: the ke
 is required: with none set, a Semantic Scholar request raises MissingKeyError before anything is sent, rather than
 running at the shared anonymous limit. No other key and no user identifier is sent from here (docs/external_services.md,
 "Credentials and privacy").
+
+Requests to arxiv.org's pages wait their turn the same way, ARXIV_SITE_PAUSE apart across every process
+(arxiv_site_turn), as its robots.txt asks; its export API asks only ARXIV_API_PAUSE.
 """
 
 import fcntl
@@ -43,6 +46,38 @@ ATTEMPTS = 11
 MIN_RETRIES = 2
 DEADLINE = 540
 STARTED = time.monotonic()
+# arXiv's spacing: its robots.txt asks crawlers of arxiv.org (the HTML, PDF and abstract pages) for 15 s between
+# requests, and its export API asks for 3 s.
+ARXIV_SITE_PAUSE = 15
+ARXIV_API_PAUSE = 3
+
+
+ARXIV_CLOCK = Path(tempfile.gettempdir()) / f"deeper-research-arxiv-{os.getuid()}.clock"
+
+
+def arxiv_site_turn() -> None:
+    """Wait until ARXIV_SITE_PAUSE has passed since the last request to arxiv.org from any run, then mark the time.
+
+    The time is kept in a file, so a rerun, `bib` after `fulltext`, or the preflight wait their turn too.
+    """
+    with ARXIV_CLOCK.open("a+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        try:
+            last = float(f.read().strip() or 0)
+        except ValueError:
+            last = 0.0
+        pause = last + ARXIV_SITE_PAUSE - time.time()
+        if pause > 0:
+            time.sleep(pause)
+        f.seek(0)
+        f.truncate()
+        f.write(str(time.time()))
+
+
+def time_left() -> float:
+    """Seconds until DEADLINE, counted from when the script first imported this module; negative once past it."""
+    return STARTED + DEADLINE - time.monotonic()
 
 
 def backoff(attempt: int) -> int:

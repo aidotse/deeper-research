@@ -235,8 +235,8 @@ things:
 | `pool` | 1–2: orientation, expansion and screening, the pool, the fringe candidates | `--gate G1` |
 | `clusters` | 3: clustering, targeted expansion, naming | `--gate G2` |
 | `coreset` | 4: selection, bridges, fringe selection | `--gate G3` |
-| `verification` | 5: the full texts, verification, replacing uncheckable rows | `--gate G4` |
-| `output` | 6: the output | the plain `deeper_research/check.py <topic>`, after the "Write the output" row |
+| `verification` | 5: the full texts, verification, the condition check, replacing uncheckable rows and selection errors | `--gate G4` |
+| `output` | 6: the output | the plain `deeper_research/check.py <topic>`, after the "Check the output" row |
 | `coverage` | 7: the coverage rounds, Revise, the judgement audits | `--gate G5` |
 
 A segment ends at a gate by default. A gate passes only when every record its steps should leave exists
@@ -351,10 +351,11 @@ file it wrote outside its topic.
 The run leaves out the user's own layers, so that what it measures is the spec: it loads no user settings, and with them
 no user hooks, such as `rtk`'s, which rewrite commands; it unsets `ANTHROPIC_BASE_URL`, so that no proxy, such as
 `headroom`, compresses what the model reads; and it has no MCP server but Asta, whose entry it copies from
-`~/.claude.json` into a private temporary file. It refuses to start without `S2_API_KEY`. It sets
-`DEEPER_RESEARCH_PASS`, so that the pass's guards (`docs/tooling.md`, "Guards") hold for the runner's main session as
-well as its agents. Each refusal is a finding: the auditor records it as the breach it prevented, under the rule it
-enforced.
+`~/.claude.json` into a private temporary file. It refuses to start without `S2_API_KEY`, unless `S2_LOCAL` names a
+local snapshot of Semantic Scholar (`docs/external_services.md`, "The local snapshot"), which needs no key; it refuses
+an `S2_LOCAL` that is not an http or https URL, as the scripts do. It sets `DEEPER_RESEARCH_PASS`, so that the pass's
+guards (`docs/tooling.md`, "Guards") hold for the runner's main session as well as its agents. Each refusal is a
+finding: the auditor records it as the breach it prevented, under the rule it enforced.
 
 Each iteration runs `runner.sh build` after restoring the checkpoint, then `runner.sh run <prompt> <out.json>`, then
 `runner.sh collect <topic> <log>`, which copies the topic's files back into the repo, lists the guards' refusals, and

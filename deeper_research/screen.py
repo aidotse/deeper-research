@@ -12,6 +12,9 @@ line. It refuses the whole batch if any line names an s2 ID not on the sheet, gi
 maybe, judges a row twice differently, or gives a `yes` or `no` a reason of fewer than two words. It holds a lock on
 the sheet while it reads and writes, so that agents judging disjoint rows may run at once. A `maybe` parks a row: it
 counts as unjudged, for the add step and for the G1 gate alike, until it becomes `yes` or `no`.
+
+It also reads which papers left the pool, from the reasons in graphs/<topic>/rejected.md that
+deeper_research/assign.py `merge` and `remove` write (`left_pool`), for the G1 gate and the add steps.
 """
 
 import fcntl
@@ -21,10 +24,32 @@ import sys
 from collections.abc import Iterable
 from pathlib import Path
 
-from deeper_research.check import ROOT, cells_of, same_title, sections, table_rows, words
+from deeper_research.check import ROOT, cells_of, row_id, same_title, sections, table_rows, words
 
 VERDICTS = ("yes", "no", "maybe")
 S2_ID = re.compile(r"[0-9a-f]{40}")
+# The reasons deeper_research/assign.py writes into rejected.md for a paper that left the pool (docs/formats.md, "Paper
+# IDs"): a second record merged into the pool paper that stands for it, and a paper the user took out of scope (H12).
+MERGED, MERGED_TAIL = "merged into ", ": another record of the same paper"
+REMOVED = "removed from the pool by the user's decision (H12)"
+# Anchored on the tail, since a kept CorpusId has a colon of its own.
+MERGED_REASON = re.compile(re.escape(MERGED) + r"(\S+)" + re.escape(MERGED_TAIL))
+
+
+def left_pool(rejected: str | None) -> tuple[dict[str, str], set[str]]:
+    """({merged record: the pool paper it was merged into}, {papers removed by the user}) from rejected.md's text."""
+    merged: dict[str, str]
+    removed: set[str]
+    merged, removed = {}, set()
+    for h, c, _, line in table_rows(rejected or ""):
+        pid = row_id(line)
+        if not (h and h[0] == "paper" and pid and len(c) >= 3):
+            continue
+        if m := MERGED_REASON.match(c[2]):
+            merged[pid] = m.group(1)
+        elif c[2].startswith(REMOVED):
+            removed.add(pid)
+    return merged, removed
 
 
 def title_key(title: str) -> str:
@@ -199,6 +224,41 @@ def verdict_table(path: Path, hint: str) -> int:
     return 0
 
 
+def write_verdicts(
+    lines: list[str], rows: dict[str, tuple[int, list[str], list[str]]], given: dict[str, tuple[str, str]]
+) -> tuple[int, int]:
+    """Write {s2: (verdict, reason)} into a sheet's lines, in place; returns (rows written, of which replaced)."""
+    written, replaced = 0, 0
+    for s, (v, reason) in given.items():
+        i, h, cells = rows[s]
+        before = (cells[h.index("in scope")].strip().lower(), cells[h.index("reason")].strip())
+        if before == (v, reason):
+            continue
+        replaced += bool(before[0])
+        cells[h.index("in scope")], cells[h.index("reason")] = v, reason
+        lines[i] = "| " + " | ".join(c.replace("\0", "\\|") for c in cells) + " |"
+        written += 1
+    return written, replaced
+
+
+def set_verdicts(path: Path, given: dict[str, tuple[str, str]]) -> int:
+    """Write {s2: (verdict, reason)} into the sheet at `path`, under its lock; returns the rows written.
+
+    For deeper_research/assign.py `remove`, which re-judges a paper the user took out of scope. Every s2 must be a row
+    of the sheet.
+    """
+    with open(path, "r+") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)  # released when the file closes
+        lines = f.read().splitlines()
+        rows = {cells[h.index("s2")]: (i, h, cells) for i, h, cells in sheet_rows("\n".join(lines))}
+        written = write_verdicts(lines, rows, given)[0]
+        if written:
+            f.seek(0)
+            f.write("\n".join(lines) + "\n")
+            f.truncate()
+    return written
+
+
 def judge(path: Path, hint: str) -> int:  # noqa: C901
     """Write the verdicts on stdin into the sheet at `path`. `hint` names the command that writes the sheet."""
     if not path.exists():
@@ -236,16 +296,7 @@ def judge(path: Path, hint: str) -> int:  # noqa: C901
             sys.exit("\n".join(problems) + f"\nnothing written: {len(problems)} line(s) wrong")
         if not given:
             sys.exit("no `<s2><TAB>yes|no|maybe<TAB><reason>` lines on stdin; nothing written")
-        written, replaced = 0, 0
-        for s, (v, reason) in given.items():
-            i, h, cells = rows[s]
-            before = (cells[h.index("in scope")].strip().lower(), cells[h.index("reason")].strip())
-            if before == (v, reason):
-                continue
-            replaced += bool(before[0])
-            cells[h.index("in scope")], cells[h.index("reason")] = v, reason
-            lines[i] = "| " + " | ".join(c.replace("\0", "\\|") for c in cells) + " |"
-            written += 1
+        written, replaced = write_verdicts(lines, rows, given)
         if written:
             f.seek(0)
             f.write("\n".join(lines) + "\n")

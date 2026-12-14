@@ -24,10 +24,11 @@ Two kinds of check, both failing with exit status 1:
 When the input declares no dimensions, the ones proposed in the current log entry's `Dimensions` line
 (`proposed: `<name>` — values: `<a>`, `<b>`; ...`) are checked in their place.
 
-It also prints, without failing: each cluster's in-degree leaders within the pool and role coverage, anchors that are
-not an in-degree leader, the `source` tally, how many coreset and pool papers have an arXiv ID, and pool papers still
-waiting for a cluster. Notes also flag clusters that trade papers with no bridge yet, while G3 is not yet required, and
-papers both rejected and in the pool.
+It also prints, without failing: pool papers that may be one work twice, a venue record and an arXiv paper sharing
+authors and close in text (`version_pairs`); each cluster's in-degree leaders within the pool and role coverage, anchors
+that are not an in-degree leader, the `source` tally, how many coreset and pool papers have an arXiv ID, and pool papers
+still waiting for a cluster. Notes also flag clusters that trade papers with no bridge yet, while G3 is not yet
+required, and papers both rejected and in the pool.
 
 `--print` prints one section of the survey instead, checking nothing: `Retrieval log`, `Clusters`, `Coreset`, `Pool` or
 `Open work` (case and dashes do not matter, so `open-work` will do), or one cluster's block, `Coreset:<cluster id>`. It
@@ -39,6 +40,7 @@ them, and no gates. Exit status 2 is a usage error.
 """
 
 import json
+import math
 import re
 import sys
 from collections.abc import Iterator
@@ -383,6 +385,63 @@ def same_title(a: list[str], b: list[str]) -> bool:
     return min(len(x), len(y)) / max(len(x), len(y)) >= SAME_TITLE and SequenceMatcher(None, x, y).ratio() >= SAME_TITLE
 
 
+# A venue record and its arXiv preprint, retitled, as the model-collapse pool of 2026-12-11 held four times, scored
+# 0.984-0.999 by SPECTER2; two papers of one group on one theme, both on arXiv, scored up to 0.979. A first guess.
+SAME_WORK = 0.95
+# An author ID on more pool papers than this is no sign of one work: Semantic Scholar sometimes parses an affiliation as
+# an author. It also bounds the note's cost.
+COMMON_AUTHOR = 100
+
+
+def cosine(records: dict[str, Any], norms: dict[str, float], a: str, b: str) -> float:
+    """The cosine similarity of two pool papers' embeddings; `norms` caches each embedding's norm across calls."""
+    x, y = records[a].get("embedding") or [], records[b].get("embedding") or []
+    for p, v in ((a, x), (b, y)):
+        if p not in norms:
+            norms[p] = math.sqrt(sum(e * e for e in v))
+    n = norms[a] * norms[b]
+    return sum(e * f for e, f in zip(x, y, strict=False)) / n if n else 0.0
+
+
+def shared_authors(a: list[str | None], b: list[str | None]) -> int:
+    """The authors two papers share, if enough to suggest one work: at least two, or the only one of either; else 0."""
+    shared = len({x for x in a if x} & {x for x in b if x})
+    return shared if shared >= 2 or (shared and min(len(a), len(b)) == 1) else 0
+
+
+def version_pairs(titles: dict[str, str], records: dict[str, Any]) -> list[tuple[str, str, int, float]]:
+    """(venue record, arXiv paper, shared authors, text similarity) for pool papers that may be one work twice.
+
+    A `CorpusId` record without an arXiv ID that shares at least two authors with an arXiv pool paper (or the only one,
+    if either has one author), and whose SPECTER2 embedding has a cosine similarity of at least SAME_WORK with it: the
+    venue version of a preprint, retitled, which `same_title` cannot find. Two arXiv IDs are never paired, since a
+    revision on arXiv keeps its ID. An author without an ID counts toward a paper's number of authors, but matches
+    nothing; an author ID on more than COMMON_AUTHOR pool papers matches nothing either.
+    """
+    by_author: dict[str, set[str]] = {}
+    for pid in titles:
+        if not pid.startswith("CorpusId:"):
+            for a in filter(None, (records.get(pid) or {}).get("authors") or []):
+                by_author.setdefault(a, set()).add(pid)
+    by_author = {a: ps for a, ps in by_author.items() if len(ps) <= COMMON_AUTHOR}
+    norms: dict[str, float] = {}
+    out = []
+    for pid in sorted(titles):
+        rec = records.get(pid) or {}
+        if not pid.startswith("CorpusId:") or rec.get("arxiv") or not rec.get("embedding"):
+            continue
+        listed = rec.get("authors") or []
+        mine = {a for a in listed if a}  # the IDs to look up; `listed` keeps the count
+        for other in sorted({p for a in mine for p in by_author.get(a, ())}):
+            shared = shared_authors(listed, records[other].get("authors") or [])
+            if not shared:
+                continue
+            sim = cosine(records, norms, pid, other)
+            if sim >= SAME_WORK:
+                out.append((pid, other, shared, sim))
+    return out
+
+
 def check_duplicates(  # noqa: C901
     topic: str, titles: dict[str, str], failures: list[str], notes: list[str]
 ) -> None:
@@ -414,6 +473,19 @@ def check_duplicates(  # noqa: C901
         for b in pids[i + 1 :]:
             if keyed[a] != keyed[b] and same_title(keyed[a], keyed[b]):
                 notes.append(f"pool rows with near-identical titles: {a}, {b}; one paper twice?")
+    unknown = sum(1 for pid in titles if pid in records and "authors" not in (records[pid] or {}))
+    if unknown:
+        notes.append(
+            f"{unknown} pool record(s) without author IDs, fetched before pool.py kept them, so two records of one "
+            "work under different titles cannot be noted for them; "
+            f"`uv run python -m deeper_research.pool {topic}` fetches them"
+        )
+    for venue, arxiv, shared, sim in version_pairs(titles, records):
+        notes.append(
+            f"pool papers that may be one work twice: {venue} and {arxiv}, {shared} shared author(s), text similarity "
+            f"{sim:.3f}; if {venue} is a later version of {arxiv}, merge it: `uv run python -m deeper_research.assign "
+            f'merge {topic} {arxiv} {venue}`, a Coreset row on {venue} moved first (docs/formats.md, "Paper IDs")'
+        )
 
 
 def check_computed(  # noqa: C901

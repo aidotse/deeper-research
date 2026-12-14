@@ -61,7 +61,7 @@ from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-from deeper_research.assign import rejected_papers
+from deeper_research.assign import pool_ids, rejected_papers
 from deeper_research.check import arxiv_of, sections
 from deeper_research.expand import arxiv_texts, orientation_parts
 from deeper_research.gates import log_entries
@@ -173,7 +173,9 @@ def collect(topic: str, per_route: int) -> None:  # noqa: C901
     d = topic_dir(topic)
     need(ROOT / "surveys" / f"{topic}.md", "steps 0 and 1 of docs/process.md")
     need(d / "pool.json", f"`uv run python -m deeper_research.pool {topic}`")
-    pool = json.loads((d / "pool.json").read_text())["papers"]
+    # The survey's pool papers only: pool.json also keeps the records of papers that left the pool (merge, remove).
+    members = set(pool_ids(topic))
+    pool = {a: r for a, r in json.loads((d / "pool.json").read_text())["papers"].items() if a in members}
     in_pool = {r["s2"] for r in pool.values()}
     dated = [date.fromisoformat(r["date"]) for r in pool.values() if r.get("date")]
     if not dated:
@@ -427,7 +429,16 @@ def analyse(topic: str, level: int | None) -> None:  # noqa: C901
         sys.exit(f"{blank} row(s) of fringe-screen.md are not yet screened")
     k, c = report["params"]["k"], report["params"]["c"]
     base_ids = report["ids"]
-    recs = [pool[a] for a in base_ids] + [fr["candidates"][x] for x in sorted(keep)]
+    # local: a top-level import would load pool, binding its net.get_json, before a test could replace it
+    from deeper_research.pool import resolve  # noqa: PLC0415
+
+    # A candidate's references read through the merges' aliases, as the pool's are (deeper_research/pool.py).
+    aliases = json.loads((d / "pool.json").read_text()).get("aliases", {})
+    cands = [
+        dict(fr["candidates"][x], refs=sorted({resolve(aliases, r) for r in fr["candidates"][x]["refs"]}))
+        for x in sorted(keep)
+    ]
+    recs = [pool[a] for a in base_ids] + cands
     cat: list[str] | NDArray[np.str_] = ["base"] * len(base_ids) + [
         fr["candidates"][x]["routes"][0] for x in sorted(keep)
     ]

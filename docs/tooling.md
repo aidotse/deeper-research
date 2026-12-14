@@ -62,6 +62,12 @@ It also prints, without failing:
 - the number of coreset rows, and per cluster: pool size, coreset rows by role, missing roles, and in-degree leaders
     within the pool;
 - where a cluster's anchor is not its in-degree leader within the pool. That can be deliberate, but it should be;
+- pool papers that may be one work twice under different titles: a `CorpusId` record without an arXiv ID that shares at
+    least two authors (or the only one) with an arXiv pool paper, and whose SPECTER2 embedding is at least 0.95 similar
+    to it, a first guess from the `model-collapse` pool; an author ID on more than 100 pool papers, such as an
+    affiliation Semantic Scholar parsed as an author, does not count. The note comes with the `assign.py merge` command
+    to run if the main session judges it a later version (`docs/formats.md`, "Paper IDs"); records fetched before author
+    IDs were kept are counted in a note of their own, naming `pool.py`, which fetches them;
 - coreset columns that are not declared dimensions;
 - the `source` tally, the share of `abstract`-sourced rows against `H10`'s 20%, and which `abstract`-sourced papers the
     output cites;
@@ -87,9 +93,10 @@ block is a usage error, and the message lists the ones there are.
 ## Preflight
 
 `uv run python -m deeper_research.preflight` runs the preflight checks that need no agent: the Graph API, with the
-Semantic Scholar key, which it requires, the arXiv API and HTML, `uv`, and the Asta key. It prints their part of the
-log's `Preflight` line, and exits 1 on any failure, which halts the pass (`H1`). The Asta tools and WebSearch are
-checked by the agent (`docs/external_services.md`, "Preflight").
+Semantic Scholar key, which it requires, the arXiv HTML pages, `uv`, and the Asta key. It prints their part of the log's
+`Preflight` line, and exits 1 on any failure, which halts the pass (`H1`). It also tries the arXiv API, and notes a
+failure there without failing: only `deeper_research/bib.py` uses the API, and it falls back to the abstract pages. The
+Asta tools and WebSearch are checked by the agent (`docs/external_services.md`, "Preflight").
 
 ## Input
 
@@ -129,17 +136,34 @@ hand:
 - `uv run python -m deeper_research.assign late <topic>` processes the late papers as one batch: it runs
     `deeper_research/pool.py` in full, which fetches their data and prints its own `Pool` line, assigns each to the
     cluster its `k` nearest clustered papers favour, each voting with its similarity, records the assignment in
-    `clusters.json` (`late`), writes the column, and prints the log's `Late papers` line. If late papers would exceed
-    10% of the pool, it assigns nothing, prints `RECLUSTER:` with the count and the exact share, and exits 3: recluster
-    instead.
+    `clusters.json` (`late`), writes the column, and prints the log's `Late papers` line. A paper removed since the
+    clustering gives no vote. If late papers, with the papers removed since, would exceed 10% of the pool, it assigns
+    nothing, prints `RECLUSTER:` with the count and the exact share, and exits 3: recluster instead.
 - `uv run python -m deeper_research.assign reject <topic> <paper-id> <reason>` records a candidate judged out of scope
     in `graphs/<topic>/rejected.md`, with the date and the reason, so that the judgement can be reviewed
     (`docs/gates.md`). Without a paper ID, it reads one `<paper-id><TAB><reason>` per line from stdin, and records them
     all, or none if any line is wrong. It refuses a paper already in the pool: leaving the pool needs the user's
-    permission (`H12`). It also refuses another record of a pool paper, such as its venue version, found by a shared
-    arXiv or corpus ID or by a near-identical title: that paper is in scope, and is left out instead (`docs/formats.md`,
-    "Paper IDs"). For this it fetches each paper's record from Semantic Scholar, and names the paper in its row by the
-    title it finds there.
+    permission (`H12`), and `remove` then does it. It also refuses another record of a pool paper, such as its venue
+    version, found by a shared arXiv or corpus ID or by a near-identical title: that paper is in scope, and is left out
+    instead (`docs/formats.md`, "Paper IDs"). For this it fetches each paper's record from Semantic Scholar, and names
+    the paper in its row by the title it finds there.
+- `uv run python -m deeper_research.assign remove <topic> <paper-id> <the user's reason>` takes a pool paper out once
+    the user has agreed (`H12`). It deletes its Pool row and any Coreset row with its bib entry; records it in
+    `rejected.md`, the reason beginning "removed from the pool by the user's decision (H12)"; re-judges `no` its `yes`
+    rows on the screening sheets, matched by ID or title, and those of any record merged into it, printing the new
+    `Expansion` line or the `Fringe` line's count; names any coverage sheet that lists it; records the removal in
+    `clusters.json`, where it counts toward the recluster threshold as a late paper does, printing `RECLUSTER:` above
+    10%; and runs `deeper_research/pool.py` offline, fetching and backfilling nothing, to refresh `cites` and print the
+    `Pool` line. For each Coreset row it deletes, it prints a `Demotions` line. It reminds the main session to name the
+    paper in the `Halts` entry, which the history check reads. The evidence file stays, as the record.
+- `uv run python -m deeper_research.assign merge <topic> <kept id> <other id>` merges a second record of a pool paper
+    into it (`docs/formats.md`, "Paper IDs"). It keeps the arXiv record, refusing to keep a `CorpusId` over an arXiv ID,
+    and refuses while the other record is a Coreset row. It deletes the other's Pool row, records it in `rejected.md` as
+    "merged into <kept id>", and in `clusters.json` as a removal, counted as `remove` counts one; and records the
+    other's Semantic Scholar ID in `pool.json`'s `aliases`, so that a pool paper citing either record cites the kept
+    one; then refreshes `cites`, and prints the `Corrections to existing rows` and `Pool` lines, with how many pool
+    papers' citations moved. It refuses, before changing anything, while either record is missing from `pool.json`. The
+    G1 gate reads a merged record's screening rows, seeds and frontier candidates as the kept paper.
 - `uv run python -m deeper_research.assign remap <topic>` runs after a recluster. It moves each name to the new cluster
     it matched, clears the ones that did not match, and lists the new clusters to name. Until it has run, `clusters`
     refuses, so old names cannot land on new clusters.
@@ -272,16 +296,19 @@ a guard must not stop a pass by its own fault.
 
 ## Pool metadata
 
-`uv run python -m deeper_research.pool <topic>` fetches publication dates, citation counts, full reference lists and
-SPECTER2 embeddings for every paper in a survey from the Semantic Scholar API into the pool sidecar
+`uv run python -m deeper_research.pool <topic>` fetches publication dates, citation counts, full reference lists, author
+IDs and SPECTER2 embeddings for every paper in a survey from the Semantic Scholar API into the pool sidecar
 `graphs/<topic>/pool.json`, and fills the pool's `year`, `citations` and `cites` columns. It fetches by arXiv ID or
 `CorpusId`, and records each paper's arXiv ID where Semantic Scholar knows it, from `externalIds` or an open-access PDF
 on arXiv; `deeper_research/check.py` uses that to catch a `CorpusId` row for a paper that has an arXiv ID. It runs
 outside any model's context, so it costs no tokens. It saves after every batch of 100 papers, and each record carries
-the date it was fetched. Later runs fetch only new papers; `--refresh` refetches all. A record fetched before records
-kept the arXiv ID gets that ID, and its `CorpusId`, by one light call per 100 papers; the rest of the record, and its
-fetch date, stay as they were. It ends by printing the log's `Pool` line: the papers in scope, how many have an arXiv
-ID, and the range of fetch dates.
+the date it was fetched. Later runs fetch only new papers; `--refresh` refetches all. Every run reads the references
+through `aliases`, the merges `deeper_research/assign.py merge` records, keeping the references as fetched in
+`refs_fetched` and rewriting from them, so that a merged record put back in the pool gets its own citations back;
+aliases survive `--refresh`. A record fetched before records kept the arXiv ID or the author IDs gets them, and its
+`CorpusId`, by one light call per 100 papers; a paper Semantic Scholar no longer returns is given no authors, so that it
+is not asked for them again; the rest of the record, and its fetch date, stay as they were. It ends by printing the
+log's `Pool` line: the papers in scope, how many have an arXiv ID, and the range of fetch dates.
 
 ## Fringe candidates
 
@@ -311,12 +338,18 @@ measure, the grid of levels, the stability tests, one null draw, the choice of l
 with their defaults: `--k 10`, `--c 10`, `--reps 20`, `--nulls 1` (at least 1), `--tau 0.75` and
 `--levels 3,4,5,6,8,10,12,15,18,22`. The fringe score's age cohort is 30 papers. These are first guesses, not derived
 values. A usage error, such as a bad option or `--nulls 0`, exits 2. It applies the input's `granularity` steering;
-`--level coarser|finer|N` does the same as a user override, and takes precedence; `N` may be a level's target or the
-number of clusters it reached, as the viewer's slider shows it. After a rerun, carry the names over with
+`--level coarser|finer|stablest|N` does the same as a user override, and takes precedence; `stablest` is the most stable
+level, the finer of two equally stable; `N` may be a level's target or the number of clusters it reached, as the
+viewer's slider shows it. A level reaches `--tau` within one standard error; the curve prints each level as
+`clusters:stability±error`, with `*` on each that reaches it. While the level in use, the one the Clusters table names,
+was chosen by `--level`, a rerun without `--level` exits 2. After a rerun, carry the names over with
 `deeper_research/assign.py remap`. A pool with fewer than 12 embedded papers stops with `STOP: H8`. When a previous
 `clusters.json` exists, it matches the new clustering to it by shared papers and prints the result, for
-`deeper_research/assign.py remap`: where each new cluster came from, then one `changes:` line listing the splits,
-merges, new and vanished clusters. It takes about 30 seconds for 200 papers. It writes the report to
+`deeper_research/assign.py remap`: where each new cluster came from, then one `changes:` line listing the splits, parts
+split off a cluster that matched, merges, new and vanished clusters. Papers that left the pool since
+(`deeper_research/assign.py remove` and `merge`) are left out of the match. It then compares the level with the level in
+use, printing both curves where they differ, and diagnoses `level decision moved`, with `HALT: H5`, where the same
+`--level` principle now chooses another level. It takes about 30 seconds for 200 papers. It writes the report to
 `graphs/<topic>/clusters.json`. It prints each cluster's size, stability and sub-clusters, the stability diagnostics of
 `docs/process.md` ("When stability fails") with their actions, the notes that need no action, the highest fringe scores
 with each paper's number of resolved references, and the retrieval log's `Clustering` line, in the form
@@ -329,8 +362,10 @@ each package), so that a run can be reproduced exactly.
 
 `uv run python -m deeper_research.sheets <topic>` writes two compact sheets next to `clusters.json`, for the agents that
 would otherwise need the large JSON files. `naming-sheet.md` (step 3) gives, per computed cluster: its size and
-stability, its diagnostics and notes, its most-cited and most recent papers, and its sub-clusters, marked "internally
-divided" when at least two of them score 0.6 or more. `fringe-sheet.md` (step 4) lists the highest fringe scores, with
+stability, its diagnostics and notes, its most-cited and most recent papers, its papers of the last 12 months in the
+frontier role's order (every frontier candidate of the `Orientation` line first, then the five others with the highest
+rates), and its sub-clusters, marked "internally divided" when at least two of them score 0.6 or more. Papers that left
+the pool since the clustering are left out of both. `fringe-sheet.md` (step 4) lists the highest fringe scores, with
 year, cluster, reference count and whether the paper is already a coreset row. On `reasoning-legacy` they come to about
 2.8k and 0.8k tokens. Rerun it after naming, so that the sheets show the names. Each cluster's most recent papers carry
 their citations per month since publication, counted to the date the citations were fetched: the frontier role's measure
@@ -378,9 +413,12 @@ for byte. When a new topic gets a survey, add its line to `docs/maps.md`.
 `uv run python -m deeper_research.fulltext <topic> <id> [<id> ...]` fetches papers' full text from arXiv into
 `graphs/<topic>/fulltext/<id>.txt` (a slash or colon in the ID becomes `_`), for verification: every verified row quotes
 it (`docs/verification.md`). `--abstract` fetches every coreset row still `abstract`-sourced: the main session runs it
-once before dispatching verification (`docs/process.md`, step 5), since requests are spaced three seconds apart and
-parallel fetches would break that. On `reasoning-legacy`, 27 papers took 90 seconds, at 9–68k tokens per paper, all from
-HTML.
+once before dispatching verification (`docs/process.md`, step 5), since requests to arxiv.org are spaced 15 seconds
+apart across every process on the machine, as its robots.txt asks, and parallel fetches would wait on each other. About
+26 papers should take 7 minutes, an estimate (UNVERIFIED). A fetch that would run past the time a step has stops before
+its next paper, prints `rerun:` with the papers left, and exits 4: running the same command again continues, since it
+skips what it fetched today, under `--refresh` too, and what it found unfetchable today (in the fulltext directory's
+`.failed`); a run always fetches at least one paper. Each request times out after 60 seconds.
 
 The text is arXiv's HTML rendering flattened to plain text: markdown headings per section, `[caption]` lines for figure
 and table captions, tables one row per line with cells separated by `|`, and equations as their LaTeX source. Where
@@ -390,10 +428,17 @@ open-access PDF Semantic Scholar lists for it, if that link serves a PDF; publis
 refuse. No model is involved, so the text is verbatim. Existing files are kept; `--refresh` refetches.
 
 The bibliography is dropped, so that a search for a claim's terms cannot hit a reference title, and no quote can come
-from one. In HTML it is its own element. In PDF text, it is cut from the last `References` or `Bibliography` heading
-that a list of references follows, up to an `Appendix` or `Supplementary material` heading if one comes after it, and a
-`[bibliography removed]` line marks the cut. An appendix headed otherwise, such as "A Proofs", is cut with the
-bibliography. This cut has been tested on synthetic text only, so check the first PDF-sourced paper by hand.
+from one. In HTML it is its own element. In PDF text, a cut starts at each `References` or `Bibliography` heading that a
+list of references follows, and a `[bibliography removed]` line marks it. It ends at the next appendix heading: one that
+names itself, such as `Appendix` or `Supplementary material`, or one headed by its letter, such as "A Proofs", that no
+reference closely follows. With no such heading, it ends after the list's last entry. The fetch prints a note for each
+paper: the lines cut, and the line kept after each cut, or `nothing cut`.
+
+PDF text has no markup, so the cut is a guess from how the lines look. The main session therefore checks every
+PDF-sourced paper by hand after the fetch: it reads the lines around each `[bibliography removed]` line, and for a paper
+with `nothing cut`, it looks for the list. Where a list, or part of one, is left in the text, it hands the line range to
+the Verification agent (`docs/dispatch.md`, "Verification"), which quotes nothing from those lines. The fetched file is
+never edited: it stays verbatim.
 
 A paper with no fetchable full text is listed in a note, and the exit status stays 0: it is the uncheckable outcome of
 `docs/verification.md`, not a failure. An unreadable PDF counts as not fetched. A failure of arXiv itself, after
@@ -405,7 +450,15 @@ fetched file by section, so that an agent reads only what it needs:
 - with no pattern, the outline: every heading, with the size of its section in tokens;
 - with a pattern, a case-insensitive regular expression, each matching passage under its section heading;
 - with `--section`, whole sections whose heading starts with the name, section numbers optional; with a pattern too, it
-    searches only those.
+    searches only those;
+- with `--tables` (`show <topic> <id> --tables [--section <name>]... [--max <tokens>]`), every table and caption in
+    order, of the whole text or of the sections named, each under its heading with its line number. In HTML text: each
+    caption, and each table's header rows and row labels, taken from the first column whose cells are mostly names, not
+    numbers; numeric labels are counted, with the first and last, rather than listed. In PDF text, which keeps a table's
+    cells but not its columns: the lines that open as captions do ("Table 3:", "TABLE II", "Fig. 2", "Table A.1:"), each
+    followed until its sentence ends. The models and datasets a paper's results report are named there, often more than
+    its setup section lists (`docs/verification.md`, `What "verify" means`). Its labels are cut and joined, so it is a
+    map, not a source: quote the text at the line it gives.
 
 Passages are printed verbatim, so they can be quoted, with the file's line numbers, to read on from. Output is capped at
 `--max` tokens, 6000 by default, with a note when cut. PDF text has no markup: its sections are its pages (`page 3`) and
@@ -415,7 +468,11 @@ the lines that look like headings, and a heading such as "B Additional results" 
 
 `uv run python -m deeper_research.bib <topic>` regenerates `bib/<topic>.bib` from the coreset: from the arXiv API, or
 from Semantic Scholar for a paper without an arXiv ID. It takes each row's paper from the first link in the row, as
-`deeper_research/check.py` does. See `docs/formats.md`.
+`deeper_research/check.py` does. Where the arXiv API fails after its retries, or leaves a paper out, it reads that
+paper's entry from its arXiv abstract page instead, and prints how many; a paper whose page cannot be read either is
+listed as unresolved, and the script exits 1. The pages are read 15 seconds apart, as arxiv.org's robots.txt asks, and
+none is tried once the time a step has is nearly spent: the script then prints `rerun:` and exits 4, and running it
+again reads only the entries still missing. See `docs/formats.md`.
 
 ## Coverage
 
@@ -436,7 +493,8 @@ such distance.
 - `uv run python -m deeper_research.coverage judge <topic> <R>` reads `<id><TAB><verdict><TAB><reason>` lines on stdin:
     `no change`, `changes <target>` or `new cluster`, the target being one of the input's. A verdict given again
     replaces the earlier one, and the printout says so. With `--recency`, each line adds a candidate from the recency
-    query as a row of its own, and carries the paper's title as a fourth field. A bad line refuses the whole batch.
+    query as a row of its own, and carries the paper's title as a fourth field; it refuses a paper not yet in the pool,
+    which `deeper_research/assign.py add` enters first. A bad line refuses the whole batch.
 - `uv run python -m deeper_research.coverage query <topic> <R> "<query>" "<window>" <n>` records the round's recency
     query and its number of results in the sheet's header; run again, it replaces it.
 - `uv run python -m deeper_research.coverage line <topic> <R>` prints the round's `Coverage test` line, counted from the

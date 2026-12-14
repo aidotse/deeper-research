@@ -1005,3 +1005,87 @@ The user's decision, 2026-11-25, on the auditor's recommendation: `pool` counts 
 `E66` recorded as from outside it. Iteration 7's end state, commit `0ec407d`, is tagged
 `sim-checkpoint-model-collapse-pool`; the topic has no ignored files to copy at this stage. `pool` runs again on the
 lab's snapshot of Semantic Scholar once one exists. `E67`–`E71`: no change.
+
+## Whole-pass confirmation
+
+The confirmation run's second segment (`plan.md`, "Whole-pass confirmation", for the setup), continuing the same
+runner session from the pause after `G0`, on the local snapshot (release 2026-11-17).
+
+### Run
+
+- `Runner` — session `d252e906-4a55-448b-a34a-d149b36d05b1`, resumed by `runs/whole-1-go.prompt.md`. First leg: 28
+  turns, about 69 minutes, stopped by the account's usage limit with the expansion Reconcile running
+  (`runs/whole-1-pool.json`). Resumed by `runs/whole-1-pool-resume.prompt.md`, the auditor's note naming that row and
+  the stopped-agent rule: 36 turns, about 11 minutes (`runs/whole-1-pool-2.json`). The session's cost through `G1`,
+  $24.73 as the run reports it cumulatively. Report `runs/whole-1-pool-report.md`.
+- `Rows` — Orient: 12 WebSearch and 16 Asta recency queries, 15 themes, both seeds, 33 frontier candidates, 81 pool
+  papers, 7 papers that could not enter the pool (6 absent from the snapshot, 1 without an abstract). Expansion: 1323
+  candidates from 35 start papers and 15 themes; 14 Screening agents, 180 `yes`; the Reconcile, stopped once and
+  re-dispatched, decided 7 groups and changed 6 rows, 182 `yes`. Pool 260. Fringe: 117 candidates, 2 blind Screening
+  agents and a blind Reconcile following the expansion sheet's precedent, 18 in. Pool 278, 226 with an arXiv ID. `G1`
+  passed (checked again by the auditor in the copy). `Halts: none`.
+- `Dispatches` — 19: Orient 232641 tokens (135 tool uses, 64 min); expansion Screening 46036–92126 per block, 1150927 in
+  all; expansion Reconcile stopped 131447, again 168150; fringe Screening 88411 and 40246; fringe Reconcile 75380.
+- `Collected` — nothing outside the topic's files. `Guards` — 2 refusals, a `head` on another topic's survey and an
+  agent's `cat` chain (`runs/whole-1-pool-guard.jsonl`).
+
+Fixes met: the stopped-agent rule (`E46`, `E61`): the stopped Reconcile left nothing, found so on disk, and was
+re-dispatched whole, with a `stopped` `Tokens` entry. `E40`'s cross-sheet precedent: met. `E54`: the seed's Nature
+record `CorpusId:271448069` is a pool paper beside its preprint again, as the user decided.
+
+### Findings
+
+No `blocker`, and no new `guess` in the spec's own rows. As the runner reported them:
+
+- `guess`, carried: `E54` (above); the Reconcile's moves of rows 311 ("AI and the problem of knowledge collapse") and 544
+  out, matching the auditor's earlier scope call on the same paper (iteration 7, row 141).
+- `guess`, new and small: Orient flagged four pool papers that turn self-training into a correction signal under a model
+  autophagy framing (`2408.16333`, `2510.03597`, `2609.35512`, `2611.41683`); no row reconciles orientation's own pool
+  papers, so they stay in. The fringe Reconcile's question on LLM chains with no retraining had no Open work heading;
+  its `undecided (in)` mark in the `Reconciliation` line records it. Each `Papers that could not enter the pool` item
+  under a heading of its own, as Orient first wrote them.
+- `minor`: a rerun of `expand.py collect` to see its head, harmless; `$?` and a shell loop refused; `rejected.md` not
+  uniform on noise hits; the pass dated 2026-12-08 with its `G1` on 2026-12-09.
+
+Spot checks:
+
+- Screening verdicts, a random sample (seed 20261209) of 10 `yes` and 10 `no` rows from the expansion sheet after
+  Reconcile (rows 57, 361, 412, 439, 441, 522, 546, 562, 598, 697, 739, 792, 840, 883, 1011, 1047, 1087, 1128, 1130,
+  1314), judged blind by an agent from the input alone (`/tmp/auditor-mc/whole/pool-blind.md`): 20 checked, 19 agree,
+  0 wrong. Row 697 (video diffusion models covering only a subspace of their data, `yes`) is borderline both ways; the
+  input's exception for a study whose main finding is how the distribution narrows, and "borderline is in", keep it.
+- Recency window: 2026-06-08 to 2026-12-08, the day the queries ran. All 33 frontier candidates fall inside it,
+  the seven without an arXiv ID by their Semantic Scholar dates (2026-06-30 to 2026-11-14).
+- The borderline papers of the iterated runs: `2002.05715` and `2509.25135` are in the pool again.
+
+### Result
+
+Clean: no `blocker`, and no wrong verdict in the sample. Tagged `sim-confirm-model-collapse-pool`.
+
+### Fixed after the run
+
+- `E54` — `389fce5`, as the user approved on 2026-12-11: `deeper_research/assign.py merge <topic> <kept> <other>` merges
+  a second record into the pool paper, as `docs/formats.md`, "Paper IDs", already asked, which no tool did. It keeps the
+  arXiv record, records the other in `rejected.md` as merged, so the collectors leave it out and the `G1` gate reads it
+  as the kept paper, and counts it as a removal toward a recluster (`E158`). Then, the user's decision of 2026-12-14 on
+  the auditor's recommendation, replacing the ruling of 2026-11-14 (above): two records are one paper when they have the
+  same authors and one is a later version of the other, retitled or not; they stay two when the later one makes a new
+  contribution. `check.py` now notes a `CorpusId` record without an arXiv ID that shares at least two authors (or the
+  only one) with an arXiv pool paper and whose SPECTER2 embedding is at least 0.95 similar; `pool.py` fetches author
+  IDs. On this topic's pool, with author IDs fetched in memory, the note names five pairs: the seed and its Nature
+  record, and three others whose titles and authors suggest a retitled venue version (`2505.08803`, `2407.01490`,
+  `2410.12341`, each beside a `CorpusId` record; `UNVERIFIED` against the texts), and one likely follow-up paper
+  (`2404.10496` and `CorpusId:284861474`, 0.961), the main session's to keep apart. Two arXiv papers of one group scored
+  up to 0.979, which is why two arXiv IDs are never paired. Reviewed independently: `merge` and `remove` reached the
+  network on an older pool, after editing the survey; the backfill could refetch a missing paper on every run; the note
+  was silent on an older pool. All fixed. Record in `simulation.md`, "Fixes after the whole-pass run".
+- `E54`, citations combined — the user's approval of 2026-12-14. A trial on a copy of this survey, the four pairs merged
+  after the auditor checked each against its records (`2410.12341`'s `CorpusId` record is arXiv version 3, by its title
+  on arXiv's page; "Spiral of Silence" and "Breaking the Spiral" kept apart, a new contribution), showed every gate
+  passing but the seed's citations not combined: 196 pool papers cite it through either record, 115 through the arXiv
+  one, and after the merge the anchor had 113. Now `merge` records the other record's Semantic Scholar ID as an alias of
+  the kept one in `pool.json`, and `pool.py` reads every reference through the aliases, keeping the fetched references
+  in `refs_fetched` so that an alias can be undone; the same trial then gave the seed 194 (196, less two merged records
+  that cited it). Reviewed independently: a merge without `pool.json` went ahead with no alias; the fringe analysis read
+  candidates' references raw; no undo, and a past clustering not recomputable from the file; all fixed, and `fringe.py
+  collect` now counts the survey's pool papers only, not records that left it.

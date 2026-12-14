@@ -109,3 +109,32 @@ def test_local_snapshot_down(
     out = capsys.readouterr().out
     assert "failed (local snapshot at http://127.0.0.1:8282: URLError; is it running?)" in out
     assert "STOP: H1" in out
+
+
+@pytest.mark.parametrize(
+    ("api", "html", "passed", "text"),
+    [
+        (200, 200, True, "ok    arXiv: ok\n"),
+        (403, 200, True, "ok    arXiv: ok (API 403: bib.py will read abstract pages instead)"),
+        (200, 503, False, "FAIL  arXiv: failed (HTML 503, API 200)"),
+        ("unreachable (TimeoutError)", 200, True, "arXiv: ok (API unreachable (TimeoutError): bib.py"),
+    ],
+)
+def test_arxiv(
+    monkeypatch: pytest.MonkeyPatch,
+    asked: list[str],
+    capsys: pytest.CaptureFixture[str],
+    api: int | str,
+    html: int,
+    passed: bool,
+    text: str,
+) -> None:
+    """ArXiv passes on its HTML pages; an API failure is only a note, since bib.py falls back to abstract pages."""
+    monkeypatch.setenv(net.S2_KEY_ENV, "k")
+
+    def fake(url: str, data: bytes | None = None, tries: int = 2) -> int | str:
+        return api if "export.arxiv.org" in url else html if "arxiv.org/html" in url else 200
+
+    monkeypatch.setattr(preflight, "status", fake)
+    assert preflight.main() == (0 if passed else 1)
+    assert text in capsys.readouterr().out

@@ -391,3 +391,72 @@ Spot checks:
 
 Converged: no `blocker`, `guess` or `silent` finding, and the spot checks found no wrong role or quote. The iteration's
 end state is the `coreset` checkpoint, `sim-checkpoint-model-collapse-coreset`.
+
+## Whole-pass confirmation
+
+The confirmation run's fourth segment (`plan.md`, "Whole-pass confirmation", for the setup), continuing the same runner
+session from the pause after `G2`.
+
+### Run
+
+- `Runner` — session `d252e906-4a55-448b-a34a-d149b36d05b1`, resumed by `runs/whole-1-go-3.prompt.md`: 21 turns, about
+  37 minutes; $44.41 cumulative. Report `runs/whole-1-coreset-report.md`.
+- `Rows` — the four blocks; two Selection agents in parallel, 15 rows; no bridge (none needed by the check); Fringe
+  selection, 9 rows; 24 rows, all `abstract`; `G3` passed (checked again by the auditor in the copy). No halt.
+- `Coreset` — `recursive-training-theory` anchor, 2 frontier, 2 dissent, 1 fringe; `llm-self-consuming-loops` anchor,
+  frontier, 2 dissent, 2 fringe; `ai-text-prevalence` (`medium`) anchor, frontier, 4 fringe;
+  `self-consuming-generative-models` anchor, frontier, 2 dissent, 2 fringe.
+- `Dispatches` — 3: Selection 176265 (46 tool uses, 24 min) and 166741 (48, 22 min); Fringe selection 125893 (37, 8
+  min).
+- `Collected` — nothing outside the topic's files. `Guards` — `runs/whole-1-coreset-guard.jsonl`.
+
+Fixes met, first time end to end:
+
+- The seed rule and `g3.seeds` (`E142`, `E147`): both seeds are rows, `2305.17493` the anchor, `2404.01413` an extra
+  `frontier` with "input seed: not the anchor"; `g3.seeds` passed.
+- Partial dissents, each naming what it contradicts and what it leaves standing; `Dissent searches` one entry per
+  cluster.
+- `E160`, watched: `self-consuming-generative-models`'s dissent search found two partial dissents, `2311.12202` (real
+  data does not rescue the loop) and `2605.29267` (curation backfires); the disjunctive claim did not stop it.
+
+### Findings
+
+- `E54` — recurring, `guess`: Selection treated `2305.17493` and its Nature record `CorpusId:271448069` as one paper and
+  asked for a merge no tool makes; the pool keeps both, and the check notes the anchor is not the in-degree leader.
+  Feeds `E158`'s removals.
+- `E161` — `guess`, reported by the runner: frontier choices outside the rule's mechanism. In
+  `llm-self-consuming-loops` no frontier candidate is in the naming sheet's top five by rate, so the agent ranked them
+  from `pool.json` by hand (`sheets.py` lists only five); in `ai-text-prevalence` all four tie at 0 and the agent
+  skipped the lower-ID `2607.09705`, an essay with no result, for `2610.36631`. Both defensible, neither the rule's.
+- `minor`: the agents' cells drafted from snippets, re-derived at verification; two fringe rows, `2510.04226` and
+  `2608.19437`, close in idea; `bib.py` met arXiv API 429s and fell back to the abstract pages, as specified.
+
+Spot checks:
+
+- Every row's role, and every dissent against its abstract, judged blind by an agent from step 4's text, the Clusters
+  table, the input and the abstracts through Asta (`/tmp/auditor-mc/whole/coreset-blind.md`): 24 rows, 15 `ok`, 8
+  `weak`, 1 `wrong`. The auditor read the `wrong` one, `2611.01059` (dissent, `llm-self-consuming-loops`), against its
+  abstract and the claim: its first quote, accuracy unchanged, contradicts nothing the claim states, a detail; its
+  second, "Reference-data mixing also overshoots", does go against the claim's remedy clause, since mixing over-corrects
+  rather than slowing the degradation. So `weak`, not wrong: a partial dissent on a thinner basis than it argues. Step
+  5's selection-error check is where the spec tests this; watch it there. The `weak` rows: `2606.05408` (LLM-driven
+  program evolution, no model trained on generated data) and `2501.10476` (an agent-based social learner) at the edge
+  of the topic; `2002.05715` (self-distillation of a regressor) near the self-training exclusion, as in the iterated
+  runs; `2605.29267`'s contradiction holds where models train on each other's outputs; `2501.10476`'s quotes are not in
+  the abstract (from snippets, re-checked at verification); the two frontier choices of `E161`; `2405.13977`'s novelty
+  as a fringe.
+
+### Result
+
+No `blocker`, and no row wrong on the auditor's reading; `E161` for after the run. Tagged
+`sim-confirm-model-collapse-coreset`.
+
+### Fixed after the run
+
+As the user approved on 2026-12-11, each as the auditor recommended:
+
+- `E54` — `389fce5`: `assign.py merge` (`pool.md`, "Fixed after the run").
+- `E161` — `14f0137`: the naming sheet lists every frontier candidate of the `Orientation` line from the last 12
+  months, first, each with its rate, then the five others by rate, under `Last 12 months, by citations per month,
+  every frontier candidate first`; the frontier rule lets a tie at zero citations pass over a paper that reports no
+  result, saying so in `selected because`. `docs/process.md`, step 4, `frontier`; `docs/tooling.md`, "Sheets".

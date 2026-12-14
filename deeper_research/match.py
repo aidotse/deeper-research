@@ -10,7 +10,9 @@ most of its old papers. Then:
   matched   an old and a new cluster that are each other's main destination and source, with a majority both ways;
             the new cluster keeps the old id and name;
   split     an old cluster, not matched, whose papers form the majority of two or more new clusters that together hold
-            at least half of it;
+            at least half of it; and a new cluster otherwise unaccounted for, made mostly of old papers, most of them
+            from one old cluster, whatever became of the rest of that cluster: a part split off it, listed under the
+            old cluster's `split off`;
   merged    two or more old clusters whose majorities went into the same new cluster;
   absorbed  an old cluster, not matched, whose majority went into a new cluster that is mainly another cluster;
   vanished  an old cluster with no majority anywhere: its papers scattered;
@@ -145,8 +147,20 @@ def match(  # noqa: C901
         if b in out_new:
             continue
         fresh = 1 - len(Ns[b]) / len(N[b])
+        if fresh < MAJORITY and t[b] >= MAJORITY:
+            # Mostly one old cluster's papers, though that cluster matched, merged or was absorbed elsewhere: a part
+            # split off it, not a reshuffle (E159).
+            a = src[b]
+            out_new[b] = {"case": "split", "from": [a], "share": t[b], "fresh": fresh}
+            out_old[a].setdefault("split off", []).append(b)
+            continue
         out_new[b] = {"case": "new" if fresh >= MAJORITY else "reshuffled", "from": [], "share": t[b], "fresh": fresh}
     return out_old, out_new, {"old": frag_old, "new": frag_new}
+
+
+def split_off(new: dict[str, Any], old: dict[str, dict[str, Any]]) -> str | None:
+    """`split off` for a new cluster split off an old one that was not itself split, else None."""
+    return "split off" if new["case"] == "split" and old[new["from"][0]]["case"] != "split" else None
 
 
 # --- simulation -----------------------------------------------------------------------------------
@@ -248,8 +262,12 @@ def simulate(argv: list[str]) -> None:
         }
         mo, mn, frags = match(old, today)
         counts = {"fragments in the old pass": frags["old"]} if frags["old"] else {}
-        for r in list(mo.values()) + [v for v in mn.values() if v["case"] in ("new", "reshuffled")]:
+        for r in mo.values():
             counts[r["case"]] = counts.get(r["case"], 0) + 1
+        for r in mn.values():
+            case = split_off(r, mo) or r["case"]
+            if case in ("new", "reshuffled", "split off"):
+                counts[case] = counts.get(case, 0) + 1
         print(f"\n{m} months ago: {len(idx)} papers; level {cv[li]['clusters']} ({level_why})")
         print("  ARI " + "; ".join(f"{a}: {b:.2f}" for a, b in aris.items()))
         print("  " + ", ".join(f"{n} {case}" for case, n in sorted(counts.items(), key=lambda kv: -kv[1])))
@@ -258,9 +276,10 @@ def simulate(argv: list[str]) -> None:
             r = mo[a]
             print(f"    {a:>4} {label(members_old[a])}  -> {r['case']} {', '.join(r['to'])} ({r['share']:.0%})")
         for b, r in sorted(mn.items()):
-            if r["case"] in ("new", "reshuffled"):
+            if r["case"] in ("new", "reshuffled") or split_off(r, mo):
                 members = [p for p in today if today[p] == b]
-                print(f"    {b:>4} {label(members)}  <- {r['case']} ({r['fresh']:.0%} papers new)")
+                case = split_off(r, mo) or r["case"]
+                print(f"    {b:>4} {label(members)}  <- {case} ({r['fresh']:.0%} papers new)")
         report.append(
             {
                 "months_ago": m,

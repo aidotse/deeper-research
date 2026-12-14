@@ -58,7 +58,7 @@ from deeper_research.check import (
     words,
 )
 from deeper_research.coverage import counted, render, sheet
-from deeper_research.screen import judged, verdicts
+from deeper_research.screen import judged, left_pool, verdicts
 
 GATES = [
     ("G0", "ready"),
@@ -215,6 +215,8 @@ class Ctx:
     fringe: dict[str, Any] | None
     screen: str | None
     rejected: str | None
+    merged: dict[str, str]
+    removed: set[str]
     expand: dict[str, Any] | None
     expand_screen: str | None
     # Set by r_evidence only when some full-text quote could not be checked; run reads it with getattr.
@@ -257,6 +259,9 @@ class Ctx:
         self.fringe = json.loads(read(d / "fringe.json") or "null")
         self.screen = read(d / "fringe-screen.md")
         self.rejected = read(d / "rejected.md")
+        # Papers that left the pool (deeper_research/assign.py merge and remove): a merged record stands for the pool
+        # paper it was merged into, and a removed one was taken out by the user (H12).
+        self.merged, self.removed = left_pool(self.rejected)
         self.expand = json.loads(read(d / "expand.json") or "null")
         self.expand_screen = read(d / "expand-screen.md")
 
@@ -267,6 +272,10 @@ class Ctx:
     def ow(self, label: str) -> str:
         """Open work's `label` bullet, its occurrences joined by spaces; empty if it has none."""
         return " ".join(self.open_work.get(label, []))
+
+    def in_pool(self, pid: str | None) -> bool:
+        """Whether a paper is in the pool, under its own ID or, merged, as the pool paper it was merged into."""
+        return pid is not None and (pid in self.pool or self.merged.get(pid) in self.pool)
 
     def pending(self) -> list[str]:
         """The halts whose recorded decision is still `pending`, sorted."""
@@ -354,7 +363,7 @@ def r_orientation(c: Ctx) -> str | None:
         )
     if not themes:
         problems.append('`Orientation` names no themes (`themes: "<phrase>", ...`), so expansion has nothing to search')
-    out = sorted(set(ids) - c.pool)
+    out = sorted(i for i in set(ids) if not c.in_pool(i) and i not in c.removed)
     if out:
         problems.append(f"frontier candidates not in the pool: {out}; add them with `deeper_research/assign.py add`")
     return "; ".join(problems) or None
@@ -459,7 +468,7 @@ def r_expansion_added(c: Ctx) -> str | None:
         x = cands.get(s, {})
         pid = canonical(x)
         if v[0].startswith("yes") and not (
-            pid in c.pool
+            c.in_pool(pid)
             or " ".join(words(x.get("title", ""))) in pool_titles
             or (pid and pid in unseen)
             or (x.get("title") and x["title"] in unseen)
@@ -593,7 +602,7 @@ def r_fringe_added(c: Ctx) -> str | None:
             continue
         x = cands.get(s, {})
         pid = x.get("arxiv") or x.get("corpus")
-        if pid in c.pool or " ".join(words(x.get("title", ""))) in pool_titles:
+        if c.in_pool(pid) or " ".join(words(x.get("title", ""))) in pool_titles:
             continue
         if (x.get("title") or s) in c.ow("Papers that could not enter the pool") or (
             pid and pid in c.ow("Papers that could not enter the pool")
@@ -785,9 +794,13 @@ def r_clusters_line(c: Ctx) -> str | None:
 
 
 def r_diagnosis_halts(c: Ctx) -> str | None:
-    """A clusters.json diagnosis of no structure (H4) or no stable level (H5) is in `Halts`."""
+    """A clusters.json diagnosis of no structure (H4), no stable level or a level decision moved (H5) is in `Halts`."""
     cases = {d.get("case") for d in (c.report or {}).get("diagnostics", [])}
-    need = [h for case, h in (("no structure", "H4"), ("no stable level", "H5")) if case in cases and h not in c.halts]
+    need = [
+        h
+        for case, h in (("no structure", "H4"), ("no stable level", "H5"), ("level decision moved", "H5"))
+        if case in cases and h not in c.halts
+    ]
     return f"clusters.json diagnoses {', '.join(need)}'s condition, but `Halts` does not record it" if need else None
 
 
@@ -949,6 +962,34 @@ def r_assigned(c: Ctx) -> str | None:
         if out
         else None
     )
+
+
+def r_seeds(c: Ctx) -> str | None:
+    """Every input seed is in the pool, or in Open work as unable to enter it; each with a cluster is a coreset row.
+
+    A seed named by its CorpusId is matched to the pool record that carries that CorpusId (docs/process.md, step 4,
+    "Sizing"; docs/formats.md, "Paper IDs").
+    """
+    # local: import cycle with expand, which imports gates
+    from deeper_research.expand import orientation_parts  # noqa: PLC0415
+
+    alias = {r["corpus"]: pid for pid, r in c.records.items() if isinstance(r, dict) and r.get("corpus")}
+    seeds = [alias.get(i, i) for i in orientation_parts(c.line("Orientation"))[0]]
+    seeds = [c.merged.get(i, i) for i in seeds if i not in c.removed]  # a merged seed is the paper it was merged into
+    unseen = c.ow("Papers that could not enter the pool")
+    absent = sorted(i for i in seeds if i not in c.pool and i not in unseen)
+    out = sorted(i for i in seeds if c.pool_cluster.get(i) and i not in c.coreset_ids)
+    problems = []
+    if absent:
+        problems.append(
+            f"input seeds neither in the pool nor in Open work's `Papers that could not enter the pool`: {absent}"
+        )
+    if out:
+        problems.append(
+            "input seeds with a cluster that are not coreset rows (each joins, in its role or as an extra frontier): "
+            f"{out}"
+        )
+    return "; ".join(problems) or None
 
 
 def r_dimension_columns(c: Ctx) -> str | None:
@@ -1462,6 +1503,7 @@ REQUIREMENTS: dict[int, list[tuple[str, Callable[[Ctx], str | None]]]] = {
         ("g3.fringe-quota", r_fringe_quota),
         ("g3.cells", r_cells),
         ("g3.assigned", r_assigned),
+        ("g3.seeds", r_seeds),
         ("g3.dimension-columns", r_dimension_columns),
     ],
     4: [
@@ -1483,6 +1525,9 @@ REQUIREMENTS: dict[int, list[tuple[str, Callable[[Ctx], str | None]]]] = {
         ("g5.end-lines", r_end_lines),
     ],
 }
+# The G4 requirements on a verified row's own evidence, which the plain check runs before G4 is required: each is
+# the fault of the agent that verified the row, and holds from the moment the row is `full-text`.
+EARLY_G4 = ("g4.evidence", "g4.dissent-evidence")
 
 
 # --- history: compared with the last commit -------------------------------------------------------
@@ -1527,7 +1572,7 @@ def history(c: Ctx) -> tuple[list[str], list[str]]:
                 f"the log entry of {e['date']} was changed since the last commit (earlier entries are never "
                 f"rewritten; add a pointer instead): {gone[0][:80]!r}"
             )
-    record = " ".join(c.L.get(k, [""])[0] for k in ("Halts", "Corrections to existing rows", "Demotions"))
+    record = " ".join(" ".join(c.L.get(k, [])) for k in ("Halts", "Corrections to existing rows", "Demotions"))
     # Removing None leaves the IDs of the rows with a paper link.
     old_pool = cast(
         "set[str]",
@@ -1656,6 +1701,15 @@ def run(c: Ctx, target: int | None = None, status: bool = False) -> tuple[list[s
                 notes.append(f"{rid} waived (log `Waivers`): {problem}")
             elif problem:
                 failures.append(f"G{g} {rid}: {problem}")
+    # A verified row's evidence is checked from the moment it is written, not only at G4, so that the plain check
+    # after a Verification dispatch fails on the agent that wrote it (docs/dispatch.md, "After every dispatch"). A pass
+    # the user ended at a halt needs only the gates it declared (docs/gates.md), so it is spared.
+    if 4 not in required and not stop:
+        for rid, problem, waived in results[4]:
+            if rid in EARLY_G4 and problem and waived:
+                notes.append(f"{rid} waived (log `Waivers`): {problem}")
+            elif rid in EARLY_G4 and problem:
+                failures.append(f"G4 {rid}: {problem}")
     if status:
         print()
         for gi, (gate_id, name) in enumerate(GATES):
