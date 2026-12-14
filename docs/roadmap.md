@@ -248,12 +248,14 @@ checks a judgement before then. The plan, decided with the user on 2026-10-12:
     cluster, and records which. The runner never sees the audit, so the pilot measures whether a blind agent judges
     well, not whether a runner can carry out the step from the docs. Record the agreement rates, the planted rows
     caught, and the cost.
-- `Pilot, decided 2026-12-14` — the user approved running it now, from the whole-pass run's checkpoint,
-    `sim-confirm-model-collapse-coreset` (`c847351`): 6 `dissent` rows and 3 `high` clusters, written under the current
-    spec, with the auditor's verdicts on its rows in `segments/coreset.md`, "Whole-pass confirmation". Run it in a
-    session started with `ANTHROPIC_BASE_URL` unset, so that no `headroom` proxy compresses what the auditor reads: on
-    2026-12-14 it dropped words from the survey's cells in the auditor's session, and the auditor's own verdicts are the
-    yardstick. Record it under `.audits/2026-10-12-sim/model-collapse/` as a steered branch, in a file of its own.
+- `Pilot, run 2026-12-14` — from `sim-confirm-model-collapse-coreset`, recorded in
+    `.audits/2026-10-12-sim/model-collapse/segments/g3-pilot.md`. Two blind agents, about 62k tokens in all. Alignment:
+    4 of 4 agree with the auditor. Dissent: 3 of 3 planted rows caught, no false alarm on 6 real rows, 1 `unsure` the
+    abstract cannot settle. But the one real error in the checkpoint, `2611.01059`, which step 5 demoted against the
+    full text, passed as dissent from its abstract, with both the agent and the auditor doubting it. Step 5 already
+    checks every doubted dissent row with the full text. Recommended: do not adopt the `G3` audit now, and revisit if a
+    later pass's step 5 demotes a dissent row whose fault is plain from its abstract. A brief, if one is written, has
+    its agent write inside the repo: the pass guard refuses writes elsewhere. The user's to decide.
 - `Adopt` — only after the pilot: a step-4 row in `docs/process.md`, a brief in `docs/dispatch.md`, a log line in
     `docs/formats.md`, a `deeper_research/audit.py` subcommand, and a `G3` requirement that the audit was judged in
     full. Then `docs/audits.md` follows: the `coreset` segment's `steps` gain the audit, and its spot check re-checks
