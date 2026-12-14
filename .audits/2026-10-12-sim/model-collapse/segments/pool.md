@@ -1067,8 +1067,16 @@ Clean: no `blocker`, and no wrong verdict in the sample. Tagged `sim-confirm-mod
 - `E54` — `389fce5`, as the user approved on 2026-12-11: `deeper_research/assign.py merge <topic> <kept> <other>` merges
   a second record into the pool paper, as `docs/formats.md`, "Paper IDs", already asked, which no tool did. It keeps the
   arXiv record, records the other in `rejected.md` as merged, so the collectors leave it out and the `G1` gate reads it
-  as the kept paper, and counts it as a removal toward a recluster (`E158`). Which pairs count as one paper is not
-  changed: the user's ruling of 2026-11-14 (above) kept a retitled, revised journal version as a paper of its own, and
-  Selection treated the seed's Nature record as one with its preprint (`coreset.md`, `E54`); whether that ruling still
-  stands is put to the user (`simulation.md`, "Pending and watch"). Record in `simulation.md`, "Fixes after the
-  whole-pass run".
+  as the kept paper, and counts it as a removal toward a recluster (`E158`). Then, the user's decision of 2026-12-14 on
+  the auditor's recommendation, replacing the ruling of 2026-11-14 (above): two records are one paper when they have the
+  same authors and one is a later version of the other, retitled or not; they stay two when the later one makes a new
+  contribution. `check.py` now notes a `CorpusId` record without an arXiv ID that shares at least two authors (or the
+  only one) with an arXiv pool paper and whose SPECTER2 embedding is at least 0.95 similar; `pool.py` fetches author
+  IDs. On this topic's pool, with author IDs fetched in memory, the note names five pairs: the seed and its Nature
+  record, and three others whose titles and authors suggest a retitled venue version (`2505.08803`, `2407.01490`,
+  `2410.12341`, each beside a `CorpusId` record; `UNVERIFIED` against the texts), and one likely follow-up paper
+  (`2404.10496` and `CorpusId:284861474`, 0.961), the main session's to keep apart. Two arXiv papers of one group scored
+  up to 0.979, which is why two arXiv IDs are never paired. Reviewed independently: `merge` and `remove` reached the
+  network on an older pool, after editing the survey; the backfill could refetch a missing paper on every run; the note
+  was silent on an older pool. All fixed. Record in `simulation.md`, "Fixes after the whole-pass run".
+

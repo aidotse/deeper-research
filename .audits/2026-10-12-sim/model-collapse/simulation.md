@@ -172,7 +172,8 @@ run".
 | `E54`, `E162`, and `E158`'s removals | `389fce5` | `assign.py merge` and `remove`, each keeping the Pool, Coreset, sheets, `rejected.md`, bib and clustering count in step; removals count toward a recluster; the history check reads every `Halts`, `Corrections` and `Demotions` line |
 | `E163`, `E164`, `E165` | `6771e85` | spec only: a wrong clause in `selected because`, a doubt about the `Topic` sentence, an unsure `exclude` on a counted paper |
 | `E161` | `14f0137` | `sheets.py`: every frontier candidate on the naming sheet, first, with its rate; a zero-citation tie may pass over a paper with no result |
-| `E166` | — | found (`segments/coverage.md`): the project's `Stop` hook formats `outputs/*.md` at every turn's end; the fix is the user's call ("Pending and watch") |
+| `E166` | — | found (`segments/coverage.md`): the project's `Stop` hook formats `outputs/*.md` at every turn's end; closed with no change, the user's decision of 2026-12-14 |
+| `E54`, the rule | after `7c43ee2` | the user's decision of 2026-12-14: two records of one paper are merged, retitled or not; `pool.py` keeps author IDs, and `check.py` notes a venue record sharing authors with an arXiv paper and close in text |
 
 The independent review (a fresh agent given the approved texts and the diff, not the auditor's reading) found, each
 verified and fixed before the commits: a merged record whose kept paper is a `CorpusId` parsed as `CorpusId` alone, so
@@ -349,17 +350,11 @@ would show.
   `feat/local`).
 - `Usage limit`: iterations 4 and 5 were each split by the account's 5-hour limit. A `pool` iteration costs about
   $20, so one per window at most.
-- `Fixes approved after the whole-pass run` — done on 2026-12-11 but `E166` ("Whole-pass confirmation", "Fixes after
+- `Fixes approved after the whole-pass run` — all done, the last on 2026-12-14 ("Whole-pass confirmation", "Fixes after
   the whole-pass run").
-- `E166`, the user's to decide: the project's `Stop` hook runs `mdformat` on `outputs/*.md` at the end of every main
-  session turn (`segments/coverage.md`). The auditor's recommendation, revised on 2026-12-14: no change. Only the main
-  session edits the output (`docs/dispatch.md`: the Output check "edits nothing"), and the hook runs when its turn has
-  ended, so no edit can be lost; `mdformat` only rewraps. The cost is that the main session's first `Edit` after a
-  turn's end can fail on rewrapped text and must read the file again: three such failures in this run. The earlier
-  recommendation, to drop `outputs/*.md` from the hook, overstated it.
-- `E54`'s earlier ruling, the user's to confirm: on 2026-11-14 the user ruled that a retitled, revised journal version
-  is a paper of its own; the approved `merge` is for two records of one paper. Whether the seed's Nature record is one
-  paper with its preprint, as Selection treated it, decides whether a pass merges such pairs.
+- `E166` and `E54`'s earlier ruling — decided by the user, 2026-12-14, both as the auditor recommended: `E166` closed
+  with no change, since no edit can be lost and `mdformat` only rewraps (`segments/coverage.md`); two records of one
+  paper are now merged, retitled or not, with a `check.py` note to find them (`segments/pool.md`, `E54`).
 - `E165`'s reach — decided by the user, 2026-12-14, as the auditor recommended: an unsure `Topic` selection error
   (`E164`) on a counted paper waits for the end of the pass too (`docs/process.md`, step 5).
 - `Closing the audit` — the calibrated figures in `docs/experiments.md`, "Costs and rates of a pass, measured", and

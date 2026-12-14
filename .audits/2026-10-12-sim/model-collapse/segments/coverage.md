@@ -221,11 +221,12 @@ No `blocker`. The pass ended `finished (F1)`, and every spot check found no wron
   the end of the pass, recording the decision as `H12`. A sure one still halts. Step 5's row of the order of operations
   allows that one item at its end. `docs/process.md`, step 5, "Cluster review" and the order of operations. Extended by
   the user on 2026-12-14, as the auditor recommended, to an unsure `Topic` selection error (`E164`) on a counted paper.
-- `E166` — found, not yet fixed: the reflow is the project's own `Stop` hook (`.claude/settings.json`), which runs
-  `mdformat` on `docs/*.md` and `outputs/*.md` whenever a turn of the main session ends. In the runner's transcript
-  (session `d252e906-…`, lines 1582–1625): a whole-file `Write` of `outputs/model-collapse.md` at 10:34:28, the turn's
-  end at 10:35:01, the hook at 10:35:03, and at the next leg's start the harness's "changed on disk". The hook's
-  `mdformat`, run on an exact copy of what the runner wrote, rewraps 135 of its lines. `docs/tooling.md`, "Formatting",
-  says it leaves alone "the files agents may be editing at that moment (surveys and sheets)"; in steps 6 and 7,
-  agents edit `outputs/<topic>.md`. The decision is the user's (a harness change): `simulation.md`, "Pending and
-  watch".
+- `E166` — found, and closed with no change: the reflow is the project's own `Stop` hook (`.claude/settings.json`),
+  which runs `mdformat` on `docs/*.md` and `outputs/*.md` whenever a turn of the main session ends. In the runner's
+  transcript (session `d252e906-…`, lines 1582–1625): a whole-file `Write` of `outputs/model-collapse.md` at 10:34:28,
+  the turn's end at 10:35:01, the hook at 10:35:03, and at the next leg's start the harness's "changed on disk". The
+  hook's `mdformat`, run on an exact copy of what the runner wrote, rewraps 135 of its lines. `docs/tooling.md`,
+  "Formatting", says it leaves alone "the files agents may be editing at that moment (surveys and sheets)"; in steps 6
+  and 7, agents edit `outputs/<topic>.md`. Closed by the user's decision of 2026-12-14, on the auditor's revised
+  recommendation: only the main session edits the output, and the hook runs after its turn ends, so no edit is lost;
+  `mdformat` only rewraps, and the cost is a failed `Edit` read again, three times in this run.

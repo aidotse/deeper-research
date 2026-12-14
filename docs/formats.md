@@ -181,6 +181,18 @@ first. Its venue goes into the row's `venue+year`. Log the merge under `Correcti
 prints it. A merge is not a deletion, so it needs no permission. The tools then read the other record as the kept paper:
 the G1 gate counts its screening rows as in the pool, and the collectors leave it out.
 
+Two records are one paper when they have the same authors and one is a later version of the other: a preprint and its
+journal or conference version, whether retitled or not. They stay two papers when the later one makes a new contribution
+of its own, such as a new main result, rather than revising the first. Why: the method counts citations and in-degree
+per paper, and reads each paper's place in the similarity graph. Two records of one work split its citations, which can
+move the anchor, and sit beside each other as each other's nearest neighbour. Verification reads the version the row
+cites, and the other's venue goes into `venue+year`, so merging loses nothing (the user's decision, 2026-12-14, after
+the audit's finding `E54`, which replaces the decision of 2026-11-14 that a retitled journal version is a paper of its
+own). Titles do not show a retitled version, so `deeper_research/check.py` notes a `CorpusId` record without an arXiv ID
+that shares at least two authors with an arXiv pool paper, or the only one if either has one, and is close to it in
+text: the main session judges each pair, and merges a later version, before step 3 where it can, since the clustering
+reads both records. Two arXiv IDs are never one paper, since a revision on arXiv keeps its ID.
+
 A second record of a pool paper is never rejected: it is in scope, and the pool row already stands for it. Leave it out.
 `deeper_research/assign.py reject` refuses one, found by a shared arXiv or corpus ID or by a near-identical title, and
 the collectors leave one out (`docs/tooling.md`).
@@ -525,7 +537,7 @@ audit sheets, through `deeper_research/audit.py`; and the verifying agents write
 
 | file | what it holds | written by | read by | in git |
 | -- | -- | -- | -- | -- |
-| `pool.json` (1.6 MB) | per pool paper: date, citation count, full reference list, SPECTER2 embedding, fetch date | `deeper_research/pool.py` (step 2, and inside `deeper_research/assign.py late`) | every script that clusters, scores or draws the pool | yes |
+| `pool.json` (1.6 MB) | per pool paper: date, citation count, full reference list, author IDs, SPECTER2 embedding, fetch date | `deeper_research/pool.py` (step 2, and inside `deeper_research/assign.py late`) | every script that clusters, scores or draws the pool | yes |
 | `clusters.json` (140 KB) | the clustering report: levels, stability, the null curve, assignment, sub-clusters, fringe scores, diagnostics and notes, the match to the previous clustering, and late assignments | `deeper_research/cluster.py` (step 3, and any recluster); `deeper_research/assign.py late` and `remap` add to it | `deeper_research/sheets.py`, `assign.py`, `check.py`, `graph.py` | yes |
 | `fringe.json` (1.3 MB) | the fringe candidates: route, metadata, references, embedding; the seeds of the `new` route | `deeper_research/fringe.py collect` (step 2) | `deeper_research/assign.py add-fringe` | yes |
 | `expand.json` | expansion's collections, one per round (the first, then each targeted expansion): every traversal's and search's full result, what was not put on the sheet and why, and each candidate's title, abstract and IDs; while a collection is unfinished, its progress, so that a rerun resumes | `deeper_research/expand.py collect` (step 2, and each targeted expansion) | `deeper_research/assign.py add-expand`; `deeper_research/check.py` (`G1`) | yes |

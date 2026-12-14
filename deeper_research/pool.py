@@ -35,11 +35,11 @@ from deeper_research.graph import parse, topic_dir
 from deeper_research.net import get_json
 
 FIELDS = (
-    "externalIds,openAccessPdf,publicationDate,year,citationCount,referenceCount,references.paperId,"
+    "externalIds,openAccessPdf,publicationDate,year,citationCount,referenceCount,references.paperId,authors,"
     "embedding.specter_v2"
 )
 S2_BATCH = f"https://api.semanticscholar.org/graph/v1/paper/batch?fields={FIELDS}"
-S2_IDS = "https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds,openAccessPdf"
+S2_IDS = "https://api.semanticscholar.org/graph/v1/paper/batch?fields=externalIds,openAccessPdf,authors"
 
 # A paper's record in pool.json, as `fetch` writes it.
 type Record = dict[str, Any]
@@ -69,6 +69,7 @@ def fetch(ids: list[str], save: Saver) -> None:
                 "citations": rec.get("citationCount"),
                 "reference_count": rec.get("referenceCount"),
                 "refs": sorted({x["paperId"] for x in rec.get("references") or [] if x.get("paperId")}),
+                "authors": author_ids(rec),
                 "embedding_model": emb.get("model"),
                 "embedding": [round(v, 5) for v in emb.get("vector") or []],
                 "fetched": today,
@@ -77,22 +78,32 @@ def fetch(ids: list[str], save: Saver) -> None:
         print(f"  {min(i + 100, len(ids))}/{len(ids)}")
 
 
-def backfill(ids: list[str], records: dict[str, Record], save: Saver) -> None:
-    """Add the arXiv and corpus IDs to older records, in batches of 100.
+def author_ids(rec: dict[str, Any]) -> list[str | None]:
+    """A Semantic Scholar record's author IDs, in order; None for an author without an ID, who still counts."""
+    return [a.get("authorId") or None for a in rec.get("authors") or []]
 
-    Add `arxiv` and `corpus` to records fetched before they were kept, changing nothing else: the citations,
+
+def backfill(ids: list[str], records: dict[str, Record], save: Saver) -> None:
+    """Add the arXiv and corpus IDs and the author IDs to older records, in batches of 100.
+
+    Add `arxiv`, `corpus` and `authors` to records fetched before they were kept, changing nothing else: the citations,
     references and embedding stay those the clustering was computed from. A paper Semantic Scholar does not return is
-    left without the key, to be tried again on the next run.
+    left without `arxiv`, to be tried again on the next run, but given no authors, so that it is not asked for them on
+    every run.
     """
     for i in range(0, len(ids), 100):
         batch = ids[i : i + 100]
         out: dict[str, Record] = {}
         for aid, rec in zip(batch, get_json(S2_IDS, {"ids": [s2_ref(a) for a in batch]}), strict=False):
             if rec is None:
+                if "authors" not in records[aid]:
+                    out[aid] = dict(records[aid], authors=[])
                 continue
             ext = rec.get("externalIds") or {}
             corpus = f"CorpusId:{ext['CorpusId']}" if ext.get("CorpusId") else None
-            out[aid] = dict(records[aid], arxiv=arxiv_of(rec), corpus=records[aid].get("corpus") or corpus)
+            out[aid] = dict(
+                records[aid], arxiv=arxiv_of(rec), corpus=records[aid].get("corpus") or corpus, authors=author_ids(rec)
+            )
         save(out)
         print(f"  {min(i + 100, len(ids))}/{len(ids)}")
 
@@ -147,12 +158,16 @@ def fill_pool(topic: str, records: dict[str, Record]) -> int | None:  # noqa: C9
     return changed if rows else None
 
 
-def main(argv: list[str]) -> int:
-    """Run the command line; returns the exit status."""
+def main(argv: list[str], offline: bool = False) -> int:
+    """Run the command line; returns the exit status.
+
+    `offline`, for deeper_research/assign.py `remove` and `merge`: fetch and backfill nothing, only refresh the Pool
+    table from pool.json and print the `Pool` line.
+    """
     if not argv or argv[0].startswith("-") or any(a != "--refresh" for a in argv[1:]):
         print(__doc__.strip())
         return 2
-    topic, refresh = argv[0], "--refresh" in argv
+    topic, refresh = argv[0], "--refresh" in argv and not offline
     survey = ROOT / "surveys" / f"{topic}.md"
     if not survey.exists():
         sys.exit(
@@ -177,15 +192,15 @@ def main(argv: list[str]) -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"papers": records}, separators=(",", ":"), sort_keys=True))
 
-    missing = sorted(a for a in papers if a not in records)
+    missing = [] if offline else sorted(a for a in papers if a not in records)
     if missing:
         print(f"fetching {len(missing)} paper(s) from Semantic Scholar...")
         fetch(missing, save)
     elif old:
         save({})
-    stale = sorted(a for a in papers if a in records and "arxiv" not in records[a])
+    stale = [] if offline else sorted(a for a in papers if a in records and not {"arxiv", "authors"} <= set(records[a]))
     if stale:
-        print(f"backfilling the arXiv ID of {len(stale)} record(s) fetched before it was kept...")
+        print(f"backfilling the arXiv and author IDs of {len(stale)} record(s) fetched before they were kept...")
         backfill(stale, records, save)
     unresolved = sorted(a for a in papers if a not in records)
     no_emb = sorted(a for a in papers if a in records and not records[a]["embedding"])

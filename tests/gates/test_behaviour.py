@@ -1365,7 +1365,14 @@ def test_remove_and_merge(check: Check, monkeypatch: pytest.MonkeyPatch) -> None
 
     monkeypatch.setattr(net, "get_json", offline)
     monkeypatch.setattr(pool, "get_json", offline)
-    pool.main([T])  # the fixture's Pool cells, as pool.py fills them, so that later changes are the commands' own
+    # The fixture's Pool cells, as pool.py fills them, so that later changes are the commands' own.
+    pool.main([T], offline=True)
+    # The fixture's records predate author IDs, as every pool fetched before 2026-12-14 does: remove and merge must
+    # still fetch nothing (the review of E54).
+    check(
+        "the fixture's records have no author IDs",
+        not any("authors" in r for r in json.loads((G / "pool.json").read_text())["papers"].values()),
+    )
 
     def call(fn: Callable[..., int], *args: object) -> str:
         """Run a command in-process; return what it prints, or `EXIT <message>` when it exits."""

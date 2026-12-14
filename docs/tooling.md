@@ -62,6 +62,12 @@ It also prints, without failing:
 - the number of coreset rows, and per cluster: pool size, coreset rows by role, missing roles, and in-degree leaders
     within the pool;
 - where a cluster's anchor is not its in-degree leader within the pool. That can be deliberate, but it should be;
+- pool papers that may be one work twice under different titles: a `CorpusId` record without an arXiv ID that shares at
+    least two authors (or the only one) with an arXiv pool paper, and whose SPECTER2 embedding is at least 0.95 similar
+    to it, a first guess from the `model-collapse` pool; an author ID on more than 100 pool papers, such as an
+    affiliation Semantic Scholar parsed as an author, does not count. The note comes with the `assign.py merge` command
+    to run if the main session judges it a later version (`docs/formats.md`, "Paper IDs"); records fetched before author
+    IDs were kept are counted in a note of their own, naming `pool.py`, which fetches them;
 - coreset columns that are not declared dimensions;
 - the `source` tally, the share of `abstract`-sourced rows against `H10`'s 20%, and which `abstract`-sourced papers the
     output cites;
@@ -147,9 +153,9 @@ hand:
     rows on the screening sheets, matched by ID or title, and those of any record merged into it, printing the new
     `Expansion` line or the `Fringe` line's count; names any coverage sheet that lists it; records the removal in
     `clusters.json`, where it counts toward the recluster threshold as a late paper does, printing `RECLUSTER:` above
-    10%; and runs `deeper_research/pool.py`, which fetches nothing new, to refresh `cites` and print the `Pool` line.
-    For each Coreset row it deletes, it prints a `Demotions` line. It reminds the main session to name the paper in the
-    `Halts` entry, which the history check reads. The evidence file stays, as the record.
+    10%; and runs `deeper_research/pool.py` offline, fetching and backfilling nothing, to refresh `cites` and print the
+    `Pool` line. For each Coreset row it deletes, it prints a `Demotions` line. It reminds the main session to name the
+    paper in the `Halts` entry, which the history check reads. The evidence file stays, as the record.
 - `uv run python -m deeper_research.assign merge <topic> <kept id> <other id>` merges a second record of a pool paper
     into it (`docs/formats.md`, "Paper IDs"). It keeps the arXiv record, refusing to keep a `CorpusId` over an arXiv ID,
     and refuses while the other record is a Coreset row. It deletes the other's Pool row, records it in `rejected.md` as
@@ -288,14 +294,15 @@ a guard must not stop a pass by its own fault.
 
 ## Pool metadata
 
-`uv run python -m deeper_research.pool <topic>` fetches publication dates, citation counts, full reference lists and
-SPECTER2 embeddings for every paper in a survey from the Semantic Scholar API into the pool sidecar
+`uv run python -m deeper_research.pool <topic>` fetches publication dates, citation counts, full reference lists, author
+IDs and SPECTER2 embeddings for every paper in a survey from the Semantic Scholar API into the pool sidecar
 `graphs/<topic>/pool.json`, and fills the pool's `year`, `citations` and `cites` columns. It fetches by arXiv ID or
 `CorpusId`, and records each paper's arXiv ID where Semantic Scholar knows it, from `externalIds` or an open-access PDF
 on arXiv; `deeper_research/check.py` uses that to catch a `CorpusId` row for a paper that has an arXiv ID. It runs
 outside any model's context, so it costs no tokens. It saves after every batch of 100 papers, and each record carries
 the date it was fetched. Later runs fetch only new papers; `--refresh` refetches all. A record fetched before records
-kept the arXiv ID gets that ID, and its `CorpusId`, by one light call per 100 papers; the rest of the record, and its
+kept the arXiv ID or the author IDs gets them, and its `CorpusId`, by one light call per 100 papers; a paper Semantic
+Scholar no longer returns is given no authors, so that it is not asked for them again; the rest of the record, and its
 fetch date, stay as they were. It ends by printing the log's `Pool` line: the papers in scope, how many have an arXiv
 ID, and the range of fetch dates.
 

@@ -819,7 +819,7 @@ def refresh_pool(topic: str) -> None:
     from deeper_research import pool  # noqa: PLC0415
 
     print()
-    pool.main([topic])
+    pool.main([topic], offline=True)
 
 
 def remove(topic: str, args: list[str]) -> int:  # noqa: C901

@@ -38,10 +38,10 @@ input for the rerun.
     `.audits/2026-10-12-sim/model-collapse/simulation.md`, read first. Every segment converged, three with measured
     residuals the user accepted, and a whole-pass confirmation run on `model-collapse` itself, step 0 through `G5` with
     no steering, ended `finished (F1)` on 2026-12-11 with no `blocker` and quality at or below those residuals
-    ("Whole-pass confirmation", "Results"). The fixes the user approved for its findings are in, but `E166`, the user's
-    to decide with two questions on `E54` and `E165` ("Pending and watch"); its costs and rates are in
-    `docs/experiments.md`. Next: `reasoning` as a confirmation run, then a wide topic, as planned above. The work is on
-    `audit/model-collapse-confirm`, stacked on PR #5 (`audit/model-collapse-verification`), neither merged yet.
+    ("Whole-pass confirmation", "Results"). The fixes the user approved for its findings are all in, the last on
+    2026-12-14 ("Pending and watch"); its costs and rates are in `docs/experiments.md`. Next: `reasoning` as a
+    confirmation run, then a wide topic, as planned above. The work is on `audit/model-collapse-confirm`, stacked on PR
+    #5 (`audit/model-collapse-verification`), neither merged yet.
 
 - `Targeted expansion on no stable level`, from the `model-collapse` simulation, 2026-11-25 (`segments/clusters.md`,
     `E77`, `E83`) — the spec expands "the two smallest clusters at the level chosen", a first guess to revisit on a real
