@@ -255,16 +255,20 @@ checks a judgement before then. The plan, decided with the user on 2026-10-12:
     full text, passed as dissent from its abstract, with both the agent and the auditor doubting it. Step 5 already
     checks every doubted dissent row with the full text. Recommended: do not adopt the `G3` audit now, and revisit if a
     later pass's step 5 demotes a dissent row whose fault is plain from its abstract. A brief, if one is written, has
-    its agent write inside the repo: the pass guard refuses writes elsewhere. The user's to decide.
-- `Adopt` — only after the pilot: a step-4 row in `docs/process.md`, a brief in `docs/dispatch.md`, a log line in
+    its agent write inside the repo: the pass guard refuses writes elsewhere.
+- `Deferred, optional` — decided by the user, 2026-12-15, as recommended: the `G3` audit is not adopted now. It stays
+    here as an option for a later iteration of the pipeline's development, with the two items below. Revisit it if a
+    pass's step 5 demotes a dissent row whose fault is plain from its abstract.
+- `Adopt`, if taken up — a step-4 row in `docs/process.md`, a brief in `docs/dispatch.md`, a log line in
     `docs/formats.md`, a `deeper_research/audit.py` subcommand, and a `G3` requirement that the audit was judged in
     full. Then `docs/audits.md` follows: the `coreset` segment's `steps` gain the audit, and its spot check re-checks
     the pass's own verdicts, as `coverage` does with the faithfulness sample. The segment still ends at `--gate G3`.
 - `Open: measure or repair` — the step-7 audits measure and never repair. At `G3` the dissent rows are few enough to
     check every one, so the audit could also send a row judged not to contradict its cluster back to Selection, before
-    verification is spent on it. Decide with the pilot's disagreement rate in hand.
+    verification is spent on it. The pilot found no row the audit would have sent back.
 
-The other gates' audits (`G1` screening, `G5` coverage verdicts) wait for the `G3` pilot's result.
+The other gates' audits (`G1` screening, `G5` coverage verdicts) are not settled by the `G3` pilot, which tested dissent
+and alignment judgements only; they stay proposals.
 
 ### Pool recall
 
