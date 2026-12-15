@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 This file is managed by [Commitizen](https://commitizen-tools.github.io/commitizen/) and is updated automatically on
 each `poe bump` (driven by [Conventional Commits](https://www.conventionalcommits.org/)). Do not edit it by hand.
 
+## v0.5.0 (2026-12-14)
+
+### Feat
+
+- **check**: note two records of one work under different titles, for a merge
+- **assign**: remove a paper the user took out, and merge a second record, in one step
+- **gates**: check that every input seed is in the pool and, with a cluster, a coreset row
+- **fulltext**: list a paper's tables and captions with show --tables
+
+### Fix
+
+- **assign**: a merge combines the two records' citations, through an alias pool.py applies
+- **sheets**: list every frontier candidate on the naming sheet, first, with its rate
+- **cluster**: a level reaches tau within one standard error, and is chosen again on every rerun
+- **coverage**: a recency candidate enters the pool before the sheet
+- **arxiv**: space arxiv.org requests 15 s apart across runs, with a time budget and resumable reruns
+- **bib**: read arXiv abstract pages when the arXiv API fails
+- **asta_config**: read the MCP file a session was started with
+- **check**: check a verified row's evidence before G4
+- **fulltext**: cut only the reference list from PDF text
+
 ## v0.4.0 (2026-11-30)
 
 ### Feat
