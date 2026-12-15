@@ -153,6 +153,21 @@ requirement.
 
 ## Proposals to discuss
 
+### Token cost
+
+A pass costs real money: $119 for `model-collapse` at list price, most of it in `verification` and `coverage`
+(`docs/experiments.md`), and a wider topic costs more. The user's own token-saving layers, `rtk` and `headroom`, are
+ruled out for a pass for good (the user's decision, 2026-12-15, in `docs/audits.md`, "Roles"): one compresses what the
+model reads, which breaks verbatim quotes, and the other rewrites commands after the guards have seen them. The levers
+that fit the design are the pipeline's own:
+
+- `Fixed cost per dispatch` — an agent starts at about 18k tokens, and reading its brief's sections adds about 11k, so
+    fewer, larger dispatches and shorter reading lists save on every one.
+- `Screening` — about 0.85k tokens per candidate, the cap on pool size; a cheaper model or a similarity prefilter ("Pool
+    recall", 4).
+- `Verification` — 36k–57k tokens per row with at most four rows per agent, against 21k–26k at twelve; the cap is there
+    for quality (`E124`), so a saving must not cost the conditions it protects.
+
 ### Judgement audits at `G1` and `G5`
 
 The gates check that every judgement was recorded, not that it was right. Two audits already run in every pass, with
