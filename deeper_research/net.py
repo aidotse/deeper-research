@@ -224,8 +224,7 @@ class RequestOptions(TypedDict, total=False):
     timeout: float
 
 
-# BUG?: with attempts < 1 the loop never runs and the function returns None
-def request(  # type: ignore[return]
+def request(
     url: str,
     body: dict[str, Any] | None = None,
     headers: Mapping[str, str] | None = None,
@@ -273,6 +272,8 @@ def request(  # type: ignore[return]
             ) from last
         print(f"  {reason}; retry {attempt + 1} in {pause}s")
         time.sleep(pause)
+    # Every attempt returns or raises, so only an empty loop gets here.
+    raise ValueError(f"attempts must be at least 1, not {attempts}")
 
 
 # Parsed JSON is as loose as the service's answer: a list from the batch endpoints, an object from the others.

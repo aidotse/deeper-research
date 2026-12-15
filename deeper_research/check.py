@@ -642,7 +642,7 @@ def check_structure(  # noqa: C901
         failures.append(f"Coreset blocks are not in the Clusters table's order: {known_order}")
 
     roles: dict[str, dict[str, int]] = {cid: {} for cid in clusters}
-    anchors: dict[str, set[str | None]] = {cid: set() for cid in clusters}
+    anchors: dict[str, set[str]] = {cid: set() for cid in clusters}
     bridges: set[frozenset[str]] = set()
     for _, c, block, ln in rows:
         cid, pid = (block or "").split(" — ")[0].strip(), row_id(ln)
@@ -661,7 +661,8 @@ def check_structure(  # noqa: C901
         elif role not in ROLES:
             failures.append(f"row {pid}: role {role!r} is not valid")
         roles[cid][base] = roles[cid].get(base, 0) + 1
-        if role == "anchor":
+        # An anchor row without a paper link is reported by check_coreset; it has no ID to compare with the leader.
+        if role == "anchor" and pid:
             anchors[cid].add(pid)
         # A row without a paper link has no ID; looking it up finds nothing, as for any ID not in the pool.
         if pool_cluster.get(cast("str", pid)) and pool_cluster[cast("str", pid)] != cid:
@@ -689,9 +690,8 @@ def check_structure(  # noqa: C901
         )
         lead, top = leaders(cid, pool, pool_cluster, indeg)
         if anchors[cid] and lead and not anchors[cid] & lead:
-            # BUG?: an anchor row without a paper link adds None, and sorting None with an ID raises TypeError
             notes.append(
-                f"{cid}: anchor {sorted(anchors[cid])} is not the in-degree leader {sorted(lead)} ({top}); "  # type: ignore[type-var]
+                f"{cid}: anchor {sorted(anchors[cid])} is not the in-degree leader {sorted(lead)} ({top}); "
                 "fine if deliberate"
             )
 

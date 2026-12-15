@@ -20,7 +20,7 @@ from typing import IO, Any, cast
 
 import pytest
 
-from deeper_research import assign, fringe, gates, net, screen, sheets
+from deeper_research import assign, fringe, gates, net, preflight, screen, sheets
 from deeper_research import check as chk
 from deeper_research import expand as ex
 from deeper_research.inputs import read_input, read_targets
@@ -1468,3 +1468,29 @@ def test_remove_and_merge(check: Check, monkeypatch: pytest.MonkeyPatch) -> None
     other = next(p for p in assign.pool_ids(T) if p not in f["rows"])
     out = call(assign.remove, T, [other, "out", "now"])
     check("with removals above 10% of the pool, remove prints RECLUSTER", "RECLUSTER: late and removed" in out, out)
+
+
+def test_rows_without_a_paper_link(check: Check) -> None:
+    """A Coreset row with no paper link is reported as a failure, never a crash, whatever its role or source."""
+
+    def by_source(source: str) -> str:
+        return next(ln for ln in S.read_text().splitlines() if ln.startswith("| [") and f"| {source} |" in ln)
+
+    for name in ["anchor", "full-text", "abstract"]:
+        build()
+        line = first_row("anchor") if name == "anchor" else by_source(name)
+        sub(S, line, re.sub(r"^\| \[([^\]]*)\]\([^)]*\)", r"| \1", line))
+        code, out = run("--gate", "G5")
+        check(
+            f"{name} row without a link: reported, no traceback",
+            code == 1 and "Traceback" not in out and "unique IDs" in out,
+            out,
+        )
+
+
+def test_no_attempts() -> None:
+    """A retry loop asked for no attempts refuses, rather than returning None."""
+    with pytest.raises(ValueError, match="at least 1"):
+        net.request("https://example.org", attempts=0)
+    with pytest.raises(ValueError, match="at least 1"):
+        preflight.status("https://example.org", tries=0)

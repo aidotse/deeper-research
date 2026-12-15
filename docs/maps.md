@@ -7,8 +7,8 @@ a timeline, show the citation communities next to the survey's own clusters, and
 
 Each map opens in a new tab:
 
-- [Model collapse](graphs/model-collapse.html){target="\_blank"}: a pass in progress. Its pool is built but not yet
-    clustered, so the map shows the citation graph and its communities only.
+- [Model collapse](graphs/model-collapse.html){target="\_blank"}: a finished pass, run as the simulation audit's narrow
+    topic: a pool of 301 papers in 4 clusters, and 27 verified coreset rows.
 - [Test-time compute and reasoning in LLMs](graphs/reasoning-legacy.html){target="\_blank"}: the legacy survey, built
     before the coreset method.
 

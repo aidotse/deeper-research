@@ -351,11 +351,14 @@ file it wrote outside its topic.
 The run leaves out the user's own layers, so that what it measures is the spec: it loads no user settings, and with them
 no user hooks, such as `rtk`'s, which rewrite commands; it unsets `ANTHROPIC_BASE_URL`, so that no proxy, such as
 `headroom`, compresses what the model reads; and it has no MCP server but Asta, whose entry it copies from
-`~/.claude.json` into a private temporary file. It refuses to start without `S2_API_KEY`, unless `S2_LOCAL` names a
-local snapshot of Semantic Scholar (`docs/external_services.md`, "The local snapshot"), which needs no key; it refuses
-an `S2_LOCAL` that is not an http or https URL, as the scripts do. It sets `DEEPER_RESEARCH_PASS`, so that the pass's
-guards (`docs/tooling.md`, "Guards") hold for the runner's main session as well as its agents. Each refusal is a
-finding: the auditor records it as the breach it prevented, under the rule it enforced.
+`~/.claude.json` into a private temporary file. These layers are not measured for a pass later either (the user's
+decision, 2026-12-15). A layer that compresses what the model reads cannot coexist with verification's verbatim quotes,
+and one that rewrites a command after a guard or reviewer has seen it defeats the guards. It refuses to start without
+`S2_API_KEY`, unless `S2_LOCAL` names a local snapshot of Semantic Scholar (`docs/external_services.md`, "The local
+snapshot"), which needs no key; it refuses an `S2_LOCAL` that is not an http or https URL, as the scripts do. It sets
+`DEEPER_RESEARCH_PASS`, so that the pass's guards (`docs/tooling.md`, "Guards") hold for the runner's main session as
+well as its agents. Each refusal is a finding: the auditor records it as the breach it prevented, under the rule it
+enforced.
 
 Each iteration runs `runner.sh build` after restoring the checkpoint, then `runner.sh run <prompt> <out.json>`, then
 `runner.sh collect <topic> <log>`, which copies the topic's files back into the repo, lists the guards' refusals, and

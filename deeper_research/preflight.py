@@ -31,8 +31,7 @@ HEADERS = {"User-Agent": "deeper-research preflight"}
 S2_URL = "https://api.semanticscholar.org/graph/v1/paper/batch?fields=title"
 
 
-# BUG?: with tries < 1 the loop never runs and the function returns None
-def status(url: str, data: bytes | None = None, tries: int = 2) -> int | str:  # type: ignore[return]
+def status(url: str, data: bytes | None = None, tries: int = 2) -> int | str:
     """The HTTP status, or why the service could not be reached.
 
     A slow service gets a second try: the arXiv API
@@ -55,6 +54,8 @@ def status(url: str, data: bytes | None = None, tries: int = 2) -> int | str:  #
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             if attempt == tries - 1:
                 return f"unreachable ({type(e).__name__}, {tries} tries)"
+    # The last try returns, so only an empty loop gets here.
+    raise ValueError(f"tries must be at least 1, not {tries}")
 
 
 def graph_check() -> tuple[str, bool, str]:
